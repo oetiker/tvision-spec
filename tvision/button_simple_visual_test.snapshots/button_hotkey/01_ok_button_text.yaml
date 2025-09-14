@@ -1,0 +1,30 @@
+version: "1.0"
+metadata:
+  test_name: TestButtonHotkeySimpleVisual
+  step_name: button_hotkey/01_ok_button
+  snapshot_type: text
+  created_at: 2025-09-05T14:46:10.339141337Z
+  dimensions:
+    width: 50
+    height: 12
+  cursor:
+    x: 0
+    "y": 0
+    visible: false
+  expected_visual: Window with OK button showing hotkey O
+content:
+  type: text
+  screen_lines:
+    - ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+    - ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+    - ░░░░░╔═[✕]══════════ Hotkeys ═══════════[△]═╗░░░░░
+    - ░░░░░║                                      ║░░░░░
+    - ░░░░░║       OK         ▄                   ║░░░░░
+    - ░░░░░║   ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                   ║░░░░░
+    - ░░░░░║                                      ║░░░░░
+    - ░░░░░║                                      ║░░░░░
+    - ░░░░░└─════════════════════════════════════─┘░░░░░
+    - ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+    - ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+    - ""
+  encoding: utf-8

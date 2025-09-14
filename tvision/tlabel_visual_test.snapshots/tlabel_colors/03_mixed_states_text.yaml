@@ -1,0 +1,36 @@
+version: "1.0"
+metadata:
+  test_name: TestTLabelColorStatesVisual
+  step_name: tlabel_colors/03_mixed_states
+  snapshot_type: text
+  created_at: 2025-09-05T14:46:16.737070027Z
+  dimensions:
+    width: 70
+    height: 18
+  cursor:
+    x: 0
+    "y": 0
+    visible: false
+  expected_visual: Mix of normal and highlighted labels
+content:
+  type: text
+  screen_lines:
+    - ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+    - ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+    - ░░░░░╔═[✕]═══════════════ Label Color States ═══════════════[△]═╗░░░░░
+    - ░░░░░║ Normal label                Highlighted                  ║░░░░░
+    - ░░░░░║                                                          ║░░░░░
+    - ░░░░░║ Normal hotkey               Highlighted key              ║░░░░░
+    - ░░░░░║                                                          ║░░░░░
+    - ░░░░░║                                                          ║░░░░░
+    - ░░░░░║ Mixed               States              Together         ║░░░░░
+    - ░░░░░║                                                          ║░░░░░
+    - ░░░░░║                                                          ║░░░░░
+    - ░░░░░║                                                          ║░░░░░
+    - ░░░░░║                                                          ║░░░░░
+    - ░░░░░║                                                          ║░░░░░
+    - ░░░░░└─════════════════════════════════════════════════════════─┘░░░░░
+    - ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+    - ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+    - ""
+  encoding: utf-8

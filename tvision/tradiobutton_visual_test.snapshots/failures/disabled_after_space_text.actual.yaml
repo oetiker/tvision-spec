@@ -1,0 +1,43 @@
+version: "1.0"
+metadata:
+  test_name: TestTRadioButtonDisabledStateVisual
+  step_name: disabled_after_space
+  snapshot_type: text
+  created_at: 2025-09-10T14:19:26.165059965Z
+  dimensions:
+    width: 80
+    height: 25
+  cursor:
+    x: 0
+    "y": 0
+    visible: false
+  expected_visual: Disabled radio button after space key attempt
+content:
+  type: text
+  screen_lines:
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+  encoding: utf-8

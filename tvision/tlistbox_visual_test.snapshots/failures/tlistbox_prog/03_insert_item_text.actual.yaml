@@ -1,0 +1,43 @@
+version: "1.0"
+metadata:
+  test_name: TestTListBoxProgrammaticVisual
+  step_name: tlistbox_prog/03_insert_item
+  snapshot_type: text
+  created_at: 2025-09-10T14:19:22.881831698Z
+  dimensions:
+    width: 80
+    height: 25
+  cursor:
+    x: 0
+    "y": 0
+    visible: false
+  expected_visual: After InsertItem('Delta') - added at end
+content:
+  type: text
+  screen_lines:
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+  encoding: utf-8

@@ -1,0 +1,353 @@
+package tvision
+
+// TFrame draws a border frame around a TWindow
+// Idiomatic Go version without Self/SetSelf
+type TFrame struct {
+	ViewCore
+}
+
+// NewTFrame creates a new frame
+func NewTFrame(bounds TRect) *TFrame {
+	f := &TFrame{
+		ViewCore: NewViewCore(bounds),
+	}
+	f.SetGrowMode(GfGrowHiX | GfGrowHiY)
+	f.SetState(SfVisible, true)  // Make frame visible
+	// Frame needs to handle mouse events and broadcasts
+	f.SetEventMask(EvMouseDown | EvMouseUp | EvMouseMove | EvMouseAuto | EvBroadcast)
+	return f
+}
+
+// Draw renders the frame
+func (f *TFrame) Draw(dc *DrawingContext) {
+	// Get frame dimensions
+	size := f.GetSize()
+	
+	// Get colors from theme
+	var cFrame, cTitle TColorAttr
+	// Check if the owner window is active or dragging
+	isActive := false
+	isDragging := false
+	if f.Owner() != nil {
+		isActive = f.Owner().GetState(SfActive)
+		isDragging = f.Owner().GetState(SfDragging)
+	}
+	
+	if isDragging {
+		// Special dragging colors
+		cFrame = GetThemeColor(ThemeWindowFrameDrag)
+		cTitle = GetThemeColor(ThemeWindowTitleDrag)
+	} else if isActive {
+		cFrame = GetThemeColor(ThemeWindowFrameActive)
+		cTitle = GetThemeColor(ThemeWindowTitleActive)
+	} else {
+		cFrame = GetThemeColor(ThemeWindowFrame)
+		cTitle = GetThemeColor(ThemeWindowTitle)
+	}
+	
+	// Draw the frame lines
+	for y := 0; y < size.Y; y++ {
+		if y == 0 {
+			// Draw top line with title
+			f.frameLineWithTitle(dc, size.X, y, cFrame, cTitle)
+		} else {
+			f.frameLine(dc, y, size.X, cFrame)
+		}
+	}
+}
+
+// frameLineWithTitle draws the top frame line with title and controls
+func (f *TFrame) frameLineWithTitle(dc *DrawingContext, width, y int, frameColor, titleColor TColorAttr) {
+	if width <= 0 {
+		return
+	}
+	
+	// Create a draw buffer for the line
+	buf := NewTDrawBuffer(width)
+	
+	// Get frame characters from theme based on active state
+	theme := GetCurrentTheme()
+	var frameChars TFrameChars
+	// Use double-line frame only if window is both active AND selected
+	if f.Owner() != nil && f.Owner().GetState(SfActive) && f.Owner().GetState(SfSelected) {
+		frameChars = theme.Chars.FrameDouble
+	} else {
+		frameChars = theme.Chars.FrameSingle
+	}
+	
+	// Start with the basic frame line
+	buf.MoveChar(0, frameChars.TopLeft, frameColor, 1)  // Left corner
+	buf.MoveChar(1, frameChars.Horizontal, frameColor, width-2) // Horizontal
+	buf.MoveChar(width-1, frameChars.TopRight, frameColor, 1) // Right corner
+	
+	// Add window controls and title if we have a Window owner
+	if f.Owner() != nil {
+		// Try to get window
+		if window, ok := f.Owner().(*TWindow); ok {
+			// Only show buttons when window is active AND selected
+			if window.GetState(SfActive) && window.GetState(SfSelected) {
+				// Add close button if WfClose flag is set
+				if (window.flags & WfClose) != 0 {
+					buf.MoveStr(2, theme.Chars.WindowClose, frameColor)
+				}
+				
+				// Add zoom button if WfZoom flag is set
+				if (window.flags & WfZoom) != 0 && width > 6 {
+					zoomPos := width - 5  // Position: size.x-5 to size.x-3
+					// Check if window is currently zoomed
+					_, maxSize := window.SizeLimits()
+					currentSize := window.GetSize()
+					isZoomed := currentSize.X == maxSize.X && currentSize.Y == maxSize.Y
+					
+					if isZoomed {
+						buf.MoveStr(zoomPos, theme.Chars.WindowUnzoom, frameColor)
+					} else {
+						buf.MoveStr(zoomPos, theme.Chars.WindowZoom, frameColor)
+					}
+				}
+			}
+			
+			// Add title if present
+			if window.title != "" {
+				// Calculate title position and available space
+				titleStart := 6
+				if (window.flags & WfClose) == 0 {
+					titleStart = 3  // No close button, start earlier
+				}
+				titleEnd := width - 7
+				if (window.flags & WfZoom) == 0 {
+					titleEnd = width - 2  // No zoom button, use more space
+				}
+				titleMaxLen := titleEnd - titleStart
+				
+				// Truncate title if necessary
+				title := window.title
+				if len(title) > titleMaxLen && titleMaxLen > 3 {
+					title = title[:titleMaxLen-3] + "..."
+				}
+				
+				// Center title in available space
+				titleX := (width - len(title)) / 2
+				if titleX < titleStart {
+					titleX = titleStart
+				}
+				if titleX + len(title) > titleEnd {
+					titleX = titleEnd - len(title)
+				}
+				
+				// Ensure titleX is never negative
+				if titleX < 0 {
+					titleX = 0
+				}
+				
+				// Only draw title if it fits
+				if titleX >= 0 && titleX < width && len(title) > 0 {
+					// Add spaces around title for readability
+					if titleX > 0 && titleX < width {
+						buf.MoveChar(titleX-1, ' ', titleColor, 1)
+					}
+					
+					// Ensure we don't write beyond buffer bounds
+					maxTitleLen := width - titleX
+					if maxTitleLen > 0 {
+						if len(title) > maxTitleLen {
+							title = title[:maxTitleLen]
+						}
+						buf.MoveStr(titleX, title, titleColor)
+						
+						if titleX+len(title) < width {
+							buf.MoveChar(titleX+len(title), ' ', titleColor, 1)
+						}
+					}
+				}
+			}
+		}
+	}
+	
+	// Write the entire buffer to the screen at once
+	dc.WriteLine(0, y, width, buf)
+}
+
+// frameLine draws a single horizontal frame line using a draw buffer
+func (f *TFrame) frameLine(dc *DrawingContext, y, width int, color TColorAttr) {
+	size := f.GetSize()
+	if width <= 0 || y < 0 || y >= size.Y {
+		return
+	}
+	
+	// Create a draw buffer for the line
+	buf := NewTDrawBuffer(width)
+	
+	// Get frame characters from theme based on active state
+	theme := GetCurrentTheme()
+	var frameChars TFrameChars
+	// Use double-line frame only if window is both active AND selected
+	if f.Owner() != nil && f.Owner().GetState(SfActive) && f.Owner().GetState(SfSelected) {
+		frameChars = theme.Chars.FrameDouble
+	} else {
+		frameChars = theme.Chars.FrameSingle
+	}
+	
+	// Fill the buffer based on line position
+	if y == 0 {
+		// Top line
+		buf.MoveChar(0, frameChars.TopLeft, color, 1)  // Left corner
+		buf.MoveChar(1, frameChars.Horizontal, color, width-2) // Horizontal
+		buf.MoveChar(width-1, frameChars.TopRight, color, 1) // Right corner
+	} else if y == size.Y-1 {
+		// Bottom line
+		buf.MoveChar(0, frameChars.BottomLeft, color, 1) // Left corner
+		buf.MoveChar(1, frameChars.Horizontal, color, width-2) // Horizontal
+		buf.MoveChar(width-1, frameChars.BottomRight, color, 1) // Right corner
+		
+		// Add resize corners if window is active and has WfGrow flag
+		if f.Owner() != nil {
+			if window, ok := f.Owner().(*TWindow); ok {
+				if window.GetState(SfActive) && (window.flags & WfGrow) != 0 {
+					// Draw resize corners over the frame
+					buf.MoveStr(0, theme.Chars.WindowResizeLeft, color)  // Bottom-left corner
+					buf.MoveStr(width-2, theme.Chars.WindowResizeRight, color)  // Bottom-right corner
+				}
+			}
+		}
+	} else {
+		// Middle lines
+		buf.MoveChar(0, frameChars.Vertical, color, 1) // Vertical left
+		buf.MoveChar(1, ' ', color, width-2) // Interior space
+		buf.MoveChar(width-1, frameChars.Vertical, color, 1) // Vertical right
+	}
+	
+	// Write the entire buffer to the screen at once
+	dc.WriteLine(0, y, width, buf)
+}
+
+// HandleEvent handles frame events
+func (f *TFrame) HandleEvent(event *TEvent) bool {
+	switch event.What {
+	case EvMouseDown:
+		return f.handleMouse(event)
+	case EvBroadcast:
+		if event.Message.Command == CmResize && f.Owner() != nil {
+			// Update frame size when owner resizes
+			extent := f.Owner().GetExtent()
+			f.GrowTo(extent.B.X-extent.A.X, extent.B.Y-extent.A.Y)
+		}
+	}
+	return false
+}
+
+// handleMouse handles mouse events on the frame
+func (f *TFrame) handleMouse(event *TEvent) bool {
+	// Event coordinates are already local to the frame (converted by GroupCore)
+	mouse := event.Mouse.Where
+	LogDebug("TFrame.handleMouse: mouse=(%d,%d)", mouse.X, mouse.Y)
+	
+	// Check if click is on frame
+	size := f.GetSize()
+	if mouse.X < 0 || mouse.X >= size.X || mouse.Y < 0 || mouse.Y >= size.Y {
+		return false
+	}
+	
+	// Get window flags if we have a Window owner
+	var windowFlags uint8
+	if f.Owner() != nil {
+		if window, ok := f.Owner().(*TWindow); ok {
+			windowFlags = window.flags
+		}
+	}
+	
+	// Check for different drag scenarios based on C++ implementation
+	if mouse.Y == 0 {
+		// Title bar clicked
+		if event.Mouse.Buttons&MbMiddleButton != 0 {
+			// Middle click on title bar - always move if allowed
+			if windowFlags&WfMove != 0 {
+				f.dragWindow(event, DmDragMove)
+				return true
+			}
+		} else if event.Mouse.Buttons&MbLeftButton != 0 {
+			// Left click on title bar
+			if mouse.X >= 2 && mouse.X <= 4 {
+				// Close button area - handle close
+				if windowFlags&WfClose != 0 && f.Owner() != nil {
+					// Send close command
+					var closeEvent TEvent
+					closeEvent.What = EvCommand
+					closeEvent.Message.Command = CmClose
+					f.Owner().HandleEvent(&closeEvent)
+					return true
+				}
+			} else if mouse.X >= size.X-5 && mouse.X <= size.X-3 {
+				// Zoom button area
+				if windowFlags&WfZoom != 0 && f.Owner() != nil {
+					// Send zoom command
+					var zoomEvent TEvent
+					zoomEvent.What = EvCommand
+					zoomEvent.Message.Command = CmZoom
+					f.Owner().HandleEvent(&zoomEvent)
+					return true
+				}
+			} else {
+				// Regular title bar area - move window
+				if windowFlags&WfMove != 0 {
+					LogDebug("TFrame: Generating drag command for window move")
+					f.dragWindow(event, DmDragMove)
+					return true
+				}
+			}
+		}
+	} else if mouse.Y == size.Y-1 && f.Owner() != nil && f.Owner().GetState(SfActive) {
+		// Bottom frame clicked - check for resize corners
+		if windowFlags&WfGrow != 0 {
+			if mouse.X >= size.X-2 {
+				// Bottom-right corner - resize from bottom-right
+				f.dragWindow(event, DmDragGrow)
+				return true
+			} else if mouse.X <= 1 {
+				// Bottom-left corner - resize from bottom-left
+				f.dragWindow(event, DmDragGrowLeft)
+				return true
+			}
+		}
+	} else if event.Mouse.Buttons&MbMiddleButton != 0 {
+		// Middle click anywhere else on frame - move window
+		if windowFlags&WfMove != 0 {
+			f.dragWindow(event, DmDragMove)
+			return true
+		}
+	}
+	
+	return false
+}
+
+// dragWindow initiates window dragging by posting a command
+func (f *TFrame) dragWindow(event *TEvent, mode uint16) {
+	if f.Owner() == nil {
+		return
+	}
+	
+	// Post a new drag command to the application's event queue
+	// Don't modify the current event - that's already been handled
+	dragEvent := TEvent{
+		What: EvCommand,
+		Message: MessageEvent{
+			Command: CmDragWindow,
+			InfoPtr: f.Owner(), // Pass the window to drag
+			InfoInt: int16(mode), // Pass the drag mode
+		},
+		// Mouse position will be tracked by app.lastMousePos which has desktop coords
+	}
+	
+	// Post the event to the application
+	if app := GetApplication(); app != nil {
+		app.PutEvent(dragEvent)
+	}
+}
+
+// SetState handles state changes
+func (f *TFrame) SetState(aState uint16, enable bool) {
+	f.ViewCore.SetState(aState, enable)
+	if aState == SfActive || aState == SfDragging {
+		// Redraw when active state or dragging changes
+	}
+}

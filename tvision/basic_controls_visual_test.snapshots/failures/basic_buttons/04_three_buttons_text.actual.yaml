@@ -1,0 +1,33 @@
+version: "1.0"
+metadata:
+  test_name: TestBasicButtonVisual
+  step_name: basic_buttons/04_three_buttons
+  snapshot_type: text
+  created_at: 2025-09-10T14:19:13.887936652Z
+  dimensions:
+    width: 60
+    height: 15
+  cursor:
+    x: 0
+    "y": 0
+    visible: false
+  expected_visual: Window with OK, Cancel and Help buttons
+content:
+  type: text
+  screen_lines:
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+  encoding: utf-8

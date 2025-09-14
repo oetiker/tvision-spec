@@ -1,0 +1,135 @@
+package tvision
+
+// Dialog palette constants
+
+// TDialog represents a dialog window
+type TDialog = TBaseDialog
+
+// TBaseDialog provides base dialog implementation
+type TBaseDialog struct {
+	*TWindow
+}
+
+// NewTDialog creates a new dialog
+func NewTDialog(bounds TRect, title string) *TBaseDialog {
+	d := &TBaseDialog{
+		TWindow: NewTWindow(bounds, title, 0),
+	}
+	
+	// Dialog specific setup
+	d.Flags = WfMove | WfClose
+	d.GrowMode = 0
+	d.Palette = DpGrayDialog
+	d.EventMask |= EvBroadcast
+	
+	// Set Self for proper virtual dispatch
+	d.SetSelf(d)
+	
+	return d
+}
+
+// GetPalette returns the dialog palette
+func (d *TBaseDialog) GetPalette() *TPalette {
+	// Dialog palette with 32 entries
+	P := "\x20" + // Palette size (32)
+		"\x20\x21\x22\x23\x24\x25\x26\x27" +
+		"\x28\x29\x2A\x2B\x2C\x2D\x2E\x2F" +
+		"\x30\x31\x32\x33\x34\x35\x36\x37" +
+		"\x38\x39\x3A\x3B\x3C\x3D\x3E\x3F"
+	return NewTPalette([]byte(P))
+}
+
+// HandleEvent handles dialog events
+func (d *TBaseDialog) HandleEvent(event *TEvent) {
+	switch event.What {
+	case EvKeyDown:
+		switch event.KeyDown.KeyCode {
+		case KbEsc:
+			// ESC cancels the dialog
+			event.What = EvCommand
+			event.Message.Command = CmCancel
+			event.Message.InfoPtr = nil
+			d.PutEvent(event)
+			d.ClearEvent(event)
+			return
+			
+		case KbEnter:
+			// Enter triggers default button
+			ev := TEvent{
+				What: EvBroadcast,
+				Message: MessageEvent{
+					Command: CmDefault,
+				},
+			}
+			// Send to all subviews
+			if d.Last != nil {
+				current := d.Last
+				for {
+					current = current.NextView()
+					current.HandleEvent(&ev)
+					if ev.What == EvNothing {
+						d.ClearEvent(event)
+						return
+					}
+					if current == d.Last {
+						break
+					}
+				}
+			}
+		}
+		
+	case EvCommand:
+		switch event.Message.Command {
+		case CmOK, CmCancel, CmYes, CmNo:
+			// Standard dialog closing commands
+			if d.GetState(SfModal) {
+				// EndModal would be implemented in TProgram's modal execution
+				// For now, just send the command up
+				d.TWindow.HandleEvent(event)
+				return
+			}
+		}
+	}
+	
+	// Call base handler
+	d.TWindow.HandleEvent(event)
+}
+
+// Valid validates dialog state for a command
+func (d *TBaseDialog) Valid(command uint16) bool {
+	if command == CmCancel {
+		return true
+	}
+	
+	// Check all child views are valid
+	if command != 0 && command != CmOK {
+		return d.TWindow.Valid(command)
+	}
+	
+	// For OK command, validate all input controls
+	if d.Last != nil {
+		current := d.Last
+		for {
+			current = current.NextView()
+			if !current.Valid(command) {
+				return false
+			}
+			if current == d.Last {
+				break
+			}
+		}
+	}
+	
+	return true
+}
+
+// EndModal ends the modal state of a dialog with the specified command
+func EndModal(command uint16) {
+	event := NewCommandEvent(command)
+	if ProgramInstance != nil {
+		if ProgramInstance.Current != nil {
+			event.Message.InfoPtr = ProgramInstance.Current
+		}
+		ProgramInstance.PutEvent(&event)
+	}
+}

@@ -1,0 +1,43 @@
+version: "1.0"
+metadata:
+  test_name: TestTFileDialogBorderIntegrity
+  step_name: tfiledialog_border/03_at_desktop_edge
+  snapshot_type: text
+  created_at: 2025-09-10T14:19:18.537721852Z
+  dimensions:
+    width: 60
+    height: 25
+  cursor:
+    x: 0
+    "y": 0
+    visible: false
+  expected_visual: File dialog at desktop edge - should be fully visible within desktop bounds
+content:
+  type: text
+  screen_lines:
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+  encoding: utf-8

@@ -1,0 +1,43 @@
+version: "1.0"
+metadata:
+  test_name: TestTListBoxBasicVisual
+  step_name: tlistbox/02_with_items
+  snapshot_type: text
+  created_at: 2025-09-10T14:19:22.262192132Z
+  dimensions:
+    width: 80
+    height: 25
+  cursor:
+    x: 0
+    "y": 0
+    visible: false
+  expected_visual: TListBox with 10 fruit items, first item focused
+content:
+  type: text
+  screen_lines:
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+  encoding: utf-8

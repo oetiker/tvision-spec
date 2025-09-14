@@ -1,0 +1,216 @@
+package tvision
+
+// ViewCore provides the base implementation for views
+// This replaces TBaseView and eliminates the Self/SetSelf pattern
+type ViewCore struct {
+	bounds    TRect
+	origin    TPoint
+	size      TPoint
+	cursor    TPoint
+	owner     View
+	state     uint16
+	options   uint16
+	growMode  uint16
+	dragMode  uint16  // Using uint16 for future expansion
+	helpCtx   uint16
+	eventMask uint16
+}
+
+// NewViewCore creates a new ViewCore with the given bounds
+func NewViewCore(bounds TRect) ViewCore {
+	size := TPoint{
+		X: bounds.B.X - bounds.A.X,
+		Y: bounds.B.Y - bounds.A.Y,
+	}
+	return ViewCore{
+		bounds:    bounds,
+		origin:    bounds.A,
+		size:      size,
+		cursor:    TPoint{X: 0, Y: 0},
+		state:     SfVisible,
+		growMode:  0,
+		dragMode:  DmDragMove,
+		eventMask: EvMouseDown | EvKeyDown | EvCommand,
+	}
+}
+
+// Geometry methods
+func (v *ViewCore) GetBounds() TRect {
+	return v.bounds
+}
+
+func (v *ViewCore) SetBounds(bounds TRect) {
+	v.bounds = bounds
+	v.size = TPoint{
+		X: bounds.B.X - bounds.A.X,
+		Y: bounds.B.Y - bounds.A.Y,
+	}
+	v.origin = bounds.A
+}
+
+func (v *ViewCore) GetExtent() TRect {
+	return TRect{A: TPoint{X: 0, Y: 0}, B: v.size}
+}
+
+func (v *ViewCore) GetClipRect() TRect {
+	clip := v.GetExtent()
+	if v.owner != nil {
+		ownerClip := v.owner.GetClipRect()
+		clip.Intersect(ownerClip)
+	}
+	return clip
+}
+
+func (v *ViewCore) SizeLimits() (min, max TPoint) {
+	return TPoint{X: 0, Y: 0}, TPoint{X: 9999, Y: 9999}
+}
+
+func (v *ViewCore) CalcBounds(bounds *TRect, delta TPoint) {
+	bounds.Grow(delta.X, delta.Y)
+	s := v.GetExtent().B
+	
+	if (v.growMode & GfGrowHiX) != 0 {
+		bounds.B.X = bounds.A.X + s.X
+	}
+	if (v.growMode & GfGrowHiY) != 0 {
+		bounds.B.Y = bounds.A.Y + s.Y
+	}
+}
+
+func (v *ViewCore) ChangeBounds(bounds TRect) {
+	v.SetBounds(bounds)
+}
+
+func (v *ViewCore) GrowTo(x, y int) {
+	r := v.bounds
+	r.B.X = r.A.X + x
+	r.B.Y = r.A.Y + y
+	v.SetBounds(r)
+}
+
+func (v *ViewCore) MoveTo(x, y int) {
+	r := v.bounds
+	r.B.X = x + (r.B.X - r.A.X)
+	r.B.Y = y + (r.B.Y - r.A.Y)
+	r.A.X = x
+	r.A.Y = y
+	v.SetBounds(r)
+}
+
+func (v *ViewCore) MakeLocal(global TPoint) TPoint {
+	return TPoint{
+		X: global.X - v.origin.X,
+		Y: global.Y - v.origin.Y,
+	}
+}
+
+// Hierarchy methods
+func (v *ViewCore) Owner() View {
+	return v.owner
+}
+
+func (v *ViewCore) SetOwner(owner View) {
+	v.owner = owner
+}
+
+// State management
+func (v *ViewCore) GetState(flag uint16) bool {
+	return (v.state & flag) != 0
+}
+
+func (v *ViewCore) SetState(flag uint16, enable bool) {
+	oldState := v.state
+	if enable {
+		v.state |= flag
+	} else {
+		v.state &= ^flag
+	}
+	
+	// If state changed, mark for redraw
+	if oldState != v.state {
+		v.Invalidate()
+	}
+}
+
+// Invalidate marks the view as needing redraw
+func (v *ViewCore) Invalidate() {
+	// Mark for redraw by setting the app's needsRedraw flag
+	if app := GetApplication(); app != nil {
+		app.SetNeedsRedraw()
+	}
+}
+
+func (v *ViewCore) Show() {
+	v.SetState(SfVisible, true)
+}
+
+func (v *ViewCore) Hide() {
+	v.SetState(SfVisible, false)
+}
+
+// Options and modes
+func (v *ViewCore) GetOptions() uint16 {
+	return v.options
+}
+
+func (v *ViewCore) SetOptions(options uint16) {
+	v.options = options
+}
+
+func (v *ViewCore) GetGrowMode() uint16 {
+	return v.growMode
+}
+
+func (v *ViewCore) SetGrowMode(mode uint16) {
+	v.growMode = mode
+}
+
+func (v *ViewCore) GetDragMode() uint16 {
+	return v.dragMode
+}
+
+func (v *ViewCore) SetDragMode(mode uint16) {
+	v.dragMode = mode
+}
+
+// Help context
+func (v *ViewCore) GetHelpCtx() uint16 {
+	return v.helpCtx
+}
+
+// Default implementations that can be overridden
+func (v *ViewCore) Draw(dc *DrawingContext) {
+	// Default: no drawing
+}
+
+func (v *ViewCore) DrawView(dc *DrawingContext) {
+	// Default implementation
+	if v.GetState(SfVisible) {
+		v.Draw(dc)
+	}
+}
+
+func (v *ViewCore) Exposed() bool {
+	// Simple default: visible views are exposed
+	return v.GetState(SfVisible)
+}
+
+func (v *ViewCore) HandleEvent(event *TEvent) bool {
+	// Default: don't handle any events
+	return false
+}
+
+func (v *ViewCore) Valid(command uint16) bool {
+	// Default: all commands are valid
+	return true
+}
+
+// GetSize returns the size of the view
+func (v *ViewCore) GetSize() TPoint {
+	return v.size
+}
+
+// SetEventMask sets the event mask
+func (v *ViewCore) SetEventMask(mask uint16) {
+	v.eventMask = mask
+}

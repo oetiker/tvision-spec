@@ -1,0 +1,43 @@
+version: "1.0"
+metadata:
+  test_name: TestTProgramVisual
+  step_name: tprogram/02_multiple_windows
+  snapshot_type: text
+  created_at: 2025-09-10T14:40:14.608520975Z
+  dimensions:
+    width: 80
+    height: 25
+  cursor:
+    x: 0
+    "y": 0
+    visible: false
+  expected_visual: TProgram with multiple overlapping windows
+content:
+  type: text
+  screen_lines:
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+  encoding: utf-8

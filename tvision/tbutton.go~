@@ -1,0 +1,432 @@
+package tvision
+
+import (
+	"time"
+)
+
+// TButton represents a push button control
+// This is the idiomatic Go version without Self/SetSelf
+type TButton struct {
+	ViewCore  // Embedded struct, not pointer
+	title     string
+	command   uint16
+	flags     uint16
+	amDefault bool
+	isTracking bool
+	animationCancel chan struct{} // Channel to cancel pending animation
+}
+
+// NewTButton creates a new button
+func NewTButton(bounds TRect, title string, command uint16, flags uint16) *TButton {
+	b := &TButton{
+		ViewCore:  NewViewCore(bounds),
+		title:     title,
+		command:   command,
+		flags:     flags,
+		amDefault: (flags & BfDefault) != 0,
+	}
+	
+	// Button state and options
+	b.state = SfVisible  // Make button visible
+	b.options |= OfSelectable | OfFirstClick | OfPreProcess | OfPostProcess
+	
+	// If default button, set center option
+	if b.amDefault {
+		b.options |= OfCenterX
+	}
+	
+	return b
+}
+
+// Draw renders the button
+func (b *TButton) Draw(dc *DrawingContext) {
+	// Draw in pressed state if currently tracking mouse
+	b.drawState(dc, b.isTracking)
+}
+
+// drawState draws the button in pressed or normal state
+func (b *TButton) drawState(dc *DrawingContext, down bool) {
+	// Calculate button dimensions
+	size := b.size
+	s := size.X - 1
+	T := size.Y/2 - 1
+	
+	// Get colors from theme
+	var cButton, cShadow TColorAttr
+	if b.GetState(SfDisabled) {
+		cButton = GetThemeColor(ThemeButtonDisabled)
+	} else {
+		cButton = GetThemeColor(ThemeButtonNormal)
+		// Only show focus/selection colors if in active window
+		if b.GetState(SfActive) {
+			if down || b.GetState(SfSelected) {
+				cButton = GetThemeColor(ThemeButtonSelected)
+			} else if b.amDefault {
+				cButton = GetThemeColor(ThemeButtonFocused)
+			}
+		}
+	}
+	
+	// Get shadow color (simplified - always use parent query approach)
+	baseShadow := GetThemeColor(ThemeButtonShadow)
+	var parentBg TColorDesired
+	
+	// Walk up the owner chain to find the actual container
+	owner := b.owner
+	for owner != nil {
+		// Use type switch for cleaner type checking
+		switch o := owner.(type) {
+		case *TWindow:
+			if o.GetState(SfActive) {
+				parentBg = GetThemeColor(ThemeWindowFrameActive).Background
+			} else {
+				parentBg = GetThemeColor(ThemeWindowFrame).Background
+			}
+			owner = nil
+		case Container:
+			// Keep walking up for generic containers
+			owner = o.Owner()
+		default:
+			// Unknown type - check if modal
+			if owner.GetState(SfModal) {
+				parentBg = GetThemeColor(ThemeDialogBackground).Background
+			} else {
+				if owner.GetState(SfActive) {
+					parentBg = GetThemeColor(ThemeWindowFrameActive).Background
+				} else {
+					parentBg = GetThemeColor(ThemeWindowFrame).Background
+				}
+			}
+			owner = nil
+		}
+	}
+	
+	// Default to dialog background if nothing found
+	if parentBg == (TColorDesired{}) {
+		parentBg = GetThemeColor(ThemeDialogBackground).Background
+	}
+	
+	cShadow = NewColorAttr(
+		baseShadow.Foreground,
+		parentBg,
+		baseShadow.Style,
+	)
+	
+	// Draw button body (all lines except the bottom shadow line)
+	var ch rune = ' '
+	for y := 0; y <= size.Y-2; y++ {
+		buf := NewTDrawBuffer(size.X)
+		buf.MoveChar(0, ' ', cButton, size.X)
+		
+		var i int
+		
+		// Shadow handling - only apply shadow on left edge when pressed
+		if down {
+			// Pressed state - indent effect with left edge shadows
+			buf.PutAttribute(0, cShadow, 1)
+			buf.PutAttribute(1, cShadow, 1)
+			ch = ' '
+			i = 2
+		} else {
+			// Normal state - right edge shadow only (NOT left edge)
+			buf.PutAttribute(s, cShadow, 1)
+			if !ShowMarkers {
+				// Draw shadow characters on right edge
+				if y == 0 {
+					buf.PutChar(s, Shadows[0]) // ▄ lower half block
+				} else {
+					buf.PutChar(s, Shadows[1]) // █ full block
+				}
+				ch = Shadows[2] // ▀ upper half block for bottom shadow
+			} else {
+				ch = ' '
+			}
+			i = 1
+		}
+		
+		// Draw title on middle line
+		if y == T && b.title != "" {
+			b.drawTitle(buf, s, i, cButton, down)
+			
+			// In monochrome mode, add special markers
+			if ShowMarkers && !down {
+				var scOff int
+				if b.GetState(SfSelected) {
+					scOff = 0  // [ ] for selected
+				} else if b.amDefault {
+					scOff = 2  // < > for default
+				} else {
+					scOff = 4  // spaces for normal
+				}
+				buf.PutChar(1, SpecialChars[scOff])
+				buf.PutChar(s-1, SpecialChars[scOff+1])
+			}
+		}
+		
+		dc.WriteLine(0, y, size.X, buf)
+	}
+	
+	// Draw bottom shadow line
+	shadowBuf := NewTDrawBuffer(size.X)
+	shadowBuf.MoveChar(0, ' ', cShadow, 1) // First position is a space
+	shadowBuf.MoveChar(1, ch, cShadow, s) // Rest is the shadow character starting at position 1
+	dc.WriteLine(0, size.Y-1, size.X, shadowBuf)
+}
+
+// HandleEvent processes events for the button
+func (b *TButton) HandleEvent(event *TEvent) bool {
+	if event.What == EvMouseDown {
+		mouse := event.Mouse
+		if b.mouseInView(mouse.Where) {
+			if !b.GetState(SfDisabled) {
+				if mouse.Buttons&MbLeftButton != 0 {
+					b.press()
+					return true
+				}
+			}
+		}
+	} else if event.What == EvMouseUp && b.isTracking {
+		b.release(event)
+		return true
+	} else if event.What == EvKeyDown {
+		// Check for hotkey - works regardless of selection state
+		if !b.GetState(SfDisabled) {
+			accelChar, _ := findAccelerator(b.title)
+			if accelChar != 0 && matchHotKey(event.KeyDown.KeyCode, accelChar) {
+				LogDebug("Button: Hotkey '%c' pressed, calling pressWithAnimation", accelChar)
+				b.pressWithAnimation()
+				return true
+			}
+		}
+		// Check for spacebar or enter when button is selected (has focus)
+		if b.GetState(SfSelected) && !b.GetState(SfDisabled) {
+			if event.KeyDown.KeyCode == KbSpace || event.KeyDown.KeyCode == KbEnter {
+				LogDebug("Button: Space/Enter pressed on selected button, calling pressWithAnimation")
+				b.pressWithAnimation()
+				return true
+			}
+		}
+	} else if event.What == EvBroadcast {
+		if event.Message.Command == CmDefault && b.amDefault && !b.GetState(SfDisabled) {
+			b.press()
+			b.scheduleRelease()
+			return true
+		}
+		// Handle button release from animation
+		if event.Message.Command == CmButtonRelease {
+			LogDebug("Button: Got CmButtonRelease, InfoPtr=%p, this=%p", event.Message.InfoPtr, b)
+			if event.Message.InfoPtr == b {
+				LogDebug("Button: Release matched for '%s', clearing pressed state", b.title)
+				b.isTracking = false
+				b.animationCancel = nil // Clear animation channel
+				// Force redraw through the owner
+				if b.owner != nil {
+					b.owner.DrawView(nil)
+				}
+				return true
+			}
+		}
+	}
+	
+	return false
+}
+
+// Focus attempts to focus the button
+func (b *TButton) Focus() bool {
+	if !b.GetState(SfDisabled) {
+		b.SetState(SfFocused, true)
+		return true
+	}
+	return false
+}
+
+// Select changes the selection state
+func (b *TButton) Select(mode SelectMode) {
+	// Buttons don't maintain selection in the same way as other controls
+}
+
+// SetCursor positions the cursor (buttons don't show cursor)
+func (b *TButton) SetCursor(x, y int) {
+	// No-op for buttons
+}
+
+// ShowCursor shows the cursor (buttons don't use cursor)
+func (b *TButton) ShowCursor() {
+	// No-op for buttons
+}
+
+// HideCursor hides the cursor
+func (b *TButton) HideCursor() {
+	// No-op for buttons
+}
+
+// ResetCursor resets cursor to default position
+func (b *TButton) ResetCursor() {
+	// No-op for buttons
+}
+
+// Helper methods
+
+func (b *TButton) mouseInView(where TPoint) bool {
+	r := b.GetExtent()
+	return where.X >= r.A.X && where.X < r.B.X &&
+	       where.Y >= r.A.Y && where.Y < r.B.Y
+}
+
+func (b *TButton) press() {
+	b.isTracking = true
+	b.SetState(SfSelected, true)
+	// TODO: Trigger redraw when we have proper drawing context
+}
+
+func (b *TButton) release(event *TEvent) {
+	b.isTracking = false
+	b.SetState(SfSelected, false)
+	
+	// Send the command
+	if b.command != 0 {
+		// Change the current event to a command event
+		// This will bubble up through the owner chain
+		event.What = EvCommand
+		event.Message = MessageEvent{
+			Command: b.command,
+		}
+	}
+}
+
+func (b *TButton) pressWithAnimation() {
+	LogDebug("Button: pressWithAnimation called for button '%s'", b.title)
+	
+	// Cancel any pending animation
+	if b.animationCancel != nil {
+		LogDebug("Button: Canceling previous animation")
+		close(b.animationCancel)
+		b.animationCancel = nil
+	}
+	
+	// Create new cancellation channel
+	b.animationCancel = make(chan struct{})
+	cancel := b.animationCancel
+	
+	// Show pressed state immediately
+	b.isTracking = true
+	// Force redraw through the owner to show pressed state
+	if b.owner != nil {
+		b.owner.DrawView(nil)
+	}
+	
+	// Post event after delay for visual feedback
+	go func() {
+		// Wait for animation duration (200ms for snappy but visible feedback)
+		LogDebug("Button: Starting 200ms animation delay for '%s'", b.title)
+		select {
+		case <-time.After(200 * time.Millisecond):
+			LogDebug("Button: Animation delay complete for '%s', posting release event", b.title)
+			
+			// Check if this animation was cancelled
+			select {
+			case <-cancel:
+				LogDebug("Button: Animation was cancelled for '%s', not posting release", b.title)
+				return
+			default:
+			}
+			
+			// Post an event to release the button
+			// This ensures we're back in the main event loop for proper state handling
+			if app := GetApplication(); app != nil {
+				// First send a state change event to release the button
+				event := TEvent{
+					What: EvBroadcast,
+					Message: MessageEvent{
+						Command: CmButtonRelease,
+						InfoPtr: b, // Pass button reference
+					},
+				}
+				LogDebug("Button: Posting CmButtonRelease for '%s' with InfoPtr=%p", b.title, b)
+				app.PutEvent(event)
+				
+				// Then send the command
+				if b.command != 0 {
+					cmdEvent := TEvent{
+						What: EvCommand,
+						Message: MessageEvent{
+							Command: b.command,
+						},
+					}
+					LogDebug("Button: Posting command %d for '%s'", b.command, b.title)
+					app.PutEvent(cmdEvent)
+				}
+			}
+		case <-cancel:
+			LogDebug("Button: Animation was cancelled before timer for '%s'", b.title)
+			return
+		}
+	}()
+}
+
+func (b *TButton) scheduleRelease() {
+	// Use the same animation mechanism
+	b.pressWithAnimation()
+}
+
+// drawTitle draws the button title with hotkey support
+func (b *TButton) drawTitle(buf *TDrawBuffer, s, i int, cButton TColorAttr, down bool) {
+	if b.title == "" {
+		return
+	}
+	
+	titleLen := CStrLen(b.title)
+	
+	// Calculate position
+	x := (s - titleLen) / 2
+	if x < i {
+		x = i
+	}
+	
+	// Adjust for button press
+	if down {
+		x++
+	}
+	
+	// Write the title with hotkey support (~ marks the hotkey)
+	// Use theme colors for button hotkey
+	cHotkey := GetThemeColor(ThemeButtonHotkey)
+	buf.MoveCStr(x, b.title, cButton, cHotkey)
+}
+
+func (b *TButton) showMarkers() bool {
+	return ShowMarkers || (b.GetState(SfSelected) && b.GetState(SfActive))
+}
+
+// findAccelerator finds the accelerator character in a title string
+func findAccelerator(title string) (rune, int) {
+	for i, ch := range title {
+		if ch == '~' {
+			if i+1 < len(title) {
+				next := rune(title[i+1])
+				if next != '~' {
+					return next, i+1
+				}
+			}
+		}
+	}
+	return 0, -1
+}
+
+// matchHotKey checks if a key matches a hotkey character
+func matchHotKey(key uint32, ch rune) bool {
+	// Simple case-insensitive comparison
+	baseKey := key & 0xFFFF // Get base key without modifiers
+	if baseKey == uint32(ch) || baseKey == uint32(ch-'A'+'a') || baseKey == uint32(ch-'a'+'A') {
+		return true
+	}
+	// Check with Alt modifier
+	if (key & KbModAlt) != 0 {
+		if baseKey == uint32(ch) || baseKey == uint32(ch-'A'+'a') || baseKey == uint32(ch-'a'+'A') {
+			return true
+		}
+	}
+	return false
+}
+
+

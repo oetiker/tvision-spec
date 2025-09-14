@@ -1,0 +1,43 @@
+version: "1.0"
+metadata:
+  test_name: TestTDeskTopMultipleVisual
+  step_name: tdesktop_multiple/02_window_a_front
+  snapshot_type: text
+  created_at: 2025-09-10T14:19:17.197604738Z
+  dimensions:
+    width: 80
+    height: 25
+  cursor:
+    x: 0
+    "y": 0
+    visible: false
+  expected_visual: Window A brought to front from complex layout
+content:
+  type: text
+  screen_lines:
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+  encoding: utf-8

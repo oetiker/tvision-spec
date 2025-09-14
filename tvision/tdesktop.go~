@@ -1,0 +1,268 @@
+package tvision
+
+// TDeskTop is the root container for all application windows
+// Idiomatic Go version without Self/SetSelf
+type TDeskTop struct {
+	GroupCore
+	background rune // Background pattern character
+}
+
+// NewTDeskTop creates a new desktop
+func NewTDeskTop(bounds TRect) *TDesktop {
+	d := &TDeskTop{
+		GroupCore:  NewGroupCore(bounds),
+		background: '░', // Default background pattern
+	}
+	
+	// Desktop is always visible
+	d.SetState(SfVisible, true)
+	
+	return d
+}
+
+// Draw renders the desktop
+func (d *TDeskTop) Draw(dc *DrawingContext) {
+	// Draw background pattern
+	d.drawBackground(dc)
+	
+	// Draw all child windows
+	d.GroupCore.Draw(dc)
+}
+
+// drawBackground fills the desktop with the background pattern
+func (d *TDeskTop) drawBackground(dc *DrawingContext) {
+	bounds := d.GetBounds()
+	width := bounds.B.X - bounds.A.X
+	height := bounds.B.Y - bounds.A.Y
+	
+	// Get desktop color
+	attr := GetThemeColor(ThemeDesktopBackground)
+	
+	// Fill with background pattern
+	for y := 0; y < height; y++ {
+		for x := 0; x < width; x++ {
+			dc.WriteChar(x, y, d.background, attr)
+		}
+	}
+}
+
+// HandleEvent processes events for the desktop
+func (d *TDeskTop) HandleEvent(event *TEvent) bool {
+	// Let GroupCore handle routing to children
+	if d.GroupCore.HandleEvent(event) {
+		return true
+	}
+	
+	// Desktop-specific event handling
+	switch event.What {
+	case EvCommand:
+		return d.handleCommand(event.Message.Command)
+	case EvKeyDown:
+		return d.handleKeyDown(event.KeyDown.KeyCode)
+	}
+	
+	return false
+}
+
+// handleCommand processes commands
+func (d *TDeskTop) handleCommand(command uint16) bool {
+	switch command {
+	case CmNext:
+		d.selectNext()
+		return true
+	case CmPrev:
+		d.selectPrev()
+		return true
+	}
+	return false
+}
+
+// handleKeyDown processes keyboard events
+func (d *TDeskTop) handleKeyDown(keyCode uint32) bool {
+	// Alt+Tab for window switching
+	if keyCode == KbAltTab {
+		d.selectNext()
+		return true
+	}
+	// Shift+Alt+Tab for reverse window switching
+	if keyCode == (KbAltTab | KbModShift) {
+		d.selectPrev()
+		return true
+	}
+	
+	// TEMPORARY: Handle Alt-X until we have status line
+	// In proper Turbo Vision, TStatusLine converts Alt-X to CmQuit
+	// For now, we don't handle it here - let it bubble up
+	// The app will need to check for it directly
+	
+	return false
+}
+
+// selectNext selects the next window
+func (d *TDeskTop) selectNext() {
+	if len(d.children) < 2 {
+		return
+	}
+	
+	// Find current window index
+	currentIdx := -1
+	for i, child := range d.children {
+		if child == d.current {
+			currentIdx = i
+			break
+		}
+	}
+	
+	if currentIdx >= 0 {
+		// Select next window (wrap around)
+		nextIdx := (currentIdx + 1) % len(d.children)
+		d.selectWindow(d.children[nextIdx])
+	}
+}
+
+// selectPrev selects the previous window
+func (d *TDeskTop) selectPrev() {
+	if len(d.children) < 2 {
+		return
+	}
+	
+	// Find current window index
+	currentIdx := -1
+	for i, child := range d.children {
+		if child == d.current {
+			currentIdx = i
+			break
+		}
+	}
+	
+	if currentIdx >= 0 {
+		// Select previous window (wrap around)
+		prevIdx := currentIdx - 1
+		if prevIdx < 0 {
+			prevIdx = len(d.children) - 1
+		}
+		d.selectWindow(d.children[prevIdx])
+	}
+}
+
+// selectWindow brings a window to front and gives it focus
+func (d *TDeskTop) selectWindow(window View) {
+	if window == nil || window == d.current {
+		return
+	}
+	
+	// Remove focus from current window
+	if d.current != nil {
+		d.current.SetState(SfFocused|SfActive, false)
+	}
+	
+	// Set new current window
+	d.current = window
+	
+	// Move to front (remove and re-add)
+	for i, child := range d.children {
+		if child == window {
+			d.children = append(d.children[:i], d.children[i+1:]...)
+			d.children = append(d.children, window)
+			break
+		}
+	}
+	
+	// Give focus to new window
+	window.SetState(SfFocused|SfActive, true)
+}
+
+// Cascade arranges windows in a cascade pattern
+func (d *TDeskTop) Cascade() {
+	if len(d.children) == 0 {
+		return
+	}
+	
+	bounds := d.GetBounds()
+	width := bounds.B.X - bounds.A.X
+	height := bounds.B.Y - bounds.A.Y
+	
+	// Window size (about 2/3 of desktop)
+	winWidth := width * 2 / 3
+	winHeight := height * 2 / 3
+	
+	// Cascade offset
+	offset := 2
+	
+	for i, child := range d.children {
+		x := bounds.A.X + (i * offset)
+		y := bounds.A.Y + (i * offset)
+		
+		// Wrap around if we go off screen
+		if x+winWidth > bounds.B.X {
+			x = bounds.A.X
+		}
+		if y+winHeight > bounds.B.Y {
+			y = bounds.A.Y
+		}
+		
+		newBounds := TRect{
+			A: TPoint{X: x, Y: y},
+			B: TPoint{X: x + winWidth, Y: y + winHeight},
+		}
+		child.SetBounds(newBounds)
+	}
+}
+
+// Insert adds a child view to the desktop
+func (d *TDeskTop) Insert(child View) {
+	if child == nil {
+		return
+	}
+	
+	// Set owner to this desktop
+	child.SetOwner(d)
+	
+	// Add to children
+	d.GroupCore.Insert(child)
+}
+
+// Tile arranges windows in a tiled pattern
+func (d *TDeskTop) Tile() {
+	count := len(d.children)
+	if count == 0 {
+		return
+	}
+	
+	bounds := d.GetBounds()
+	width := bounds.B.X - bounds.A.X
+	height := bounds.B.Y - bounds.A.Y
+	
+	// Calculate grid dimensions
+	cols := 1
+	rows := count
+	
+	if count > 1 {
+		// Try to make a roughly square grid
+		for i := 1; i*i <= count; i++ {
+			if count%i == 0 {
+				cols = i
+				rows = count / i
+			}
+		}
+	}
+	
+	// Calculate tile dimensions
+	tileWidth := width / cols
+	tileHeight := height / rows
+	
+	// Position each window
+	for i, child := range d.children {
+		col := i % cols
+		row := i / cols
+		
+		x := bounds.A.X + col*tileWidth
+		y := bounds.A.Y + row*tileHeight
+		
+		newBounds := TRect{
+			A: TPoint{X: x, Y: y},
+			B: TPoint{X: x + tileWidth, Y: y + tileHeight},
+		}
+		child.SetBounds(newBounds)
+	}
+}

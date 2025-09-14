@@ -1,0 +1,30 @@
+version: "1.0"
+metadata:
+  test_name: TestTButtonClickVisual
+  step_name: tbutton_click/02_ok_clicked
+  snapshot_type: text
+  created_at: 2025-09-10T14:19:15.425461064Z
+  dimensions:
+    width: 50
+    height: 12
+  cursor:
+    x: 0
+    "y": 0
+    visible: false
+  expected_visual: After clicking OK button
+content:
+  type: text
+  screen_lines:
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+  encoding: utf-8

@@ -1,0 +1,36 @@
+version: "1.0"
+metadata:
+  test_name: TestTLabelSizingAndLayoutVisual
+  step_name: tlabel_sizing/02_height_variations
+  snapshot_type: text
+  created_at: 2025-09-10T14:19:22.159080337Z
+  dimensions:
+    width: 80
+    height: 18
+  cursor:
+    x: 0
+    "y": 0
+    visible: false
+  expected_visual: Single-line labels with different heights
+content:
+  type: text
+  screen_lines:
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+  encoding: utf-8

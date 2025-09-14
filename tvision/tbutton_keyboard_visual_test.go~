@@ -1,0 +1,138 @@
+package tvision
+
+import (
+	"testing"
+	"time"
+)
+
+func TestTButtonKeyboardInteraction(t *testing.T) {
+	// Create visual test
+	vt := NewVisualTest(t, 50, 20)
+	
+	// Create desktop
+	bounds := TRect{A: TPoint{X: 0, Y: 0}, B: TPoint{X: 50, Y: 19}}
+	desktop := NewTDeskTop(bounds)
+	
+	// Setup the application
+	app := vt.SetupApp(desktop)
+	
+	// Create a window for our buttons
+	windowBounds := TRect{
+		A: TPoint{X: 5, Y: 2},
+		B: TPoint{X: 45, Y: 15},
+	}
+	window := NewTWindow(windowBounds, "Keyboard Test", 1)
+	
+	// Create buttons with different states
+	button1 := NewTButton(TRect{A: TPoint{X: 5, Y: 2}, B: TPoint{X: 20, Y: 4}}, "~O~K", 1001, BfNormal)
+	button2 := NewTButton(TRect{A: TPoint{X: 5, Y: 5}, B: TPoint{X: 20, Y: 7}}, "~C~ancel", 1002, BfNormal)
+	button3 := NewTButton(TRect{A: TPoint{X: 5, Y: 8}, B: TPoint{X: 20, Y: 10}}, "~H~elp", 1003, BfDefault)
+	
+	// Add buttons to window
+	window.Insert(button1)
+	window.Insert(button2)
+	window.Insert(button3)
+	
+	// Add window to desktop
+	app.GetDesktop().Insert(window)
+	
+	// Initial state - focus first button
+	vt.SendKey(KbTab) // Focus first button
+	vt.AssertSnapshot("initial", "Window with three buttons, first has focus")
+	
+	// Test 1: Press Space on selected button (button1)
+	vt.SendKey(KbSpace)
+	vt.AssertSnapshot("button1_space_pressed", "OK button pressed with Space key")
+	
+	// Wait for animation to complete
+	time.Sleep(250 * time.Millisecond)
+	vt.AssertSnapshot("button1_space_released", "OK button released after animation")
+	
+	// Test 2: Move selection to button2
+	vt.SendKey(KbTab) // Move to button2
+	vt.AssertSnapshot("button2_selected", "Cancel button now has focus")
+	
+	// Test 3: Press Enter on selected button2
+	vt.SendKey(KbEnter)
+	vt.AssertSnapshot("button2_enter_pressed", "Cancel button pressed with Enter key")
+	
+	// Wait for animation
+	time.Sleep(250 * time.Millisecond)
+	vt.AssertSnapshot("button2_enter_released", "Cancel button released after animation")
+	
+	// Test 4: Press hotkey 'H' (should work regardless of selection)
+	vt.SendKey('h')
+	vt.AssertSnapshot("button3_hotkey_pressed", "Help button pressed via 'h' hotkey while Cancel focused")
+	
+	// Wait for animation
+	time.Sleep(250 * time.Millisecond)
+	vt.AssertSnapshot("button3_hotkey_released", "Help button released after hotkey animation")
+	
+	// Test 5: Press hotkey 'O' while button2 is selected
+	vt.SendKey('o')
+	vt.AssertSnapshot("button1_hotkey_while_other_selected", "OK button pressed via 'o' hotkey")
+	
+	// Wait for animation
+	time.Sleep(250 * time.Millisecond)
+	vt.AssertSnapshot("button1_hotkey_released", "OK button released after hotkey")
+	
+	// Test 6: Test Alt+hotkey
+	vt.SendKeyWithModifiers('c', true, false) // Alt+C
+	vt.AssertSnapshot("button2_alt_hotkey_pressed", "Cancel button pressed with Alt+C")
+	
+	// Wait for animation
+	time.Sleep(250 * time.Millisecond)
+	vt.AssertSnapshot("button2_alt_hotkey_released", "Cancel button released after Alt+C")
+	
+	// Test 7: Space should NOT work on non-selected button
+	// button2 still has focus, try pressing space for button3
+	vt.SendKey(KbTab) // Move to button3
+	vt.AssertSnapshot("button3_focused", "Help button (default) has focus")
+	
+	// Now press space on the focused default button
+	vt.SendKey(KbSpace)
+	vt.AssertSnapshot("button3_space_pressed", "Default button pressed with Space")
+	
+	time.Sleep(250 * time.Millisecond)
+	vt.AssertSnapshot("button3_space_released", "Default button released")
+}
+
+func TestTButtonAnimationCancellation(t *testing.T) {
+	// Create visual test
+	vt := NewVisualTest(t, 40, 12)
+	
+	// Create desktop
+	bounds := TRect{A: TPoint{X: 0, Y: 0}, B: TPoint{X: 40, Y: 11}}
+	desktop := NewTDeskTop(bounds)
+	
+	// Setup the application
+	app := vt.SetupApp(desktop)
+	
+	// Create a window
+	windowBounds := TRect{
+		A: TPoint{X: 5, Y: 2},
+		B: TPoint{X: 35, Y: 9},
+	}
+	window := NewTWindow(windowBounds, "Animation Cancel Test", 1)
+	
+	button := NewTButton(TRect{A: TPoint{X: 5, Y: 2}, B: TPoint{X: 25, Y: 4}}, "~T~est Button", 2001, BfNormal)
+	window.Insert(button)
+	app.GetDesktop().Insert(window)
+	
+	// Focus the button
+	vt.SendKey(KbTab)
+	vt.AssertSnapshot("cancel_initial", "Button in normal state with focus")
+	
+	// Rapidly press keys to test animation cancellation
+	vt.SendKey(KbSpace)
+	vt.AssertSnapshot("cancel_first_press", "Button pressed first time")
+	
+	// Immediately press again (should cancel previous animation)
+	time.Sleep(50 * time.Millisecond) // Short delay, less than animation time
+	vt.SendKey(KbSpace)
+	vt.AssertSnapshot("cancel_second_press", "Button pressed again (cancels first)")
+	
+	// Wait for final animation to complete
+	time.Sleep(250 * time.Millisecond)
+	vt.AssertSnapshot("cancel_final_released", "Button released after cancellation test")
+}

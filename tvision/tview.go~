@@ -1,0 +1,102 @@
+package tvision
+
+// SelectMode indicates how a view is being selected
+type SelectMode int
+
+const (
+	NormalSelect SelectMode = iota
+	EnterSelect
+	LeaveSelect
+)
+
+// View is the core interface that all views must implement
+// This replaces the old TView interface with a more idiomatic Go approach
+type View interface {
+	// Drawing
+	Draw(dc *DrawingContext)
+	DrawView(dc *DrawingContext)
+	Exposed() bool
+	
+	// Events  
+	HandleEvent(event *TEvent) bool // Returns true if handled
+	Valid(command uint16) bool      // Command validation
+	
+	// Geometry
+	GetBounds() TRect
+	SetBounds(bounds TRect)
+	GetExtent() TRect
+	GetClipRect() TRect
+	SizeLimits() (min, max TPoint)
+	CalcBounds(bounds *TRect, delta TPoint)
+	ChangeBounds(bounds TRect)
+	GrowTo(x, y int)
+	MoveTo(x, y int)
+	MakeLocal(global TPoint) TPoint
+	
+	// Hierarchy
+	Owner() View
+	SetOwner(owner View)
+	
+	// State management
+	GetState(flag uint16) bool
+	SetState(flag uint16, enable bool)
+	Show()
+	Hide()
+	
+	// Options and modes
+	GetOptions() uint16
+	SetOptions(options uint16)
+	GetGrowMode() uint16
+	SetGrowMode(mode uint16)
+	GetDragMode() uint16
+	SetDragMode(mode uint16)
+	
+	// Help context
+	GetHelpCtx() uint16
+}
+
+// Focusable interface for views that can receive focus
+type Focusable interface {
+	View
+	Focus() bool
+	Select(mode SelectMode)
+	SetCursor(x, y int)
+	ShowCursor()
+	HideCursor()
+	ResetCursor()
+}
+
+// DataProvider interface for views that support data binding
+type DataProvider interface {
+	View
+	DataSize() uint16
+	GetData(rec interface{})
+	SetData(rec interface{})
+}
+
+// Container interface for views that contain children
+type Container interface {
+	View
+	Insert(child View)
+	Remove(child View)
+	ForEach(fn func(view View))
+	FirstThat(fn func(view View) bool) View
+	GetSubViewAt(p TPoint) View
+	Current() View
+	SetCurrent(view View)
+	MoveToFront(child View)
+}
+
+// EventManager interface for views that manage event routing
+type EventManager interface {
+	View
+	GetEvent(event *TEvent)
+	PutEvent(event *TEvent)
+	EventAvail() bool
+	ClearEvent(event *TEvent)
+}
+
+// Selector interface for views that support selection
+type Selector interface {
+	Select(mode SelectMode)
+}

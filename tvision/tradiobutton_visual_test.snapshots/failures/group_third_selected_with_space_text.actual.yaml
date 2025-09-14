@@ -1,0 +1,43 @@
+version: "1.0"
+metadata:
+  test_name: TestTRadioButtonGroupMutualExclusionVisual
+  step_name: group_third_selected_with_space
+  snapshot_type: text
+  created_at: 2025-09-10T14:19:25.605984371Z
+  dimensions:
+    width: 80
+    height: 25
+  cursor:
+    x: 0
+    "y": 0
+    visible: false
+  expected_visual: Third radio button selected with space key
+content:
+  type: text
+  screen_lines:
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+  encoding: utf-8

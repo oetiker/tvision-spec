@@ -1,0 +1,43 @@
+version: "1.0"
+metadata:
+  test_name: TestTStaticTextSizesVisual
+  step_name: tstatictext_sizes/04_empty_text
+  snapshot_type: text
+  created_at: 2025-09-10T14:19:29.449729067Z
+  dimensions:
+    width: 80
+    height: 25
+  cursor:
+    x: 0
+    "y": 0
+    visible: false
+  expected_visual: Empty static text showing just the background fill
+content:
+  type: text
+  screen_lines:
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+  encoding: utf-8

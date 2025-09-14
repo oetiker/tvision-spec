@@ -1,0 +1,33 @@
+version: "1.0"
+metadata:
+  test_name: TestTButtonBroadcastVisual
+  step_name: tbutton_broadcast/01_broadcast_button
+  snapshot_type: text
+  created_at: 2025-09-10T14:19:15.557520408Z
+  dimensions:
+    width: 60
+    height: 15
+  cursor:
+    x: 0
+    "y": 0
+    visible: false
+  expected_visual: Broadcast and normal buttons
+content:
+  type: text
+  screen_lines:
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+  encoding: utf-8

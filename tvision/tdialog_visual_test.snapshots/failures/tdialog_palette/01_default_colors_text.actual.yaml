@@ -1,0 +1,33 @@
+version: "1.0"
+metadata:
+  test_name: TestTDialogPaletteVisual
+  step_name: tdialog_palette/01_default_colors
+  snapshot_type: text
+  created_at: 2025-09-10T14:19:17.976392688Z
+  dimensions:
+    width: 60
+    height: 15
+  cursor:
+    x: 0
+    "y": 0
+    visible: false
+  expected_visual: Dialog showing default color palette and styling
+content:
+  type: text
+  screen_lines:
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+  encoding: utf-8

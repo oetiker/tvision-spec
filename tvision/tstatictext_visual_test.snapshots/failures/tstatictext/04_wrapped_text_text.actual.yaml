@@ -1,0 +1,38 @@
+version: "1.0"
+metadata:
+  test_name: TestTStaticTextVisual
+  step_name: tstatictext/04_wrapped_text
+  snapshot_type: text
+  created_at: 2025-09-10T14:19:29.335242212Z
+  dimensions:
+    width: 70
+    height: 20
+  cursor:
+    x: 0
+    "y": 0
+    visible: false
+  expected_visual: Long text automatically wrapped across multiple lines
+content:
+  type: text
+  screen_lines:
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+  encoding: utf-8

@@ -1,0 +1,43 @@
+version: "1.0"
+metadata:
+  test_name: TestTRadioButtonHotkeyVisual
+  step_name: hotkey_display
+  snapshot_type: text
+  created_at: 2025-09-10T14:19:26.531700397Z
+  dimensions:
+    width: 80
+    height: 25
+  cursor:
+    x: 0
+    "y": 0
+    visible: false
+  expected_visual: Radio buttons with hotkey markers showing underlined letters
+content:
+  type: text
+  screen_lines:
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+  encoding: utf-8

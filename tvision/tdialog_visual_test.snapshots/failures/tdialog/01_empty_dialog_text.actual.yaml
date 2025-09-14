@@ -1,0 +1,38 @@
+version: "1.0"
+metadata:
+  test_name: TestTDialogVisual
+  step_name: tdialog/01_empty_dialog
+  snapshot_type: text
+  created_at: 2025-09-10T14:19:17.430265716Z
+  dimensions:
+    width: 70
+    height: 20
+  cursor:
+    x: 0
+    "y": 0
+    visible: false
+  expected_visual: Empty dialog window with title 'Basic Dialog'
+content:
+  type: text
+  screen_lines:
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+  encoding: utf-8

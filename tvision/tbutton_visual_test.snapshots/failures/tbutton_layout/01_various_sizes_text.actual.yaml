@@ -1,0 +1,38 @@
+version: "1.0"
+metadata:
+  test_name: TestTButtonLayoutVisual
+  step_name: tbutton_layout/01_various_sizes
+  snapshot_type: text
+  created_at: 2025-09-10T14:19:15.291604764Z
+  dimensions:
+    width: 70
+    height: 20
+  cursor:
+    x: 0
+    "y": 0
+    visible: false
+  expected_visual: Buttons of various sizes and layouts
+content:
+  type: text
+  screen_lines:
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+  encoding: utf-8

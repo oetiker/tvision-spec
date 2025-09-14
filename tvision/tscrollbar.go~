@@ -1,0 +1,396 @@
+package tvision
+
+// TScrollBar represents a scroll bar control
+// Idiomatic Go version without Self/SetSelf
+type TScrollBar struct {
+	ViewCore
+	value    int     // Current scroll position
+	min      int     // Minimum value
+	max      int     // Maximum value
+	pgStep   int     // Page step size
+	arStep   int     // Arrow step size
+	pressed  int     // Part being pressed (-1 if none)
+}
+
+// NewTScrollBar creates a new scroll bar
+func NewTScrollBar(bounds TRect) *TScrollBar {
+	sb := &TScrollBar{
+		ViewCore: NewViewCore(bounds),
+		value:    0,
+		min:      0,
+		max:      0,
+		pgStep:   1,
+		arStep:   1,
+		pressed:  -1,
+	}
+	
+	// Set orientation-specific grow mode
+	if bounds.B.X - bounds.A.X == 1 {
+		// Vertical scrollbar
+		sb.SetGrowMode(GfGrowLoX | GfGrowHiX | GfGrowHiY)
+	} else {
+		// Horizontal scrollbar
+		sb.SetGrowMode(GfGrowLoY | GfGrowHiX | GfGrowHiY)
+	}
+	
+	// Set options
+	sb.SetEventMask(EvMouseDown | EvMouseAuto | EvMouseUp | EvMouseMove | EvKeyDown | EvMouseWheel)
+	sb.SetOptions(OfSelectable | OfFirstClick)
+	
+	return sb
+}
+
+// SetParams sets all scroll bar parameters
+func (sb *TScrollBar) SetParams(value, min, max, pgStep, arStep int) {
+	// Ensure max is at least min
+	if max < min {
+		max = min
+	}
+	
+	// Clamp value to valid range
+	if value < min {
+		value = min
+	}
+	if value > max {
+		value = max
+	}
+	
+	// Store old value to check if changed
+	oldValue := sb.value
+	
+	// Only update and redraw if something changed
+	if oldValue != value || sb.min != min || sb.max != max {
+		sb.value = value
+		sb.min = min
+		sb.max = max
+		
+		// Notify owner if value changed
+		if oldValue != value {
+			sb.scrollDraw()
+		}
+	}
+	
+	sb.pgStep = pgStep
+	sb.arStep = arStep
+}
+
+// SetRange sets the scroll bar range
+func (sb *TScrollBar) SetRange(min, max int) {
+	sb.SetParams(sb.value, min, max, sb.pgStep, sb.arStep)
+}
+
+// SetStep sets the scroll bar step sizes
+func (sb *TScrollBar) SetStep(pgStep, arStep int) {
+	sb.SetParams(sb.value, sb.min, sb.max, pgStep, arStep)
+}
+
+// SetValue sets the scroll bar value
+func (sb *TScrollBar) SetValue(value int) {
+	sb.SetParams(value, sb.min, sb.max, sb.pgStep, sb.arStep)
+}
+
+// GetValue returns the current scroll bar value
+func (sb *TScrollBar) GetValue() int {
+	return sb.value
+}
+
+// Draw renders the scroll bar
+func (sb *TScrollBar) Draw(dc *DrawingContext) {
+	sb.drawScrollBar(dc)
+}
+
+// drawScrollBar draws the scroll bar
+func (sb *TScrollBar) drawScrollBar(dc *DrawingContext) {
+	size := sb.GetSize()
+	
+	// Get color scheme
+	var color TColorAttr
+	if sb.GetState(SfDisabled) {
+		color = GetThemeColor(ThemeScrollbarPage)  // Use existing theme constant
+	} else if sb.GetState(SfActive) {
+		color = GetThemeColor(ThemeScrollbarIndicator)  // Use existing theme constant
+	} else {
+		color = GetThemeColor(ThemeScrollbarControls)  // Use existing theme constant
+	}
+	
+	// Get theme characters
+	theme := GetCurrentTheme()
+	
+	// Determine if vertical or horizontal
+	isVertical := size.X == 1
+	
+	if isVertical {
+		// Vertical scroll bar
+		chars := theme.Chars.ScrollbarVertical
+		// Draw arrow buttons
+		dc.WriteChar(0, 0, chars[0], color)  // Up arrow
+		dc.WriteChar(0, size.Y-1, chars[1], color)  // Down arrow
+		
+		// Draw track
+		for y := 1; y < size.Y-1; y++ {
+			dc.WriteChar(0, y, chars[2], color)  // Page area
+		}
+		
+		// Draw thumb if range is valid
+		if sb.max > sb.min {
+			thumbPos := sb.getThumbPos()
+			if thumbPos >= 1 && thumbPos < size.Y-1 {
+				dc.WriteChar(0, thumbPos, chars[3], color)  // Indicator
+			}
+		}
+	} else {
+		// Horizontal scroll bar
+		chars := theme.Chars.ScrollbarHorizontal
+		// Draw arrow buttons
+		dc.WriteChar(0, 0, chars[0], color)  // Left arrow
+		dc.WriteChar(size.X-1, 0, chars[1], color)  // Right arrow
+		
+		// Draw track
+		for x := 1; x < size.X-1; x++ {
+			dc.WriteChar(x, 0, chars[2], color)  // Page area
+		}
+		
+		// Draw thumb if range is valid
+		if sb.max > sb.min {
+			thumbPos := sb.getThumbPos()
+			if thumbPos >= 1 && thumbPos < size.X-1 {
+				dc.WriteChar(thumbPos, 0, chars[3], color)  // Indicator
+			}
+		}
+	}
+}
+
+// getThumbPos calculates the thumb position
+func (sb *TScrollBar) getThumbPos() int {
+	size := sb.GetSize()
+	isVertical := size.X == 1
+	
+	// Calculate track length (excluding arrows)
+	var trackLen int
+	if isVertical {
+		trackLen = size.Y - 2
+	} else {
+		trackLen = size.X - 2
+	}
+	
+	if trackLen <= 0 || sb.max <= sb.min {
+		return 1 // Default position
+	}
+	
+	// Calculate thumb position proportionally
+	pos := (sb.value - sb.min) * trackLen / (sb.max - sb.min)
+	return pos + 1 // Add 1 to skip the arrow button
+}
+
+// HandleEvent processes scroll bar events
+func (sb *TScrollBar) HandleEvent(event *TEvent) bool {
+	switch event.What {
+	case EvMouseDown:
+		return sb.handleMouseDown(event)
+	case EvMouseUp:
+		sb.pressed = -1
+		return false
+	case EvMouseMove:
+		if sb.pressed >= 0 {
+			return sb.handleMouseMove(event)
+		}
+	case EvMouseWheel:
+		return sb.handleMouseWheel(event)
+	case EvKeyDown:
+		return sb.handleKeyDown(event)
+	}
+	return false
+}
+
+// handleMouseDown handles mouse down events
+func (sb *TScrollBar) handleMouseDown(event *TEvent) bool {
+	mouse := sb.MakeLocal(event.Mouse.Where)
+	size := sb.GetSize()
+	isVertical := size.X == 1
+	
+	if isVertical {
+		if mouse.X != 0 || mouse.Y < 0 || mouse.Y >= size.Y {
+			return false
+		}
+		
+		if mouse.Y == 0 {
+			// Up arrow clicked
+			sb.pressed = SbUpArrow
+			sb.setValue(sb.value - sb.arStep)
+			return true
+		} else if mouse.Y == size.Y-1 {
+			// Down arrow clicked
+			sb.pressed = SbDownArrow
+			sb.setValue(sb.value + sb.arStep)
+			return true
+		} else {
+			// Track clicked
+			thumbPos := sb.getThumbPos()
+			if mouse.Y < thumbPos {
+				// Page up
+				sb.pressed = SbPageUp
+				sb.setValue(sb.value - sb.pgStep)
+			} else if mouse.Y > thumbPos {
+				// Page down
+				sb.pressed = SbPageDown
+				sb.setValue(sb.value + sb.pgStep)
+			} else {
+				// Thumb clicked
+				sb.pressed = SbIndicator
+			}
+			return true
+		}
+	} else {
+		// Horizontal scroll bar
+		if mouse.Y != 0 || mouse.X < 0 || mouse.X >= size.X {
+			return false
+		}
+		
+		if mouse.X == 0 {
+			// Left arrow clicked
+			sb.pressed = SbLeftArrow
+			sb.setValue(sb.value - sb.arStep)
+			return true
+		} else if mouse.X == size.X-1 {
+			// Right arrow clicked
+			sb.pressed = SbRightArrow
+			sb.setValue(sb.value + sb.arStep)
+			return true
+		} else {
+			// Track clicked
+			thumbPos := sb.getThumbPos()
+			if mouse.X < thumbPos {
+				// Page left
+				sb.pressed = SbPageLeft
+				sb.setValue(sb.value - sb.pgStep)
+			} else if mouse.X > thumbPos {
+				// Page right
+				sb.pressed = SbPageRight
+				sb.setValue(sb.value + sb.pgStep)
+			} else {
+				// Thumb clicked
+				sb.pressed = SbIndicator
+			}
+			return true
+		}
+	}
+}
+
+// handleMouseMove handles mouse move events during drag
+func (sb *TScrollBar) handleMouseMove(event *TEvent) bool {
+	if sb.pressed != SbIndicator {
+		return false
+	}
+	
+	mouse := sb.MakeLocal(event.Mouse.Where)
+	size := sb.GetSize()
+	isVertical := size.X == 1
+	
+	var trackLen, mousePos int
+	if isVertical {
+		trackLen = size.Y - 2
+		mousePos = mouse.Y - 1
+	} else {
+		trackLen = size.X - 2
+		mousePos = mouse.X - 1
+	}
+	
+	if trackLen > 0 && sb.max > sb.min {
+		// Calculate new value based on mouse position
+		newValue := sb.min + (mousePos * (sb.max - sb.min)) / trackLen
+		sb.setValue(newValue)
+		return true
+	}
+	
+	return false
+}
+
+// handleMouseWheel handles mouse wheel events
+func (sb *TScrollBar) handleMouseWheel(event *TEvent) bool {
+	if event.Mouse.Wheel > 0 {
+		// Wheel up
+		sb.setValue(sb.value - sb.arStep)
+	} else if event.Mouse.Wheel < 0 {
+		// Wheel down
+		sb.setValue(sb.value + sb.arStep)
+	}
+	return true
+}
+
+// handleKeyDown handles keyboard events
+func (sb *TScrollBar) handleKeyDown(event *TEvent) bool {
+	size := sb.GetSize()
+	isVertical := size.X == 1
+	
+	if isVertical {
+		switch event.KeyDown.KeyCode {
+		case KbUp:
+			sb.setValue(sb.value - sb.arStep)
+			return true
+		case KbDown:
+			sb.setValue(sb.value + sb.arStep)
+			return true
+		case KbPgUp:
+			sb.setValue(sb.value - sb.pgStep)
+			return true
+		case KbPgDn:
+			sb.setValue(sb.value + sb.pgStep)
+			return true
+		case KbHome:
+			sb.setValue(sb.min)
+			return true
+		case KbEnd:
+			sb.setValue(sb.max)
+			return true
+		}
+	} else {
+		// Horizontal
+		switch event.KeyDown.KeyCode {
+		case KbLeft:
+			sb.setValue(sb.value - sb.arStep)
+			return true
+		case KbRight:
+			sb.setValue(sb.value + sb.arStep)
+			return true
+		case KbHome:
+			sb.setValue(sb.min)
+			return true
+		case KbEnd:
+			sb.setValue(sb.max)
+			return true
+		}
+	}
+	
+	return false
+}
+
+// setValue sets the value and notifies owner
+func (sb *TScrollBar) setValue(newValue int) {
+	// Clamp to range
+	if newValue < sb.min {
+		newValue = sb.min
+	}
+	if newValue > sb.max {
+		newValue = sb.max
+	}
+	
+	if newValue != sb.value {
+		sb.value = newValue
+		sb.scrollDraw()
+	}
+}
+
+// scrollDraw notifies the owner of a scroll change
+func (sb *TScrollBar) scrollDraw() {
+	// Send a broadcast event to notify of scroll change
+	if sb.Owner() != nil {
+		event := TEvent{
+			What: EvBroadcast,
+			Message: MessageEvent{
+				Command: CmScrollBarChanged,
+				InfoPtr: sb,
+			},
+		}
+		sb.Owner().HandleEvent(&event)
+	}
+}

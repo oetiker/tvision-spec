@@ -1,0 +1,40 @@
+version: "1.0"
+metadata:
+  test_name: TestTLabelTextVariationsVisual
+  step_name: tlabel_text/01_single_chars
+  snapshot_type: text
+  created_at: 2025-09-10T14:19:21.886876694Z
+  dimensions:
+    width: 80
+    height: 22
+  cursor:
+    x: 0
+    "y": 0
+    visible: false
+  expected_visual: Single character labels, including hotkey 'B'
+content:
+  type: text
+  screen_lines:
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+  encoding: utf-8

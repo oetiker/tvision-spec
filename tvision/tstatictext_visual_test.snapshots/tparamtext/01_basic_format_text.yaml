@@ -1,0 +1,30 @@
+version: "1.0"
+metadata:
+  test_name: TestTParamTextVisual
+  step_name: tparamtext/01_basic_format
+  snapshot_type: text
+  created_at: 2025-09-05T14:46:24.609556244Z
+  dimensions:
+    width: 60
+    height: 12
+  cursor:
+    x: 0
+    "y": 0
+    visible: false
+  expected_visual: Formatted text with string parameters substituted
+content:
+  type: text
+  screen_lines:
+    - ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+    - ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+    - ░░░░░╔═[✕]═══════════ TParamText Test ════════════[△]═╗░░░░░
+    - ░░░░░║ Hello User, you have 5 messages                ║░░░░░
+    - ░░░░░║                                                ║░░░░░
+    - ░░░░░║                                                ║░░░░░
+    - ░░░░░║                                                ║░░░░░
+    - ░░░░░║                                                ║░░░░░
+    - ░░░░░║                                                ║░░░░░
+    - ░░░░░└─══════════════════════════════════════════════─┘░░░░░
+    - ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+    - ""
+  encoding: utf-8

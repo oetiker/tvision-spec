@@ -1,0 +1,43 @@
+version: "1.0"
+metadata:
+  test_name: TestTListBoxEdgeCasesVisual
+  step_name: tlistbox_edge/05_special_chars
+  snapshot_type: text
+  created_at: 2025-09-10T14:19:23.926217271Z
+  dimensions:
+    width: 80
+    height: 25
+  cursor:
+    x: 0
+    "y": 0
+    visible: false
+  expected_visual: Listbox with empty strings and special characters
+content:
+  type: text
+  screen_lines:
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+  encoding: utf-8

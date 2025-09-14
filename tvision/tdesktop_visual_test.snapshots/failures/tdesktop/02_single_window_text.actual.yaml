@@ -1,0 +1,43 @@
+version: "1.0"
+metadata:
+  test_name: TestTDeskTopVisual
+  step_name: tdesktop/02_single_window
+  snapshot_type: text
+  created_at: 2025-09-10T14:19:16.465701487Z
+  dimensions:
+    width: 80
+    height: 25
+  cursor:
+    x: 0
+    "y": 0
+    visible: false
+  expected_visual: Desktop with one window showing background pattern around it
+content:
+  type: text
+  screen_lines:
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+  encoding: utf-8

@@ -1,0 +1,28 @@
+version: "1.0"
+metadata:
+  test_name: TestTDeskTopEdgeCasesVisual
+  step_name: tdesktop_edge/03_boundary_window
+  snapshot_type: text
+  created_at: 2025-09-10T14:19:17.350740871Z
+  dimensions:
+    width: 40
+    height: 10
+  cursor:
+    x: 0
+    "y": 0
+    visible: false
+  expected_visual: Window extending to desktop boundary
+content:
+  type: text
+  screen_lines:
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+  encoding: utf-8

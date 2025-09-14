@@ -1,0 +1,33 @@
+version: "1.0"
+metadata:
+  test_name: TestTDialogModalVisual
+  step_name: tdialog_modal/01_modal_over_window
+  snapshot_type: text
+  created_at: 2025-09-10T14:19:17.721257597Z
+  dimensions:
+    width: 60
+    height: 15
+  cursor:
+    x: 0
+    "y": 0
+    visible: false
+  expected_visual: Modal dialog displayed over background window
+content:
+  type: text
+  screen_lines:
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+  encoding: utf-8

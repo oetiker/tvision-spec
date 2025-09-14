@@ -1,0 +1,28 @@
+version: "1.0"
+metadata:
+  test_name: TestTStaticTextUpdateVisual
+  step_name: tstatictext_update/02_longer_update
+  snapshot_type: text
+  created_at: 2025-09-10T14:19:29.825357615Z
+  dimensions:
+    width: 50
+    height: 10
+  cursor:
+    x: 0
+    "y": 0
+    visible: false
+  expected_visual: Text updated to longer content
+content:
+  type: text
+  screen_lines:
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+  encoding: utf-8

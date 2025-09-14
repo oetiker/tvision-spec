@@ -1,0 +1,36 @@
+version: "1.0"
+metadata:
+  test_name: TestTLabelColorStatesVisual
+  step_name: tlabel_colors/01_normal_state
+  snapshot_type: text
+  created_at: 2025-09-10T14:19:21.783820151Z
+  dimensions:
+    width: 70
+    height: 18
+  cursor:
+    x: 0
+    "y": 0
+    visible: false
+  expected_visual: Labels in normal state
+content:
+  type: text
+  screen_lines:
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+  encoding: utf-8

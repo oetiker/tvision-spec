@@ -1,0 +1,107 @@
+package tvision
+
+// DrawingContext manages the drawing state including coordinate transformations and clipping
+type DrawingContext struct {
+	// Origin is the absolute screen position of the current view's top-left corner
+	Origin TPoint
+	
+	// ClipRect is the clipping rectangle in absolute screen coordinates
+	ClipRect TRect
+	
+	// The screen to draw to
+	screen *TScreen
+}
+
+// NewDrawingContext creates a drawing context for the screen
+func NewDrawingContext(screen *TScreen) *DrawingContext {
+	return &DrawingContext{
+		Origin:   TPoint{X: 0, Y: 0},
+		ClipRect: TRect{A: TPoint{X: 0, Y: 0}, B: TPoint{X: screen.width, Y: screen.height}},
+		screen:   screen,
+	}
+}
+
+// WithView creates a sub-context for drawing a child view
+func (dc *DrawingContext) WithView(view View) *DrawingContext {
+	bounds := view.GetBounds()
+	
+	// Create new context with translated origin
+	newDC := &DrawingContext{
+		Origin: TPoint{
+			X: dc.Origin.X + bounds.A.X,
+			Y: dc.Origin.Y + bounds.A.Y,
+		},
+		screen: dc.screen,
+	}
+	
+	// Calculate view's clip rect in absolute coordinates
+	viewClip := TRect{
+		A: newDC.Origin,
+		B: TPoint{
+			X: newDC.Origin.X + (bounds.B.X - bounds.A.X),
+			Y: newDC.Origin.Y + (bounds.B.Y - bounds.A.Y),
+		},
+	}
+	
+	// Intersect with parent's clip rect
+	newDC.ClipRect = dc.ClipRect
+	newDC.ClipRect.Intersect(viewClip)
+	
+	return newDC
+}
+
+// WriteBuffer writes a draw buffer at the given view-relative position
+func (dc *DrawingContext) WriteBuffer(x, y, w, h int, buf *TDrawBuffer) {
+	if buf == nil || dc.screen == nil {
+		return
+	}
+	
+	// Convert to absolute screen coordinates
+	absX := dc.Origin.X + x
+	absY := dc.Origin.Y + y
+	
+	data := buf.GetData()
+	for row := 0; row < h; row++ {
+		for col := 0; col < w && col < len(data); col++ {
+			screenX := absX + col
+			screenY := absY + row
+			
+			// Check clipping
+			if screenX >= dc.ClipRect.A.X && screenX < dc.ClipRect.B.X &&
+			   screenY >= dc.ClipRect.A.Y && screenY < dc.ClipRect.B.Y {
+				idx := row*w + col
+				if idx < len(data) {
+					dc.screen.SetCell(screenX, screenY, data[idx].Ch, data[idx].Attr)
+				}
+			}
+		}
+	}
+}
+
+// WriteLine writes a single line from a draw buffer
+func (dc *DrawingContext) WriteLine(x, y, w int, buf *TDrawBuffer) {
+	dc.WriteBuffer(x, y, w, 1, buf)
+}
+
+// WriteChar writes a single character at the given position
+func (dc *DrawingContext) WriteChar(x, y int, ch rune, attr TColorAttr) {
+	// Convert to absolute screen coordinates
+	screenX := dc.Origin.X + x
+	screenY := dc.Origin.Y + y
+	
+	// Check clipping
+	if screenX >= dc.ClipRect.A.X && screenX < dc.ClipRect.B.X &&
+	   screenY >= dc.ClipRect.A.Y && screenY < dc.ClipRect.B.Y {
+		dc.screen.SetCell(screenX, screenY, ch, attr)
+	}
+}
+
+// Clear clears the area within the current view's bounds
+func (dc *DrawingContext) Clear(attr TColorAttr) {
+	bounds := dc.ClipRect
+	for y := bounds.A.Y; y < bounds.B.Y; y++ {
+		for x := bounds.A.X; x < bounds.B.X; x++ {
+			dc.screen.SetCell(x, y, ' ', attr)
+		}
+	}
+}

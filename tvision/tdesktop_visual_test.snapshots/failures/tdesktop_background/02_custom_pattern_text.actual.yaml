@@ -1,0 +1,33 @@
+version: "1.0"
+metadata:
+  test_name: TestTDeskTopBackgroundVisual
+  step_name: tdesktop_background/02_custom_pattern
+  snapshot_type: text
+  created_at: 2025-09-10T14:19:16.5870232Z
+  dimensions:
+    width: 60
+    height: 15
+  cursor:
+    x: 0
+    "y": 0
+    visible: false
+  expected_visual: Desktop with custom background pattern (medium shade)
+content:
+  type: text
+  screen_lines:
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+  encoding: utf-8

@@ -1,0 +1,43 @@
+version: "1.0"
+metadata:
+  test_name: TestTWindowVisual
+  step_name: twindow/01_basic_window
+  snapshot_type: text
+  created_at: 2025-09-10T14:19:29.926951141Z
+  dimensions:
+    width: 80
+    height: 25
+  cursor:
+    x: 0
+    "y": 0
+    visible: false
+  expected_visual: Single window with title 'Basic Window' and number 1
+content:
+  type: text
+  screen_lines:
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+  encoding: utf-8

@@ -1,0 +1,28 @@
+version: "1.0"
+metadata:
+  test_name: TestTDeskTopEdgeCasesVisual
+  step_name: tdesktop_edge/02_edge_window
+  snapshot_type: text
+  created_at: 2025-09-05T14:46:12.889870765Z
+  dimensions:
+    width: 40
+    height: 10
+  cursor:
+    x: 0
+    "y": 0
+    visible: false
+  expected_visual: Window positioned at desktop edge
+content:
+  type: text
+  screen_lines:
+    - ╔═[✕] Edge... ═[△]═╗░░░░░░░░░░░░░░░░░░░░
+    - ║                  ║░░░░░░░░░░░░░░░░░░░░
+    - ║                  ║░░░░░░░░░░░░░░░░░░░░
+    - ║                  ║░░░░░░░░░░░░░░░░░░░░
+    - └─════════════════─┘░░░░░░░░░░░░░░░░░░░░
+    - ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+    - ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+    - ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+    - ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+    - ""
+  encoding: utf-8

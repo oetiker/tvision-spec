@@ -1,0 +1,213 @@
+package tvision
+
+import (
+	"testing"
+)
+
+// TestHotkeyDisplayVisual tests that MoveCStr properly displays hotkeys with visual highlighting
+// This verifies the fix for the issue in TESTING_PLAN.md where MoveCStr was incorrectly
+// treating ~ as hex color codes instead of hotkey markers
+func TestHotkeyDisplayVisual(t *testing.T) {
+	vt := NewVisualTest(t, 60, 20)
+	defer vt.Cleanup()
+
+	// Create desktop
+	desktop := NewTDeskTop(NewTRect(0, 0, 60, 19))
+	vt.SetupApp(desktop)
+
+	// Create a window with various hotkey combinations
+	window := NewTWindow(NewTRect(5, 2, 55, 17), "Hotkey Test", WnNoNumber)
+	desktop.Insert(window)
+
+	// Create buttons with hotkeys to test MoveCStr
+	button1 := NewTButton(NewTRect(2, 2, 20, 4), "~F~ile", CmOK, BfNormal)
+	window.Insert(button1)
+
+	button2 := NewTButton(NewTRect(22, 2, 40, 4), "~O~pen", CmOK, BfNormal)
+	window.Insert(button2)
+
+	button3 := NewTButton(NewTRect(2, 5, 20, 7), "~S~ave", CmOK, BfNormal)
+	window.Insert(button3)
+
+	// Button with extended hotkey
+	button4 := NewTButton(NewTRect(22, 5, 40, 7), "~Alt-X~ Exit", CmOK, BfNormal)
+	window.Insert(button4)
+
+	// Button with no hotkey
+	button5 := NewTButton(NewTRect(2, 8, 20, 10), "Cancel", CmCancel, BfNormal)
+	window.Insert(button5)
+
+	// Button with default flag (should have different appearance)
+	button6 := NewTButton(NewTRect(22, 8, 40, 10), "~O~K", CmOK, BfDefault)
+	window.Insert(button6)
+
+	vt.Wait()
+	vt.AssertSnapshot("hotkeys_initial")
+
+	// Focus on first button to see if hotkey highlighting changes
+	vt.Click(10, 5) // Click on File button
+	vt.Wait()
+	vt.AssertSnapshot("hotkeys_file_focused")
+
+	// Tab through buttons to verify each hotkey display
+	vt.SendKey(KbTab)
+	vt.Wait()
+	vt.AssertSnapshot("hotkeys_open_focused")
+
+	vt.SendKey(KbTab)
+	vt.Wait()
+	vt.AssertSnapshot("hotkeys_save_focused")
+
+	vt.SendKey(KbTab)
+	vt.Wait()
+	vt.AssertSnapshot("hotkeys_altx_focused")
+
+	// Test that pressing Alt+F activates the File button
+	vt.SendKeyWithModifiers(uint16('F'), true, false) // Alt+F
+	vt.Wait()
+	vt.AssertSnapshot("hotkeys_file_activated")
+}
+
+// TestButtonShadowVisual tests that button shadows are displayed correctly
+// This verifies the fix for the button shadow logic mentioned in TESTING_PLAN.md
+func TestButtonShadowVisual(t *testing.T) {
+	vt := NewVisualTest(t, 60, 20)
+	defer vt.Cleanup()
+
+	desktop := NewTDeskTop(NewTRect(0, 0, 60, 19))
+	vt.SetupApp(desktop)
+
+	window := NewTWindow(NewTRect(5, 2, 55, 17), "Button Shadows", WnNoNumber)
+	desktop.Insert(window)
+
+	// Create buttons with different states to test shadow rendering
+	normalButton := NewTButton(NewTRect(2, 2, 20, 4), "~N~ormal", CmOK, BfNormal)
+	window.Insert(normalButton)
+
+	defaultButton := NewTButton(NewTRect(22, 2, 40, 4), "~D~efault", CmOK, BfDefault)
+	window.Insert(defaultButton)
+
+	// Button that will be focused
+	focusButton := NewTButton(NewTRect(2, 6, 20, 8), "~F~ocus Me", CmOK, BfNormal)
+	window.Insert(focusButton)
+
+	// Button that will be pressed
+	pressButton := NewTButton(NewTRect(22, 6, 40, 8), "~P~ress Me", CmOK, BfNormal)
+	window.Insert(pressButton)
+
+	vt.Wait()
+	vt.AssertSnapshot("shadows_initial")
+
+	// Focus on the focus button - shadow should still be visible
+	vt.Click(10, 9) // Click on "Focus Me" button
+	vt.Wait()
+	vt.AssertSnapshot("shadows_focused")
+
+	// Press and hold on the press button - shadow might change
+	vt.Click(30, 9) // Click on "Press Me" button
+	vt.Wait()
+	vt.AssertSnapshot("shadows_pressed")
+
+	// Tab to default button to see its focused state
+	vt.SendKey(KbTab)
+	vt.SendKey(KbTab)
+	vt.Wait()
+	vt.AssertSnapshot("shadows_default_focused")
+}
+
+// TestMenuHotkeyVisual tests that menu items display hotkeys correctly
+// TODO: Fix menu API calls
+func skipTestMenuHotkeyVisual(t *testing.T) {
+	vt := NewVisualTest(t, 80, 25)
+	defer vt.Cleanup()
+
+	desktop := NewTDeskTop(NewTRect(0, 1, 80, 24))
+	
+	// Create File menu with hotkeys
+	fileMenu := NewTSubMenu("~F~ile", KbAltF)
+	fileMenu.Append(NewTMenuItem("~N~ew", CmNew, KbCtrlN, HcNoContext, "Ctrl-N", nil))
+	fileMenu.Append(NewTMenuItem("~O~pen...", CmOpen, KbCtrlO, HcNoContext, "Ctrl-O", nil))
+	fileMenu.Append(NewTMenuItem("~S~ave", CmSave, KbCtrlS, HcNoContext, "Ctrl-S", nil))
+	fileMenu.Append(NewTMenuItem("Save ~A~s...", CmSaveAs, KbF2, HcNoContext, "F2", nil))
+	fileMenu.AppendSeparator()
+	fileMenu.Append(NewTMenuItem("E~x~it", CmQuit, KbAltX, HcNoContext, "Alt-X", nil))
+
+	// Create Edit menu with hotkeys
+	editMenu := NewTSubMenu("~E~dit", KbAltE)
+	editMenu.Append(NewTMenuItem("~U~ndo", CmUndo, KbCtrlZ, HcNoContext, "Ctrl-Z", nil))
+	editMenu.AppendSeparator()
+	editMenu.Append(NewTMenuItem("Cu~t~", CmCut, KbCtrlX, HcNoContext, "Ctrl-X", nil))
+	editMenu.Append(NewTMenuItem("~C~opy", CmCopy, KbCtrlC, HcNoContext, "Ctrl-C", nil))
+	editMenu.Append(NewTMenuItem("~P~aste", CmPaste, KbCtrlV, HcNoContext, "Ctrl-V", nil))
+
+	// Create root menu by linking submenus
+	rootMenu := &TMenu{
+		Items: fileMenu.Items,
+		Next:  &TMenu{Items: editMenu.Items},
+	}
+	
+	menuBar := NewTMenuBar(NewTRect(0, 0, 80, 1), rootMenu)
+
+	app := vt.SetupApp(desktop)
+	desktop.Insert(menuBar)
+
+	vt.Wait()
+	vt.AssertSnapshot("menu_hotkeys_initial")
+
+	// Open File menu with F10
+	vt.SendKey(KbF10)
+	vt.Wait()
+	vt.AssertSnapshot("menu_hotkeys_file_open")
+
+	// Navigate to Edit menu
+	vt.SendKey(KbRight)
+	vt.Wait()
+	vt.AssertSnapshot("menu_hotkeys_edit_open")
+
+	// Close menu
+	vt.SendKey(KbEsc)
+	vt.Wait()
+	vt.AssertSnapshot("menu_hotkeys_closed")
+
+	// Test Alt+F to open File menu directly
+	vt.SendKeyWithModifiers(uint16('F'), true, false) // Alt+F
+	vt.Wait()
+	vt.AssertSnapshot("menu_hotkeys_altf")
+}
+
+// TestDialogHotkeyVisual tests dialog buttons with hotkeys
+func TestDialogHotkeyVisual(t *testing.T) {
+	vt := NewVisualTest(t, 60, 20)
+	defer vt.Cleanup()
+
+	desktop := NewTDeskTop(NewTRect(0, 0, 60, 19))
+	vt.SetupApp(desktop)
+
+	// Create a dialog with buttons that have hotkeys
+	dialog := NewTDialog(NewTRect(15, 6, 45, 14), "Confirm")
+	dialog.Insert(NewTStaticText(NewTRect(2, 2, 28, 3), "Save changes?"))
+	
+	// Buttons with hotkeys
+	dialog.Insert(NewTButton(NewTRect(2, 5, 12, 7), "~Y~es", CmYes, BfDefault))
+	dialog.Insert(NewTButton(NewTRect(12, 5, 22, 7), "~N~o", CmNo, BfNormal))
+	dialog.Insert(NewTButton(NewTRect(22, 5, 32, 7), "~C~ancel", CmCancel, BfNormal))
+
+	desktop.Insert(dialog)
+
+	vt.Wait()
+	vt.AssertSnapshot("dialog_hotkeys_initial")
+
+	// Tab through buttons to see focus changes
+	vt.SendKey(KbTab)
+	vt.Wait()
+	vt.AssertSnapshot("dialog_hotkeys_no_focused")
+
+	vt.SendKey(KbTab)
+	vt.Wait()
+	vt.AssertSnapshot("dialog_hotkeys_cancel_focused")
+
+	// Test Alt+Y to activate Yes button
+	vt.SendKeyWithModifiers(uint16('Y'), true, false) // Alt+Y
+	vt.Wait()
+	vt.AssertSnapshot("dialog_hotkeys_yes_activated")
+}

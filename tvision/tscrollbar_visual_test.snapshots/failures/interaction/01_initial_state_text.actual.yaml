@@ -1,0 +1,43 @@
+version: "1.0"
+metadata:
+  test_name: TestTScrollBarInteractionVisual
+  step_name: interaction/01_initial_state
+  snapshot_type: text
+  created_at: 2025-09-10T14:19:27.006323379Z
+  dimensions:
+    width: 80
+    height: 25
+  cursor:
+    x: 0
+    "y": 0
+    visible: false
+  expected_visual: Initial state before interactions (vertical=25, horizontal=30)
+content:
+  type: text
+  screen_lines:
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+  encoding: utf-8

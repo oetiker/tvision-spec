@@ -1,0 +1,43 @@
+version: "1.0"
+metadata:
+  test_name: TestTListBoxStatesVisual
+  step_name: tlistbox_states/06_reenabled_focused
+  snapshot_type: text
+  created_at: 2025-09-10T14:19:23.187641019Z
+  dimensions:
+    width: 80
+    height: 25
+  cursor:
+    x: 0
+    "y": 0
+    visible: false
+  expected_visual: Re-enabled listbox can be focused
+content:
+  type: text
+  screen_lines:
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+  encoding: utf-8

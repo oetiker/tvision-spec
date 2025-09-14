@@ -1,0 +1,43 @@
+version: "1.0"
+metadata:
+  test_name: TestTScrollBarValueChangeVisual
+  step_name: values/05_expanded_range
+  snapshot_type: text
+  created_at: 2025-09-10T14:19:28.010630379Z
+  dimensions:
+    width: 80
+    height: 25
+  cursor:
+    x: 0
+    "y": 0
+    visible: false
+  expected_visual: Range expanded to 0-100, values still at 50
+content:
+  type: text
+  screen_lines:
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+  encoding: utf-8

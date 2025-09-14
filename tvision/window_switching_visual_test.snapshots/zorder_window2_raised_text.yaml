@@ -1,0 +1,38 @@
+version: "1.0"
+metadata:
+  test_name: TestWindowZOrderVisual
+  step_name: zorder_window2_raised
+  snapshot_type: text
+  created_at: 2025-09-05T14:46:26.624135929Z
+  dimensions:
+    width: 70
+    height: 20
+  cursor:
+    x: 0
+    "y": 0
+    visible: false
+  expected_visual: Second Window raised back to top
+content:
+  type: text
+  screen_lines:
+    - ╔═[✕]══════════════════════ Second Window ═══════════════════════[▽]═╗
+    - ║                                                                    ║
+    - ║                                                                    ║
+    - ║                                                                    ║
+    - ║                                                                    ║
+    - ║                                                                    ║
+    - ║                                                                    ║
+    - ║                                                                    ║
+    - ║                                                                    ║
+    - ║                                                                    ║
+    - ║                                                                    ║
+    - ║                                                                    ║
+    - ║                                                                    ║
+    - ║                                                                    ║
+    - ║                                                                    ║
+    - ║                                                                    ║
+    - ║                                                                    ║
+    - ║                                                                    ║
+    - └─══════════════════════════════════════════════════════════════════─┘
+    - ""
+  encoding: utf-8

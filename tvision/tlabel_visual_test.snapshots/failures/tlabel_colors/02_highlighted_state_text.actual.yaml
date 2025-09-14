@@ -1,0 +1,36 @@
+version: "1.0"
+metadata:
+  test_name: TestTLabelColorStatesVisual
+  step_name: tlabel_colors/02_highlighted_state
+  snapshot_type: text
+  created_at: 2025-09-10T14:19:21.795501592Z
+  dimensions:
+    width: 70
+    height: 18
+  cursor:
+    x: 0
+    "y": 0
+    visible: false
+  expected_visual: Labels in highlighted state (Light=true)
+content:
+  type: text
+  screen_lines:
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+  encoding: utf-8

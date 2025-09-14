@@ -1,0 +1,43 @@
+version: "1.0"
+metadata:
+  test_name: TestWindowSwitchingVisual
+  step_name: window3_reactivated
+  snapshot_type: text
+  created_at: 2025-09-10T14:19:31.479306395Z
+  dimensions:
+    width: 80
+    height: 25
+  cursor:
+    x: 0
+    "y": 0
+    visible: false
+  expected_visual: Window 3 brought back to front and activated
+content:
+  type: text
+  screen_lines:
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+  encoding: utf-8

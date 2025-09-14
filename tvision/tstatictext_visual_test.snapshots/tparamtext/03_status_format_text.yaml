@@ -1,0 +1,30 @@
+version: "1.0"
+metadata:
+  test_name: TestTParamTextVisual
+  step_name: tparamtext/03_status_format
+  snapshot_type: text
+  created_at: 2025-09-05T14:46:24.631617505Z
+  dimensions:
+    width: 60
+    height: 12
+  cursor:
+    x: 0
+    "y": 0
+    visible: false
+  expected_visual: TParamText showing status and progress with percentage
+content:
+  type: text
+  screen_lines:
+    - ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+    - ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+    - ░░░░░╔═[✕]═══════════ TParamText Test ════════════[△]═╗░░░░░
+    - ░░░░░║ Hello User, you have 5 messages                ║░░░░░
+    - ░░░░░║                                                ║░░░░░
+    - ░░░░░║ No parameters in this text                     ║░░░░░
+    - ░░░░░║                                                ║░░░░░
+    - '░░░░░║ Status: Running, Progress: 75%%                ║░░░░░'
+    - ░░░░░║                                                ║░░░░░
+    - ░░░░░└─══════════════════════════════════════════════─┘░░░░░
+    - ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+    - ""
+  encoding: utf-8

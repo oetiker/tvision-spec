@@ -1,0 +1,43 @@
+version: "1.0"
+metadata:
+  test_name: TestTStaticTextSizesVisual
+  step_name: tstatictext_sizes/01_short_text_large_area
+  snapshot_type: text
+  created_at: 2025-09-05T14:46:24.391348915Z
+  dimensions:
+    width: 80
+    height: 25
+  cursor:
+    x: 0
+    "y": 0
+    visible: false
+  expected_visual: Short text 'Hi' in large text area with padding
+content:
+  type: text
+  screen_lines:
+    - ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+    - ░░╔═[✕]═══════════════════ Text Sizes and Boundaries ════════════════════[△]═╗░░
+    - ░░║ Hi                                                                       ║░░
+    - ░░║                                                                          ║░░
+    - ░░║                                                                          ║░░
+    - ░░║                                                                          ║░░
+    - ░░║                                                                          ║░░
+    - ░░║                                                                          ║░░
+    - ░░║                                                                          ║░░
+    - ░░║                                                                          ║░░
+    - ░░║                                                                          ║░░
+    - ░░║                                                                          ║░░
+    - ░░║                                                                          ║░░
+    - ░░║                                                                          ║░░
+    - ░░║                                                                          ║░░
+    - ░░║                                                                          ║░░
+    - ░░║                                                                          ║░░
+    - ░░║                                                                          ║░░
+    - ░░║                                                                          ║░░
+    - ░░║                                                                          ║░░
+    - ░░║                                                                          ║░░
+    - ░░║                                                                          ║░░
+    - ░░└─════════════════════════════════════════════════════════════════════════─┘░░
+    - ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+    - ""
+  encoding: utf-8

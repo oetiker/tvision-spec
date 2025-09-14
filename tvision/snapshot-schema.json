@@ -1,0 +1,361 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/oetiker/tvision-go/schemas/snapshot.json",
+  "title": "TUI Visual Snapshot",
+  "description": "Schema for visual testing snapshots in tvision-go",
+  "type": "object",
+  "required": ["version", "metadata", "content"],
+  "properties": {
+    "version": {
+      "type": "string",
+      "enum": ["1.0"],
+      "description": "Schema version for compatibility"
+    },
+    "metadata": {
+      "type": "object",
+      "required": ["test_name", "step_name", "snapshot_type", "created_at", "expected_visual"],
+      "properties": {
+        "test_name": {
+          "type": "string",
+          "description": "Name of the test that created this snapshot",
+          "examples": ["TestWindowOperations"]
+        },
+        "step_name": {
+          "type": "string",
+          "description": "Descriptive name for this step in the test",
+          "examples": ["window_opened", "menu_activated", "dialog_closed"]
+        },
+        "expected_visual": {
+          "type": "string",
+          "minLength": 2,
+          "description": "Human-readable description of what should be visible in this snapshot",
+          "examples": ["Empty desktop with background pattern", "Window with title bar and active border", "Dialog with Yes/No buttons"]
+        },
+        "snapshot_type": {
+          "type": "string",
+          "enum": ["text", "rgb", "rgb_layered"],
+          "description": "Type of snapshot content"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time",
+          "description": "ISO 8601 timestamp when snapshot was created"
+        },
+        "dimensions": {
+          "type": "object",
+          "required": ["width", "height"],
+          "properties": {
+            "width": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Terminal width in characters"
+            },
+            "height": {
+              "type": "integer", 
+              "minimum": 1,
+              "description": "Terminal height in characters"
+            }
+          }
+        },
+        "cursor": {
+          "type": "object",
+          "required": ["x", "y", "visible"],
+          "properties": {
+            "x": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Cursor X position (0-based)"
+            },
+            "y": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Cursor Y position (0-based)"
+            },
+            "visible": {
+              "type": "boolean",
+              "description": "Whether cursor is visible"
+            }
+          }
+        },
+        "description": {
+          "type": "string",
+          "description": "Optional human-readable description of what this snapshot captures"
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Optional tags for organizing snapshots",
+          "examples": [["window", "dialog"], ["menu", "keyboard"], ["color", "gradient"]]
+        }
+      }
+    },
+    "content": {
+      "oneOf": [
+        {
+          "$ref": "#/definitions/textContent"
+        },
+        {
+          "$ref": "#/definitions/rgbContent"
+        },
+        {
+          "$ref": "#/definitions/rgbLayeredContent"
+        }
+      ]
+    }
+  },
+  "definitions": {
+    "textContent": {
+      "type": "object",
+      "required": ["type", "screen_lines"],
+      "properties": {
+        "type": {
+          "const": "text",
+          "description": "Indicates text-only content"
+        },
+        "screen_lines": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "description": "Each line of terminal output as text"
+          },
+          "description": "Array of screen lines from top to bottom"
+        },
+        "encoding": {
+          "type": "string",
+          "enum": ["utf-8"],
+          "default": "utf-8",
+          "description": "Character encoding used"
+        }
+      }
+    },
+    "rgbContent": {
+      "type": "object", 
+      "required": ["type", "screen_cells"],
+      "properties": {
+        "type": {
+          "const": "rgb",
+          "description": "Indicates RGB color content"
+        },
+        "screen_cells": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/definitions/rgbCell"
+            },
+            "description": "Array of cells for one screen row"
+          },
+          "description": "2D array of cells [row][col]"
+        },
+        "color_palette": {
+          "type": "object",
+          "description": "Optional color palette information",
+          "properties": {
+            "unique_colors": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^(#[0-9A-Fa-f]{6}|b([0-9]|1[0-5])|x([0-9]|[1-9][0-9]|1[0-9][0-9]|2[0-4][0-9]|25[0-5])|default)$"
+              },
+              "description": "List of unique colors used in this snapshot"
+            },
+            "color_stats": {
+              "type": "object",
+              "properties": {
+                "bios_count": {"type": "integer", "minimum": 0},
+                "rgb_count": {"type": "integer", "minimum": 0}, 
+                "xterm_count": {"type": "integer", "minimum": 0},
+                "default_count": {"type": "integer", "minimum": 0}
+              }
+            }
+          }
+        }
+      }
+    },
+    "rgbLayeredContent": {
+      "type": "object",
+      "required": ["type", "text_layer", "style_layer", "style_legend"],
+      "properties": {
+        "type": {
+          "const": "rgb_layered",
+          "description": "Indicates layered RGB format with separate text and style layers"
+        },
+        "text_layer": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "description": "Each line of text content"
+          },
+          "description": "Array of text lines from top to bottom"
+        },
+        "style_layer": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "description": "Each line of style symbols corresponding to text layer"
+          },
+          "description": "Array of style symbol lines matching text layer dimensions"
+        },
+        "style_legend": {
+          "type": "object",
+          "patternProperties": {
+            "^.+$": {
+              "$ref": "#/definitions/styleDef"
+            }
+          },
+          "additionalProperties": false,
+          "description": "Mapping of style symbols to their color/style definitions"
+        }
+      }
+    },
+    "styleDef": {
+      "type": "object",
+      "properties": {
+        "fg": {
+          "$ref": "#/definitions/color",
+          "description": "Foreground color"
+        },
+        "bg": {
+          "$ref": "#/definitions/color",
+          "description": "Background color"
+        },
+        "style": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": ["bold", "italic", "underline", "strikethrough", "blink", "reverse"]
+          },
+          "uniqueItems": true,
+          "description": "Array of style flags"
+        }
+      }
+    },
+    "rgbCell": {
+      "type": "object",
+      "required": ["char"],
+      "properties": {
+        "char": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 1,
+          "description": "Single character or empty string for space"
+        },
+        "fg": {
+          "$ref": "#/definitions/color",
+          "description": "Foreground color (defaults to terminal default)"
+        },
+        "bg": {
+          "$ref": "#/definitions/color", 
+          "description": "Background color (defaults to terminal default)"
+        },
+        "style": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": ["bold", "italic", "underline", "strikethrough", "blink", "reverse"]
+          },
+          "uniqueItems": true,
+          "description": "Array of style flags"
+        }
+      }
+    },
+    "color": {
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": ["default"],
+          "description": "Terminal default color"
+        },
+        {
+          "type": "string",
+          "pattern": "^b([0-9]|1[0-5])$",
+          "description": "BIOS color (b0-b15)",
+          "examples": ["b0", "b7", "b15"]
+        },
+        {
+          "type": "string", 
+          "pattern": "^#[0-9A-Fa-f]{6}$",
+          "description": "RGB hex color",
+          "examples": ["#FF0000", "#00FF00", "#0000FF"]
+        },
+        {
+          "type": "string",
+          "pattern": "^x([0-9]|[1-9][0-9]|1[0-9][0-9]|2[0-4][0-9]|25[0-5])$", 
+          "description": "XTerm-256 color (x0-x255)",
+          "examples": ["x0", "x196", "x255"]
+        }
+      ]
+    }
+  },
+  "examples": [
+    {
+      "version": "1.0",
+      "metadata": {
+        "test_name": "TestWindowOperations",
+        "step_name": "window_opened",
+        "snapshot_type": "text",
+        "created_at": "2024-01-15T10:30:00Z",
+        "dimensions": {
+          "width": 80,
+          "height": 25
+        },
+        "cursor": {
+          "x": 0,
+          "y": 0,
+          "visible": false
+        },
+        "description": "Window after being opened and positioned",
+        "tags": ["window", "basic"]
+      },
+      "content": {
+        "type": "text",
+        "screen_lines": [
+          "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░",
+          "░░░░░░╔═[✕]═══════ Test Window ═══════[△]═╗░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░",
+          "░░░░░░║                                  ║░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+        ]
+      }
+    },
+    {
+      "version": "1.0", 
+      "metadata": {
+        "test_name": "TestRGBColors",
+        "step_name": "gradient_display",
+        "snapshot_type": "rgb",
+        "created_at": "2024-01-15T10:35:00Z",
+        "dimensions": {
+          "width": 40,
+          "height": 10
+        },
+        "cursor": {
+          "x": 0,
+          "y": 0, 
+          "visible": false
+        },
+        "description": "RGB gradient demonstration",
+        "tags": ["color", "gradient", "rgb"]
+      },
+      "content": {
+        "type": "rgb",
+        "screen_cells": [
+          [
+            {"char": "█", "fg": "#FF0000", "bg": "b0"},
+            {"char": "█", "fg": "#FF3300", "bg": "b0"},
+            {"char": "█", "fg": "#FF6600", "bg": "b0", "style": ["bold"]}
+          ]
+        ],
+        "color_palette": {
+          "unique_colors": ["#FF0000", "#FF3300", "#FF6600", "b0"],
+          "color_stats": {
+            "rgb_count": 3,
+            "bios_count": 3,
+            "xterm_count": 0,
+            "default_count": 0
+          }
+        }
+      }
+    }
+  ]
+}

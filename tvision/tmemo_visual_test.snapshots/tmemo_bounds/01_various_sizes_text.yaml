@@ -1,0 +1,38 @@
+version: "1.0"
+metadata:
+  test_name: TestTMemoBoundsVisual
+  step_name: tmemo_bounds/01_various_sizes
+  snapshot_type: text
+  created_at: 2025-09-05T14:46:19.824781932Z
+  dimensions:
+    width: 70
+    height: 20
+  cursor:
+    x: 0
+    "y": 0
+    visible: false
+  expected_visual: TMemos with various dimensions
+content:
+  type: text
+  screen_lines:
+    - ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+    - ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+    - ░░░░░╔═[✕]═════════════════ Various Sizes ══════════════════[△]═╗░░░░░
+    - ░░░░░║ Narrow      Wide but short memo - single line display    ║░░░░░
+    - ░░░░░║ memo                                                     ║░░░░░
+    - ░░░░░║ here                                                     ║░░░░░
+    - ░░░░░║                                                          ║░░░░░
+    - ░░░░░║ Square              Tall        Wider memo               ║░░░░░
+    - ░░░░░║ shape               and         with more                ║░░░░░
+    - ░░░░░║ memo                narrow      horizontal               ║░░░░░
+    - ░░░░░║ with                memo        space for                ║░░░░░
+    - ░░░░░║ multiple            shape       text content             ║░░░░░
+    - ░░░░░║ lines                                                    ║░░░░░
+    - ░░░░░║ of text                                                  ║░░░░░
+    - ░░░░░║                                                          ║░░░░░
+    - ░░░░░║                                                          ║░░░░░
+    - ░░░░░└─════════════════════════════════════════════════════════─┘░░░░░
+    - ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+    - ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+    - ""
+  encoding: utf-8

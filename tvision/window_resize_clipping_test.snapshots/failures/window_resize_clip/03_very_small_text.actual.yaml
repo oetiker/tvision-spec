@@ -1,0 +1,38 @@
+version: "1.0"
+metadata:
+  test_name: TestWindowResizeClipping
+  step_name: window_resize_clip/03_very_small
+  snapshot_type: text
+  created_at: 2025-09-10T14:19:31.135563029Z
+  dimensions:
+    width: 70
+    height: 20
+  cursor:
+    x: 0
+    "y": 0
+    visible: false
+  expected_visual: Very small window - most content clipped
+content:
+  type: text
+  screen_lines:
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+  encoding: utf-8

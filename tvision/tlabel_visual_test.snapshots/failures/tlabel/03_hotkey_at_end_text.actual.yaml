@@ -1,0 +1,43 @@
+version: "1.0"
+metadata:
+  test_name: TestTLabelVisual
+  step_name: tlabel/03_hotkey_at_end
+  snapshot_type: text
+  created_at: 2025-09-10T14:19:21.441901093Z
+  dimensions:
+    width: 80
+    height: 25
+  cursor:
+    x: 0
+    "y": 0
+    visible: false
+  expected_visual: Label with hotkey at end showing 'Save As' with 's' highlighted
+content:
+  type: text
+  screen_lines:
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+  encoding: utf-8

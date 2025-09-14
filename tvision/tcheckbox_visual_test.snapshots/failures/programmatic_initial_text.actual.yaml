@@ -1,0 +1,43 @@
+version: "1.0"
+metadata:
+  test_name: TestTCheckBoxProgrammaticVisual
+  step_name: programmatic_initial
+  snapshot_type: text
+  created_at: 2025-09-10T14:19:16.135245644Z
+  dimensions:
+    width: 80
+    height: 25
+  cursor:
+    x: 0
+    "y": 0
+    visible: false
+  expected_visual: Before programmatic changes
+content:
+  type: text
+  screen_lines:
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+  encoding: utf-8

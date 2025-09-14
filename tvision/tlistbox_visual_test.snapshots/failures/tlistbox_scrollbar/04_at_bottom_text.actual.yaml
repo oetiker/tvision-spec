@@ -1,0 +1,43 @@
+version: "1.0"
+metadata:
+  test_name: TestTListBoxWithScrollbarVisual
+  step_name: tlistbox_scrollbar/04_at_bottom
+  snapshot_type: text
+  created_at: 2025-09-10T14:19:23.685156617Z
+  dimensions:
+    width: 80
+    height: 25
+  cursor:
+    x: 0
+    "y": 0
+    visible: false
+  expected_visual: At bottom with scrollbar at end
+content:
+  type: text
+  screen_lines:
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+  encoding: utf-8

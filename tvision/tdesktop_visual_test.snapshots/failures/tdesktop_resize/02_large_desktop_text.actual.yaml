@@ -1,0 +1,38 @@
+version: "1.0"
+metadata:
+  test_name: TestTDeskTopResizeVisual
+  step_name: tdesktop_resize/02_large_desktop
+  snapshot_type: text
+  created_at: 2025-09-10T14:19:16.896876439Z
+  dimensions:
+    width: 80
+    height: 20
+  cursor:
+    x: 0
+    "y": 0
+    visible: false
+  expected_visual: Same window plus new window after resize to 80x20
+content:
+  type: text
+  screen_lines:
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+  encoding: utf-8

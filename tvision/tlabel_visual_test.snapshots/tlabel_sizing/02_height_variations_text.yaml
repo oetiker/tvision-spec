@@ -1,0 +1,36 @@
+version: "1.0"
+metadata:
+  test_name: TestTLabelSizingAndLayoutVisual
+  step_name: tlabel_sizing/02_height_variations
+  snapshot_type: text
+  created_at: 2025-09-05T14:46:17.094417111Z
+  dimensions:
+    width: 80
+    height: 18
+  cursor:
+    x: 0
+    "y": 0
+    visible: false
+  expected_visual: Single-line labels with different heights
+content:
+  type: text
+  screen_lines:
+    - ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+    - ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+    - ░░░░░╔═[✕]═════════════════ Label Sizing and Layout ══════════════════[△]═╗░░░░░
+    - ░░░░░║ Sample  Sample Text  Sample Text        Sample Text                ║░░░░░
+    - ░░░░░║                                                                    ║░░░░░
+    - ░░░░░║                                                                    ║░░░░░
+    - ░░░░░║ Height 1            Height 2            Height 3                   ║░░░░░
+    - ░░░░░║                                                                    ║░░░░░
+    - ░░░░░║                                                                    ║░░░░░
+    - ░░░░░║                                                                    ║░░░░░
+    - ░░░░░║                                                                    ║░░░░░
+    - ░░░░░║                                                                    ║░░░░░
+    - ░░░░░║                                                                    ║░░░░░
+    - ░░░░░║                                                                    ║░░░░░
+    - ░░░░░└─══════════════════════════════════════════════════════════════════─┘░░░░░
+    - ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+    - ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+    - ""
+  encoding: utf-8

@@ -1,0 +1,332 @@
+package tvision
+
+import (
+	"github.com/gdamore/tcell/v2"
+)
+
+// Global application instance for views to access
+var theApp *TApplication
+
+// GetApplication returns the current application instance
+func GetApplication() *TApplication {
+	return theApp
+}
+
+// TApplication represents the main application with idiomatic Go architecture
+// This replaces TProgram and eliminates local event loops
+type TApplication struct {
+	desktop      *TDeskTop
+	running      bool
+	eventQueue   *EventQueue
+	eventRouter  *EventRouter
+	mouseQueue   *TEventQueue  // For mouse event processing
+	
+	// State machines for modal operations (no local loops!)
+	modalStack   []*ModalState
+	dragState    *DragState
+	menuState    *MenuState
+	
+	// Track last mouse position for drag operations
+	lastMousePos TPoint
+}
+
+// ModalState represents a modal dialog state
+type ModalState struct {
+	View   View
+	Result chan uint16  // Command result channel
+}
+
+// DragState represents window dragging state
+type DragState struct {
+	View        View
+	StartPoint  TPoint
+	StartBounds TRect
+}
+
+// MenuState represents menu navigation state
+type MenuState struct {
+	MenuBar View
+	Active  bool
+}
+
+// NewTApplication creates a new application
+func NewTApplication() *TApplication {
+	// Initialize screen if not already done
+	if Screen == nil {
+		if err := InitScreen(); err != nil {
+			// Fall back to default size
+			// In production, handle this error properly
+		}
+	}
+	
+	width, height := 80, 25 // Default size
+	if Screen != nil {
+		width = Screen.width
+		height = Screen.height
+	}
+	
+	// Create desktop
+	desktop := NewTDeskTop(TRect{
+		A: TPoint{X: 0, Y: 0},
+		B: TPoint{X: width, Y: height},
+	})
+	
+	app := &TApplication{
+		desktop:     desktop,
+		eventQueue:  NewEventQueue(),
+		eventRouter: NewEventRouter(desktop), // desktop implements View interface
+		mouseQueue:  NewTEventQueue(),  // For mouse event processing
+		modalStack:  make([]*ModalState, 0),
+	}
+	
+	// Set global application reference
+	theApp = app
+	
+	return app
+}
+
+// GetDesktop returns the desktop
+func (app *TApplication) GetDesktop() *TDeskTop {
+	return app.desktop
+}
+
+// SetNeedsRedraw marks that the screen needs to be redrawn
+func (app *TApplication) SetNeedsRedraw() {
+	// This will be checked in the main event loop
+	// For now, we can't directly set needsRedraw since it's local to Run()
+	// We need to send an event that will trigger a redraw
+	app.PutEvent(TEvent{What: EvNothing}) // Empty event to wake up the loop
+}
+
+// Run starts the main event loop
+func (app *TApplication) Run() {
+	app.running = true
+	
+	// Initial draw
+	app.Redraw()
+	
+	needsRedraw := false
+	
+	// Main event loop - single unified loop, no local loops!
+	for app.running {
+		// Get next event
+		event := app.getNextEvent()
+		
+		// Debug: Log event type
+		if event.What != EvNothing {
+			LogDebug("Event: type=%d, mouse=(%d,%d), buttons=%d", 
+				event.What, event.Mouse.Where.X, event.Mouse.Where.Y, event.Mouse.Buttons)
+		}
+		
+		// Handle modals first (top of stack gets priority)
+		if len(app.modalStack) > 0 {
+			modal := app.modalStack[len(app.modalStack)-1]
+			if modal.View.HandleEvent(&event) {
+				continue
+			}
+			
+			// Check for modal completion
+			if event.What == EvCommand {
+				cmd := event.Message.Command
+				if cmd == CmOK || cmd == CmCancel || cmd == CmYes || cmd == CmNo {
+					// Modal completed, pop from stack
+					app.modalStack = app.modalStack[:len(app.modalStack)-1]
+					modal.Result <- cmd
+					close(modal.Result)
+					app.Redraw()
+					continue
+				}
+			}
+		}
+		
+		// Handle drag state
+		if app.dragState != nil {
+			if event.What == EvMouseMove {
+				// Update drag position
+				delta := TPoint{
+					X: event.Mouse.Where.X - app.dragState.StartPoint.X,
+					Y: event.Mouse.Where.Y - app.dragState.StartPoint.Y,
+				}
+				newBounds := app.dragState.StartBounds
+				newBounds.Move(delta.X, delta.Y)
+				app.dragState.View.SetBounds(newBounds)
+				needsRedraw = true
+				LogDebug("Dragging window to (%d,%d)", newBounds.A.X, newBounds.A.Y)
+				// Don't continue - let the redraw happen below
+			} else if event.What == EvMouseUp {
+				// End drag
+				LogDebug("Ending drag")
+				app.dragState = nil
+				needsRedraw = true
+				// Don't continue - let the redraw happen below
+			}
+		}
+		
+		// TEMPORARY: Check for Alt-X directly until we have status line
+		// In proper Turbo Vision, TStatusLine converts Alt-X to CmQuit
+		if event.What == EvKeyDown && event.KeyDown.KeyCode == KbAltX {
+			event.What = EvCommand
+			event.Message.Command = CmQuit
+		}
+		
+		// Route event through normal hierarchy
+		handled := app.eventRouter.Route(&event)
+		
+		// If not handled and it's a command, check if app should handle it
+		if !handled && event.What == EvCommand {
+			switch event.Message.Command {
+			case CmQuit:
+				app.running = false
+				handled = true
+			case CmDragWindow:
+				// Start dragging the window
+				LogDebug("Received CmDragWindow command")
+				if view, ok := event.Message.InfoPtr.(View); ok {
+					// Use the last tracked mouse position
+					LogDebug("Starting drag at (%d,%d) for window %T", app.lastMousePos.X, app.lastMousePos.Y, view)
+					app.StartDrag(view, app.lastMousePos)
+					handled = true
+				} else {
+					LogDebug("CmDragWindow: InfoPtr is not a View")
+				}
+			}
+		}
+		
+		// If any event was handled, trigger redraw
+		if handled || event.What != EvNothing {
+			needsRedraw = true
+		}
+		
+		// Redraw if needed
+		if needsRedraw {
+			app.Redraw()
+			needsRedraw = false
+		}
+	}
+}
+
+// Stop stops the application
+func (app *TApplication) Stop() {
+	app.running = false
+}
+
+// ExecuteModal executes a modal dialog without blocking
+// Returns a channel that will receive the result
+func (app *TApplication) ExecuteModal(view View) <-chan uint16 {
+	result := make(chan uint16, 1)
+	modal := &ModalState{
+		View:   view,
+		Result: result,
+	}
+	app.modalStack = append(app.modalStack, modal)
+	app.Redraw()
+	return result
+}
+
+// StartDrag starts dragging a view
+func (app *TApplication) StartDrag(view View, startPoint TPoint) {
+	app.dragState = &DragState{
+		View:        view,
+		StartPoint:  startPoint,
+		StartBounds: view.GetBounds(),
+	}
+}
+
+// getNextEvent gets the next event (from queue or input)
+func (app *TApplication) getNextEvent() TEvent {
+	// Check queued events first
+	if event, ok := app.eventQueue.Get(); ok {
+		LogDebug("Got event from queue: type=%d", event.What)
+		return event
+	}
+	
+	// Get event from terminal
+	if Screen != nil && Screen.terminal != nil {
+		// Flush screen before blocking for input
+		Screen.Flush()
+		
+		// Poll for terminal event
+		if rawEvent := Screen.terminal.PollEvent(); rawEvent != nil {
+			// Translate platform event to TEvent
+			event := app.translatePlatformEvent(rawEvent)
+			if event.What != EvNothing {
+				return event
+			}
+		}
+	}
+	
+	// No events available
+	return TEvent{What: EvNothing}
+}
+
+// PutEvent adds an event to the queue
+func (app *TApplication) PutEvent(event TEvent) {
+	app.eventQueue.Put(event)
+}
+
+// translatePlatformEvent converts platform events to TEvents
+func (app *TApplication) translatePlatformEvent(platformEvent interface{}) TEvent {
+	var event TEvent
+	
+	switch e := platformEvent.(type) {
+	case *tcell.EventKey:
+		// Map tcell key event to TEvent
+		keyDown := MapTcellKeyEvent(e)
+		event.What = EvKeyDown
+		event.KeyDown = keyDown
+		
+	case *tcell.EventMouse:
+		// Let the mouse queue handle mouse event processing
+		// It properly tracks button state changes and generates
+		// the correct MouseDown/MouseMove/MouseUp events
+		app.mouseQueue.GetMouseEvent(e, &event)
+		
+		// Track mouse position for drag operations
+		if event.What == EvMouseDown || event.What == EvMouseMove || event.What == EvMouseUp {
+			app.lastMousePos = event.Mouse.Where
+		}
+		
+	case *tcell.EventResize:
+		// Terminal was resized
+		event.What = EvCommand
+		event.Message = MessageEvent{
+			Command: CmResize,
+		}
+		
+	default:
+		event.What = EvNothing
+	}
+	
+	return event
+}
+
+// Redraw redraws the entire desktop
+func (app *TApplication) Redraw() {
+	if Screen != nil {
+		// Clear screen
+		Screen.Clear()
+		
+		// Create drawing context for the desktop
+		dc := &DrawingContext{
+			Origin: TPoint{X: 0, Y: 0},
+			ClipRect: TRect{
+				A: TPoint{X: 0, Y: 0},
+				B: TPoint{X: Screen.width, Y: Screen.height},
+			},
+			screen: Screen,
+		}
+		
+		// Draw desktop and all children
+		if app.desktop != nil {
+			app.desktop.Draw(dc)
+		}
+		
+		// Draw modals on top
+		for _, modal := range app.modalStack {
+			modal.View.Draw(dc)
+		}
+		
+		// Flush to terminal
+		Screen.Flush()
+	}
+}

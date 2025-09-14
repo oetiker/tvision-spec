@@ -1,0 +1,48 @@
+version: "1.0"
+metadata:
+  test_name: TestTFileDialogResizingVisual
+  step_name: tfiledialog_resize/01_medium
+  snapshot_type: text
+  created_at: 2025-09-10T14:19:18.287536468Z
+  dimensions:
+    width: 90
+    height: 30
+  cursor:
+    x: 0
+    "y": 0
+    visible: false
+  expected_visual: File dialog at medium size (60x20)
+content:
+  type: text
+  screen_lines:
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+  encoding: utf-8

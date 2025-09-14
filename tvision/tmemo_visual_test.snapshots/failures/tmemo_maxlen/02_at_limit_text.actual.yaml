@@ -1,0 +1,32 @@
+version: "1.0"
+metadata:
+  test_name: TestTMemoMaxLengthVisual
+  step_name: tmemo_maxlen/02_at_limit
+  snapshot_type: text
+  created_at: 2025-09-10T14:19:24.951201989Z
+  dimensions:
+    width: 60
+    height: 14
+  cursor:
+    x: 0
+    "y": 0
+    visible: false
+  expected_visual: Text at or near buffer limit
+content:
+  type: text
+  screen_lines:
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+  encoding: utf-8

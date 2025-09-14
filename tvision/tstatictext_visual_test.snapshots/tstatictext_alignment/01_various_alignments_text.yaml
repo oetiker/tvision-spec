@@ -1,0 +1,36 @@
+version: "1.0"
+metadata:
+  test_name: TestTStaticTextAlignmentVisual
+  step_name: tstatictext_alignment/01_various_alignments
+  snapshot_type: text
+  created_at: 2025-09-05T14:46:24.714301104Z
+  dimensions:
+    width: 70
+    height: 18
+  cursor:
+    x: 0
+    "y": 0
+    visible: false
+  expected_visual: Different text lengths and heights showing natural alignment
+content:
+  type: text
+  screen_lines:
+    - ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+    - ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+    - ░░░░░╔═[✕]═════════════════ Text Alignment ═════════════════[△]═╗░░░░░
+    - ░░░░░║ Short                       Two                          ║░░░░░
+    - ░░░░░║                             Lines                        ║░░░░░
+    - ░░░░░║ Medium length text                                       ║░░░░░
+    - ░░░░░║                             Three                        ║░░░░░
+    - ░░░░░║ Very long text content      line                         ║░░░░░
+    - ░░░░░║                             text                         ║░░░░░
+    - ░░░░░║                                                          ║░░░░░
+    - ░░░░░║                             Four                         ║░░░░░
+    - ░░░░░║                             lines                        ║░░░░░
+    - ░░░░░║                             of text                      ║░░░░░
+    - ░░░░░║                             here                         ║░░░░░
+    - ░░░░░└─════════════════════════════════════════════════════════─┘░░░░░
+    - ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+    - ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+    - ""
+  encoding: utf-8

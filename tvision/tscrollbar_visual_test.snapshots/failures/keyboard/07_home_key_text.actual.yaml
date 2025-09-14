@@ -1,0 +1,43 @@
+version: "1.0"
+metadata:
+  test_name: TestTScrollBarKeyboardVisual
+  step_name: keyboard/07_home_key
+  snapshot_type: text
+  created_at: 2025-09-10T14:19:27.723718679Z
+  dimensions:
+    width: 80
+    height: 25
+  cursor:
+    x: 0
+    "y": 0
+    visible: false
+  expected_visual: After Home key (should be 0)
+content:
+  type: text
+  screen_lines:
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+  encoding: utf-8

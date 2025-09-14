@@ -1,0 +1,33 @@
+version: "1.0"
+metadata:
+  test_name: TestStaticTextVisual
+  step_name: static_text_display
+  snapshot_type: text
+  created_at: 2025-09-05T14:46:09.563074969Z
+  dimensions:
+    width: 60
+    height: 15
+  cursor:
+    x: 0
+    "y": 0
+    visible: false
+  expected_visual: Window with static text showing tildes literally
+content:
+  type: text
+  screen_lines:
+    - ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+    - ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+    - ░░░░░╔═[✕]═════════════ Text Display ═════════════[△]═╗░░░░░
+    - ░░░░░║                                                ║░░░░░
+    - ░░░░░║ This is static text                            ║░░░░░
+    - ░░░░░║                                                ║░░░░░
+    - ░░░░░║ Tildes ~appear~ literally                      ║░░░░░
+    - ░░░░░║                                                ║░░░░░
+    - ░░░░░║ Use TLabel for hotkeys                         ║░░░░░
+    - ░░░░░║                                                ║░░░░░
+    - ░░░░░║                                                ║░░░░░
+    - ░░░░░└─══════════════════════════════════════════════─┘░░░░░
+    - ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+    - ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+    - ""
+  encoding: utf-8

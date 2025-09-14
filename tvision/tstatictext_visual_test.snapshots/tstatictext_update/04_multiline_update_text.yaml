@@ -1,0 +1,28 @@
+version: "1.0"
+metadata:
+  test_name: TestTStaticTextUpdateVisual
+  step_name: tstatictext_update/04_multiline_update
+  snapshot_type: text
+  created_at: 2025-09-05T14:46:24.826427017Z
+  dimensions:
+    width: 50
+    height: 10
+  cursor:
+    x: 0
+    "y": 0
+    visible: false
+  expected_visual: Text updated to multi-line content
+content:
+  type: text
+  screen_lines:
+    - ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+    - ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+    - ░░░░░╔═[✕]════════ Dynamic Text ════════[△]═╗░░░░░
+    - ░░░░░║ Multi                                ║░░░░░
+    - ░░░░░║ line                                 ║░░░░░
+    - ░░░░░║                                      ║░░░░░
+    - ░░░░░║                                      ║░░░░░
+    - ░░░░░└─════════════════════════════════════─┘░░░░░
+    - ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+    - ""
+  encoding: utf-8

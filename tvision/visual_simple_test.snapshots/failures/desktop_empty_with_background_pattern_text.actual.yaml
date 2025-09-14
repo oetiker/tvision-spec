@@ -1,0 +1,28 @@
+version: "1.0"
+metadata:
+  test_name: TestVisualSimple
+  step_name: desktop_empty_with_background_pattern
+  snapshot_type: text
+  created_at: 2025-09-10T14:19:30.937288473Z
+  dimensions:
+    width: 40
+    height: 10
+  cursor:
+    x: 0
+    "y": 0
+    visible: false
+  expected_visual: Empty desktop with background pattern
+content:
+  type: text
+  screen_lines:
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+  encoding: utf-8

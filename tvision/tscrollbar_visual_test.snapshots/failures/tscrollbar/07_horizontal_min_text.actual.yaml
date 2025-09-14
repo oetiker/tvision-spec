@@ -1,0 +1,43 @@
+version: "1.0"
+metadata:
+  test_name: TestTScrollBarVisual
+  step_name: tscrollbar/07_horizontal_min
+  snapshot_type: text
+  created_at: 2025-09-10T14:19:26.880239044Z
+  dimensions:
+    width: 80
+    height: 25
+  cursor:
+    x: 0
+    "y": 0
+    visible: false
+  expected_visual: Horizontal scrollbar at minimum position (0/100)
+content:
+  type: text
+  screen_lines:
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+  encoding: utf-8

@@ -1,0 +1,141 @@
+package tvision
+
+// EventQueue manages event queuing and distribution
+type EventQueue struct {
+	events []TEvent
+}
+
+// NewEventQueue creates a new event queue
+func NewEventQueue() *EventQueue {
+	return &EventQueue{
+		events: make([]TEvent, 0, 16),
+	}
+}
+
+// Put adds an event to the queue
+func (q *EventQueue) Put(event TEvent) {
+	q.events = append(q.events, event)
+}
+
+// Get retrieves and removes the next event from the queue
+func (q *EventQueue) Get() (TEvent, bool) {
+	if len(q.events) == 0 {
+		return TEvent{}, false
+	}
+	event := q.events[0]
+	q.events = q.events[1:]
+	return event, true
+}
+
+// Peek returns the next event without removing it
+func (q *EventQueue) Peek() (TEvent, bool) {
+	if len(q.events) == 0 {
+		return TEvent{}, false
+	}
+	return q.events[0], true
+}
+
+// Clear removes all events from the queue
+func (q *EventQueue) Clear() {
+	q.events = q.events[:0]
+}
+
+// IsEmpty returns true if the queue has no events
+func (q *EventQueue) IsEmpty() bool {
+	return len(q.events) == 0
+}
+
+// EventRouter handles event routing through the view hierarchy
+type EventRouter struct {
+	root View
+}
+
+// NewEventRouter creates a new event router
+func NewEventRouter(root View) *EventRouter {
+	return &EventRouter{
+		root: root,
+	}
+}
+
+// Route sends an event through the view hierarchy
+// Returns true if the event was handled
+func (r *EventRouter) Route(event *TEvent) bool {
+	if r.root == nil || event.What == EvNothing {
+		return false
+	}
+	
+	// Route to the root view (which will route to children)
+	return r.root.HandleEvent(event)
+}
+
+// RouteToFocused routes an event to the focused view
+func (r *EventRouter) RouteToFocused(event *TEvent) bool {
+	focused := r.findFocusedView(r.root)
+	if focused != nil {
+		return focused.HandleEvent(event)
+	}
+	return false
+}
+
+// findFocusedView recursively finds the focused view
+func (r *EventRouter) findFocusedView(view View) View {
+	if view == nil {
+		return nil
+	}
+	
+	// Check if this view is focused
+	if view.GetState(SfFocused) {
+		// If it's a container, check for focused children
+		if container, ok := view.(Container); ok {
+			current := container.Current()
+			if current != nil && current.GetState(SfFocused) {
+				// Recurse into the focused child
+				if found := r.findFocusedView(current); found != nil {
+					return found
+				}
+			}
+		}
+		return view
+	}
+	
+	// Check children if this is a container
+	if container, ok := view.(Container); ok {
+		var found View
+		container.ForEach(func(child View) {
+			if found == nil {
+				found = r.findFocusedView(child)
+			}
+		})
+		return found
+	}
+	
+	return nil
+}
+
+// BroadcastCommand sends a command to all views
+func (r *EventRouter) BroadcastCommand(command uint16) {
+	event := TEvent{
+		What: EvBroadcast,
+		Message: MessageEvent{
+			Command: command,
+		},
+	}
+	r.broadcastToView(r.root, &event)
+}
+
+// broadcastToView recursively broadcasts to a view and its children
+func (r *EventRouter) broadcastToView(view View, event *TEvent) {
+	if view == nil {
+		return
+	}
+	
+	// Send to this view
+	view.HandleEvent(event)
+	
+	// Send to children if it's a container
+	if container, ok := view.(Container); ok {
+		container.ForEach(func(child View) {
+			r.broadcastToView(child, event)
+		})
+	}
+}

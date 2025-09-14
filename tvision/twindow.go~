@@ -1,0 +1,361 @@
+package tvision
+
+// MinWinSize is the minimum size for a window
+var MinWinSize = TPoint{X: 16, Y: 6}
+
+// TWindow represents a framed window with title and controls
+// Idiomatic Go version without Self/SetSelf
+type TWindow struct {
+	GroupCore
+	flags      uint8
+	zoomRect   TRect
+	number     int
+	palette    int
+	frame      *TFrame
+	title      string
+}
+
+// NewTWindow creates a new window
+func NewTWindow(bounds TRect, title string, number int) *TWindow {
+	w := &TWindow{
+		GroupCore: NewGroupCore(bounds),
+		flags:     WfMove | WfGrow | WfClose | WfZoom,
+		number:    number,
+		title:     title,
+		palette:   WpBlueWindow,
+	}
+	
+	// Window state
+	w.SetState(SfShadow | SfVisible, true)
+	w.SetOptions(OfSelectable | OfTopSelect)
+	w.SetGrowMode(GfGrowAll | GfGrowRel)
+	
+	// Create and insert frame
+	frameBounds := TRect{
+		A: TPoint{X: 0, Y: 0},
+		B: TPoint{X: bounds.B.X - bounds.A.X, Y: bounds.B.Y - bounds.A.Y},
+	}
+	w.frame = NewTFrame(frameBounds)
+	w.Insert(w.frame)
+	
+	return w
+}
+
+// GetTitle returns the window title
+func (w *TWindow) GetTitle() string {
+	return w.title
+}
+
+// SetTitle updates the window title
+func (w *TWindow) SetTitle(title string) {
+	w.title = title
+	if w.frame != nil {
+		// Frame will get title from owner when drawing
+	}
+}
+
+// Draw renders the window
+func (w *TWindow) Draw(dc *DrawingContext) {
+	// Draw shadow if enabled
+	if w.GetState(SfShadow) && w.GetState(SfVisible) {
+		w.drawShadow(dc)
+	}
+	
+	// Draw all children (including frame)
+	w.GroupCore.Draw(dc)
+}
+
+// drawShadow draws the window shadow
+func (w *TWindow) drawShadow(dc *DrawingContext) {
+	bounds := w.GetBounds()
+	shadowAttr := GetThemeColor(ThemeButtonShadow)  // Use existing shadow theme
+	
+	// Draw shadow on right side (one column to the right)
+	for y := bounds.A.Y + 1; y <= bounds.B.Y; y++ {
+		dc.WriteChar(bounds.B.X, y, '░', shadowAttr)
+	}
+	
+	// Draw shadow on bottom (one row below)
+	for x := bounds.A.X + 1; x <= bounds.B.X; x++ {
+		dc.WriteChar(x, bounds.B.Y, '░', shadowAttr)
+	}
+}
+
+// HandleEvent processes window events
+func (w *TWindow) HandleEvent(event *TEvent) bool {
+	// Handle mouse activation
+	if event.What == EvMouseDown {
+		local := w.MakeLocal(event.Mouse.Where)
+		if w.GetExtent().Contains(local) {
+			// If not selected and is selectable, activate this window
+			if !w.GetState(SfSelected) && (w.GetOptions()&OfSelectable) != 0 {
+				// Focus this window (which will bring it to front)
+				if focusable, ok := interface{}(w).(Focusable); ok {
+					if focusable.Focus() {
+						// We successfully focused, consume the event unless OfFirstClick is set
+						if (w.GetOptions()&OfFirstClick) == 0 {
+							return true
+						}
+					}
+				}
+			}
+		}
+	}
+	
+	// Let GroupCore handle routing to children
+	if w.GroupCore.HandleEvent(event) {
+		return true
+	}
+	
+	// Handle keyboard events
+	if event.What == EvKeyDown {
+		switch event.KeyDown.KeyCode {
+		case KbTab:
+			// Forward navigation
+			w.SelectNext(true)
+			return true
+		case KbShiftTab:
+			// Backward navigation
+			w.SelectNext(false)
+			return true
+		}
+	}
+	
+	// Handle commands
+	if event.What == EvCommand {
+		switch event.Message.Command {
+		case CmClose:
+			if (w.flags & WfClose) != 0 {
+				w.Close()
+				return true
+			}
+		case CmZoom:
+			if (w.flags & WfZoom) != 0 {
+				w.Zoom()
+				return true
+			}
+		case CmResize:
+			if (w.flags & (WfMove | WfGrow)) != 0 {
+				w.startResize()
+				return true
+			}
+		}
+	}
+	
+	return false
+}
+
+// Close closes the window
+func (w *TWindow) Close() {
+	if w.Valid(CmClose) {
+		// Hide and remove from owner
+		w.Hide()
+		if w.Owner() != nil {
+			owner := w.Owner()
+			if container, ok := owner.(Container); ok {
+				container.Remove(w)
+			}
+		}
+	}
+}
+
+// Zoom toggles window between normal and maximized
+func (w *TWindow) Zoom() {
+	if (w.flags & WfZoom) == 0 {
+		return
+	}
+	
+	// Get size limits
+	minSize, maxSize := w.SizeLimits()
+	
+	// Check if currently zoomed
+	currentSize := w.GetSize()
+	isZoomed := currentSize.X == maxSize.X && currentSize.Y == maxSize.Y
+	
+	if isZoomed && !w.zoomRect.IsEmpty() {
+		// Restore from saved bounds
+		w.SetBounds(w.zoomRect)
+		w.zoomRect = TRect{} // Clear saved bounds
+	} else {
+		// Save current bounds and maximize
+		w.zoomRect = w.GetBounds()
+		
+		// Create maximized bounds
+		zoomBounds := TRect{
+			A: TPoint{X: 0, Y: 0},
+			B: maxSize,
+		}
+		w.SetBounds(zoomBounds)
+	}
+	
+	// Ensure minimum size
+	size := w.GetSize()
+	if size.X < minSize.X || size.Y < minSize.Y {
+		bounds := w.GetBounds()
+		if size.X < minSize.X {
+			bounds.B.X = bounds.A.X + minSize.X
+		}
+		if size.Y < minSize.Y {
+			bounds.B.Y = bounds.A.Y + minSize.Y
+		}
+		w.SetBounds(bounds)
+	}
+}
+
+// startResize starts keyboard-based resize/move
+func (w *TWindow) startResize() {
+	// This would start a resize operation
+	// In the new architecture, this would be handled by the Application
+	// as a state machine, not a local event loop
+}
+
+// Valid checks if a command is valid
+func (w *TWindow) Valid(command uint16) bool {
+	if command == CmClose {
+		return true
+	}
+	return w.GroupCore.Valid(command)
+}
+
+// SizeLimits returns the minimum and maximum sizes for the window
+func (w *TWindow) SizeLimits() (min, max TPoint) {
+	// Get base limits from parent
+	min, max = w.GroupCore.SizeLimits()
+	
+	// Override minimum with window minimum
+	min = MinWinSize
+	
+	return min, max
+}
+
+// SetBounds updates window bounds and adjusts frame
+func (w *TWindow) SetBounds(bounds TRect) {
+	// Update our bounds
+	w.GroupCore.SetBounds(bounds)
+	
+	// Update frame to match window's interior size
+	if w.frame != nil {
+		frameExtent := w.GetExtent()
+		w.frame.SetBounds(frameExtent)
+	}
+}
+
+// SetState handles window state changes
+func (w *TWindow) SetState(aState uint16, enable bool) {
+	// Call base SetState
+	w.GroupCore.SetState(aState, enable)
+	
+	// Handle window-specific state logic
+	if (aState & SfSelected) != 0 {
+		// When window becomes selected, also set SfActive
+		if enable != w.GetState(SfActive) {
+			w.GroupCore.SetState(SfActive, enable)
+		}
+		
+		// Update frame's active state to match window
+		if w.frame != nil {
+			w.frame.SetState(SfActive, enable)
+		}
+		
+		// When window becomes selected, move it to front
+		if enable && w.Owner() != nil {
+			if container, ok := w.Owner().(Container); ok {
+				container.MoveToFront(w)
+			}
+		}
+	}
+}
+
+// Focus attempts to focus this window
+func (w *TWindow) Focus() bool {
+	if w.GetState(SfDisabled) {
+		return false
+	}
+	
+	// Select this window (brings to front)
+	if selector, ok := interface{}(w).(Selector); ok {
+		selector.Select(EnterSelect)
+	}
+	
+	w.SetState(SfFocused|SfSelected|SfActive, true)
+	
+	// Try to focus first focusable child
+	if w.current != nil {
+		if focusable, ok := w.current.(Focusable); ok {
+			focusable.Focus()
+		}
+	}
+	
+	return true
+}
+
+// Select handles selection changes
+func (w *TWindow) Select(mode SelectMode) {
+	if mode == EnterSelect {
+		// Entering this window - set selected and active
+		w.SetState(SfSelected|SfActive, true)
+		
+		// Focus first focusable child
+		if w.current != nil {
+			if focusable, ok := w.current.(Focusable); ok {
+				focusable.Focus()
+			}
+		}
+	} else if mode == LeaveSelect {
+		// Leaving this window - clear selected and active
+		w.SetState(SfSelected|SfActive, false)
+		
+		// Unfocus current child
+		if w.current != nil {
+			w.current.SetState(SfFocused, false)
+		}
+	}
+}
+
+// Insert adds a child view to the window
+func (w *TWindow) Insert(child View) {
+	if child == nil {
+		return
+	}
+	
+	// Set owner to this window
+	child.SetOwner(w)
+	
+	// Add to children
+	w.GroupCore.Insert(child)
+}
+
+// SelectNext moves focus to the next/previous selectable child
+func (w *TWindow) SelectNext(forward bool) {
+	w.GroupCore.SelectNext(forward)
+}
+
+// StandardScrollBar creates and inserts a standard scroll bar
+func (w *TWindow) StandardScrollBar(options uint16) *TScrollBar {
+	r := w.GetExtent()
+	
+	if options&SbVertical != 0 {
+		// Vertical scrollbar: right edge, below title, above bottom
+		r = TRect{
+			A: TPoint{X: r.B.X - 1, Y: r.A.Y + 1},
+			B: TPoint{X: r.B.X, Y: r.B.Y - 1},
+		}
+	} else {
+		// Horizontal scrollbar: bottom edge, skip corners
+		r = TRect{
+			A: TPoint{X: r.A.X + 2, Y: r.B.Y - 1},
+			B: TPoint{X: r.B.X - 2, Y: r.B.Y},
+		}
+	}
+	
+	sb := NewTScrollBar(r)
+	w.Insert(sb)
+	
+	// If keyboard handling requested, add post-process option
+	if options&SbHandleKeyboard != 0 {
+		sb.SetOptions(sb.GetOptions() | OfPostProcess)
+	}
+	
+	return sb
+}
+

@@ -1,0 +1,43 @@
+version: "1.0"
+metadata:
+  test_name: TestTScrollBarDragVisual
+  step_name: drag/04_vertical_drag_top
+  snapshot_type: text
+  created_at: 2025-09-10T14:19:28.615631421Z
+  dimensions:
+    width: 80
+    height: 25
+  cursor:
+    x: 0
+    "y": 0
+    visible: false
+  expected_visual: Dragged vertical to top (should be near minimum)
+content:
+  type: text
+  screen_lines:
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+  encoding: utf-8

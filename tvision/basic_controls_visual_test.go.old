@@ -1,0 +1,133 @@
+package tvision
+
+import (
+	"testing"
+)
+
+// TestBasicButtonVisual tests basic button rendering and hotkey display
+func TestBasicButtonVisual(t *testing.T) {
+	vt := NewVisualTest(t, 60, 15)
+	defer vt.Cleanup()
+
+	desktop := NewTDeskTop(NewTRect(0, 0, 60, 14))
+	vt.SetupApp(desktop)
+
+	// Create a simple window with buttons
+	window := NewTWindow(NewTRect(5, 2, 55, 12), "Button Test", WnNoNumber)
+	desktop.Insert(window)
+
+	// Start with just window
+	vt.Wait()
+	vt.AssertSnapshot("basic_buttons/01_window", "Empty window before buttons added")
+
+	// Test button with single-character hotkey
+	button1 := NewTButton(NewTRect(2, 2, 15, 4), "~O~K", CmOK, BfDefault)
+	window.Insert(button1)
+	vt.Wait()
+	vt.AssertSnapshot("basic_buttons/02_ok_button", "Window with OK button showing hotkey O")
+
+	// Test button with hotkey in middle
+	button2 := NewTButton(NewTRect(17, 2, 32, 4), "~C~ancel", CmCancel, BfNormal)
+	window.Insert(button2)
+	vt.Wait()
+	vt.AssertSnapshot("basic_buttons/03_two_buttons", "Window with OK and Cancel buttons")
+
+	// Test button without hotkey
+	button3 := NewTButton(NewTRect(34, 2, 47, 4), "Help", CmHelp, BfNormal)
+	window.Insert(button3)
+	vt.Wait()
+	vt.AssertSnapshot("basic_buttons/04_three_buttons", "Window with OK, Cancel and Help buttons")
+
+	t.Log("✓ Basic button visual test completed")
+}
+
+// TestStaticTextVisual tests static text rendering
+func TestStaticTextVisual(t *testing.T) {
+	vt := NewVisualTest(t, 60, 15)
+	defer vt.Cleanup()
+
+	desktop := NewTDeskTop(NewTRect(0, 0, 60, 14))
+	vt.SetupApp(desktop)
+
+	window := NewTWindow(NewTRect(5, 2, 55, 12), "Text Display", WnNoNumber)
+	desktop.Insert(window)
+
+	// TStaticText does NOT process hotkey markers - they appear literally
+	// Only TLabel processes ~ markers for hotkeys
+	text1 := NewTStaticText(NewTRect(2, 2, 48, 3), "This is static text")
+	window.Insert(text1)
+
+	text2 := NewTStaticText(NewTRect(2, 4, 48, 5), "Tildes ~appear~ literally")
+	window.Insert(text2)
+
+	text3 := NewTStaticText(NewTRect(2, 6, 48, 7), "Use TLabel for hotkeys")
+	window.Insert(text3)
+
+	vt.Wait()
+	vt.AssertSnapshot("static_text_display", "Window with static text showing tildes literally")
+}
+
+// TestSimpleDialogVisual tests a simple dialog with buttons
+func TestSimpleDialogVisual(t *testing.T) {
+	vt := NewVisualTest(t, 60, 15)
+	defer vt.Cleanup()
+
+	desktop := NewTDeskTop(NewTRect(0, 0, 60, 14))
+	vt.SetupApp(desktop)
+
+	// Create a simple confirmation dialog
+	dialog := NewTDialog(NewTRect(15, 5, 45, 11), "Confirm")
+	
+	// Add message text at row 1 (client area row)
+	msg := NewTStaticText(NewTRect(2, 1, 28, 2), "Are you sure?")
+	dialog.Insert(msg)
+	
+	// Add Yes button (default) at row 3 (last row of 4-row client area: 0,1,2,3)
+	// Button is 2 rows tall, so it occupies rows 2-3
+	yesBtn := NewTButton(NewTRect(4, 2, 14, 4), "~Y~es", CmYes, BfDefault)
+	dialog.Insert(yesBtn)
+	
+	// Add No button at same row
+	noBtn := NewTButton(NewTRect(16, 2, 26, 4), "~N~o", CmNo, BfNormal)
+	dialog.Insert(noBtn)
+	
+	desktop.Insert(dialog)
+
+	vt.Wait()
+	vt.AssertSnapshot("simple_dialog", "Dialog with message and Yes/No buttons")
+
+	// Tab to No button
+	vt.SendKey(KbTab)
+	vt.Wait()
+	vt.AssertSnapshot("dialog_no_focused", "Dialog with No button focused after Tab")
+}
+
+// TestWindowFrameVisual tests window frame rendering
+func TestWindowFrameVisual(t *testing.T) {
+	vt := NewVisualTest(t, 80, 20)
+	defer vt.Cleanup()
+
+	desktop := NewTDeskTop(NewTRect(0, 0, 80, 19))
+	vt.SetupApp(desktop)
+
+	// Create windows with different frame styles
+	window1 := NewTWindow(NewTRect(5, 2, 35, 10), "Normal Window", WnNoNumber)
+	desktop.Insert(window1)
+
+	// Create a second window to test overlapping
+	window2 := NewTWindow(NewTRect(25, 6, 55, 14), "Active Window", WnNoNumber)
+	desktop.Insert(window2)
+
+	vt.Wait()
+	vt.AssertSnapshot("window_frames", "Two overlapping windows with window2 active")
+
+	// Click on first window to change focus
+	vt.Click(15, 5)
+	vt.Wait()
+	vt.AssertSnapshot("window1_active", "First window active after click")
+
+	// Click on second window
+	vt.Click(40, 10)
+	vt.Wait()
+	vt.AssertSnapshot("window2_active_again", "Second window active again after click")
+}

@@ -1,0 +1,128 @@
+package tvision
+
+import (
+	"testing"
+)
+
+func TestIdiomaticWindowVisual(t *testing.T) {
+	vt := NewVisualTest(t, 80, 25)
+	
+	// Create desktop for the app
+	desktop := NewTDeskTop(TRect{
+		A: TPoint{X: 0, Y: 0},
+		B: TPoint{X: 80, Y: 25},
+	})
+	
+	// Setup the app with our desktop
+	app := vt.SetupApp(desktop)
+	
+	// Create first window
+	window1Bounds := TRect{
+		A: TPoint{X: 5, Y: 2},
+		B: TPoint{X: 35, Y: 12},
+	}
+	window1 := NewTWindow(window1Bounds, "Idiomatic Window", 1)
+	
+	// Add static text
+	textBounds := TRect{
+		A: TPoint{X: 2, Y: 2},
+		B: TPoint{X: 28, Y: 5},
+	}
+	text := NewTStaticText(textBounds, "This is the new idiomatic\nGo architecture without\nSelf/SetSelf pattern!")
+	window1.Insert(text)
+	
+	// Add button
+	buttonBounds := TRect{
+		A: TPoint{X: 10, Y: 6},
+		B: TPoint{X: 20, Y: 8},
+	}
+	button := NewTButton(buttonBounds, "~T~est", CmOK, BfDefault)
+	window1.Insert(button)
+	
+	// Add window to desktop using the app's desktop
+	app.GetDesktop().Insert(window1)
+	
+	// Create second window
+	window2Bounds := TRect{
+		A: TPoint{X: 20, Y: 8},
+		B: TPoint{X: 55, Y: 18},
+	}
+	window2 := NewTWindow(window2Bounds, "Second Window", 2)
+	
+	text2Bounds := TRect{
+		A: TPoint{X: 2, Y: 2},
+		B: TPoint{X: 33, Y: 4},
+	}
+	text2 := NewTStaticText(text2Bounds, "Window with scrollbar\ndemonstrating new architecture")
+	window2.Insert(text2)
+	
+	// Add scrollbar
+	scrollbar := window2.StandardScrollBar(SbVertical)
+	scrollbar.SetRange(0, 50)
+	scrollbar.SetValue(10)
+	
+	app.GetDesktop().Insert(window2)
+	
+	vt.AssertSnapshot("idiomatic_windows", `
+Two windows demonstrating the new idiomatic Go architecture:
+- First window with title "Idiomatic Window", text and button
+- Second window with title "Second Window" and vertical scrollbar
+- Desktop background pattern
+- No Self/SetSelf pattern used
+`)
+}
+
+func TestIdiomaticButtonFocusVisual(t *testing.T) {
+	vt := NewVisualTest(t, 40, 10)
+	
+	// Create a desktop for the new architecture
+	desktop := NewTDeskTop(TRect{
+		A: TPoint{X: 0, Y: 0},
+		B: TPoint{X: 40, Y: 10},
+	})
+	
+	// Setup the app with our desktop
+	app := vt.SetupApp(desktop)
+	
+	// Create a window with multiple buttons
+	windowBounds := TRect{
+		A: TPoint{X: 2, Y: 1},
+		B: TPoint{X: 38, Y: 9},
+	}
+	window := NewTWindow(windowBounds, "Button Focus Test", 1)
+	
+	// Add three buttons
+	button1Bounds := TRect{
+		A: TPoint{X: 2, Y: 2},
+		B: TPoint{X: 12, Y: 4},
+	}
+	button1 := NewTButton(button1Bounds, "~F~irst", CmOK, BfNormal)
+	window.Insert(button1)
+	
+	button2Bounds := TRect{
+		A: TPoint{X: 14, Y: 2},
+		B: TPoint{X: 24, Y: 4},
+	}
+	button2 := NewTButton(button2Bounds, "~S~econd", CmCancel, BfDefault)
+	button2.SetState(SfFocused, true) // Focus the second button
+	window.Insert(button2)
+	
+	button3Bounds := TRect{
+		A: TPoint{X: 26, Y: 2},
+		B: TPoint{X: 36, Y: 4},
+	}
+	button3 := NewTButton(button3Bounds, "~T~hird", CmHelp, BfNormal)
+	button3.SetState(SfDisabled, true) // Disable the third button
+	window.Insert(button3)
+	
+	// Add window to desktop through the app
+	app.GetDesktop().Insert(window)
+	
+	vt.AssertSnapshot("idiomatic_button_focus", `
+Window with three buttons showing focus states:
+- First button: normal state
+- Second button: focused (default button)
+- Third button: disabled
+Demonstrates new architecture without Self/SetSelf
+`)
+}

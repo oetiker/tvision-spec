@@ -1,0 +1,30 @@
+version: "1.0"
+metadata:
+  test_name: TestTDialogCommandsVisual
+  step_name: tdialog_commands/01_command_buttons
+  snapshot_type: text
+  created_at: 2025-09-05T14:46:13.407325214Z
+  dimensions:
+    width: 50
+    height: 12
+  cursor:
+    x: 0
+    "y": 0
+    visible: false
+  expected_visual: Dialog with OK and Cancel command buttons
+content:
+  type: text
+  screen_lines:
+    - ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+    - ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+    - ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+    - ░░░░░░░░░░╔═[✕]═════ Commands ═════════╗░░░░░░░░░░
+    - ░░░░░░░░░░║                            ║░░░░░░░░░░
+    - ░░░░░░░░░░║                            ║░░░░░░░░░░
+    - ░░░░░░░░░░║                            ║░░░░░░░░░░
+    - ░░░░░░░░░░║                            ║░░░░░░░░░░
+    - ░░░░░░░░░░╚════════════════════════════╝░░░░░░░░░░
+    - ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+    - ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+    - ""
+  encoding: utf-8

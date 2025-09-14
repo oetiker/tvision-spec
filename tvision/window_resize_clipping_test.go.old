@@ -1,0 +1,62 @@
+package tvision
+
+import (
+	"testing"
+)
+
+// TestWindowResizeClipping tests that window content is properly clipped during resize
+func TestWindowResizeClipping(t *testing.T) {
+	vt := NewVisualTest(t, 70, 20)
+	defer vt.Cleanup()
+	
+	// Create desktop
+	bounds := TRect{
+		A: TPoint{X: 0, Y: 0},
+		B: TPoint{X: 70, Y: 20},
+	}
+	desktop := NewTDeskTop(bounds)
+	
+	// Setup TProgram with our desktop
+	app := vt.SetupApp(desktop)
+	_ = app
+	
+	// Create a window with some buttons that might overflow when resized
+	window := NewTWindow(NewTRect(5, 2, 55, 12), "Resize Test", WnNoNumber)
+	
+	// Add buttons near the edges
+	button1 := NewTButton(NewTRect(2, 2, 15, 4), "~L~eft", CmOK, BfNormal)
+	button2 := NewTButton(NewTRect(20, 2, 33, 4), "~M~iddle", CmOK, BfNormal)
+	button3 := NewTButton(NewTRect(35, 2, 48, 4), "~R~ight", CmOK, BfNormal)
+	
+	// Add static text that will be near bottom edge
+	staticText := NewTStaticText(NewTRect(2, 6, 48, 7), "This is some text that should be clipped at window edges")
+	
+	window.Insert(button1)
+	window.Insert(button2)
+	window.Insert(button3)
+	window.Insert(staticText)
+	
+	desktop.Insert(window)
+	vt.AssertSnapshot("window_resize_clip/01_initial", "Initial window with buttons and text")
+	
+	// Resize window to be smaller - buttons should be clipped
+	newBounds := NewTRect(5, 2, 30, 10)
+	window.ChangeBounds(newBounds)
+	vt.AssertSnapshot("window_resize_clip/02_smaller", "Window resized smaller - right button should be clipped")
+	
+	// Resize window even smaller
+	newBounds = NewTRect(5, 2, 20, 8)
+	window.ChangeBounds(newBounds)
+	
+	// Debug: Log the window's clip rectangle
+	clip := window.GetClipRect()
+	t.Logf("Window bounds: (%d,%d)-(%d,%d)", newBounds.A.X, newBounds.A.Y, newBounds.B.X, newBounds.B.Y)
+	t.Logf("Window clip rect: (%d,%d)-(%d,%d)", clip.A.X, clip.A.Y, clip.B.X, clip.B.Y)
+	
+	vt.AssertSnapshot("window_resize_clip/03_very_small", "Very small window - most content clipped")
+	
+	// Resize back to larger
+	newBounds = NewTRect(5, 2, 60, 15)
+	window.ChangeBounds(newBounds)
+	vt.AssertSnapshot("window_resize_clip/04_enlarged", "Window enlarged - all content visible again")
+}

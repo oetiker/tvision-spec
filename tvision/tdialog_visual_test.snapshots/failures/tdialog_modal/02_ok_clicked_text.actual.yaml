@@ -1,0 +1,33 @@
+version: "1.0"
+metadata:
+  test_name: TestTDialogModalVisual
+  step_name: tdialog_modal/02_ok_clicked
+  snapshot_type: text
+  created_at: 2025-09-10T14:19:17.774435615Z
+  dimensions:
+    width: 60
+    height: 15
+  cursor:
+    x: 0
+    "y": 0
+    visible: false
+  expected_visual: State after clicking OK button in modal dialog
+content:
+  type: text
+  screen_lines:
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+  encoding: utf-8

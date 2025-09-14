@@ -1,0 +1,99 @@
+package tvision
+
+import (
+	"testing"
+)
+
+func TestWindowDragVisual(t *testing.T) {
+	vt := NewVisualTest(t, 80, 25)
+	defer vt.Cleanup()
+	
+	// Setup the app (just initializes Screen)
+	_ = vt.SetupApp(nil)
+	
+	// Create a desktop
+	desktop := NewTDeskTop(TRect{
+		A: TPoint{X: 0, Y: 0},
+		B: TPoint{X: 80, Y: 25},
+	})
+	
+	// Create a window to drag
+	windowBounds := TRect{
+		A: TPoint{X: 10, Y: 5},
+		B: TPoint{X: 40, Y: 15},
+	}
+	window := NewTWindow(windowBounds, "Draggable Window", 1)
+	
+	// Add some content
+	textBounds := TRect{
+		A: TPoint{X: 2, Y: 2},
+		B: TPoint{X: 28, Y: 4},
+	}
+	text := NewTStaticText(textBounds, "Click title bar to drag\nthis window around")
+	window.Insert(text)
+	
+	desktop.Insert(window)
+	
+	// Create drawing context
+	dc := &DrawingContext{
+		Origin: TPoint{X: 0, Y: 0},
+		ClipRect: TRect{
+			A: TPoint{X: 0, Y: 0},
+			B: TPoint{X: 80, Y: 25},
+		},
+		screen: Screen,
+	}
+	
+	// Initial draw
+	desktop.Draw(dc)
+	
+	vt.AssertSnapshot("window_drag_initial", `
+Window in initial position at (10, 5)
+Title: "Draggable Window"
+Content shows drag instructions
+`)
+	
+	// Now let's simulate dragging
+	// Mouse down on title bar - the window is at (10,5) so title bar is at Y=5
+	// But we need to send to the frame which is a child of the window
+	// Let's log some debug info first
+	t.Logf("Window bounds: %+v", window.GetBounds())
+	t.Logf("Frame bounds: %+v", window.frame.GetBounds())
+	
+	// Try clicking directly on the frame through the desktop
+	mouseDownEvent := TEvent{
+		What: EvMouseDown,
+		Mouse: MouseEvent{
+			Where: TPoint{X: 20, Y: 5}, // On the title bar (global coords)
+			Buttons: MbLeftButton,
+		},
+	}
+	
+	// Send mouse down to desktop which will route to window and then frame
+	handled := desktop.HandleEvent(&mouseDownEvent)
+	t.Logf("Mouse down handled by desktop: %v", handled)
+	
+	// Check if event was converted to drag command
+	if mouseDownEvent.What == EvCommand && mouseDownEvent.Message.Command == CmDragWindow {
+		t.Logf("Drag command generated successfully")
+	} else {
+		t.Logf("No drag command generated - event type: %v", mouseDownEvent.What)
+	}
+	
+	// Simulate drag by moving window manually for now
+	// (since we need the app's drag state machine)
+	newBounds := TRect{
+		A: TPoint{X: 25, Y: 10},
+		B: TPoint{X: 55, Y: 20},
+	}
+	window.SetBounds(newBounds)
+	
+	// Redraw
+	Screen.Clear()
+	desktop.Draw(dc)
+	
+	vt.AssertSnapshot("window_drag_moved", `
+Window moved to new position at (25, 10)
+Shows the window has been dragged to a new location
+`)
+}

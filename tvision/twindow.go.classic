@@ -1,0 +1,315 @@
+package tvision
+
+// Window flags
+
+// Window numbers
+
+// ScrollBar constants
+
+// Minimum window size
+var MinWinSize = TPoint{X: 16, Y: 6}
+
+// Window palette entries
+
+// TWindow represents a framed window with title
+type TWindow struct {
+	*TBaseGroup
+	Flags      uint8
+	ZoomRect   TRect
+	Number     int
+	Palette    int
+	Frame      *TFrame
+	Title      string
+}
+
+func NewTWindow(bounds TRect, title string, number int) *TWindow {
+	w := &TWindow{
+		TBaseGroup: NewTBaseGroup(bounds),
+		Flags:      WfMove | WfGrow | WfClose | WfZoom,
+		Number:     number,
+		Title:      title,
+		Palette:    WpBlueWindow,
+	}
+	
+	w.State |= SfShadow
+	w.Options |= OfSelectable | OfTopSelect
+	w.GrowMode = GfGrowAll | GfGrowRel
+	
+	// Set self reference for virtual dispatch
+	w.Self = w
+	if selfTracking() {
+		w.selfInitType = "TWindow"
+	}
+	
+	// Create and insert frame
+	w.Frame = NewTFrame(w.GetExtent())
+	w.Insert(w.Frame)
+	// MUST set Owner after Insert, as Insert overwrites it
+	w.Frame.Owner = w  // Set the window as the frame's owner
+	
+	return w
+}
+
+func (w *TWindow) GetTitle() string {
+	return w.Title
+}
+
+func (w *TWindow) SetTitle(title string) {
+	w.Title = title
+	if w.Frame != nil {
+		w.Frame.DrawView() // Redraw frame to show new title
+	}
+}
+
+func (w *TWindow) Close() {
+	if w.Valid(CmClose) {
+		event := NewCommandEvent(CmClose)
+		w.PutEvent(&event)
+	}
+}
+
+func (w *TWindow) Zoom() {
+	LogDebug("TWindow.Zoom: Called, WfZoom flag=%v", (w.Flags & WfZoom) != 0)
+	if (w.Flags & WfZoom) != 0 {
+		// Get size limits
+		minSize, maxSize := w.SizeLimits()
+		
+		// Check if we need to restore or maximize
+		// We're zoomed if our size equals maxSize (matching C++ logic)
+		currentSize := TPoint{X: w.Bounds.B.X - w.Bounds.A.X, Y: w.Bounds.B.Y - w.Bounds.A.Y}
+		isZoomed := currentSize.Equals(maxSize)
+		
+		LogDebug("TWindow.Zoom: Current size=%v, max size=%v, isZoomed=%v, saved ZoomRect=%v",
+			currentSize, maxSize, isZoomed, w.ZoomRect)
+		
+		if isZoomed && !w.ZoomRect.IsEmpty() {
+			// Currently zoomed and we have saved bounds - restore them
+			LogDebug("TWindow.Zoom: Restoring to saved bounds %v", w.ZoomRect)
+			w.Locate(w.ZoomRect)
+		} else {
+			// Not zoomed or no saved bounds - maximize
+			// Save current bounds before zooming
+			w.ZoomRect = w.Bounds
+			
+			// Create maximized bounds (0,0 to maxSize)
+			zoomBounds := TRect{
+				A: TPoint{X: 0, Y: 0},
+				B: TPoint{X: maxSize.X, Y: maxSize.Y},
+			}
+			
+			LogDebug("TWindow.Zoom: Saving current bounds %v and zooming to %v", w.Bounds, zoomBounds)
+			w.Locate(zoomBounds)
+		}
+		
+		// Force a full desktop redraw after zoom/unzoom to clear any artifacts
+		if w.Owner != nil {
+			if ownerView, ok := w.Owner.(TView); ok {
+				ownerView.DrawView()
+				// Screen will be flushed automatically in event loop
+			}
+		}
+		
+		// Ensure minimum size is respected
+		if w.Size.X < minSize.X || w.Size.Y < minSize.Y {
+			newBounds := w.Bounds
+			if w.Size.X < minSize.X {
+				newBounds.B.X = newBounds.A.X + minSize.X
+			}
+			if w.Size.Y < minSize.Y {
+				newBounds.B.Y = newBounds.A.Y + minSize.Y
+			}
+			w.Locate(newBounds)
+		}
+	}
+}
+
+func (w *TWindow) HandleEvent(event *TEvent) {
+	// Handle mouse activation BEFORE routing to children
+	// This is needed because TBaseGroup.HandleEvent doesn't call TBaseView.HandleEvent
+	if event.What == EvMouseDown {
+		// Check if click is within this window's bounds
+		local := w.MakeLocal(event.Mouse.Where)
+		LogDebug("TWindow.HandleEvent: Window %d received mouse down at global(%d,%d), local(%d,%d)",
+			w.Number, event.Mouse.Where.X, event.Mouse.Where.Y, local.X, local.Y)
+		
+		if w.GetExtent().Contains(local) {
+			LogDebug("TWindow.HandleEvent: Click is within window bounds")
+			// If not selected and is selectable, activate this window
+			if !w.GetState(SfSelected) && (w.Options&OfSelectable) != 0 {
+				LogDebug("TWindow.HandleEvent: Window not selected, calling Focus()")
+				// Focus this window (which will bring it to front via Select)
+				if w.Focus() {
+					LogDebug("TWindow.HandleEvent: Focus() returned true, consuming event")
+					// We successfully focused, consume the event unless OfFirstClick is set
+					if (w.Options&OfFirstClick) == 0 {
+						ClearEvent(event)
+						return
+					}
+				} else {
+					LogDebug("TWindow.HandleEvent: Focus() returned false")
+				}
+			} else {
+				LogDebug("TWindow.HandleEvent: Window already selected or not selectable (selected=%v, selectable=%v)",
+					w.GetState(SfSelected), (w.Options&OfSelectable) != 0)
+			}
+		} else {
+			LogDebug("TWindow.HandleEvent: Click is outside window bounds")
+		}
+	}
+	
+	// THEN: Let TBaseGroup handle the event (route to children)
+	// This matches the C++ pattern where TWindow::handleEvent calls TGroup::handleEvent
+	w.TBaseGroup.HandleEvent(event)
+	
+	// FINALLY: Handle our own keyboard events
+	// Handle keyboard events
+	if event.What == EvKeyDown {
+		switch event.KeyDown.KeyCode {
+		case KbTab:
+			// Forward navigation to next control
+			w.SelectNext(true)
+			event.Clear()
+			return
+		case KbShiftTab:
+			// Backward navigation to previous control
+			w.SelectNext(false)
+			event.Clear()
+			return
+		}
+	}
+	
+	// Handle commands
+	if event.What == EvCommand {
+		switch event.Message.Command {
+		case CmResize:
+			// Handle keyboard-based resize/move (Ctrl+F5)
+			LogDebug("TWindow.HandleEvent: Received CmResize command, flags=0x%04X", w.Flags)
+			if (w.Flags & (WfMove | WfGrow)) != 0 {
+				event.Clear()
+				// Get size limits
+				min, max := w.SizeLimits()
+				// Get owner's extent as limits
+				limits := w.Owner.GetExtent()
+				// Determine drag mode based on window flags
+				var dragMode uint16 = 0
+				if (w.Flags & WfMove) != 0 {
+					dragMode |= DmDragMove
+				}
+				if (w.Flags & WfGrow) != 0 {
+					dragMode |= DmDragGrow
+				}
+				// Create a keyboard event to start drag mode
+				dragEvent := &TEvent{
+					What: EvKeyDown,
+					KeyDown: KeyDownEvent{
+						KeyCode: 0, // Will be handled by dragKeyboard loop
+					},
+				}
+				w.DragView(dragEvent, dragMode, limits, min, max)
+			}
+		case CmClose:
+			if (w.Flags & WfClose) != 0 {
+				event.Clear()
+				if w.Valid(CmClose) {
+					w.Hide()
+					// Remove from owner and redraw
+					if w.Owner != nil {
+						// Save owner before Remove (which sets owner to nil)
+						owner := w.Owner
+						owner.Remove(w.Self)
+						// Force desktop redraw to clear the window area
+						if ownerView, ok := owner.(TView); ok {
+							ownerView.DrawView()
+							// Screen will be flushed automatically in event loop
+						}
+					}
+				}
+			}
+		case CmZoom:
+			LogDebug("TWindow.HandleEvent: Received CmZoom command, WfZoom flag=%v", (w.Flags & WfZoom) != 0)
+			if (w.Flags & WfZoom) != 0 {
+				event.Clear()
+				w.Zoom()
+			}
+		}
+	}
+}
+
+func (w *TWindow) Valid(command uint16) bool {
+	if command == CmClose {
+		return true
+	}
+	return w.TBaseGroup.Valid(command)
+}
+
+func (w *TWindow) SizeLimits() (min, max TPoint) {
+	// Get base limits from TBaseView (uses owner's size)
+	min, max = w.TBaseGroup.SizeLimits()
+	
+	// Override minimum with window minimum
+	min = MinWinSize
+	
+	return min, max
+}
+
+// SetState handles window state changes, including SfActive propagation
+func (w *TWindow) SetState(aState uint16, enable bool) {
+	// Call base group SetState first
+	w.TBaseGroup.SetState(aState, enable)
+	
+	// Handle window-specific state logic
+	if (aState & SfSelected) != 0 {
+		// When window becomes selected, also set SfActive
+		// Avoid recursion by only setting if not already in correct state
+		if enable != w.GetState(SfActive) {
+			w.TBaseGroup.SetState(SfActive, enable)
+		}
+		// Update frame's active state to match window
+		if w.Frame != nil {
+			w.Frame.SetState(SfActive, enable)
+		}
+		// When window becomes selected, move it to front
+		if enable && w.Owner != nil {
+			w.Owner.MoveToFront(w)
+		}
+	}
+}
+
+
+func (w *TWindow) Draw() {
+	// Draw shadow if enabled
+	if w.GetState(SfShadow) && w.GetState(SfVisible) {
+		w.DrawShadow()
+	}
+	
+	// Draw child views (including frame)
+	w.TBaseGroup.Draw()
+}
+
+func (w *TWindow) DrawShadow() {
+	// In a real implementation, would draw shadow using platform
+	// For now, this is a placeholder
+}
+
+// StandardScrollBar creates and inserts a standard scroll bar
+func (w *TWindow) StandardScrollBar(options uint16) *TScrollBar {
+	r := w.GetExtent()
+	
+	if options&SbVertical != 0 {
+		// Vertical scrollbar: right edge, below title, above bottom
+		r = NewTRect(r.B.X-1, r.A.Y+1, r.B.X, r.B.Y-1)
+	} else {
+		// Horizontal scrollbar: bottom edge, skip corners
+		r = NewTRect(r.A.X+2, r.B.Y-1, r.B.X-2, r.B.Y)
+	}
+	
+	sb := NewTScrollBar(r)
+	w.Insert(sb)
+	
+	// If keyboard handling requested, add post-process option
+	if options&SbHandleKeyboard != 0 {
+		sb.Options |= OfPostProcess
+	}
+	
+	return sb
+}

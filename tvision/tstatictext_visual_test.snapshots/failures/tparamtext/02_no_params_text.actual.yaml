@@ -1,0 +1,30 @@
+version: "1.0"
+metadata:
+  test_name: TestTParamTextVisual
+  step_name: tparamtext/02_no_params
+  snapshot_type: text
+  created_at: 2025-09-10T14:19:29.642197969Z
+  dimensions:
+    width: 60
+    height: 12
+  cursor:
+    x: 0
+    "y": 0
+    visible: false
+  expected_visual: TParamText with format string but no parameter substitution
+content:
+  type: text
+  screen_lines:
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+  encoding: utf-8
