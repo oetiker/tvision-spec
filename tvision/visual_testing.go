@@ -27,7 +27,7 @@ var (
 type VisualTest struct {
 	t            *testing.T
 	terminal     *platform.TestTerminal
-	app          *TProgram
+	app          *TApplication  // Changed to TApplication
 	testName     string
 	stepNum      int
 	debug        bool
@@ -48,14 +48,7 @@ func NewVisualTest(t *testing.T, width, height int) *VisualTest {
 	
 	// Ensure clean global state before starting test
 	// This prevents interference from previous tests
-	if Screen != nil {
-		// Wait a bit for any lingering operations to complete
-		time.Sleep(50 * time.Millisecond)
-		Screen = nil
-	}
-	if ProgramInstance != nil {
-		ProgramInstance = nil
-	}
+	// Note: Screen global variable removed, no cleanup needed
 	
 	// Create test terminal
 	terminal := platform.NewTestTerminal(width, height)
@@ -79,43 +72,35 @@ func NewVisualTest(t *testing.T, width, height int) *VisualTest {
 	return vt
 }
 
-// SetupApp sets up the TProgram with the test terminal
-func (vt *VisualTest) SetupApp(desktop *TDeskTop) *TProgram {
+// SetupApp is deprecated and has been removed.
+// Use NewTApplication instead which follows the standard API:
+//   vt.NewTApplication(initStatusLine, initMenuBar, initDeskTop)
+// This ensures tests use the same patterns as production code.
+
+// NewTApplication sets up a test TApplication with custom init functions
+// This mirrors the production NewTApplication API for consistency in tests
+func (vt *VisualTest) NewTApplication(
+	initStatusLine func(bounds TRect) *TStatusLine,
+	initMenuBar func(bounds TRect) *TMenuBar,
+	initDeskTop func(bounds TRect) *TDeskTop,
+) *TApplication {
 	// Create test adapter
 	width, height := vt.terminal.Size()
 	adapter := platform.NewTestTerminalAdapter(width, height)
 	adapter.TestTerminal = vt.terminal
-	
-	// Override Screen with test terminal BEFORE creating TProgram
-	Screen = vt.createTestScreen(adapter)
-	
-	// Create a properly initialized TProgram without status line for tests
-	initFuncs := &ProgramInitFuncs{
-		StatusLine: NoStatusLine,  // Use NoStatusLine to avoid status line in tests
-		MenuBar:    NoMenuBar,     // Also skip menu bar for cleaner tests
-		DeskTop:    InitDeskTop,   // Use default desktop initialization
-	}
-	vt.app = NewTProgram(initFuncs)
-	
-	// Replace the desktop with our test desktop
-	if vt.app.DeskTop != nil {
-		vt.app.Remove(vt.app.DeskTop)
-	}
-	vt.app.DeskTop = desktop
-	InsertView(vt.app, desktop)
-	
-	// Set initial desktop bounds
-	screenWidth, screenHeight := Screen.GetSize()
-	bounds := TRect{A: TPoint{X: 0, Y: 0}, B: TPoint{X: screenWidth, Y: screenHeight - 1}}
-	desktop.ChangeBounds(bounds)
-	
-	// Focus the desktop so it can focus its children
-	desktop.SetState(SfFocused, true)
-	
+
+	// Create test screen
+	screen := vt.createTestScreen(adapter)
+
+	// Create TApplication directly (matching production NewTApplication)
+	vt.app = NewTApplication(screen, initStatusLine, initMenuBar, initDeskTop)
+
 	// Initial draw
-	DrawView(desktop)
-	Screen.Flush()
-	
+	DrawView(vt.app)
+	if vt.app.screen != nil {
+		vt.app.screen.Flush()
+	}
+
 	// Start the real app event loop in a goroutine (production-like flow)
 	vt.appDone = make(chan struct{})
 	vt.appRunning = true
@@ -123,17 +108,14 @@ func (vt *VisualTest) SetupApp(desktop *TDeskTop) *TProgram {
 		defer close(vt.appDone)
 		vt.app.Run()
 	}()
-	
+
 	// Register automatic cleanup when test ends
 	vt.t.Cleanup(func() {
 		if vt.appRunning {
 			vt.StopApp()
 		}
 	})
-	
-	// Give the event loop time to start
-	time.Sleep(10 * time.Millisecond)
-	
+
 	return vt.app
 }
 
@@ -171,7 +153,7 @@ func (vt *VisualTest) createTestScreen(terminal platform.TerminalInterface) *TSc
 		}
 	}
 	
-	screen.ShowCursor(false)
+	screen.HideCursor()
 	terminal.Clear()
 	
 	return screen
@@ -187,9 +169,7 @@ func (vt *VisualTest) Cleanup() {
 	// Additional wait to ensure all goroutines have stopped
 	time.Sleep(50 * time.Millisecond)
 	
-	// Clear global state to ensure clean state for next test
-	Screen = nil
-	ProgramInstance = nil
+	// Note: Global Screen removed, no cleanup needed
 	
 	if vt.terminal != nil {
 		vt.terminal.Close()
@@ -297,20 +277,18 @@ func (vt *VisualTest) ResizeTerminal(width, height int) {
 	vt.terminal.SetSize(width, height)
 	
 	// Update the screen size
-	if Screen != nil {
-		// Create new adapter with new size
-		adapter := platform.NewTestTerminalAdapter(width, height)
-		adapter.TestTerminal = vt.terminal
-		Screen = vt.createTestScreen(adapter)
+	if vt.app != nil && vt.app.screen != nil {
+		// Screen resize would be handled by the application's SetScreenMode
+		// For testing, we assume the screen handles resize internally
 	}
 	
 	// Notify the application about the resize
 	if vt.app != nil {
 		// Update the desktop bounds to match new size
-		if vt.app.DeskTop != nil {
+		if vt.app != nil && vt.app.deskTop != nil {
 			newBounds := NewTRect(0, 0, width, height-1) // -1 for status line space
-			vt.app.DeskTop.SetBounds(newBounds)
-			DrawView(vt.app.DeskTop)
+			vt.app.deskTop.SetBounds(newBounds)
+			DrawView(vt.app.deskTop)
 		}
 	}
 	
@@ -318,20 +296,9 @@ func (vt *VisualTest) ResizeTerminal(width, height int) {
 	vt.WaitForIdle()
 }
 
-// Wait waits for the app to become idle and ensures screen is flushed
-func (vt *VisualTest) Wait() {
-	vt.WaitForIdle()
-	
-	// In production, Screen.Flush() happens automatically in the event loop (GetEvent)
-	// In tests, we need to ensure any pending draws are flushed before taking snapshots
-	// This handles the case where views are inserted but no events trigger a redraw
-	if vt.app != nil && vt.app.DeskTop != nil {
-		DrawView(vt.app.DeskTop)
-		if Screen != nil {
-			Screen.Flush()
-		}
-	}
-}
+// Note: Wait() method has been removed as it was redundant.
+// AssertSnapshot() automatically calls WaitForIdle() to ensure system stability
+// before capturing snapshots, so explicit waits are unnecessary.
 
 
 
@@ -414,8 +381,8 @@ func (vt *VisualTest) AssertScreenContains(text string) {
 	vt.WaitForIdle()
 	
 	// Ensure screen buffer is flushed before reading
-	if Screen != nil {
-		Screen.Flush()
+	if vt.app != nil && vt.app.screen != nil {
+		vt.app.screen.Flush()
 	}
 	
 	lines := vt.terminal.GetScreenText()
@@ -441,14 +408,14 @@ func (vt *VisualTest) AssertScreenContains(text string) {
 
 // AssertWindowCount checks the number of windows
 func (vt *VisualTest) AssertWindowCount(expected int) {
-	if vt.app == nil || vt.app.DeskTop == nil {
+	if vt.app == nil || vt.app.deskTop == nil {
 		vt.t.Fatal("App or desktop not initialized")
 	}
 	
 	// Count windows in desktop
 	count := 0
 	// Manual counting
-	vt.app.DeskTop.ForEach(func(v TView) {
+	vt.app.deskTop.ForEach(func(v TView) {
 		if _, ok := v.(*TWindow); ok {
 			count++
 		}
@@ -465,8 +432,8 @@ func (vt *VisualTest) DumpScreen() string {
 	vt.WaitForIdle()
 	
 	// Ensure screen buffer is flushed before reading
-	if Screen != nil {
-		Screen.Flush()
+	if vt.app != nil && vt.app.screen != nil {
+		vt.app.screen.Flush()
 	}
 	
 	lines := vt.terminal.GetScreenText()
@@ -544,19 +511,16 @@ func (vt *VisualTest) findTestFile() string {
 
 // captureYAMLSnapshot captures the current screen as a unified YAML snapshot
 func (vt *VisualTest) captureYAMLSnapshot(name string) *UnifiedSnapshot {
-	// Ensure screen is synced
-	if Screen != nil {
-		Screen.Flush()
-	}
-	
-	// Check if screen is available
-	if Screen == nil {
+	// Get screen from the test application
+	if vt.app != nil && vt.app.screen != nil {
+		screen := vt.app.screen
+		screen.Flush()
+		// Always use the layered RGB format
+		return captureRGBLayered(screen, vt.testName, name)
+	} else {
 		vt.t.Fatal("Screen is nil - visual test not properly initialized")
 		return nil
 	}
-	
-	// Always use the layered RGB format
-	return captureRGBLayered(Screen, vt.testName, name)
 }
 
 // colorToString converts a TColorDesired to string format

@@ -1,6 +1,8 @@
 package tvision
 
 import (
+	"fmt"
+	"sync"
 	"time"
 	"github.com/gdamore/tcell/v2"
 )
@@ -57,13 +59,13 @@ type TProgInit struct {
 type ModalDialogHandler struct {
 	TViewCore      // Minimal view implementation
 	dialog         TView
-	program        *TProgram
+	program        *TProgramCore
 	resultChan     chan CommandCode
 	validCommands  []CommandCode
 }
 
 // NewModalDialogHandler creates a handler for modal dialogs
-func NewModalDialogHandler(dialog TView, program *TProgram) *ModalDialogHandler {
+func NewModalDialogHandler(dialog TView, program *TProgramCore) *ModalDialogHandler {
 	return &ModalDialogHandler{
 		TViewCore:  NewTViewCore(dialog.GetBounds()),
 		dialog:     dialog,
@@ -95,8 +97,8 @@ func (m *ModalDialogHandler) HandleEvent(event *TEvent) bool {
 				m.program.PopCapture() // Remove dialog
 				
 				// Clean up the dialog
-				if m.program.DeskTop != nil {
-					m.program.DeskTop.Remove(m.dialog)
+				if m.program.deskTop != nil {
+					m.program.deskTop.Remove(m.dialog)
 				}
 				
 				return true // Event handled
@@ -113,160 +115,338 @@ func (m *ModalDialogHandler) Result() <-chan CommandCode {
 	return m.resultChan
 }
 
-// TProgram is the base application class
-type TProgram struct {
-	TGroupCore  // Embed by value, not pointer
-	*TProgInit
-	
-	// Static-like fields (would be class static in C++)
-	Application     *TProgram
-	StatusLine      *TStatusLine
-	MenuBar         *TMenuBar
-	DeskTop         *TDeskTop
-	AppPalette      int
-	EventTimeoutMs  int
-	
-	// Private fields
-	pending       TEvent
-	exitText      string
-	timerQueue    TTimerQueue
-	eventQueue    *TEventQueue        // Event queue for proper event handling
-	keyFallback   *KeyFallbackHandler // ESC+X fallback handler
-	pasteDetector *PasteDetector      // Paste detection
-	
+// programCache caches the program pointer for each view to avoid repeated traversals
+var programCache = struct {
+	sync.RWMutex
+	m map[TView]*TProgramCore
+}{m: make(map[TView]*TProgramCore)}
+
+// updateProgramCache updates the cache entry for a view
+func updateProgramCache(v TView, prog *TProgramCore) {
+	programCache.Lock()
+	programCache.m[v] = prog
+	programCache.Unlock()
+}
+
+// extractProgramCore extracts the TProgramCore from various view types
+func extractProgramCore(v TView) *TProgramCore {
+	if v == nil {
+		panic("extractProgramCore called with nil view")
+	}
+
+	switch t := v.(type) {
+	case *TProgramCore:
+		return t
+	case *TProgram:
+		return t.TProgramCore
+	case *TApplication:
+		return t.TProgramCore
+	default:
+		return nil
+	}
+}
+
+// findProgramWithCaching walks the owner chain to find a program, updating cache along the way
+// Returns nil if no program found. If buildChain is true, also builds an owner chain for debugging.
+// Internal helper - assumes v is not nil (caller's responsibility)
+func findProgramWithCaching(v TView, buildChain bool) (*TProgramCore, []string) {
+	// Check cache first
+	programCache.RLock()
+	if prog, found := programCache.m[v]; found {
+		programCache.RUnlock()
+		return prog, nil
+	}
+	programCache.RUnlock()
+
+	// Walk the owner chain, collecting views to cache
+	var ownerChain []string
+	var viewsToCache []TView
+	viewsToCache = append(viewsToCache, v)
+
+	current := v
+	for current != nil {
+		if buildChain {
+			ownerChain = append(ownerChain, fmt.Sprintf("%T", current))
+		}
+
+		// Check cache for this item (might have been cached since we started)
+		if current != v {
+			programCache.RLock()
+			if prog, found := programCache.m[current]; found {
+				programCache.RUnlock()
+				if prog != nil {
+					// Found in cache - update all views we walked past
+					for _, viewToCache := range viewsToCache {
+						updateProgramCache(viewToCache, prog)
+					}
+				}
+				return prog, ownerChain
+			}
+			programCache.RUnlock()
+			viewsToCache = append(viewsToCache, current)
+		}
+
+		// Try to extract program from current view
+		if prog := extractProgramCore(current); prog != nil {
+			// Found it - cache all views we walked past
+			for _, viewToCache := range viewsToCache {
+				updateProgramCache(viewToCache, prog)
+			}
+			return prog, ownerChain
+		}
+
+		// Move up the owner chain
+		current = current.GetOwner()
+	}
+
+	return nil, ownerChain
+}
+
+// IsInsertedInProgram checks if a view is connected to a program through its owner chain
+// This is useful for conditional operations that should only happen after insertion
+// Smart caching: caches all items walked during the chain traversal for positive results
+// Does NOT cache nil to avoid stale entries when views haven't been inserted yet
+func IsInsertedInProgram(v TView) bool {
+	prog, _ := findProgramWithCaching(v, false)
+	return prog != nil
+}
+
+// GetProgram traverses the owner chain to find the TProgramCore instance
+// Results are cached for performance. Panics if no program is found.
+// Smart caching: caches all items walked during the chain traversal
+func GetProgram(v TView) *TProgramCore {
+	if v == nil {
+		panic("GetProgram called with nil view")
+	}
+
+	prog, ownerChain := findProgramWithCaching(v, true)
+	if prog != nil {
+		return prog
+	}
+
+	// No program found - this is a bug!
+	panic(fmt.Sprintf("GetProgram: No program found in owner chain!\nStarted from: %T\nOwner chain: %v\nThis usually means a view is being drawn before being inserted into the application hierarchy.",
+		v, ownerChain))
+}
+
+// ClearProgramCache clears the cache for a view when it's destroyed
+func ClearProgramCache(v TView) {
+	programCache.Lock()
+	delete(programCache.m, v)
+	programCache.Unlock()
+}
+
+// GetScreen traverses the owner chain to find the screen
+func GetScreen(v TView) *TScreen {
+	prog := GetProgram(v)
+	if prog != nil {
+		return prog.screen
+	}
+	return nil
+}
+
+// GetMenuBar traverses the owner chain to find the menu bar
+func GetMenuBar(v TView) *TMenuBar {
+	prog := GetProgram(v)
+	if prog != nil {
+		return prog.menuBar
+	}
+	return nil
+}
+
+// GetStatusLine traverses the owner chain to find the status line
+func GetStatusLine(v TView) *TStatusLine {
+	prog := GetProgram(v)
+	if prog != nil {
+		return prog.statusLine
+	}
+	return nil
+}
+
+// GetDeskTop traverses the owner chain to find the desktop
+func GetDeskTop(v TView) *TDeskTop {
+	prog := GetProgram(v)
+	if prog != nil {
+		return prog.deskTop
+	}
+	return nil
+}
+
+// GetApplication is a convenience function that returns the program as a TApplication if it is one
+func GetApplication(v TView) *TApplication {
+	current := v
+	for current != nil {
+		if app, ok := current.(*TApplication); ok {
+			return app
+		}
+		current = current.GetOwner()
+	}
+	return nil
+}
+
+// TProgramCore is the core application class with all functionality
+type TProgramCore struct {
+	TGroupCore // Embed by value, not pointer
+
+	// Instance fields (no globals!)
+	screen     *TScreen        // Each program has its own screen
+	menuBar    *TMenuBar       // Instance menu bar (can be nil)
+	statusLine *TStatusLine    // Instance status line (can be nil)
+	deskTop    *TDeskTop       // Instance desktop (can be nil)
+
+	// Initialization functions (matches C++ TProgInit)
+	initStatusLine func(bounds TRect) *TStatusLine
+	initMenuBar    func(bounds TRect) *TMenuBar
+	initDeskTop    func(bounds TRect) *TDeskTop
+
+	// Core fields
+	appPalette     int
+	eventTimeoutMs int
+	pending        TEvent
+	exitText       string
+	timerQueue     TTimerQueue
+	eventQueue     *TEventQueue        // Event queue for proper event handling
+	keyFallback    *KeyFallbackHandler // ESC+X fallback handler
+	pasteDetector  *PasteDetector      // Paste detection
+
 	// Event capture stack for modal operations (replaces local event loops)
-	captureStack  *TCaptureStack       // New unified capture stack system
+	captureStack *TCaptureStack // New unified capture stack system
+
+	// EndState for modal execution
+	EndState CommandCode
 }
 
-// Global instance pointer (mimicking C++ static member)
-var ProgramInstance *TProgram
-
-// ProgramInitFuncs holds the initialization functions for TProgram components
-// This matches the C++ TProgInit pattern where functions are passed positionally
-type ProgramInitFuncs struct {
-	StatusLine func(bounds TRect) *TStatusLine
-	MenuBar    func(bounds TRect) *TMenuBar
-	DeskTop    func(bounds TRect) *TDeskTop
+// TProgram is a simple wrapper around TProgramCore for API compatibility
+type TProgram struct {
+	*TProgramCore
 }
 
-// NewTProgram creates a new program instance with optional custom init functions
-// Pass nil to use defaults, or provide a ProgramInitFuncs struct with custom functions
-// This mimics the C++ TProgInit constructor pattern where derived classes pass
-// their init functions through the constructor chain
-func NewTProgram(customInit *ProgramInitFuncs) *TProgram {
-	// Use provided functions or defaults
-	var initFuncs ProgramInitFuncs
-	if customInit != nil {
-		initFuncs = *customInit
+// NewTProgramCore creates a new program core instance with init functions
+// This matches the C++ TProgInit constructor pattern where functions are passed directly
+func NewTProgramCore(
+	screen *TScreen,
+	initStatusLine func(bounds TRect) *TStatusLine,
+	initMenuBar func(bounds TRect) *TMenuBar,
+	initDeskTop func(bounds TRect) *TDeskTop,
+) *TProgramCore {
+	// Use defaults for nil functions
+	if initStatusLine == nil {
+		initStatusLine = InitStatusLine
 	}
-	
-	// Set defaults for any nil functions
-	if initFuncs.StatusLine == nil {
-		initFuncs.StatusLine = InitStatusLine
+	if initMenuBar == nil {
+		initMenuBar = InitMenuBar
 	}
-	if initFuncs.MenuBar == nil {
-		initFuncs.MenuBar = InitMenuBar
+	if initDeskTop == nil {
+		initDeskTop = InitDeskTop
 	}
-	if initFuncs.DeskTop == nil {
-		initFuncs.DeskTop = InitDeskTop
-	}
-	
+
 	// Start with a default size, will be updated after screen init
 	screenBounds := NewTRect(0, 0, 80, 25)
-	
-	p := &TProgram{
-		TGroupCore: NewTGroupCore(screenBounds),
-		TProgInit: &TProgInit{
-			CreateStatusLine: initFuncs.StatusLine,
-			CreateMenuBar:    initFuncs.MenuBar,
-			CreateDeskTop:    initFuncs.DeskTop,
-		},
+
+	p := &TProgramCore{
+		TGroupCore:     NewTGroupCore(screenBounds),
+		screen:         screen,
+		initStatusLine: initStatusLine,
+		initMenuBar:    initMenuBar,
+		initDeskTop:    initDeskTop,
 		eventQueue:     NewTEventQueue(),
 		keyFallback:    NewKeyFallbackHandler(),
 		pasteDetector:  NewPasteDetector(),
-		AppPalette:     ApColor,
-		EventTimeoutMs: 1000, // Default timeout
+		appPalette:     ApColor,
+		eventTimeoutMs: 1000, // Default timeout
 		exitText:       "",
 		captureStack:   nil, // Will be initialized after p is created
 	}
-	
+
 	// Continue with normal initialization
 	return initializeProgram(p)
 }
 
-// initializeProgram completes the initialization of a TProgram
-func initializeProgram(p *TProgram) *TProgram {
-	
-	// Set the global instance
-	ProgramInstance = p
-	p.Application = p
-	
+// NewTProgram creates a new TProgram wrapper for compatibility
+func NewTProgram(
+	screen *TScreen,
+	initStatusLine func(bounds TRect) *TStatusLine,
+	initMenuBar func(bounds TRect) *TMenuBar,
+	initDeskTop func(bounds TRect) *TDeskTop,
+) *TProgram {
+	core := NewTProgramCore(screen, initStatusLine, initMenuBar, initDeskTop)
+	return &TProgram{
+		TProgramCore: core,
+	}
+}
+
+// initializeProgram completes the initialization of a TProgramCore
+func initializeProgram(p *TProgramCore) *TProgramCore {
+
+	// No more globals! Each instance is independent
+
 	// Initialize the new capture stack
 	p.captureStack = NewTCaptureStack(p)
-	
-	// No Self pointer needed with idiomatic Go approach
-	
-	// Initialize screen - this will update screenBounds
-	p.InitScreen()
-	
+
+	// Initialize screen if provided
+	if p.screen != nil {
+		if err := p.screen.Init(); err != nil {
+			// Handle error - for now just panic
+			panic(err)
+		}
+	}
+
 	// Initialize display mode (color vs monochrome)
 	InitDisplayMode()
-	
+
 	// CRITICAL: Follow C++ initialization order exactly (tprogram.cpp lines 67-80)
 	// The C++ code passes getExtent() to all init functions and they adjust bounds internally
 	// Order MUST be: DeskTop -> StatusLine -> MenuBar
-	
+
 	// 1. Create and insert DeskTop first (C++ lines 67-70)
-	if p.CreateDeskTop != nil {
-		p.DeskTop = p.CreateDeskTop(p.GetExtent())
-		if p.DeskTop != nil {
-			InsertView(p, p.DeskTop)
+	if p.initDeskTop != nil {
+		p.deskTop = p.initDeskTop(p.GetExtent())
+		if p.deskTop != nil {
+			InsertView(p, p.deskTop)
 		}
 	}
-	
+
 	// 2. Create and insert StatusLine second (C++ lines 72-75)
-	if p.CreateStatusLine != nil {
-		p.StatusLine = p.CreateStatusLine(p.GetExtent())
+	if p.initStatusLine != nil {
+		p.statusLine = p.initStatusLine(p.GetExtent())
+		if p.statusLine != nil {
+			InsertView(p, p.statusLine)
+		}
 	}
-	// Insert StatusLine if it exists (either created or pre-set)
-	if p.StatusLine != nil {
-		InsertView(p, p.StatusLine)
-	}
-	
+
 	// 3. Create and insert MenuBar last (C++ lines 77-80)
-	if p.CreateMenuBar != nil {
-		p.MenuBar = p.CreateMenuBar(p.GetExtent())
+	if p.initMenuBar != nil {
+		p.menuBar = p.initMenuBar(p.GetExtent())
+		if p.menuBar != nil {
+			InsertView(p, p.menuBar)
+		}
 	}
-	// Insert MenuBar if it exists (either created or pre-set)
-	if p.MenuBar != nil {
-		InsertView(p, p.MenuBar)
-	}
-	
+
 	// Set the program state flags exactly as C++ does (tprogram.cpp line 63)
 	// state = sfVisible | sfSelected | sfFocused | sfModal | sfExposed;
 	p.SetState(SfVisible|SfSelected|SfFocused|SfModal|SfExposed, true)
 	// TGroupCore.SetState will now properly expose all visible children
-	
+
 	// Do an initial draw and flush
 	DrawView(p)
-	if Screen != nil {
-		Screen.Flush()
+	if p.screen != nil {
+		p.screen.Flush()
 	}
-	
+
 	return p
 }
 
 // CanMoveFocus checks if focus can be moved
-func (p *TProgram) CanMoveFocus() bool {
-	return p.DeskTop != nil && p.DeskTop.GetCurrent() != nil
+func (p *TProgramCore) CanMoveFocus() bool {
+	return p.deskTop != nil && p.deskTop.GetCurrent() != nil
 }
 
 // ExecuteDialog executes a modal dialog without blocking
 // Returns a channel that will receive the result when dialog closes
 // This is the idiomatic Go approach - no local event loops!
-func (p *TProgram) ExecuteDialog(dialog TView, data interface{}) <-chan CommandCode {
+func (p *TProgramCore) ExecuteDialog(dialog TView, data interface{}) <-chan CommandCode {
 	// Create result channel even if dialog is nil
-	if p.DeskTop == nil || dialog == nil {
+	if p.deskTop == nil || dialog == nil {
 		ch := make(chan CommandCode, 1)
 		ch <- CmCancel
 		close(ch)
@@ -286,12 +466,12 @@ func (p *TProgram) ExecuteDialog(dialog TView, data interface{}) <-chan CommandC
 	dialog.MoveTo(x, y)
 	
 	// Insert dialog into desktop
-	InsertView(p.DeskTop, dialog)
+	InsertView(p.deskTop, dialog)
 	
 	// Make it active and visible
 	dialog.SetState(SfVisible, true)
 	dialog.SetState(SfExposed, true)
-	p.DeskTop.SetCurrent(dialog)
+	p.deskTop.SetCurrent(dialog)
 	
 	// Create dialog capture handler using new system
 	if dialogView, ok := dialog.(*TDialog); ok {
@@ -309,7 +489,7 @@ func (p *TProgram) ExecuteDialog(dialog TView, data interface{}) <-chan CommandC
 }
 
 // GetEvent gets the next event
-func (p *TProgram) GetEvent(event *TEvent) {
+func (p *TProgramCore) GetEvent(event *TEvent) {
 	// LogDebug("TProgram.GetEvent: Called") // Too verbose
 	// Check for pending events first
 	if p.pending.What != EvNothing {
@@ -320,19 +500,16 @@ func (p *TProgram) GetEvent(event *TEvent) {
 	}
 	
 	// Poll for platform events
-	if Screen != nil && Screen.terminal != nil {
+	if p.screen != nil {
 		// Flush screen buffer before potentially blocking for input
 		// This ensures all drawing operations are visible before we wait
 		// This matches the C++ Turbo Vision behavior
-		Screen.Flush()
-		
+		p.screen.Flush()
+
 		// Check if there's a pending event first
-		hasPending := Screen.terminal.HasPendingEvent()
-		// LogDebug("TProgram.GetEvent: Screen.terminal.HasPendingEvent()=%v", hasPending)
-		if hasPending {
+		if p.screen.HasPendingEvent() {
 			// Get the event (this will block but we know one is available)
-			// LogDebug("TProgram.GetEvent: Calling Screen.terminal.PollEvent()")
-			if platformEvent := Screen.terminal.PollEvent(); platformEvent != nil {
+			if platformEvent := p.screen.PollEvent(); platformEvent != nil {
 				// LogDebug("TProgram.GetEvent: Got platform event: %T", platformEvent)
 				p.translatePlatformEvent(platformEvent, event)
 				if event.What != EvNothing {
@@ -349,20 +526,20 @@ func (p *TProgram) GetEvent(event *TEvent) {
 				if event.What == EvKeyDown {
 					// Give menu bar first chance at keyboard shortcuts
 					// Especially important for Alt+letter keys
-					if p.MenuBar != nil {
+					if p.menuBar != nil {
 						// Create a copy of the event for the menubar
 						menuEvent := *event
-						p.MenuBar.HandleEvent(&menuEvent)
+						p.menuBar.HandleEvent(&menuEvent)
 						// If menu bar consumed the event, clear the original and return
 						if menuEvent.What == EvNothing {
 							ClearEvent(event)
 							return
 						}
 					}
-					
+
 					// Then give status line a chance at keyboard events
-					if p.StatusLine != nil {
-						p.StatusLine.HandleEvent(event)
+					if p.statusLine != nil {
+						p.statusLine.HandleEvent(event)
 						// If status line consumed the event, return nothing
 						if event.What == EvNothing {
 							return
@@ -370,11 +547,11 @@ func (p *TProgram) GetEvent(event *TEvent) {
 					}
 				} else if event.What == EvMouseDown {
 					// Check if mouse is in status line
-					if p.StatusLine != nil {
-						mouse := MakeLocal(event.Mouse.Where, p.StatusLine.origin)
-						if mouse.X >= 0 && mouse.X < p.StatusLine.size.X &&
-						   mouse.Y >= 0 && mouse.Y < p.StatusLine.size.Y {
-							p.StatusLine.HandleEvent(event)
+					if p.statusLine != nil {
+						mouse := MakeLocal(event.Mouse.Where, p.statusLine.origin)
+						if mouse.X >= 0 && mouse.X < p.statusLine.size.X &&
+						   mouse.Y >= 0 && mouse.Y < p.statusLine.size.Y {
+							p.statusLine.HandleEvent(event)
 							// If status line consumed the event, return nothing
 							if event.What == EvNothing {
 								return
@@ -395,7 +572,7 @@ func (p *TProgram) GetEvent(event *TEvent) {
 			}
 		}
 	} else {
-		LogDebug("TProgram.GetEvent: Screen or terminal is nil (Screen=%v)", Screen != nil)
+		LogDebug("TProgram.GetEvent: Screen is nil")
 	}
 	
 	// No events available, return nothing after small delay
@@ -406,7 +583,7 @@ func (p *TProgram) GetEvent(event *TEvent) {
 }
 
 // translatePlatformEvent converts platform events to TEvent
-func (p *TProgram) translatePlatformEvent(platformEvent interface{}, event *TEvent) {
+func (p *TProgramCore) translatePlatformEvent(platformEvent interface{}, event *TEvent) {
 	switch e := platformEvent.(type) {
 	case *tcell.EventKey:
 		// Use the improved keyboard mapping
@@ -449,7 +626,7 @@ func (p *TProgram) translatePlatformEvent(platformEvent interface{}, event *TEve
 
 // PushCapture adds a view to the capture stack (DEPRECATED - use PushCaptureHandler)
 // Views on the capture stack get first chance at handling events
-func (p *TProgram) PushCapture(view TView) {
+func (p *TProgramCore) PushCapture(view TView) {
 	if view != nil && p.captureStack != nil {
 		// Create a simple capture handler for backward compatibility
 		handler := NewTSimpleCaptureHandler(view, PriorityNormal, false, func(e *TEvent) bool {
@@ -462,7 +639,7 @@ func (p *TProgram) PushCapture(view TView) {
 
 // PopCapture removes the top view from the capture stack (DEPRECATED - use PopCaptureHandler)
 // Returns the removed view, or nil if stack was empty
-func (p *TProgram) PopCapture() TView {
+func (p *TProgramCore) PopCapture() TView {
 	if p.captureStack == nil {
 		return nil
 	}
@@ -475,7 +652,7 @@ func (p *TProgram) PopCapture() TView {
 
 // RouteToCapture routes an event to the capture stack
 // Returns true if the event was handled by a captured view
-func (p *TProgram) RouteToCapture(event *TEvent) bool {
+func (p *TProgramCore) RouteToCapture(event *TEvent) bool {
 	if p.captureStack == nil {
 		LogDebug("TProgram.RouteToCapture: No capture stack")
 		return false
@@ -487,7 +664,7 @@ func (p *TProgram) RouteToCapture(event *TEvent) bool {
 
 // PeekCapture returns the top view on the capture stack without removing it
 // Returns nil if the stack is empty
-func (p *TProgram) PeekCapture() TView {
+func (p *TProgramCore) PeekCapture() TView {
 	if p.captureStack == nil {
 		return nil
 	}
@@ -500,7 +677,7 @@ func (p *TProgram) PeekCapture() TView {
 
 // PushCaptureHandler pushes a capture handler onto the stack
 // This is the new preferred method for capture management
-func (p *TProgram) PushCaptureHandler(handler TCaptureHandler) {
+func (p *TProgramCore) PushCaptureHandler(handler TCaptureHandler) {
 	if p.captureStack != nil && handler != nil {
 		p.captureStack.Push(handler)
 	}
@@ -508,7 +685,7 @@ func (p *TProgram) PushCaptureHandler(handler TCaptureHandler) {
 
 // PopCaptureHandler pops a capture handler from the stack
 // Returns the removed handler, or nil if stack was empty
-func (p *TProgram) PopCaptureHandler() TCaptureHandler {
+func (p *TProgramCore) PopCaptureHandler() TCaptureHandler {
 	if p.captureStack == nil {
 		return nil
 	}
@@ -516,12 +693,12 @@ func (p *TProgram) PopCaptureHandler() TCaptureHandler {
 }
 
 // GetCaptureStack returns the capture stack for direct manipulation
-func (p *TProgram) GetCaptureStack() *TCaptureStack {
+func (p *TProgramCore) GetCaptureStack() *TCaptureStack {
 	return p.captureStack
 }
 
 // HasModalCapture returns true if there's a modal handler on the stack
-func (p *TProgram) HasModalCapture() bool {
+func (p *TProgramCore) HasModalCapture() bool {
 	if p.captureStack == nil {
 		return false
 	}
@@ -530,13 +707,13 @@ func (p *TProgram) HasModalCapture() bool {
 
 // ExecuteModal executes a dialog modally using the new capture system
 // This replaces the old blocking modal loop with capture-based approach
-func (p *TProgram) ExecuteModal(dialog *TDialog) CommandCode {
+func (p *TProgramCore) ExecuteModal(dialog *TDialog) CommandCode {
 	if dialog == nil {
 		return CmCancel
 	}
 	
 	// Insert dialog into desktop
-	InsertView(p.DeskTop, dialog)
+	InsertView(p.deskTop, dialog)
 	
 	// Create and push dialog capture handler
 	dialogHandler := NewTDialogCaptureHandler(dialog)
@@ -548,12 +725,12 @@ func (p *TProgram) ExecuteModal(dialog *TDialog) CommandCode {
 }
 
 // ClearCapture removes all views from the capture stack
-func (p *TProgram) ClearCapture() {
+func (p *TProgramCore) ClearCapture() {
 	p.captureStack = nil
 }
 
 // HandleEvent handles events for the program
-func (p *TProgram) HandleEvent(event *TEvent) bool {
+func (p *TProgramCore) HandleEvent(event *TEvent) bool {
 	if event.What == EvCommand {
 		LogDebug("TProgram.HandleEvent: Got command %d", event.Message.Command)
 		switch event.Message.Command {
@@ -575,8 +752,8 @@ func (p *TProgram) HandleEvent(event *TEvent) bool {
 		case CmMenu:
 			// Route CmMenu to the menu bar if present
 			LogDebug("TProgram.HandleEvent: Routing CmMenu to menu bar")
-			if p.MenuBar != nil {
-				p.MenuBar.HandleEvent(event)
+			if p.menuBar != nil {
+				p.menuBar.HandleEvent(event)
 				if event.What == EvNothing {
 					return true
 				}
@@ -589,53 +766,48 @@ func (p *TProgram) HandleEvent(event *TEvent) bool {
 }
 
 // Idle is called when no events are pending
-func (p *TProgram) Idle() {
+func (p *TProgramCore) Idle() {
 	// Override in derived classes for idle processing
 	// Check timers, update status, etc.
 }
 
 // InitScreen initializes the screen
-func (p *TProgram) InitScreen() {
-	// Initialize the global screen
-	if err := InitScreen(); err != nil {
-		// Handle initialization error
-		panic(err) // For now, panic on error
+func (p *TProgramCore) InitScreen() {
+	// Screen should already be initialized and passed to constructor
+	if p.screen == nil {
+		return
 	}
-	
+
 	// Get actual screen size and update bounds
-	if Screen != nil {
-		width, height := Screen.GetSize()
-		screenBounds := NewTRect(0, 0, width, height)
-		p.SetBounds(screenBounds)
-		
-		// Theme system handles colors, no palette needed
-	}
+	width, height := p.screen.GetSize()
+	screenBounds := NewTRect(0, 0, width, height)
+	p.SetBounds(screenBounds)
 }
 
 // ChangeBounds handles resizing of the program and updates standard components
-func (p *TProgram) ChangeBounds(bounds TRect) {
+func (p *TProgramCore) ChangeBounds(bounds TRect) {
 	// First update our own bounds
 	p.TGroupCore.ChangeBounds(bounds)
 	
 	// Now update the bounds of our standard components
 	// These have fixed positions relative to the screen edges
-	
-	if p.MenuBar != nil {
+
+	if p.menuBar != nil {
 		// Menu bar is always at the top, full width
 		menuBounds := NewTRect(0, 0, bounds.B.X, 1)
-		p.MenuBar.ChangeBounds(menuBounds)
+		p.menuBar.ChangeBounds(menuBounds)
 	}
-	
-	if p.StatusLine != nil {
+
+	if p.statusLine != nil {
 		// Status line is always at the bottom, full width
 		statusBounds := NewTRect(0, bounds.B.Y-1, bounds.B.X, bounds.B.Y)
-		p.StatusLine.ChangeBounds(statusBounds)
+		p.statusLine.ChangeBounds(statusBounds)
 	}
-	
-	if p.DeskTop != nil {
+
+	if p.deskTop != nil {
 		// Desktop fills the space between menu bar and status line
 		desktopBounds := NewTRect(0, 1, bounds.B.X, bounds.B.Y-1)
-		p.DeskTop.ChangeBounds(desktopBounds)
+		p.deskTop.ChangeBounds(desktopBounds)
 	}
 }
 
@@ -645,22 +817,22 @@ func (p *TProgram) ChangeBounds(bounds TRect) {
 // However, this function is critical for handling terminal resize events:
 // - SmUpdate flag means "terminal was resized, update everything"
 // - Other mode flags are ignored in modern systems
-func (p *TProgram) SetScreenMode(mode uint16) {
-	if Screen == nil {
+func (p *TProgramCore) SetScreenMode(mode uint16) {
+	if p.screen == nil {
 		return
 	}
-	
+
 	// Hide mouse cursor during resize
 	// TODO: Implement mouse hide/show when mouse support is added
-	
+
 	// Update video mode (reallocates buffer if SmUpdate)
-	Screen.SetVideoMode(mode)
-	
+	p.screen.SetVideoMode(mode)
+
 	// Re-initialize screen parameters
 	p.InitScreen()
-	
+
 	// Update application bounds to new screen size
-	width, height := Screen.GetSize()
+	width, height := p.screen.GetSize()
 	newBounds := NewTRect(0, 0, width, height)
 	p.ChangeBounds(newBounds)
 	
@@ -676,7 +848,7 @@ func (p *TProgram) SetScreenMode(mode uint16) {
 }
 
 // OutOfMemory handles out of memory conditions
-func (p *TProgram) OutOfMemory() {
+func (p *TProgramCore) OutOfMemory() {
 	// Handle out of memory error
 	// In Go, this is less common due to GC, but we keep it for compatibility
 }
@@ -684,13 +856,13 @@ func (p *TProgram) OutOfMemory() {
 // Insert inserts a view into the program's view tree
 // Override to ensure proper Owner setup for event routing
 // PutEvent puts an event into the event queue
-func (p *TProgram) PutEvent(event *TEvent) {
+func (p *TProgramCore) PutEvent(event *TEvent) {
 	LogDebug("TProgram.PutEvent: Setting pending event What=%d, Command=%d", event.What, event.Message.Command)
 	p.pending = *event
 }
 
 // EventAvail checks if an event is available
-func (p *TProgram) EventAvail() bool {
+func (p *TProgramCore) EventAvail() bool {
 	// Check if we have a pending event
 	if p.pending.What != EvNothing {
 		return true
@@ -701,13 +873,13 @@ func (p *TProgram) EventAvail() bool {
 }
 
 // Run runs the main event loop
-func (p *TProgram) Run() {
+func (p *TProgramCore) Run() {
 	defer p.ShutDown()
 	p.Execute()
 }
 
 // Execute runs the modal event loop
-func (p *TProgram) Execute() uint16 {
+func (p *TProgramCore) Execute() uint16 {
 	var event TEvent
 	needsRedraw := true  // Force initial draw
 	
@@ -733,7 +905,7 @@ func (p *TProgram) Execute() uint16 {
 			p.Idle()
 			
 			// Redraw if needed
-			if Screen != nil && needsRedraw {
+			if p.screen != nil && needsRedraw {
 				DrawView(p)
 				needsRedraw = false
 				// Screen will be flushed automatically in next GetEvent
@@ -745,21 +917,21 @@ func (p *TProgram) Execute() uint16 {
 }
 
 // EndModal ends the modal state
-func (p *TProgram) EndModal(command uint16) {
+func (p *TProgramCore) EndModal(command uint16) {
 	p.EndState = command
 }
 
 // InsertWindow inserts a window into the desktop
-func (p *TProgram) InsertWindow(window *TWindow) *TWindow {
-	if p.DeskTop != nil {
-		InsertView(p.DeskTop, window)
+func (p *TProgramCore) InsertWindow(window *TWindow) *TWindow {
+	if p.deskTop != nil {
+		InsertView(p.deskTop, window)
 		return window
 	}
 	return nil
 }
 
 // ValidView validates a view
-func (p *TProgram) ValidView(view TView) TView {
+func (p *TProgramCore) ValidView(view TView) TView {
 	if view == nil {
 		return nil
 	}
@@ -773,47 +945,50 @@ func (p *TProgram) ValidView(view TView) TView {
 }
 
 // ShutDown shuts down the program
-func (p *TProgram) ShutDown() {
+func (p *TProgramCore) ShutDown() {
 	// Shutdown in reverse order of initialization
-	if p.StatusLine != nil {
-		p.Remove(p.StatusLine)
-		p.StatusLine = nil
+	if p.statusLine != nil {
+		p.Remove(p.statusLine)
+		p.statusLine = nil
 	}
-	
-	if p.MenuBar != nil {
-		p.Remove(p.MenuBar)
-		p.MenuBar = nil
+
+	if p.menuBar != nil {
+		p.Remove(p.menuBar)
+		p.menuBar = nil
 	}
-	
-	if p.DeskTop != nil {
-		p.Remove(p.DeskTop)
-		p.DeskTop = nil
+
+	if p.deskTop != nil {
+		p.Remove(p.deskTop)
+		p.deskTop = nil
 	}
-	
+
 	// Shutdown screen
-	ShutdownScreen()
+	if p.screen != nil {
+		p.screen.Shutdown()
+		p.screen = nil
+	}
 }
 
 // SetTimer sets a timer
-func (p *TProgram) SetTimer(timeoutMs uint, periodMs int) TTimerId {
+func (p *TProgramCore) SetTimer(timeoutMs uint, periodMs int) TTimerId {
 	// Timer implementation
 	// This will be properly implemented with timer support
 	return 0
 }
 
 // KillTimer kills a timer
-func (p *TProgram) KillTimer(id TTimerId) {
+func (p *TProgramCore) KillTimer(id TTimerId) {
 	// Timer implementation
 	// This will be properly implemented with timer support
 }
 
 // Suspend suspends the program (for terminal switching)
-func (p *TProgram) Suspend() {
+func (p *TProgramCore) Suspend() {
 	// Override in TApplication
 }
 
 // Resume resumes the program (after terminal switching)
-func (p *TProgram) Resume() {
+func (p *TProgramCore) Resume() {
 	// Override in TApplication
 }
 

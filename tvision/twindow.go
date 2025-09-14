@@ -40,8 +40,7 @@ func NewTWindow(bounds TRect, title string, number int) *TWindow {
 	// Create and insert frame
 	w.Frame = NewTFrame(w.GetExtent())
 	InsertView(w, w.Frame)
-	// MUST set owner after Insert, as Insert overwrites it
-	w.Frame.owner = w  // Set the window as the frame's owner
+	// Owner is already correctly set by InsertView - don't override it!
 	
 	return w
 }
@@ -52,9 +51,8 @@ func (w *TWindow) GetTitle() string {
 
 func (w *TWindow) SetTitle(title string) {
 	w.Title = title
-	if w.Frame != nil {
-		DrawView(w.Frame) // Redraw frame to show new title
-	}
+	// DrawView will check for nil and if connected to program before drawing
+	DrawView(w.Frame) // Redraw frame to show new title
 }
 
 func (w *TWindow) Close() {

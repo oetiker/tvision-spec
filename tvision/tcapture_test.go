@@ -6,7 +6,7 @@ import (
 
 // TestCaptureHandlerLifecycle verifies handler lifecycle methods are called
 func TestCaptureHandlerLifecycle(t *testing.T) {
-	program := &TProgram{}
+	program := &TProgramCore{}
 	stack := NewTCaptureStack(program)
 	
 	pushCount := 0
@@ -145,7 +145,7 @@ func TestBaseCaptureHandlerDefaults(t *testing.T) {
 
 // TestCaptureHandlerPopSelf verifies handler can remove itself
 func TestCaptureHandlerPopSelf(t *testing.T) {
-	program := &TProgram{}
+	program := &TProgramCore{}
 	stack := NewTCaptureStack(program)
 	
 	view := &TButton{}

@@ -84,28 +84,9 @@ func (cs *TCommandSet) Copy() *TCommandSet {
 	return result
 }
 
-// EnableCommands enables a set of commands in the command set
-func EnableCommands(cmds ...uint16) {
-	if ProgramInstance != nil && ProgramInstance.current != nil {
-		cmdSet := NewTCommandSet()
-		cmdSet.Include(cmds...)
-		
-		// Send enable command event
-		event := NewCommandEvent(CmCommandSetChanged)
-		ProgramInstance.PutEvent(&event)
-	}
-}
-
-// DisableCommands disables a set of commands
-func DisableCommands(cmds ...uint16) {
-	if ProgramInstance != nil && ProgramInstance.current != nil {
-		cmdSet := NewTCommandSet()
-		cmdSet.Include(cmds...)
-		
-		// Send disable command event
-		event := NewCommandEvent(CmCommandSetChanged)
-		ProgramInstance.PutEvent(&event)
-	}
-}
+// Note: For enabling/disabling commands globally, use the
+// EnableCommand and DisableCommand functions in tmenubar.go
+// Those functions manage a global disabled commands map that
+// is checked when determining command availability.
 
 // Command set related commands

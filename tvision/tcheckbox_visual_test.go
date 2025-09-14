@@ -7,12 +7,15 @@ import (
 func TestTCheckBoxVisual(t *testing.T) {
 	vt := NewVisualTest(t, 80, 25)
 	
-	// Create desktop with proper bounds
-	bounds := TRect{A: TPoint{X: 0, Y: 0}, B: TPoint{X: 80, Y: 24}}
-	desktop := NewTDeskTop(bounds)
-	
-	// Setup the application - starts real event loop in background
-	vt.SetupApp(desktop)
+	// Create application with simple desktop
+	app := vt.NewTApplication(
+		NoStatusLine,
+		NoMenuBar,
+		func(bounds TRect) *TDeskTop {
+			return NewTDeskTop(bounds)
+		},
+	)
+	desktop := GetDeskTop(app)
 	
 	// Create checkbox
 	checkboxBounds := TRect{A: TPoint{X: 10, Y: 5}, B: TPoint{X: 30, Y: 6}}
@@ -68,12 +71,15 @@ func TestTCheckBoxVisual(t *testing.T) {
 func TestTCheckBoxTriStateVisual(t *testing.T) {
 	vt := NewVisualTest(t, 80, 25)
 	
-	// Create desktop with proper bounds
-	bounds := TRect{A: TPoint{X: 0, Y: 0}, B: TPoint{X: 80, Y: 24}}
-	desktop := NewTDeskTop(bounds)
-	
-	// Setup the application - starts real event loop in background
-	vt.SetupApp(desktop)
+	// Create application with simple desktop
+	app := vt.NewTApplication(
+		NoStatusLine,
+		NoMenuBar,
+		func(bounds TRect) *TDeskTop {
+			return NewTDeskTop(bounds)
+		},
+	)
+	desktop := GetDeskTop(app)
 	
 	// Create tri-state checkbox
 	checkboxBounds := TRect{A: TPoint{X: 10, Y: 8}, B: TPoint{X: 35, Y: 9}}
@@ -122,12 +128,15 @@ func TestTCheckBoxTriStateVisual(t *testing.T) {
 func TestTCheckBoxProgrammaticVisual(t *testing.T) {
 	vt := NewVisualTest(t, 80, 25)
 	
-	// Create desktop with proper bounds
-	bounds := TRect{A: TPoint{X: 0, Y: 0}, B: TPoint{X: 80, Y: 24}}
-	desktop := NewTDeskTop(bounds)
-	
-	// Setup the application - starts real event loop in background
-	vt.SetupApp(desktop)
+	// Create application with simple desktop
+	app := vt.NewTApplication(
+		NoStatusLine,
+		NoMenuBar,
+		func(bounds TRect) *TDeskTop {
+			return NewTDeskTop(bounds)
+		},
+	)
+	desktop := GetDeskTop(app)
 	
 	// Create checkbox
 	checkboxBounds := TRect{A: TPoint{X: 10, Y: 10}, B: TPoint{X: 40, Y: 11}}
@@ -168,12 +177,15 @@ func TestTCheckBoxProgrammaticVisual(t *testing.T) {
 func TestTCheckBoxDisabledVisual(t *testing.T) {
 	vt := NewVisualTest(t, 80, 25)
 	
-	// Create desktop with proper bounds
-	bounds := TRect{A: TPoint{X: 0, Y: 0}, B: TPoint{X: 80, Y: 24}}
-	desktop := NewTDeskTop(bounds)
-	
-	// Setup the application - starts real event loop in background
-	vt.SetupApp(desktop)
+	// Create application with simple desktop
+	app := vt.NewTApplication(
+		NoStatusLine,
+		NoMenuBar,
+		func(bounds TRect) *TDeskTop {
+			return NewTDeskTop(bounds)
+		},
+	)
+	desktop := GetDeskTop(app)
 	
 	// Create checkbox
 	checkboxBounds := TRect{A: TPoint{X: 10, Y: 12}, B: TPoint{X: 35, Y: 13}}

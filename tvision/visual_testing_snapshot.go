@@ -1,199 +1,209 @@
 package tvision
 
 import (
-	"bufio"
 	"fmt"
-	"io"
-	"os"
-	"path/filepath"
+	"sort"
 	"strings"
 	"time"
-	
-	"github.com/oetiker/tvision-go/internal/platform"
 )
 
-// SnapshotManager handles loading and saving snapshots
-type SnapshotManager struct {
-	baseDir string
-	update  bool // Whether to update snapshots instead of comparing
+// RGBLayeredContent represents the new layered RGB format
+type RGBLayeredContent struct {
+	Type        string            `yaml:"type" json:"type"` // "rgb_layered"
+	TextLayer   []string          `yaml:"text_layer" json:"text_layer"`
+	StyleLayer  []string          `yaml:"style_layer" json:"style_layer"`
+	StyleLegend map[rune]StyleDef `yaml:"style_legend" json:"style_legend"`
 }
 
-// NewSnapshotManager creates a new snapshot manager
-func NewSnapshotManager(baseDir string, update bool) *SnapshotManager {
-	return &SnapshotManager{
-		baseDir: baseDir,
-		update:  update,
-	}
+// StyleDef represents a style definition in the legend
+type StyleDef struct {
+	FG    string   `yaml:"fg,omitempty" json:"fg,omitempty"`
+	BG    string   `yaml:"bg,omitempty" json:"bg,omitempty"`
+	Style []string `yaml:"style,omitempty" json:"style,omitempty"`
 }
 
-// LoadSnapshot loads a snapshot from disk
-func (sm *SnapshotManager) LoadSnapshot(name string) (*platform.Snapshot, error) {
-	path := sm.getSnapshotPath(name)
+// StyleKey is used to uniquely identify a style combination
+type styleKey struct {
+	fg    string
+	bg    string
+	style string // joined style attributes
+}
+
+// Unicode ranges for style symbols
+var styleSymbolRanges = [][]rune{
+	// First use ASCII symbols for most common styles
+	{'░', '▒', '▓', '█', '▀', '▄', '▌', '▐', '■', '□', '▪', '▫', '●', '○', '◆', '◇'},
+	// Then Greek letters
+	{'α', 'β', 'γ', 'δ', 'ε', 'ζ', 'η', 'θ', 'ι', 'κ', 'λ', 'μ', 'ν', 'ξ', 'π', 'ρ', 'σ', 'τ', 'φ', 'χ', 'ψ', 'ω'},
+	// Mathematical symbols
+	{'∅', '∆', '∇', '∂', '∑', '∏', '√', '∞', '∫', '≈', '≠', '≤', '≥', '±', '÷', '×'},
+	// Box drawing double lines (for special cases)
+	{'╔', '╗', '╚', '╝', '║', '═', '╠', '╣', '╦', '╩', '╬'},
+	// Geometric shapes
+	{'◈', '◉', '◊', '◐', '◑', '◒', '◓', '◔', '◕', '◖', '◗'},
+	// Arrows (for navigation indicators)
+	{'↑', '↓', '←', '→', '↔', '↕', '⇐', '⇒', '⇔', '⇕'},
+}
+
+// captureRGBLayered captures the screen in the new layered format
+func captureRGBLayered(screen *TScreen, testName, stepName string) *UnifiedSnapshot {
+	width, height := screen.GetSize()
+	cursorX, cursorY := screen.cursorX, screen.cursorY
+	cursorVisible := screen.cursorVisible
 	
-	file, err := os.Open(path)
-	if err != nil {
-		if os.IsNotExist(err) && sm.update {
-			// In update mode, missing snapshot is OK
-			return nil, nil
+	// Build style map
+	styleMap := make(map[styleKey]rune)
+	var styleSymbols []rune
+	symbolIndex := 0
+	
+	// Flatten symbol ranges
+	for _, rangeSymbols := range styleSymbolRanges {
+		styleSymbols = append(styleSymbols, rangeSymbols...)
+	}
+	
+	// First pass: collect all unique styles
+	uniqueStyles := make(map[styleKey]bool)
+	for y := 0; y < height; y++ {
+		for x := 0; x < width; x++ {
+			_, attr := screen.GetCell(x, y)
+			key := makeStyleKey(attr)
+			uniqueStyles[key] = true
 		}
-		return nil, fmt.Errorf("failed to open snapshot: %w", err)
-	}
-	defer file.Close()
-	
-	return parseSnapshot(file)
-}
-
-// SaveSnapshot saves a snapshot to disk
-func (sm *SnapshotManager) SaveSnapshot(name string, snapshot *platform.Snapshot) error {
-	path := sm.getSnapshotPath(name)
-	
-	// Create directory if needed
-	dir := filepath.Dir(path)
-	if err := os.MkdirAll(dir, 0755); err != nil {
-		return fmt.Errorf("failed to create snapshot directory: %w", err)
 	}
 	
-	file, err := os.Create(path)
-	if err != nil {
-		return fmt.Errorf("failed to create snapshot file: %w", err)
+	// Sort styles for consistent symbol assignment
+	var sortedStyles []styleKey
+	for key := range uniqueStyles {
+		sortedStyles = append(sortedStyles, key)
 	}
-	defer file.Close()
-	
-	if _, err := file.WriteString(snapshot.ToText()); err != nil {
-		return fmt.Errorf("failed to write snapshot: %w", err)
-	}
-	
-	return nil
-}
-
-// CompareOrUpdate compares a snapshot with expected, or updates if in update mode
-func (sm *SnapshotManager) CompareOrUpdate(name string, actual *platform.Snapshot) (bool, []string, error) {
-	if sm.update {
-		// Update mode: save the snapshot
-		if err := sm.SaveSnapshot(name, actual); err != nil {
-			return false, nil, err
+	sort.Slice(sortedStyles, func(i, j int) bool {
+		// Sort by frequency of use (bg color primarily)
+		if sortedStyles[i].bg != sortedStyles[j].bg {
+			return sortedStyles[i].bg < sortedStyles[j].bg
 		}
-		return true, nil, nil
+		if sortedStyles[i].fg != sortedStyles[j].fg {
+			return sortedStyles[i].fg < sortedStyles[j].fg
+		}
+		return sortedStyles[i].style < sortedStyles[j].style
+	})
+	
+	// Assign symbols to styles
+	for _, key := range sortedStyles {
+		if symbolIndex < len(styleSymbols) {
+			styleMap[key] = styleSymbols[symbolIndex]
+			symbolIndex++
+		} else {
+			// Fallback if we run out of symbols (unlikely with 100+ symbols)
+			styleMap[key] = '?'
+		}
 	}
 	
-	// Compare mode: load and compare
-	expected, err := sm.LoadSnapshot(name)
-	if err != nil {
-		return false, nil, err
-	}
+	// Build text and style layers
+	textLayer := make([]string, height)
+	styleLayer := make([]string, height)
 	
-	if expected == nil {
-		return false, []string{"Snapshot not found"}, nil
-	}
-	
-	equal, diffs := expected.CompareContent(actual)
-	return equal, diffs, nil
-}
-
-// getSnapshotPath returns the full path for a snapshot file
-func (sm *SnapshotManager) getSnapshotPath(name string) string {
-	// Ensure .snapshot extension
-	if !strings.HasSuffix(name, ".snapshot") {
-		name = name + ".snapshot"
-	}
-	return filepath.Join(sm.baseDir, name)
-}
-
-// parseSnapshot parses a snapshot from a reader
-func parseSnapshot(r io.Reader) (*platform.Snapshot, error) {
-	scanner := bufio.NewScanner(r)
-	snapshot := &platform.Snapshot{
-		Timestamp: time.Now(),
-	}
-	
-	// States for parsing
-	const (
-		stateHeader = iota
-		stateContent
-		stateFooter
-	)
-	state := stateHeader
-	
-	var contentLines []string
-	lineNum := 0
-	
-	for scanner.Scan() {
-		line := scanner.Text()
+	for y := 0; y < height; y++ {
+		textLine := make([]rune, width)
+		styleLine := make([]rune, width)
 		
-		switch state {
-		case stateHeader:
-			if strings.HasPrefix(line, "===") {
-				continue
-			}
-			if strings.HasPrefix(line, "Test: ") {
-				snapshot.TestName = strings.TrimPrefix(line, "Test: ")
-			} else if strings.HasPrefix(line, "Step: ") {
-				snapshot.StepName = strings.TrimPrefix(line, "Step: ")
-			} else if strings.HasPrefix(line, "Size: ") {
-				var w, h int
-				if _, err := fmt.Sscanf(line, "Size: %dx%d", &w, &h); err == nil {
-					snapshot.Width = w
-					snapshot.Height = h
-				}
-			} else if strings.HasPrefix(line, "Cursor: ") {
-				cursor := strings.TrimPrefix(line, "Cursor: ")
-				if cursor == "hidden" {
-					snapshot.CursorVisible = false
-				} else {
-					snapshot.CursorVisible = true
-					fmt.Sscanf(cursor, "%d,%d", &snapshot.CursorX, &snapshot.CursorY)
-				}
-			} else if line == "---" {
-				state = stateContent
-				// Initialize content buffer
-				snapshot.Content = make([][]platform.Cell, snapshot.Height)
-				for i := range snapshot.Content {
-					snapshot.Content[i] = make([]platform.Cell, snapshot.Width)
-				}
+		for x := 0; x < width; x++ {
+			ch, attr := screen.GetCell(x, y)
+			
+			// Text layer
+			if ch == 0 || ch == ' ' {
+				textLine[x] = ' '
+			} else {
+				textLine[x] = ch
 			}
 			
-		case stateContent:
-			if line == "---" {
-				state = stateFooter
-				break
-			}
-			
-			// Add content line
-			if lineNum < snapshot.Height {
-				contentLines = append(contentLines, line)
-				// Convert line to cells
-				runes := []rune(line)
-				for x := 0; x < snapshot.Width && x < len(runes); x++ {
-					snapshot.Content[lineNum][x] = platform.Cell{
-						Rune: runes[x],
-					}
-				}
-				// Fill remaining cells with spaces
-				for x := len(runes); x < snapshot.Width; x++ {
-					snapshot.Content[lineNum][x] = platform.Cell{
-						Rune: ' ',
-					}
-				}
-				lineNum++
-			}
-			
-		case stateFooter:
-			// Footer content, ignore for now
+			// Style layer
+			key := makeStyleKey(attr)
+			styleLine[x] = styleMap[key]
+		}
+		
+		textLayer[y] = string(textLine)
+		styleLayer[y] = string(styleLine)
+	}
+	
+	// Build legend with string keys for proper YAML representation
+	legend := make(map[string]StyleDef)
+	for key, symbol := range styleMap {
+		var styles []string
+		if key.style != "" {
+			styles = strings.Split(key.style, ",")
+		}
+		// Use string representation of the rune
+		legend[string(symbol)] = StyleDef{
+			FG:    key.fg,
+			BG:    key.bg,
+			Style: styles,
 		}
 	}
 	
-	if err := scanner.Err(); err != nil {
-		return nil, fmt.Errorf("failed to parse snapshot: %w", err)
+	// Create the snapshot
+	return &UnifiedSnapshot{
+		Version: "1.0",
+		Metadata: SnapshotMetadata{
+			TestName:     testName,
+			StepName:     stepName,
+			SnapshotType: "rgb_layered",
+			CreatedAt:    time.Now().UTC(),
+			Dimensions:   SnapshotDimensions{Width: width, Height: height},
+			Cursor:       SnapshotCursor{X: cursorX, Y: cursorY, Visible: cursorVisible},
+		},
+		Content: SnapshotContent{
+			Type: "rgb_layered",
+			// We'll need to add these fields to SnapshotContent
+			TextLayer:   textLayer,
+			StyleLayer:  styleLayer,
+			StyleLegend: legend,
+		},
+	}
+}
+
+// makeStyleKey creates a unique key for a style combination
+func makeStyleKey(attr TColorAttr) styleKey {
+	fg := colorToString(attr.Foreground)
+	bg := colorToString(attr.Background)
+	
+	var styleAttrs []string
+	if attr.Style&StyleBold != 0 {
+		styleAttrs = append(styleAttrs, "bold")
+	}
+	if attr.Style&StyleUnderline != 0 {
+		styleAttrs = append(styleAttrs, "underline")
+	}
+	if attr.Style&StyleReverse != 0 {
+		styleAttrs = append(styleAttrs, "reverse")
+	}
+	if attr.Style&StyleBlink != 0 {
+		styleAttrs = append(styleAttrs, "blink")
+	}
+	if attr.Style&StyleItalic != 0 {
+		styleAttrs = append(styleAttrs, "italic")
+	}
+	if attr.Style&StyleStrike != 0 {
+		styleAttrs = append(styleAttrs, "strike")
 	}
 	
-	// Fill any remaining lines with spaces
-	for y := lineNum; y < snapshot.Height; y++ {
-		for x := 0; x < snapshot.Width; x++ {
-			snapshot.Content[y][x] = platform.Cell{
-				Rune: ' ',
-			}
-		}
+	return styleKey{
+		fg:    fg,
+		bg:    bg,
+		style: strings.Join(styleAttrs, ","),
 	}
-	
-	return snapshot, nil
+}
+
+// colorToString converts a color to string representation
+func colorToString(color TColorDesired) string {
+	switch {
+	case color.IsBIOS():
+		return fmt.Sprintf("b%d", color.AsBIOS().Value)
+	case color.IsRGB():
+		rgb := color.AsRGB()
+		return fmt.Sprintf("#%02x%02x%02x", rgb.R, rgb.G, rgb.B)
+	case color.IsXTerm():
+		return fmt.Sprintf("x%d", color.AsXTerm().Index)
+	default:
+		return "default"
+	}
 }

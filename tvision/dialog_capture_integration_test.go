@@ -7,11 +7,16 @@ import (
 
 // TestDialogCaptureIntegration tests dialog modal behavior through capture stack
 func TestDialogCaptureIntegration(t *testing.T) {
-	program := &TProgram{}
+	// Use visual test framework which provides mock screen
+	vt := NewVisualTest(t, 80, 25)
+
+	// Create a minimal application for testing
+	app := vt.NewTApplication(nil, nil, nil)
+	program := app.TProgramCore
 	stack := NewTCaptureStack(program)
-	
-	// Create dialog
-	dialog := NewTDialog(NewTRect(10, 5, 50, 15), "Test Dialog")
+
+	// Create dialog with program as context
+	dialog := NewTDialog(program, NewTRect(10, 5, 50, 15), "Test Dialog")
 	
 	// Create dialog capture handler (to be implemented)
 	dialogHandler := NewTDialogCaptureHandler(dialog)
@@ -48,11 +53,13 @@ func TestDialogCaptureIntegration(t *testing.T) {
 
 // TestDialogESCHandling tests ESC key closes dialog with Cancel
 func TestDialogESCHandling(t *testing.T) {
-	program := &TProgram{}
+	// Create a proper program with screen for testing
+	screen := NewTScreen()
+	program := NewTProgramCore(screen, nil, nil, nil)
 	stack := NewTCaptureStack(program)
-	
-	// Create dialog
-	dialog := NewTDialog(NewTRect(10, 5, 50, 15), "Test Dialog")
+
+	// Create dialog with program as context
+	dialog := NewTDialog(program, NewTRect(10, 5, 50, 15), "Test Dialog")
 	
 	// Create dialog capture handler
 	dialogHandler := NewTDialogCaptureHandler(dialog)
@@ -89,11 +96,13 @@ func TestDialogESCHandling(t *testing.T) {
 
 // TestDialogCommandValidation tests dialog command validation
 func TestDialogCommandValidation(t *testing.T) {
-	program := &TProgram{}
+	// Create a proper program with screen for testing
+	screen := NewTScreen()
+	program := NewTProgramCore(screen, nil, nil, nil)
 	stack := NewTCaptureStack(program)
-	
-	// Create dialog
-	dialog := NewTDialog(NewTRect(10, 5, 50, 15), "Test Dialog")
+
+	// Create dialog with program as context
+	dialog := NewTDialog(program, NewTRect(10, 5, 50, 15), "Test Dialog")
 	dialogHandler := NewTDialogCaptureHandler(dialog)
 	stack.Push(dialogHandler)
 	
@@ -121,18 +130,20 @@ func TestDialogCommandValidation(t *testing.T) {
 
 // TestDialogModalBlocking tests dialog blocks all lower handlers
 func TestDialogModalBlocking(t *testing.T) {
-	program := &TProgram{}
+	// Create a proper program with screen for testing
+	screen := NewTScreen()
+	program := NewTProgramCore(screen, nil, nil, nil)
 	stack := NewTCaptureStack(program)
-	
+
 	var baseHandled bool
 	baseHandler := NewTSimpleCaptureHandler(nil, PriorityNormal, false, func(e *TEvent) bool {
 		baseHandled = true
 		return true
 	})
 	stack.Push(baseHandler)
-	
-	// Add modal dialog
-	dialog := NewTDialog(NewTRect(10, 5, 50, 15), "Test Dialog")
+
+	// Add modal dialog with program as context
+	dialog := NewTDialog(program, NewTRect(10, 5, 50, 15), "Test Dialog")
 	dialogHandler := NewTDialogCaptureHandler(dialog)
 	stack.Push(dialogHandler)
 	
@@ -152,7 +163,12 @@ func TestDialogModalBlocking(t *testing.T) {
 
 // TestDialogResultChannel tests result channel behavior
 func TestDialogResultChannel(t *testing.T) {
-	dialog := NewTDialog(NewTRect(10, 5, 50, 15), "Test Dialog")
+	// Create a proper program with screen for testing
+	screen := NewTScreen()
+	program := NewTProgramCore(screen, nil, nil, nil)
+
+	// Create dialog with program as context
+	dialog := NewTDialog(program, NewTRect(10, 5, 50, 15), "Test Dialog")
 	dialogHandler := NewTDialogCaptureHandler(dialog)
 	
 	// Channel should be created

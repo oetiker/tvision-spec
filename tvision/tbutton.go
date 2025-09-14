@@ -558,8 +558,8 @@ func (b *TButton) Press() {
 			Message: message,
 		}
 		// Broadcast to all
-		if ProgramInstance != nil {
-			ProgramInstance.HandleEvent(&ev)
+		if prog := GetProgram(b); prog != nil {
+			prog.HandleEvent(&ev)
 		}
 	} else {
 		ev := TEvent{
@@ -633,8 +633,10 @@ func (b *TButton) Valid(command uint16) bool {
 // ShutDown performs cleanup when the button is destroyed
 func (b *TButton) ShutDown() {
 	// Clean up animation timer
-	if b.animationTimer != -1 && ProgramInstance != nil {
-		ProgramInstance.KillTimer(b.animationTimer)
+	if b.animationTimer != -1 {
+		if prog := GetProgram(b); prog != nil {
+			prog.KillTimer(b.animationTimer)
+		}
 		b.animationTimer = -1
 	}
 	

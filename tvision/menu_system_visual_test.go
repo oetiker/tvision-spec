@@ -12,129 +12,140 @@ func TestMenuSystemVisual(t *testing.T) {
 	bounds := TRect{A: TPoint{X: 0, Y: 0}, B: TPoint{X: 80, Y: 24}}
 	desktop := NewTDeskTop(bounds)
 	
-	// Setup the application - starts real event loop in background
-	app := vt.SetupApp(desktop)
-	
-	// Build menu structure - Create submenu items first, then top-level items
-	// Recent files submenu (nested submenu)
-	recentItems := NewTMenuItem("project1.go", CmOpen, 0, HcNoContext, "",
-		NewTMenuItem("project2.go", CmOpen, 0, HcNoContext, "",
-			NewTMenuItem("document.txt", CmOpen, 0, HcNoContext, "",
-				NewTMenuItem("", 0, 0, 0, "", // separator line
-					NewTMenuItem("Clear Recent", CmClear, 0, HcNoContext, "", nil)))))
+	// Setup the application with custom init functions
+	// We need to create our own init functions that build our custom UI
+	initDeskTop := func(bounds TRect) *TDeskTop {
+		return desktop
+	}
 
-	// Create Recent Files menu item with submenu
-	recentFilesItem := NewTMenuItem("~R~ecent Files", 0, 0, HcNoContext, "", nil)
-	recentFilesItem.SubMenu = NewTMenu(recentItems)
+	initMenuBar := func(bounds TRect) *TMenuBar {
+		// Adjust bounds like C++ does
+		bounds.B.Y = bounds.A.Y + 1
 
-	// File submenu items - need to set Next field manually for the Recent Files item
-	fileItems := NewTMenuItem("~N~ew", CmNew, KbCtrlN, HcNoContext, "",
-		NewTMenuItem("~O~pen...", CmOpen, KbCtrlO, HcNoContext, "",
-			NewTMenuItem("~S~ave", CmSave, KbCtrlS, HcNoContext, "",
-				NewTMenuItem("Save ~A~s...", CmSaveAs, KbF2, HcNoContext, "",
+		// Build menu structure - Create submenu items first, then top-level items
+		// Recent files submenu (nested submenu)
+		recentItems := NewTMenuItem("project1.go", CmOpen, 0, HcNoContext, "",
+			NewTMenuItem("project2.go", CmOpen, 0, HcNoContext, "",
+				NewTMenuItem("document.txt", CmOpen, 0, HcNoContext, "",
 					NewTMenuItem("", 0, 0, 0, "", // separator line
-						nil)))))
-	
-	// Manually insert Recent Files item and Exit item into the chain
-	recentFilesItem.Next = NewTMenuItem("", 0, 0, 0, "", // separator line
-		NewTMenuItem("E~x~it", CmQuit, KbAltX, HcNoContext, "", nil))
-	
-	// Find the last separator and connect Recent Files
-	lastSeparator := fileItems.Next.Next.Next.Next // Navigate to the separator after Save As
-	lastSeparator.Next = recentFilesItem
-	
-	// Edit submenu items
-	editItems := NewTMenuItem("~U~ndo", CmUndo, KbCtrlZ, HcNoContext, "",
-		NewTMenuItem("~C~ut", CmCut, KbShiftDel, HcNoContext, "",
-			NewTMenuItem("C~o~py", CmCopy, KbCtrlIns, HcNoContext, "",
-				NewTMenuItem("~P~aste", CmPaste, KbShiftIns, HcNoContext, "",
-					NewTMenuItem("C~l~ear", CmClear, KbCtrlDel, HcNoContext, "", nil)))))
+						NewTMenuItem("Clear Recent", CmClear, 0, HcNoContext, "", nil)))))
 
-	// Window submenu items
-	windowItems := NewTMenuItem("~T~ile", CmTile, 0, HcNoContext, "",
-		NewTMenuItem("C~a~scade", CmCascade, 0, HcNoContext, "",
-			NewTMenuItem("Cl~o~se all", CmCloseAll, 0, HcNoContext, "",
-				NewTMenuItem("", 0, 0, 0, "", // separator line
-					NewTMenuItem("~S~ize/Move", CmResize, KbCtrlF5, HcNoContext, "",
-						NewTMenuItem("~Z~oom", CmZoom, KbF5, HcNoContext, "",
-							NewTMenuItem("~N~ext", CmNext, KbF6, HcNoContext, "",
-								NewTMenuItem("~P~revious", CmPrev, KbShiftF6, HcNoContext, "",
-									NewTMenuItem("~C~lose", CmClose, KbAltF3, HcNoContext, "", nil)))))))))
+		// Create Recent Files menu item with submenu
+		recentFilesItem := NewTMenuItem("~R~ecent Files", 0, 0, HcNoContext, "", nil)
+		recentFilesItem.SubMenu = NewTMenu(recentItems)
 
-	// Help submenu items
-	helpItems := NewTMenuItem("~A~bout...", CmHelp, 0, HcNoContext, "", nil)
+		// File submenu items - need to set Next field manually for the Recent Files item
+		fileItems := NewTMenuItem("~N~ew", CmNew, KbCtrlN, HcNoContext, "",
+			NewTMenuItem("~O~pen...", CmOpen, KbCtrlO, HcNoContext, "",
+				NewTMenuItem("~S~ave", CmSave, KbCtrlS, HcNoContext, "",
+					NewTMenuItem("Save ~A~s...", CmSaveAs, KbF2, HcNoContext, "",
+						NewTMenuItem("", 0, 0, 0, "", // separator line
+							nil)))))
 
-	// Create top-level menu items (no submenu items in Next chain)
-	fileMenu := NewTMenuItem("~F~ile", 0, 0, HcNoContext, "", nil)
-	editMenu := NewTMenuItem("~E~dit", 0, 0, HcNoContext, "", nil)
-	windowMenu := NewTMenuItem("~W~indow", 0, 0, HcNoContext, "", nil)
-	helpMenu := NewTMenuItem("~H~elp", 0, 0, HcNoContext, "", nil)
+		// Manually insert Recent Files item and Exit item into the chain
+		recentFilesItem.Next = NewTMenuItem("", 0, 0, 0, "", // separator line
+			NewTMenuItem("E~x~it", CmQuit, KbAltX, HcNoContext, "", nil))
 
-	// Set SubMenu field for each top-level item
-	fileMenu.SubMenu = NewTMenu(fileItems)
-	editMenu.SubMenu = NewTMenu(editItems)
-	windowMenu.SubMenu = NewTMenu(windowItems)
-	helpMenu.SubMenu = NewTMenu(helpItems)
+		// Find the last separator and connect Recent Files
+		lastSeparator := fileItems.Next.Next.Next.Next // Navigate to the separator after Save As
+		lastSeparator.Next = recentFilesItem
 
-	// Link menus together
-	fileMenu.Next = editMenu
-	editMenu.Next = windowMenu  
-	windowMenu.Next = helpMenu
+		// Edit submenu items
+		editItems := NewTMenuItem("~U~ndo", CmUndo, KbCtrlZ, HcNoContext, "",
+			NewTMenuItem("~C~ut", CmCut, KbShiftDel, HcNoContext, "",
+				NewTMenuItem("C~o~py", CmCopy, KbCtrlIns, HcNoContext, "",
+					NewTMenuItem("~P~aste", CmPaste, KbShiftIns, HcNoContext, "",
+						NewTMenuItem("C~l~ear", CmClear, KbCtrlDel, HcNoContext, "", nil)))))
 
-	// Create menu bar with all menus - NewTMenuBar needs a TMenu
-	menu := NewTMenu(fileMenu)
-	menuBar := NewTMenuBar(NewTRect(0, 0, 80, 1), menu)
+		// Window submenu items
+		windowItems := NewTMenuItem("~T~ile", CmTile, 0, HcNoContext, "",
+			NewTMenuItem("C~a~scade", CmCascade, 0, HcNoContext, "",
+				NewTMenuItem("Cl~o~se all", CmCloseAll, 0, HcNoContext, "",
+					NewTMenuItem("", 0, 0, 0, "", // separator line
+						NewTMenuItem("~S~ize/Move", CmResize, KbCtrlF5, HcNoContext, "",
+							NewTMenuItem("~Z~oom", CmZoom, KbF5, HcNoContext, "",
+								NewTMenuItem("~N~ext", CmNext, KbF6, HcNoContext, "",
+									NewTMenuItem("~P~revious", CmPrev, KbShiftF6, HcNoContext, "",
+										NewTMenuItem("~C~lose", CmClose, KbAltF3, HcNoContext, "", nil)))))))))
 
-	// Create status line with help items
-	statusLine := NewTStatusLine(NewTRect(0, 24, 80, 25),
-		NewTStatusDef(0, 0xFFFF,
-			NewTStatusItem("~Alt-X~ Exit", KbAltX, CmQuit,
-				NewTStatusItem("~F1~ Help", KbF1, CmHelp,
-					NewTStatusItem("~F3~ Open", KbF3, CmOpen,
-						NewTStatusItem("~Alt-F3~ Close", KbAltF3, CmClose,
-							NewTStatusItem("", KbF10, CmMenu, nil))))),
-			nil))
+		// Help submenu items
+		helpItems := NewTMenuItem("~A~bout...", CmHelp, 0, HcNoContext, "", nil)
 
-	// Set custom menu and status line
-	if menuBar != nil {
-		app.MenuBar = menuBar
-		InsertView(app, menuBar)
+		// Create top-level menu items (no submenu items in Next chain)
+		fileMenu := NewTMenuItem("~F~ile", 0, 0, HcNoContext, "", nil)
+		editMenu := NewTMenuItem("~E~dit", 0, 0, HcNoContext, "", nil)
+		windowMenu := NewTMenuItem("~W~indow", 0, 0, HcNoContext, "", nil)
+		helpMenu := NewTMenuItem("~H~elp", 0, 0, HcNoContext, "", nil)
+
+		// Set SubMenu field for each top-level item
+		fileMenu.SubMenu = NewTMenu(fileItems)
+		editMenu.SubMenu = NewTMenu(editItems)
+		windowMenu.SubMenu = NewTMenu(windowItems)
+		helpMenu.SubMenu = NewTMenu(helpItems)
+
+		// Link menus together
+		fileMenu.Next = editMenu
+		editMenu.Next = windowMenu
+		windowMenu.Next = helpMenu
+
+		// Create menu bar with all menus - NewTMenuBar needs a TMenu
+		menu := NewTMenu(fileMenu)
+		return NewTMenuBar(bounds, menu)
 	}
-	
-	if statusLine != nil {
-		app.StatusLine = statusLine
-		InsertView(app, statusLine)
+
+	initStatusLine := func(bounds TRect) *TStatusLine {
+		// Adjust bounds like C++ does
+		bounds.A.Y = bounds.B.Y - 1
+		return NewTStatusLine(bounds,
+			NewTStatusDef(0, 0xFFFF,
+				NewTStatusItem("~Alt-X~ Exit", KbAltX, CmQuit,
+					NewTStatusItem("~F1~ Help", KbF1, CmHelp,
+						NewTStatusItem("~F3~ Open", KbF3, CmOpen,
+							NewTStatusItem("~Alt-F3~ Close", KbAltF3, CmClose,
+								NewTStatusItem("", KbF10, CmMenu, nil))))),
+				nil))
 	}
+
+	// Setup the application with our custom init functions
+	app := vt.NewTApplication(initStatusLine, initMenuBar, initDeskTop)
+	
+	// These menu and status line will be created by init functions
 
 	// Create a sample window to display
 	sampleWindow := NewTWindow(
 		NewTRect(10, 5, 70, 20),
 		"Demo Window",
 		0)
-	
-	if sampleWindow != nil && app.DeskTop != nil {
-		// Add some text to the window
-		staticText := NewTStaticText(
-			NewTRect(5, 2, 50, 10),
-			"Welcome to TVision Go Demo!\n\n"+
-				"This is a test window to verify\n"+
-				"that rendering is working correctly.\n\n"+
-				"Menu bar should be at the top.\n"+
-				"Status line should be at the bottom.\n"+
-				"Desktop background should be visible.")
-		
-		if staticText != nil {
-			InsertView(sampleWindow, staticText)
-		}
-		
-		InsertView(app.DeskTop, sampleWindow)
-	}
+
+	LogDebug("TestMenuSystemVisual: sampleWindow created: %v", sampleWindow != nil)
+	// Add some text to the window
+	staticText := NewTStaticText(
+		NewTRect(5, 2, 50, 10),
+		"Welcome to TVision Go Demo!\n\n"+
+			"This is a test window to verify\n"+
+			"that rendering is working correctly.\n\n"+
+			"Menu bar should be at the top.\n"+
+			"Status line should be at the bottom.\n"+
+			"Desktop background should be visible.")
+
+	InsertView(sampleWindow, staticText)
+
+	// Get desktop from app and insert window
+	desktop = GetDeskTop(app)
+	LogDebug("TestMenuSystemVisual: Inserting window into desktop")
+	InsertView(desktop, sampleWindow)
+
+	// Check if window was actually inserted
+	childCount := 0
+	desktop.ForEach(func(child TView) {
+		childCount++
+		LogDebug("TestMenuSystemVisual: Desktop child %d: %T", childCount, child)
+	})
+	LogDebug("TestMenuSystemVisual: Desktop has %d children after insert", childCount)
 	
 	// Initial draw to see the state
 	DrawView(app)
-	if Screen != nil {
-		Screen.Flush()
-	}
+	app.screen.Flush()
 	
 	// Test 1: Initial state with menu bar and window
 	vt.AssertSnapshot("menu_system/01_initial", "Initial state with menu bar, window, and status line")

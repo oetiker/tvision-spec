@@ -6,7 +6,7 @@ import (
 
 // TestNestedCaptures tests multiple capture levels working together
 func TestNestedCaptures(t *testing.T) {
-	program := &TProgram{}
+	program := &TProgramCore{}
 	stack := NewTCaptureStack(program)
 	
 	var eventPath []string
@@ -122,7 +122,7 @@ func TestMenuInDialog(t *testing.T) {
 
 // TestNestedDialogs tests multiple modal dialogs
 func TestNestedDialogs(t *testing.T) {
-	program := &TProgram{}
+	program := &TProgramCore{}
 	stack := NewTCaptureStack(program)
 	
 	var eventPath []string
@@ -157,7 +157,7 @@ func TestNestedDialogs(t *testing.T) {
 
 // TestCaptureRemovalDuringEvent tests removing handler while processing
 func TestCaptureRemovalDuringEvent(t *testing.T) {
-	program := &TProgram{}
+	program := &TProgramCore{}
 	stack := NewTCaptureStack(program)
 	
 	var selfRemoved bool
@@ -194,7 +194,7 @@ func TestCaptureRemovalDuringEvent(t *testing.T) {
 
 // TestDragOverModalDialog tests drag with highest priority over modal
 func TestDragOverModalDialog(t *testing.T) {
-	program := &TProgram{}
+	program := &TProgramCore{}
 	stack := NewTCaptureStack(program)
 	
 	var eventPath []string

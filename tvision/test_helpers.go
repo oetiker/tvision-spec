@@ -27,7 +27,7 @@ func NewTestScreen(terminal platform.TerminalInterface) *TScreen {
 		}
 	}
 	
-	screen.ShowCursor(false)
+	screen.HideCursor()
 	terminal.Clear()
 	
 	return screen

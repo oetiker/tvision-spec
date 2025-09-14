@@ -1,5 +1,7 @@
 package tvision
 
+import "fmt"
+
 // TGroupCore is the idiomatic Go base struct for container components
 // It embeds TViewCore by value and manages child views using a linked list
 type TGroupCore struct {
@@ -41,10 +43,7 @@ func NewTGroupCore(bounds TRect) TGroupCore {
 // insertCore performs the actual insertion logic without setting owner
 // This is used by InsertView helper which sets the proper owner
 func (g *TGroupCore) insertCore(view TView) {
-	if view == nil {
-		return
-	}
-	
+	// Note: InsertView already validates view is not nil
 	// Add to end of linked list (front of Z-order)
 	view.SetPrev(g.last)
 	view.SetNext(nil)
@@ -70,7 +69,7 @@ func (g *TGroupCore) insertCore(view TView) {
 		view.SetState(SfFocused, true)
 	}
 	
-	// Redraw if visible
+	// Redraw if visible (DrawView will check if connected to program)
 	if g.GetState(SfVisible) {
 		DrawView(view)
 	}
@@ -137,7 +136,7 @@ func (g *TGroupCore) Remove(view TView) {
 	view.SetOwner(nil)
 	view.SetState(SfFocused, false)
 	
-	// Redraw area where view was
+	// Redraw area where view was (DrawView will check if connected to program)
 	if g.GetState(SfVisible) {
 		DrawView(g)
 	}
@@ -585,38 +584,60 @@ func (g *TGroupCore) GetGroupCore() *TGroupCore {
 // not the embedded TGroupCore, fixing the event routing chain.
 // This follows the same pattern as DrawView for proper interface dispatch.
 func InsertView(group TGroup, view TView) {
-	if group == nil || view == nil {
-		return
+	if group == nil {
+		panic("InsertView called with nil group")
+	}
+	if view == nil {
+		panic("InsertView called with nil view")
 	}
 	
 	// Get the core through the interface method
 	core := group.GetGroupCore()
 	if core == nil {
-		LogDebug("InsertView: GetGroupCore returned nil for %T", group)
-		return
+		panic(fmt.Sprintf("InsertView: GetGroupCore returned nil for %T", group))
 	}
-	
-	// Perform the insertion logic
-	core.insertCore(view)
 	
 	// Set owner to the GROUP INTERFACE, not the embedded struct
 	// This is the key fix - owner is the actual group, not TGroupCore
+	// MUST set owner BEFORE insertCore so the owner chain is valid for drawing
 	view.SetOwner(group)
-	
+
+	// Proactive cache update: if the group is already connected to a program,
+	// cache that connection for the newly inserted view to avoid future owner chain walks
+	// MUST happen BEFORE insertCore which may draw the view
+	if prog, ok := group.(*TProgramCore); ok {
+		// Direct program insertion
+		LogDebug("InsertView: Direct program insertion, caching program for %T", view)
+		updateProgramCache(view, prog)
+	} else if IsInsertedInProgram(group) {
+		// Group is connected to a program, cache it for the new view
+		// GetProgram will update the cache for any uncached items it walks past
+		LogDebug("InsertView: Group %T is connected to program, caching for %T", group, view)
+		prog := GetProgram(group)
+		updateProgramCache(view, prog)
+	} else {
+		LogDebug("InsertView: Group %T is NOT connected to program yet, no cache update for %T", group, view)
+	}
+
+	// Perform the insertion logic (may draw the view if group is visible and connected)
+	core.insertCore(view)
+
 	LogDebug("InsertView: Inserted %T into %T, owner set to %T", view, group, group)
 }
 
 // ExecView executes a view modally in a group with proper owner setting
 func ExecView(group TGroup, view TView) uint16 {
-	if group == nil || view == nil {
-		return CmCancel
+	if group == nil {
+		panic("ExecView called with nil group")
 	}
-	
+	if view == nil {
+		panic("ExecView called with nil view")
+	}
+
 	// Get the core through the interface method
 	core := group.GetGroupCore()
 	if core == nil {
-		LogDebug("ExecView: GetGroupCore returned nil for %T", group)
-		return CmCancel
+		panic(fmt.Sprintf("ExecView: GetGroupCore returned nil for %T", group))
 	}
 	
 	// Call the core method with the GROUP INTERFACE as owner

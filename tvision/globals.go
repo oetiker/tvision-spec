@@ -1,6 +1,8 @@
 package tvision
 
 // Global display settings that affect rendering across all views
+// Note: Application components (Application, MenuBar, StatusLine, DeskTop) are no longer global.
+// Use GetProgram(), GetMenuBar(), GetStatusLine(), GetDeskTop() helper functions instead.
 
 var (
 	// ShowMarkers determines whether to use text markers for UI elements
@@ -13,11 +15,11 @@ var (
 	//   - Buttons use shadow characters for 3D effect
 	//   - Focus is shown through color changes
 	ShowMarkers bool = false
-	
+
 	// ShadowSize defines the size of shadows for UI elements
 	// Typically (2, 1) for color displays, (0, 0) for monochrome
 	ShadowSize TPoint = TPoint{X: 2, Y: 1}
-	
+
 	// AppPalette defines the current color palette
 	AppPalette int = ApColor
 )

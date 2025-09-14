@@ -6,7 +6,7 @@ import (
 
 // TestCaptureStackPriority verifies handlers are ordered by priority
 func TestCaptureStackPriority(t *testing.T) {
-	program := &TProgram{}
+	program := &TProgramCore{}
 	stack := NewTCaptureStack(program)
 	
 	var eventOrder []string
@@ -78,7 +78,7 @@ func TestCaptureStackPriority(t *testing.T) {
 
 // TestCaptureStackPushPop verifies basic push/pop operations
 func TestCaptureStackPushPop(t *testing.T) {
-	program := &TProgram{}
+	program := &TProgramCore{}
 	stack := NewTCaptureStack(program)
 	
 	// Test empty stack
@@ -117,7 +117,7 @@ func TestCaptureStackPushPop(t *testing.T) {
 
 // TestCaptureStackPeek verifies peek operation
 func TestCaptureStackPeek(t *testing.T) {
-	program := &TProgram{}
+	program := &TProgramCore{}
 	stack := NewTCaptureStack(program)
 	
 	// Peek empty stack
@@ -147,7 +147,7 @@ func TestCaptureStackPeek(t *testing.T) {
 
 // TestCaptureStackClear verifies clear operation
 func TestCaptureStackClear(t *testing.T) {
-	program := &TProgram{}
+	program := &TProgramCore{}
 	stack := NewTCaptureStack(program)
 	
 	popCounts := make(map[string]int)
@@ -186,7 +186,7 @@ func TestCaptureStackClear(t *testing.T) {
 
 // TestCaptureStackFindByView verifies finding handlers by view
 func TestCaptureStackFindByView(t *testing.T) {
-	program := &TProgram{}
+	program := &TProgramCore{}
 	stack := NewTCaptureStack(program)
 	
 	view1 := &TButton{}
@@ -228,7 +228,7 @@ func TestCaptureStackFindByView(t *testing.T) {
 
 // TestCaptureStackRemoveByView verifies removing handlers by view
 func TestCaptureStackRemoveByView(t *testing.T) {
-	program := &TProgram{}
+	program := &TProgramCore{}
 	stack := NewTCaptureStack(program)
 	
 	view1 := &TButton{}
@@ -269,7 +269,7 @@ func TestCaptureStackRemoveByView(t *testing.T) {
 
 // TestCaptureStackDuplicateView verifies duplicate view handling
 func TestCaptureStackDuplicateView(t *testing.T) {
-	program := &TProgram{}
+	program := &TProgramCore{}
 	stack := NewTCaptureStack(program)
 	
 	view := &TButton{}
@@ -292,7 +292,7 @@ func TestCaptureStackDuplicateView(t *testing.T) {
 
 // TestCaptureStackDepthLimit verifies maximum depth enforcement
 func TestCaptureStackDepthLimit(t *testing.T) {
-	program := &TProgram{}
+	program := &TProgramCore{}
 	stack := NewTCaptureStack(program)
 	
 	// Push up to limit (32)
@@ -318,7 +318,7 @@ func TestCaptureStackDepthLimit(t *testing.T) {
 
 // TestCaptureStackGetHandlers verifies getting all handlers
 func TestCaptureStackGetHandlers(t *testing.T) {
-	program := &TProgram{}
+	program := &TProgramCore{}
 	stack := NewTCaptureStack(program)
 	
 	h1 := NewTBaseCaptureHandler(nil, PriorityNormal, false)

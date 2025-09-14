@@ -6,7 +6,7 @@ import (
 
 // TestModalBlocking verifies modal handlers block lower priority handlers
 func TestModalBlocking(t *testing.T) {
-	program := &TProgram{}
+	program := &TProgramCore{}
 	stack := NewTCaptureStack(program)
 	
 	var handleOrder []string
@@ -48,7 +48,7 @@ func TestModalBlocking(t *testing.T) {
 
 // TestModalHandlesEvent verifies modal handler that handles events
 func TestModalHandlesEvent(t *testing.T) {
-	program := &TProgram{}
+	program := &TProgramCore{}
 	stack := NewTCaptureStack(program)
 	
 	var handleOrder []string
@@ -82,7 +82,7 @@ func TestModalHandlesEvent(t *testing.T) {
 
 // TestMultipleModals verifies behavior with multiple modal handlers
 func TestMultipleModals(t *testing.T) {
-	program := &TProgram{}
+	program := &TProgramCore{}
 	stack := NewTCaptureStack(program)
 	
 	var handleOrder []string
@@ -113,7 +113,7 @@ func TestMultipleModals(t *testing.T) {
 
 // TestNonModalAboveModal verifies non-modal with higher priority than modal
 func TestNonModalAboveModal(t *testing.T) {
-	program := &TProgram{}
+	program := &TProgramCore{}
 	stack := NewTCaptureStack(program)
 	
 	var handleOrder []string
@@ -149,7 +149,7 @@ func TestNonModalAboveModal(t *testing.T) {
 
 // TestHasModal verifies HasModal detection
 func TestHasModal(t *testing.T) {
-	program := &TProgram{}
+	program := &TProgramCore{}
 	stack := NewTCaptureStack(program)
 	
 	// Initially no modal
@@ -183,7 +183,7 @@ func TestHasModal(t *testing.T) {
 
 // TestGetTopModal verifies getting the top modal handler
 func TestGetTopModal(t *testing.T) {
-	program := &TProgram{}
+	program := &TProgramCore{}
 	stack := NewTCaptureStack(program)
 	
 	// No modal initially
@@ -226,7 +226,7 @@ func TestGetTopModal(t *testing.T) {
 
 // TestModalBlockingChain verifies modal blocks entire chain below
 func TestModalBlockingChain(t *testing.T) {
-	program := &TProgram{}
+	program := &TProgramCore{}
 	stack := NewTCaptureStack(program)
 	
 	var handleOrder []string
@@ -283,7 +283,7 @@ func TestModalBlockingChain(t *testing.T) {
 
 // TestModalWithSamePriority verifies modal behavior with same priority handlers
 func TestModalWithSamePriority(t *testing.T) {
-	program := &TProgram{}
+	program := &TProgramCore{}
 	stack := NewTCaptureStack(program)
 	
 	var handleOrder []string

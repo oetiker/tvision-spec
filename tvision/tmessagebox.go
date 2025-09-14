@@ -21,7 +21,7 @@ type TMessageBox struct {
 }
 
 // NewTMessageBox creates a new message box
-func NewTMessageBox(msg string, options uint16) *TMessageBox {
+func NewTMessageBox(v TView, msg string, options uint16) *TMessageBox {
 	// Split message into lines
 	lines := strings.Split(msg, "\n")
 	
@@ -48,8 +48,8 @@ func NewTMessageBox(msg string, options uint16) *TMessageBox {
 	// Center the dialog
 	screenWidth := 80
 	screenHeight := 25
-	if Screen != nil {
-		screenWidth, screenHeight = Screen.GetSize()
+	if prog := GetProgram(v); prog != nil && prog.screen != nil {
+		screenWidth, screenHeight = prog.screen.GetSize()
 	}
 	
 	x := (screenWidth - dialogWidth) / 2
@@ -72,7 +72,7 @@ func NewTMessageBox(msg string, options uint16) *TMessageBox {
 	}
 	
 	mb := &TMessageBox{
-		TDialog: NewTDialog(bounds, title),
+		TDialog: NewTDialog(v, bounds, title),
 	}
 	// No Self pointer needed!
 	
@@ -140,63 +140,23 @@ func NewTMessageBox(msg string, options uint16) *TMessageBox {
 	return mb
 }
 
-// MessageBox displays a message box and returns the selected command
-func MessageBox(msg string, options uint16) uint16 {
-	if ProgramInstance == nil {
-		return CmCancel
-	}
-	
-	mb := NewTMessageBox(msg, options)
-	resultChan := ProgramInstance.ExecuteDialog(mb, nil)
-	result := <-resultChan
-	
-	return uint16(result)
+// MessageBox creates a message box ready for execution
+// Usage:
+//   dialog := MessageBox(someView, "Error", MfError|MfOkButton)
+//   resultChan := dialog.Execute()
+//   result := <-resultChan
+func MessageBox(v TView, msg string, options uint16) *TMessageBox {
+	return NewTMessageBox(v, msg, options)
 }
 
-// MessageBoxRect displays a message box with specified bounds
-func MessageBoxRect(bounds TRect, msg string, options uint16) uint16 {
-	if ProgramInstance == nil {
-		return CmCancel
-	}
-	
-	mb := NewTMessageBox(msg, options)
+// MessageBoxRect creates a message box with specified bounds ready for execution
+func MessageBoxRect(v TView, bounds TRect, msg string, options uint16) *TMessageBox {
+	mb := NewTMessageBox(v, msg, options)
 	mb.SetBounds(bounds)
-	resultChan := ProgramInstance.ExecuteDialog(mb, nil)
-	result := <-resultChan
-	
-	return uint16(result)
+	return mb
 }
 
-// Helper functions for common message boxes
-
-// ErrorBox displays an error message
-func ErrorBox(msg string) {
-	MessageBox(msg, MfError|MfOkButton)
-}
-
-// WarningBox displays a warning message
-func WarningBox(msg string) {
-	MessageBox(msg, MfWarning|MfOkButton)
-}
-
-// InfoBox displays an information message
-func InfoBox(msg string) {
-	MessageBox(msg, MfInformation|MfOkButton)
-}
-
-// ConfirmBox displays a confirmation dialog
-func ConfirmBox(msg string) bool {
-	result := MessageBox(msg, MfConfirmation|MfYesButton|MfNoButton)
-	return result == CmYes
-}
-
-// YesNoBox displays a yes/no dialog
-func YesNoBox(msg string) bool {
-	result := MessageBox(msg, MfWarning|MfYesButton|MfNoButton)
-	return result == CmYes
-}
-
-// YesNoCancelBox displays a yes/no/cancel dialog
-func YesNoCancelBox(msg string) uint16 {
-	return MessageBox(msg, MfWarning|MfYesNoCancel)
-}
+// Note: Helper functions like ErrorBox, WarningBox, InfoBox, ConfirmBox, etc.
+// have been removed as they cannot execute dialogs without a program context.
+// Use the MessageBox function to create configured dialogs and execute them
+// through the program instance as shown in the examples above.

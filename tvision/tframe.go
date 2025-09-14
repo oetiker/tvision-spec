@@ -23,7 +23,8 @@ func NewTFrame(bounds TRect) *TFrame {
 func (f *TFrame) Draw() {
 	// Get frame dimensions
 	size := f.bounds.Size()
-	
+	LogDebug("TFrame.Draw: Drawing frame at origin (%d,%d) size (%d,%d)", f.origin.X, f.origin.Y, size.X, size.Y)
+
 	// Get colors from theme
 	var cFrame, cTitle TColorAttr
 	// Check if the owner window is active or dragging
@@ -227,9 +228,18 @@ func (f *TFrame) frameLine(y, width int, color TColorAttr) {
 // writeLine writes a draw buffer to the view
 func (f *TFrame) writeLine(x, y, width, height int, buf *TDrawBuffer) {
 	data := buf.GetData()
-	
-	
-	for i := 0; i < width && i < len(data); i++ {
+
+	LogDebug("TFrame.writeLine: Writing line at (%d,%d) width=%d len(data)=%d, first 3 chars: '%c' '%c' '%c'",
+		x, y, width, len(data), data[0].Ch, data[1].Ch, data[2].Ch)
+	actualWidth := width
+	if actualWidth > len(data) {
+		actualWidth = len(data)
+	}
+	LogDebug("TFrame.writeLine: Loop will run %d times", actualWidth)
+	for i := 0; i < actualWidth; i++ {
+		if i < 3 {
+			LogDebug("TFrame.writeLine: Calling WriteChar(%d, %d, '%c')", x+i, y, data[i].Ch)
+		}
 		f.WriteChar(x+i, y, data[i].Ch, data[i].Attr)
 	}
 }
@@ -373,8 +383,8 @@ func (f *TFrame) dragWindow(event *TEvent, mode uint8) {
 	} else {
 		// Fallback to screen bounds if no grandparent
 		limits = TRect{A: TPoint{X: 0, Y: 0}, B: TPoint{X: 80, Y: 25}}
-		if Screen != nil {
-			w, h := Screen.width, Screen.height
+		if prog := GetProgram(f); prog != nil && prog.screen != nil {
+			w, h := prog.screen.GetSize()
 			limits = TRect{A: TPoint{X: 0, Y: 0}, B: TPoint{X: w, Y: h}}
 		}
 	}

@@ -18,23 +18,30 @@ func NewTSubsystemsInit() *TSubsystemsInit {
 
 // TApplication is the main application class
 type TApplication struct {
-	*TSubsystemsInit
-	*TProgram
+	*TSubsystemsInit // Pointer embedding
+	*TProgramCore    // Embed the core directly
 }
 
-// NewTApplication creates a new application instance with optional custom init functions
-// Pass nil to use defaults, or provide a ProgramInitFuncs struct with custom functions
-func NewTApplication(customInit *ProgramInitFuncs) *TApplication {
+// NewTApplication creates a new application instance with init functions
+// This matches the C++ TProgInit constructor pattern where functions are passed directly
+func NewTApplication(
+	screen *TScreen,
+	initStatusLine func(bounds TRect) *TStatusLine,
+	initMenuBar func(bounds TRect) *TMenuBar,
+	initDeskTop func(bounds TRect) *TDeskTop,
+) *TApplication {
+	// Initialize subsystems first (matches C++ order)
+	subsystems := NewTSubsystemsInit()
+
+	// Create program core with init functions
+	progCore := NewTProgramCore(screen, initStatusLine, initMenuBar, initDeskTop)
+
+	// Create application with pointer embedding
 	app := &TApplication{
-		TSubsystemsInit: NewTSubsystemsInit(),
-		TProgram:        NewTProgram(customInit),
+		TSubsystemsInit: subsystems,
+		TProgramCore:    progCore,
 	}
-	
-	// Set the global application instance
-	app.Application = app.TProgram
-	
-	// No Self pointer needed!
-	
+
 	return app
 }
 
@@ -46,7 +53,7 @@ func (app *TApplication) Suspend() {
 	// This will be implemented with platform layer
 	
 	// Call base implementation
-	app.TProgram.Suspend()
+	app.TProgramCore.Suspend()
 }
 
 // Resume resumes the application (switches back to terminal)
@@ -56,19 +63,19 @@ func (app *TApplication) Resume() {
 	// This will be implemented with platform layer
 	
 	// Call base implementation
-	app.TProgram.Resume()
+	app.TProgramCore.Resume()
 	
 	// Redraw everything
-	if app.DeskTop != nil {
-		DrawView(app.DeskTop)
+	if app.deskTop != nil {
+		DrawView(app.deskTop)
 	}
 }
 
 // Cascade arranges windows in cascade layout
 func (app *TApplication) Cascade() {
-	if app.DeskTop != nil {
+	if app.deskTop != nil {
 		cascadeBounds := app.GetTileRect()
-		app.DeskTop.Cascade(cascadeBounds)
+		app.deskTop.Cascade(cascadeBounds)
 	}
 }
 
@@ -90,8 +97,8 @@ func (app *TApplication) DosShell() {
 // GetTileRect returns the rectangle for tiling windows
 func (app *TApplication) GetTileRect() TRect {
 	// Get desktop bounds for tiling
-	if app.DeskTop != nil {
-		return app.DeskTop.GetExtent()
+	if app.deskTop != nil {
+		return app.deskTop.GetExtent()
 	}
 	
 	// Default to screen bounds minus menu and status line
@@ -121,9 +128,9 @@ func (app *TApplication) HandleEvent(event *TEvent) bool {
 			return true
 			
 		case HcCloseAll:
-			if app.DeskTop != nil {
+			if app.deskTop != nil {
 				// Close all windows
-				app.DeskTop.ForEach(func(view TView) {
+				app.deskTop.ForEach(func(view TView) {
 					if window, ok := view.(*TWindow); ok {
 						message := NewMessage(CmClose, window)
 						window.PutEvent(&message)
@@ -136,14 +143,14 @@ func (app *TApplication) HandleEvent(event *TEvent) bool {
 	}
 	
 	// Pass to base program
-	return app.TProgram.HandleEvent(event)
+	return app.TProgramCore.HandleEvent(event)
 }
 
 // Tile arranges windows in tile layout
 func (app *TApplication) Tile() {
-	if app.DeskTop != nil {
+	if app.deskTop != nil {
 		tileBounds := app.GetTileRect()
-		app.DeskTop.Tile(tileBounds)
+		app.deskTop.Tile(tileBounds)
 	}
 }
 

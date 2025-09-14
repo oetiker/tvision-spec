@@ -482,9 +482,10 @@ func (m *TMenuView) doASelect(event *TEvent) {
 		LogDebug("TMenuView.doASelect: Opening submenu for %s", targetItem.Name)
 		
 		// If we're a menu bar and there's already a menu open, close it first
-		if m.bounds.Size().Y == 1 && ProgramInstance != nil && ProgramInstance.GetCaptureStack() != nil {
+		prog := GetProgram(m)
+		if m.bounds.Size().Y == 1 && prog != nil && prog.GetCaptureStack() != nil {
 			// Check if there's already a menu capture handler
-			stack := ProgramInstance.GetCaptureStack()
+			stack := prog.GetCaptureStack()
 			if stack.Depth() > 0 {
 				// Pop any existing menu handlers (they'll clean up their menu boxes)
 				for stack.Depth() > 0 {
@@ -508,9 +509,12 @@ func (m *TMenuView) doASelect(event *TEvent) {
 			// This is likely an embedded TMenuView in a TMenuBar
 			// Find the actual menubar in the owner's children
 			LogDebug("TMenuView.doASelect: Looking for menubar to redraw")
-			if app, ok := m.owner.(*TApplication); ok && app.MenuBar != nil {
-				LogDebug("TMenuView.doASelect: Redrawing menubar %T", app.MenuBar)
-				DrawView(app.MenuBar)
+			if _, ok := m.owner.(*TApplication); ok {
+				menuBar := GetMenuBar(m)
+				if menuBar != nil {
+					LogDebug("TMenuView.doASelect: Redrawing menubar %T", menuBar)
+					DrawView(menuBar)
+				}
 			} else {
 				LogDebug("TMenuView.doASelect: Redrawing menu view")
 				DrawView(m)
@@ -603,8 +607,10 @@ func (m *TMenuView) doASelect(event *TEvent) {
 			// This is a top-level dropdown menu - use normal priority
 			LogDebug("TMenuView.doASelect: Set menu priority to %d (top-level dropdown)", handler.GetPriority())
 		}
-		
-		ProgramInstance.PushCaptureHandler(handler)
+
+		if prog != nil {
+			prog.PushCaptureHandler(handler)
+		}
 		LogDebug("TMenuView.doASelect: Created capture handler for submenu")
 		
 	} else if targetItem != nil && targetItem.Command != 0 {
@@ -632,8 +638,9 @@ func (m *TMenuView) ExecuteWithCapture() uint16 {
 	handler := NewTMenuCaptureHandler(m, isMenuBar)
 	
 	// Push handler onto capture stack
-	if ProgramInstance != nil {
-		ProgramInstance.PushCaptureHandler(handler)
+	prog := GetProgram(m)
+	if prog != nil {
+		prog.PushCaptureHandler(handler)
 	}
 	
 	// Return immediately - menu will handle events through capture
@@ -1522,8 +1529,11 @@ func (h *TMenuCaptureHandler) closeMenu() {
 		
 		// Need to redraw the actual TMenuBar, not just the embedded TMenuView
 		if h.menuView.ParentMenu.owner != nil {
-			if app, ok := h.menuView.ParentMenu.owner.(*TApplication); ok && app.MenuBar != nil {
-				DrawView(app.MenuBar)
+			if _, ok := h.menuView.ParentMenu.owner.(*TApplication); ok {
+				menuBar := GetMenuBar(h.menuView)
+				if menuBar != nil {
+					DrawView(menuBar)
+				}
 			} else {
 				DrawView(h.menuView.ParentMenu)
 			}
@@ -1759,9 +1769,12 @@ func (h *TMenuCaptureHandler) updateDisplay() {
 	if h.menuView != nil {
 		// For menubars, we need to redraw the actual TMenuBar, not just the embedded TMenuView
 		if h.menuView.bounds.Size().Y == 1 && h.menuView.owner != nil {
-			if app, ok := h.menuView.owner.(*TApplication); ok && app.MenuBar != nil {
-				LogDebug("TMenuCaptureHandler.updateDisplay: Redrawing menubar")
-				DrawView(app.MenuBar)
+			if _, ok := h.menuView.owner.(*TApplication); ok {
+				menuBar := GetMenuBar(h.menuView)
+				if menuBar != nil {
+					LogDebug("TMenuCaptureHandler.updateDisplay: Redrawing menubar")
+					DrawView(menuBar)
+				}
 			} else {
 				DrawView(h.menuView)
 			}

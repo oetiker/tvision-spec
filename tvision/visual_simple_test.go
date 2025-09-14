@@ -9,13 +9,17 @@ func TestVisualSimple(t *testing.T) {
 	vt := NewVisualTest(t, 40, 10)
 	defer vt.Cleanup()
 	
-	// Create a simple desktop
-	bounds := TRect{A: TPoint{X: 0, Y: 0}, B: TPoint{X: 40, Y: 10}}
-	desktop := NewTDeskTop(bounds)
-	vt.SetupApp(desktop)
+	// Create application with simple desktop
+	app := vt.NewTApplication(
+		NoStatusLine,
+		NoMenuBar,
+		func(bounds TRect) *TDeskTop {
+			// Create a simple desktop
+			return NewTDeskTop(bounds)
+		},
+	)
 	
 	// Test 1: Empty desktop should show background pattern
-	vt.Wait()
 	vt.AssertSnapshot("desktop_empty_with_background_pattern", "Empty desktop with background pattern")
 	
 	// Test 2: Insert a window - it should be active (double-line border)
@@ -24,8 +28,11 @@ func TestVisualSimple(t *testing.T) {
 		"Test Window",
 		WnNoNumber,
 	)
-	InsertView(desktop, window)
-	vt.Wait()
+	// Get desktop from app and insert window
+	desktop := GetDeskTop(app)
+	if desktop != nil {
+		InsertView(desktop, window)
+	}
 	vt.AssertSnapshot("window_inserted_active_state", "Window with active double-line border")
 	
 	// Test 3: Add some content to the window to make it meaningful
@@ -34,7 +41,6 @@ func TestVisualSimple(t *testing.T) {
 		"Hello from TWindow!",
 	)
 	InsertView(window, staticText)
-	vt.Wait()
 	vt.AssertSnapshot("window_with_static_text_content", "Window containing static text 'Hello from TWindow!'")
 	
 	t.Log("✓ Visual test completed successfully")

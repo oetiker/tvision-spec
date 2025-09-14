@@ -1,3 +1,24 @@
+// Package tvision provides a file dialog implementation.
+//
+// Usage:
+// File dialogs can be created using helper functions and executed explicitly:
+//
+//   prog := GetProgram(someView)
+//   resultChan := prog.ExecuteDialog(OpenFileDialog("*.txt"), nil)
+//   result := <-resultChan
+//   if result != CmCancel {
+//       fileName := dialog.GetFileName()
+//       // Use the selected file
+//   }
+//
+// Or created manually for full control:
+//
+//   dialog := NewTFileDialog("*.txt", "Open File", "~N~ame", FdOpenButton|FdCancelButton, 0)
+//   resultChan := prog.ExecuteDialog(dialog, nil)
+//
+// The helper functions (OpenFileDialog, SaveFileDialog, etc.) return configured
+// dialogs ready for execution, but don't execute them. This allows the application
+// to maintain control over the dialog lifecycle while providing convenience.
 package tvision
 
 import (
@@ -19,7 +40,7 @@ type TFileDialog struct {
 }
 
 // NewTFileDialog creates a new file dialog
-func NewTFileDialog(wildCard string, title string, inputLabel string, 
+func NewTFileDialog(v TView, wildCard string, title string, inputLabel string,
 	options uint16, historyId uint8) *TFileDialog {
 	
 	// Calculate dialog size
@@ -27,7 +48,7 @@ func NewTFileDialog(wildCard string, title string, inputLabel string,
 	
 	// Create base dialog
 	d := &TFileDialog{
-		TDialog:   NewTDialog(bounds, title),
+		TDialog:   NewTDialog(v, bounds, title),
 		wildCard:  wildCard,
 		options:   options,
 		directory: ".",
@@ -239,58 +260,48 @@ func (d *TFileDialog) Valid(command uint16) bool {
 	if !d.TDialog.Valid(command) {
 		return false
 	}
-	
+
 	if command == CmFileOpen || command == CmFileReplace {
 		fileName := d.GetFileName()
 		if fileName == "" {
 			// Show error message
-			MessageBox("Please enter a file name", 
-				MfError | MfOkButton)
+			dialog := MessageBox(d, "Please enter a file name", MfError | MfOkButton)
+			<-dialog.Execute()
 			return false
 		}
-		
+
 		// Check if file exists for replace/save dialog
 		if command == CmFileReplace {
 			if _, err := os.Stat(fileName); err == nil {
 				// File exists - ask for confirmation
-				result := MessageBox("File exists. Overwrite?",
-					MfWarning | MfYesButton | MfNoButton)
+				dialog := MessageBox(d, "File exists. Overwrite?", MfWarning | MfYesButton | MfNoButton)
+				result := <-dialog.Execute()
 				if result != CmYes {
 					return false
 				}
 			}
 		}
 	}
-	
+
 	return true
 }
 
-// File dialog helper functions
+// Helper functions for creating pre-configured file dialogs
 
-// StdFileDialog shows a standard file dialog
-func StdFileDialog(title, wildCard string, options uint16) string {
-	dialog := NewTFileDialog(wildCard, title, "~N~ame", 
+// StdFileDialog creates a standard file dialog ready for execution
+func StdFileDialog(v TView, title, wildCard string, options uint16) *TFileDialog {
+	return NewTFileDialog(v, wildCard, title, "~N~ame",
 		options|FdOkButton|FdCancelButton, 0)
-	
-	if ProgramInstance != nil {
-		resultChan := ProgramInstance.ExecuteDialog(dialog, nil)
-		result := <-resultChan
-		if result != CmCancel {
-			return dialog.GetFileName()
-		}
-	}
-	
-	return ""
 }
 
-// OpenFileDialog shows an open file dialog
-func OpenFileDialog(wildCard string) string {
-	return StdFileDialog("Open File", wildCard, FdOpenButton)
+// OpenFileDialog creates an open file dialog ready for execution
+func OpenFileDialog(v TView, wildCard string) *TFileDialog {
+	return StdFileDialog(v, "Open File", wildCard, FdOpenButton)
 }
 
-// SaveFileDialog shows a save file dialog  
-func SaveFileDialog(wildCard string) string {
-	return StdFileDialog("Save File As", wildCard, FdSaveButton)
+// SaveFileDialog creates a save file dialog ready for execution
+func SaveFileDialog(v TView, wildCard string) *TFileDialog {
+	return StdFileDialog(v, "Save File As", wildCard, FdSaveButton)
 }
 
 // These command constants should be imported from constants.go

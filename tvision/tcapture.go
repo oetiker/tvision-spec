@@ -51,11 +51,11 @@ type TCaptureHandler interface {
 type TCaptureStack struct {
 	mu       sync.RWMutex
 	handlers []TCaptureHandler
-	program  *TProgram
+	program  *TProgramCore
 }
 
 // NewTCaptureStack creates a new capture stack
-func NewTCaptureStack(program *TProgram) *TCaptureStack {
+func NewTCaptureStack(program *TProgramCore) *TCaptureStack {
 	return &TCaptureStack{
 		handlers: make([]TCaptureHandler, 0),
 		program:  program,

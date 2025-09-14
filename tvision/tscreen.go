@@ -69,72 +69,20 @@ type TScreen struct {
 	doubleClickMs  int64
 }
 
-// Screen is the global screen instance (like TScreen::screenBuffer in C++)
-var Screen *TScreen
+// Note: Screen global variable removed - use GetProgram(view).screen instead
+// or access screen through the TApplication/TProgramCore instance
 
-// screenMutex protects Screen initialization
-var screenMutex sync.Mutex
-
-// InitScreen initializes the global screen
-func InitScreen() error {
-	// No longer need self-tracking since we eliminated Self pointers in the migration
-	
-	screenMutex.Lock()
-	defer screenMutex.Unlock()
-	
-	if Screen != nil {
-		return nil // Already initialized
+// NewTScreen creates a new TScreen instance
+func NewTScreen() *TScreen {
+	return &TScreen{
+		dirty:         make(map[TPoint]bool),
+		doubleClickMs: 500,
 	}
-	
-	term := platform.NewTerminal()
-	if err := term.Init(); err != nil {
-		return err
-	}
-	
-	width, height := term.GetScreenSize()
-	
-	Screen = &TScreen{
-		terminal: term,
-		width:    width,
-		height:   height,
-		dirty:    make(map[TPoint]bool),
-		doubleClickMs: 500, // 500ms for double-click
-	}
-	
-	// Allocate screen buffer
-	Screen.buffer = make([][]TScreenCell, height)
-	for y := 0; y < height; y++ {
-		Screen.buffer[y] = make([]TScreenCell, width)
-		// Initialize with spaces and default color
-		for x := 0; x < width; x++ {
-			Screen.buffer[y][x] = TScreenCell{
-				Ch:   ' ',
-				Attr: NewColorAttrBIOS(0x07),
-			}
-		}
-	}
-	
-	// Clear the physical screen
-	term.Clear()
-	
-	// Hide the cursor by default
-	Screen.ShowCursor(false)
-	
-	term.Refresh()
-	
-	return nil
 }
 
-// ShutdownScreen cleans up the screen
-func ShutdownScreen() {
-	screenMutex.Lock()
-	defer screenMutex.Unlock()
-	
-	if Screen != nil && Screen.terminal != nil {
-		Screen.terminal.Shutdown()
-		Screen = nil
-	}
-}
+// Note: InitScreen function removed - use NewTScreen() + screen.Init() instead
+
+// Note: ShutdownScreen function removed - use screen.Shutdown() instead
 
 // SetCell sets a character and attributes at a screen position
 func (s *TScreen) SetCell(x, y int, ch rune, attr TColorAttr) {
@@ -178,7 +126,7 @@ func (s *TScreen) Clear() {
 		for x := 0; x < s.width; x++ {
 			s.buffer[y][x] = TScreenCell{
 				Ch:   ' ',
-				Attr: NewColorAttrBIOS(0x07),
+				Attr: GetThemeColor(ThemeDesktopBackground),
 			}
 			s.dirty[TPoint{X: x, Y: y}] = true
 		}
@@ -235,8 +183,8 @@ func (s *TScreen) SetCursor(x, y int) {
 	s.cursorY = y
 }
 
-// ShowCursor shows or hides the cursor
-func (s *TScreen) ShowCursor(visible bool) {
+// SetCursorVisible shows or hides the cursor
+func (s *TScreen) SetCursorVisible(visible bool) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	
@@ -305,7 +253,7 @@ func (s *TScreen) SetVideoMode(mode uint16) {
 		for x := 0; x < newWidth; x++ {
 			s.buffer[y][x] = TScreenCell{
 				Ch:   ' ',
-				Attr: NewColorAttrBIOS(0x07),
+				Attr: GetThemeColor(ThemeDesktopBackground),
 			}
 		}
 	}
@@ -406,7 +354,7 @@ func (s *TScreen) SaveBuffer() [][]TScreenCell {
 func (s *TScreen) RestoreBuffer(saved [][]TScreenCell) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	
+
 	for y := 0; y < s.height && y < len(saved); y++ {
 		for x := 0; x < s.width && x < len(saved[y]); x++ {
 			if s.buffer[y][x] != saved[y][x] {
@@ -415,4 +363,171 @@ func (s *TScreen) RestoreBuffer(saved [][]TScreenCell) {
 			}
 		}
 	}
+}
+
+// Screen methods
+
+// Init initializes the screen
+func (s *TScreen) Init() error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	if s.terminal == nil {
+		term := platform.NewTerminal()
+		if err := term.Init(); err != nil {
+			return err
+		}
+		s.terminal = term
+	}
+
+	width, height := s.terminal.GetScreenSize()
+	s.width = width
+	s.height = height
+	s.dirty = make(map[TPoint]bool)
+	s.doubleClickMs = 500
+
+	// Allocate screen buffer
+	s.buffer = make([][]TScreenCell, height)
+	for y := 0; y < height; y++ {
+		s.buffer[y] = make([]TScreenCell, width)
+		for x := 0; x < width; x++ {
+			s.buffer[y][x] = TScreenCell{
+				Ch:   ' ',
+				Attr: GetThemeColor(ThemeDesktopBackground),
+			}
+		}
+	}
+
+	s.terminal.Clear()
+	s.cursorVisible = false // Set directly since we already hold the mutex
+	s.terminal.Refresh()
+
+	return nil
+}
+
+// Shutdown cleans up the screen
+func (s *TScreen) Shutdown() {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	if s.terminal != nil {
+		s.terminal.Shutdown()
+		s.terminal = nil
+	}
+}
+
+// PutChar puts a character at the specified position
+func (s *TScreen) PutChar(x, y int, ch rune, attr TColorAttr) {
+	s.SetCell(x, y, ch, attr)
+}
+
+// PutStr puts a string at the specified position
+func (s *TScreen) PutStr(x, y int, str string, attr TColorAttr) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	for i, ch := range str {
+		if x+i >= s.width {
+			break
+		}
+		if x+i >= 0 && y >= 0 && y < s.height {
+			cell := &s.buffer[y][x+i]
+			if cell.Ch != ch || cell.Attr != attr {
+				cell.Ch = ch
+				cell.Attr = attr
+				s.dirty[TPoint{X: x+i, Y: y}] = true
+			}
+		}
+	}
+}
+
+// WriteCharacters writes a buffer of characters at the specified position
+func (s *TScreen) WriteCharacters(x, y int, buffer []TScreenCell, count int) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	for i := 0; i < count && i < len(buffer); i++ {
+		if x+i >= s.width {
+			break
+		}
+		if x+i >= 0 && y >= 0 && y < s.height {
+			cell := &s.buffer[y][x+i]
+			if cell.Ch != buffer[i].Ch || cell.Attr != buffer[i].Attr {
+				*cell = buffer[i]
+				s.dirty[TPoint{X: x+i, Y: y}] = true
+			}
+		}
+	}
+}
+
+// SetCursorPos sets the cursor position
+func (s *TScreen) SetCursorPos(x, y int) {
+	s.SetCursor(x, y)
+}
+
+// SetCursorType sets the cursor type
+func (s *TScreen) SetCursorType(cursorType int) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	if s.terminal != nil {
+		// Map cursor types to platform cursor styles
+		switch cursorType {
+		case 0:
+			s.terminal.SetCursorStyle(platform.CursorNone)
+		case 1:
+			s.terminal.SetCursorStyle(platform.CursorBlock)
+		case 2:
+			s.terminal.SetCursorStyle(platform.CursorUnderline)
+		default:
+			s.terminal.SetCursorStyle(platform.CursorBlock)
+		}
+	}
+}
+
+// ShowCursor shows the cursor
+func (s *TScreen) ShowCursor() {
+	s.SetCursorVisible(true)
+}
+
+// HideCursor hides the cursor
+func (s *TScreen) HideCursor() {
+	s.SetCursorVisible(false)
+}
+
+// PollEvent polls for events
+func (s *TScreen) PollEvent() interface{} {
+	if s.terminal != nil {
+		return s.terminal.PollEvent()
+	}
+	return nil
+}
+
+// HasPendingEvent checks if there are pending events
+func (s *TScreen) HasPendingEvent() bool {
+	if s.terminal != nil {
+		return s.terminal.HasPendingEvent()
+	}
+	return false
+}
+
+// GetBuffer returns a linearized view of the screen buffer
+func (s *TScreen) GetBuffer() []TScreenCell {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	// Create a linear buffer
+	linear := make([]TScreenCell, s.width*s.height)
+	for y := 0; y < s.height; y++ {
+		for x := 0; x < s.width; x++ {
+			linear[y*s.width+x] = s.buffer[y][x]
+		}
+	}
+	return linear
+}
+
+// GetBufferPtr returns a pointer to the linearized buffer
+func (s *TScreen) GetBufferPtr() *[]TScreenCell {
+	buffer := s.GetBuffer()
+	return &buffer
 }

@@ -30,9 +30,10 @@ func (m *MockCaptureView) HandleEvent(event *TEvent) bool {
 
 func TestTProgram_CaptureStackBasics(t *testing.T) {
 	// Create a minimal TProgram for testing
-	prog := &TProgram{
+	progCore := &TProgramCore{
 		captureStack: NewTCaptureStack(nil),
 	}
+	prog := &TProgram{TProgramCore: progCore}
 	
 	// Test empty stack
 	if prog.PeekCapture() != nil {
@@ -81,9 +82,10 @@ func TestTProgram_CaptureStackBasics(t *testing.T) {
 }
 
 func TestTProgram_PushCaptureNil(t *testing.T) {
-	prog := &TProgram{
+	progCore := &TProgramCore{
 		captureStack: NewTCaptureStack(nil),
 	}
+	prog := &TProgram{TProgramCore: progCore}
 	
 	// Pushing nil should be safe (no-op)
 	prog.PushCapture(nil)
@@ -94,9 +96,10 @@ func TestTProgram_PushCaptureNil(t *testing.T) {
 }
 
 func TestTProgram_RouteToCapture(t *testing.T) {
-	prog := &TProgram{
+	progCore := &TProgramCore{
 		captureStack: NewTCaptureStack(nil),
 	}
+	prog := &TProgram{TProgramCore: progCore}
 	
 	// Create test event
 	event := &TEvent{What: EvKeyDown}
@@ -139,9 +142,10 @@ func TestTProgram_RouteToCapture(t *testing.T) {
 }
 
 func TestTProgram_RouteToCapture_Order(t *testing.T) {
-	prog := &TProgram{
+	progCore := &TProgramCore{
 		captureStack: NewTCaptureStack(nil),
 	}
+	prog := &TProgram{TProgramCore: progCore}
 	
 	// Push three views
 	view1 := NewMockCaptureView("view1", false) // doesn't handle
@@ -173,9 +177,10 @@ func TestTProgram_RouteToCapture_Order(t *testing.T) {
 }
 
 func TestTProgram_ClearCapture(t *testing.T) {
-	prog := &TProgram{
+	progCore := &TProgramCore{
 		captureStack: NewTCaptureStack(nil),
 	}
+	prog := &TProgram{TProgramCore: progCore}
 	
 	// Add some views
 	prog.PushCapture(NewMockCaptureView("view1", true))
@@ -200,9 +205,10 @@ func TestTProgram_ClearCapture(t *testing.T) {
 
 // Benchmark capture stack operations
 func BenchmarkTProgram_PushPopCapture(b *testing.B) {
-	prog := &TProgram{
+	progCore := &TProgramCore{
 		captureStack: NewTCaptureStack(nil),
 	}
+	prog := &TProgram{TProgramCore: progCore}
 	
 	view := NewMockCaptureView("bench", true)
 	
@@ -214,9 +220,10 @@ func BenchmarkTProgram_PushPopCapture(b *testing.B) {
 }
 
 func BenchmarkTProgram_RouteToCapture(b *testing.B) {
-	prog := &TProgram{
+	progCore := &TProgramCore{
 		captureStack: NewTCaptureStack(nil),
 	}
+	prog := &TProgram{TProgramCore: progCore}
 	
 	// Create a stack with 5 views
 	for i := 0; i < 5; i++ {

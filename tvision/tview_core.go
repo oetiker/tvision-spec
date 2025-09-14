@@ -312,14 +312,17 @@ func (v *TViewCore) WriteChar(x, y int, ch rune, attr TColorAttr) {
 	// Convert to global coordinates
 	globalPos := v.MakeGlobal(TPoint{X: x, Y: y})
 	
-	// Debug first few calls
-	if globalPos.Y == 0 && globalPos.X < 5 {
-		LogDebug("TViewCore.WriteChar: Writing '%c' at global (%d,%d), Screen=%v", 
-			ch, globalPos.X, globalPos.Y, Screen != nil)
-	}
-	
-	// Write directly to screen
-	if Screen != nil {
+	// Get screen from program context
+	prog := GetProgram(v)  // Will panic if no program found
+
+	if prog.screen != nil {
+		screen := prog.screen
+
+		// Debug frame drawing - check for any box drawing characters
+		if ch == '┌' || ch == '─' || ch == '│' || ch == '┐' || ch == '└' || ch == '┘' {
+			LogDebug("TViewCore.WriteChar: Writing box char '%c' at local (%d,%d) -> global (%d,%d) view origin (%d,%d)",
+				ch, x, y, globalPos.X, globalPos.Y, v.origin.X, v.origin.Y)
+		}
 		// Convert TColorAttr to tcell style
 		style := tcell.StyleDefault
 		
@@ -351,7 +354,7 @@ func (v *TViewCore) WriteChar(x, y int, ch rune, attr TColorAttr) {
 		}
 		
 		// Set the cell with the converted style
-		Screen.SetCell(globalPos.X, globalPos.Y, ch, attr)
+		screen.PutChar(globalPos.X, globalPos.Y, ch, attr)
 	}
 }
 
@@ -370,11 +373,12 @@ func (v *TViewCore) MouseEvent(event *TEvent, mask uint16) bool {
 func (v *TViewCore) ReadScreenCell(x, y int) (rune, TColorAttr) {
 	// Convert to global coordinates
 	globalPos := v.MakeGlobal(TPoint{X: x, Y: y})
-	
-	// Read from screen
-	if Screen != nil {
-		ch, attr := Screen.GetCell(globalPos.X, globalPos.Y)
-		return ch, attr
+
+	// Read from screen via program context
+	prog := GetProgram(v)
+	if prog != nil && prog.screen != nil {
+		// prog.screen is now *TScreen directly - no type assertion needed
+		return prog.screen.GetCell(globalPos.X, globalPos.Y)
 	}
 	return ' ', TColorAttr{}
 }
@@ -529,15 +533,17 @@ func (v *TViewCore) DragView(event *TEvent, mode byte, limits TRect, minSize, ma
 	}
 	
 	// Push onto capture stack instead of entering local event loop
-	if ProgramInstance != nil {
+	prog := GetProgram(v)
+	if prog != nil {
 		LogDebug("TViewCore.DragView: Pushing view onto capture stack")
-		ProgramInstance.PushCapture(v)
+		prog.PushCapture(v)
 	}
-	
+
 	// Force immediate redraw to show drag state
-	if ProgramInstance != nil && ProgramInstance.DeskTop != nil {
+	deskTop := GetDeskTop(v)
+	if prog != nil && deskTop != nil {
 		LogDebug("TViewCore.DragView: Forcing desktop redraw after setting SfDragging")
-		DrawView(ProgramInstance.DeskTop)
+		DrawView(deskTop)
 	}
 }
 
@@ -712,14 +718,16 @@ func (v *TViewCore) endDrag(accept bool) {
 	v.dragState = nil
 	
 	// Pop from capture stack
-	if ProgramInstance != nil {
+	prog := GetProgram(v)
+	if prog != nil {
 		LogDebug("TViewCore.endDrag: Popping from capture stack")
-		ProgramInstance.PopCapture()
-		
+		prog.PopCapture()
+
 		// Force desktop redraw after clearing SfDragging
-		if ProgramInstance.DeskTop != nil {
+		deskTop := GetDeskTop(v)
+		if deskTop != nil {
 			LogDebug("TViewCore.endDrag: Forcing desktop redraw after clearing SfDragging")
-			DrawView(ProgramInstance.DeskTop)
+			DrawView(deskTop)
 		}
 	}
 }
@@ -729,17 +737,27 @@ func (v *TViewCore) GetDragMode() byte {
 	return byte(v.dragMode)
 }
 
-// DrawView is a helper function that draws a view if it's exposed
+// DrawView is a helper function that draws a view if it's exposed and connected to a program
 // This matches the C++ TView::drawView() behavior but works correctly with Go interfaces
 // IMPORTANT: Always use this function instead of calling Draw() directly on views
 func DrawView(v TView) {
-	if v != nil {
-		if !v.GetState(SfExposed) {
-			LogDebug("DrawView: Skipping %T - not exposed (SfExposed=false)", v)
-			return
-		}
-		LogDebug("DrawView: Drawing %T (SfExposed=true)", v)
-		v.Draw()  // Interface dispatch ensures correct Draw() is called
-		// TODO: Add drawCursor equivalent if needed
+	if v == nil {
+		return
 	}
+
+	// Skip if not exposed
+	if !v.GetState(SfExposed) {
+		LogDebug("DrawView: Skipping %T - not exposed (SfExposed=false)", v)
+		return
+	}
+
+	// Skip if not connected to a program (avoids drawing during construction)
+	if !IsInsertedInProgram(v) {
+		LogDebug("DrawView: Skipping %T - not connected to program yet", v)
+		return
+	}
+
+	LogDebug("DrawView: Drawing %T (SfExposed=true)", v)
+	v.Draw()  // Interface dispatch ensures correct Draw() is called
+	// TODO: Add drawCursor equivalent if needed
 }
