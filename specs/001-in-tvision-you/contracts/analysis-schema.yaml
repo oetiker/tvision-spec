@@ -1,0 +1,270 @@
+# Analysis Contract Schema
+# Defines the structure and format for TVision port evaluation
+
+openapi: 3.0.0
+info:
+  title: TVision Port Analysis API
+  version: 1.0.0
+  description: Schema for analyzing and documenting the TVision Go port
+
+paths:
+  /analyze/component:
+    post:
+      summary: Analyze a single component
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ComponentAnalysisRequest'
+      responses:
+        '200':
+          description: Analysis complete
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ComponentAnalysisResponse'
+
+  /report/generate:
+    post:
+      summary: Generate evaluation report
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReportRequest'
+      responses:
+        '200':
+          description: Report generated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReportResponse'
+
+components:
+  schemas:
+    ComponentAnalysisRequest:
+      type: object
+      required:
+        - component_name
+        - go_file_path
+      properties:
+        component_name:
+          type: string
+          description: Name of the component to analyze
+        go_file_path:
+          type: string
+          description: Path to Go implementation
+        cpp_file_path:
+          type: string
+          description: Path to C++ original (optional)
+
+    ComponentAnalysisResponse:
+      type: object
+      properties:
+        component:
+          $ref: '#/components/schemas/Component'
+        porting_decisions:
+          type: array
+          items:
+            $ref: '#/components/schemas/PortingDecision'
+        inconsistencies:
+          type: array
+          items:
+            $ref: '#/components/schemas/Inconsistency'
+        patterns_applied:
+          type: array
+          items:
+            $ref: '#/components/schemas/PatternApplication'
+
+    Component:
+      type: object
+      required:
+        - id
+        - type
+        - status
+      properties:
+        id:
+          type: string
+        cpp_file:
+          type: string
+        go_file:
+          type: string
+        type:
+          type: string
+          enum: [class, interface, utility, module]
+        status:
+          type: string
+          enum: [complete, partial, missing, added]
+        complexity:
+          type: string
+          enum: [simple, moderate, complex]
+        dependencies:
+          type: array
+          items:
+            type: string
+
+    PortingDecision:
+      type: object
+      required:
+        - id
+        - component_id
+        - category
+        - go_pattern
+      properties:
+        id:
+          type: string
+        component_id:
+          type: string
+        category:
+          type: string
+          enum: [structural, behavioral, naming, memory, concurrency]
+        cpp_pattern:
+          type: string
+        go_pattern:
+          type: string
+        rationale:
+          type: string
+        is_standard:
+          type: boolean
+
+    DesignPattern:
+      type: object
+      required:
+        - id
+        - name
+        - cpp_concept
+        - go_concept
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        cpp_concept:
+          type: string
+        go_concept:
+          type: string
+        description:
+          type: string
+        example_code_cpp:
+          type: string
+        example_code_go:
+          type: string
+        usage_count:
+          type: integer
+
+    PatternApplication:
+      type: object
+      required:
+        - id
+        - component_id
+        - pattern_id
+        - is_consistent
+      properties:
+        id:
+          type: string
+        component_id:
+          type: string
+        pattern_id:
+          type: string
+        location:
+          type: string
+        is_consistent:
+          type: boolean
+        notes:
+          type: string
+
+    Inconsistency:
+      type: object
+      required:
+        - id
+        - component_id
+        - type
+        - description
+        - effort_category
+      properties:
+        id:
+          type: string
+        component_id:
+          type: string
+        type:
+          type: string
+          enum: [pattern, naming, logic, structure, missing, extra]
+        description:
+          type: string
+        expected:
+          type: string
+        actual:
+          type: string
+        effort_hours:
+          type: number
+        effort_category:
+          type: string
+          enum: [trivial, minor, moderate, major]
+        priority:
+          type: string
+          enum: [high, medium, low]
+        is_intentional:
+          type: boolean
+
+    ModernizationArea:
+      type: object
+      required:
+        - id
+        - name
+        - new_approach
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        old_approach:
+          type: string
+        new_approach:
+          type: string
+        benefits:
+          type: string
+        affected_components:
+          type: array
+          items:
+            type: string
+
+    ReportRequest:
+      type: object
+      properties:
+        include_components:
+          type: array
+          items:
+            type: string
+        report_format:
+          type: string
+          enum: [markdown, json, html]
+        include_sections:
+          type: array
+          items:
+            type: string
+            enum: [overview, patterns, inconsistencies, recommendations]
+
+    ReportResponse:
+      type: object
+      properties:
+        report_id:
+          type: string
+        version:
+          type: string
+        created_date:
+          type: string
+          format: date-time
+        total_components:
+          type: integer
+        total_inconsistencies:
+          type: integer
+        total_patterns:
+          type: integer
+        completion_percentage:
+          type: number
+        report_content:
+          type: string
+        report_url:
+          type: string

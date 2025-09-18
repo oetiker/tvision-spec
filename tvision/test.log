@@ -1,0 +1,806 @@
+=== RUN   TestBasicButtonVisual
+    basic_controls_visual_test.go:48: ✓ YAML snapshot matches: basic_buttons/01_window
+    basic_controls_visual_test.go:54: ✓ YAML snapshot matches: basic_buttons/02_ok_button
+    basic_controls_visual_test.go:60: ✓ YAML snapshot matches: basic_buttons/03_two_buttons
+    basic_controls_visual_test.go:66: ✓ YAML snapshot matches: basic_buttons/04_three_buttons
+    basic_controls_visual_test.go:68: ✓ Basic button visual test completed
+--- PASS: TestBasicButtonVisual (0.10s)
+=== RUN   TestStaticTextVisual
+    basic_controls_visual_test.go:120: ✓ YAML snapshot matches: static_text_display
+--- PASS: TestStaticTextVisual (0.07s)
+=== RUN   TestSimpleDialogVisual
+    basic_controls_visual_test.go:176: ✓ YAML snapshot matches: simple_dialog
+    basic_controls_visual_test.go:180: ✓ YAML snapshot matches: dialog_no_focused
+--- PASS: TestSimpleDialogVisual (0.10s)
+=== RUN   TestWindowFrameVisual
+    basic_controls_visual_test.go:226: ✓ YAML snapshot matches: window_frames
+    basic_controls_visual_test.go:230: ✓ YAML snapshot matches: window1_active
+    basic_controls_visual_test.go:234: ✓ YAML snapshot matches: window2_active_again
+--- PASS: TestWindowFrameVisual (0.18s)
+=== RUN   TestButtonSimpleVisual
+    button_simple_visual_test.go:36: ✓ YAML snapshot matches: button_simple/01_desktop
+    button_simple_visual_test.go:46: ✓ YAML snapshot matches: button_simple/02_window
+    button_simple_visual_test.go:55: ✓ YAML snapshot matches: button_simple/03_button_added
+    button_simple_visual_test.go:57: ✓ Button visual test completed
+--- PASS: TestButtonSimpleVisual (0.09s)
+=== RUN   TestButtonHotkeySimpleVisual
+    button_simple_visual_test.go:97: ✓ YAML snapshot matches: button_hotkey/01_ok_button
+    button_simple_visual_test.go:107: ✓ YAML snapshot matches: button_hotkey/02_two_buttons
+    button_simple_visual_test.go:109: ✓ Button hotkey visual test completed
+--- PASS: TestButtonHotkeySimpleVisual (0.08s)
+=== RUN   TestClippingVisual
+    clipping_visual_test.go:54: ✓ YAML snapshot matches: clipping_issue
+    clipping_visual_test.go:60: ✓ YAML snapshot matches: clipping_after_resize
+--- PASS: TestClippingVisual (0.08s)
+=== RUN   TestDemoWindowVisual
+    demo_window_visual_test.go:44: ✓ YAML snapshot matches: demo_initial
+    demo_window_visual_test.go:67: ✓ YAML snapshot matches: demo_with_window
+    demo_window_visual_test.go:72: ✓ YAML snapshot matches: demo_after_drag
+    demo_window_visual_test.go:76: ✓ YAML snapshot matches: demo_window_active
+    demo_window_visual_test.go:80: ✓ YAML snapshot matches: demo_menu_active
+    demo_window_visual_test.go:83: ✓ YAML snapshot matches: demo_menu_closed
+--- PASS: TestDemoWindowVisual (0.40s)
+=== RUN   TestDemoWindowDragDebug
+    demo_window_visual_test.go:125: ✓ YAML snapshot matches: drag_test_initial
+    demo_window_visual_test.go:130: ✓ YAML snapshot matches: drag_test_clicked
+    demo_window_visual_test.go:134: ✓ YAML snapshot matches: drag_test_dragged
+    demo_window_visual_test.go:138: ✓ YAML snapshot matches: drag_test_dragged_again
+--- PASS: TestDemoWindowDragDebug (0.45s)
+=== RUN   TestDialogCaptureIntegration
+--- PASS: TestDialogCaptureIntegration (0.05s)
+=== RUN   TestDialogESCHandling
+--- PASS: TestDialogESCHandling (0.05s)
+=== RUN   TestDialogCommandValidation
+--- PASS: TestDialogCommandValidation (0.05s)
+=== RUN   TestDialogModalBlocking
+--- PASS: TestDialogModalBlocking (0.05s)
+=== RUN   TestDialogResultChannel
+--- PASS: TestDialogResultChannel (0.05s)
+=== RUN   TestTDrawBufferCreation
+--- PASS: TestTDrawBufferCreation (0.00s)
+=== RUN   TestMoveCStr
+=== RUN   TestMoveCStr/SimpleText
+=== RUN   TestMoveCStr/HotkeyMarker
+=== RUN   TestMoveCStr/MultipleHotkeys
+=== RUN   TestMoveCStr/ExtendedHotkey
+=== RUN   TestMoveCStr/OffsetTest
+--- PASS: TestMoveCStr (0.00s)
+    --- PASS: TestMoveCStr/SimpleText (0.00s)
+    --- PASS: TestMoveCStr/HotkeyMarker (0.00s)
+    --- PASS: TestMoveCStr/MultipleHotkeys (0.00s)
+    --- PASS: TestMoveCStr/ExtendedHotkey (0.00s)
+    --- PASS: TestMoveCStr/OffsetTest (0.00s)
+=== RUN   TestMoveStr
+--- PASS: TestMoveStr (0.00s)
+=== RUN   TestMoveChar
+--- PASS: TestMoveChar (0.00s)
+=== RUN   TestPutAttribute
+--- PASS: TestPutAttribute (0.00s)
+=== RUN   TestPutChar
+--- PASS: TestPutChar (0.00s)
+=== RUN   TestCStrLen
+--- PASS: TestCStrLen (0.00s)
+=== RUN   TestESCPropagationVisual
+    esc_propagation_visual_test.go:73: ✗ Visual mismatch in YAML snapshot: esc_main_window
+    esc_propagation_visual_test.go:73:   Text layer line 20 differs:
+          Expected: "                                                            "
+          Actual:   " Alt-X Exit  F1 Help  Esc Close                             "
+    esc_propagation_visual_test.go:73:   Style layer line 1 differs:
+          Expected: "▒▓▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒"
+          Actual:   "▒█▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒"
+    esc_propagation_visual_test.go:73:   Style layer line 20 differs:
+          Expected: "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "▒▓▓▓▓▓▒▒▒▒▒▒▒▓▓▒▒▒▒▒▒▒▓▓▓▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒"
+    esc_propagation_visual_test.go:73:     Text context: "                                                            "
+    visual_testing.go:578: Actual YAML output saved to: /scratch/oetiker/tvision-spec/tvision/esc_propagation_visual_test.snapshots/failures/esc_main_window.actual.yaml
+    esc_propagation_visual_test.go:73: 
+        Run with -update-snapshots to accept these changes
+    esc_propagation_visual_test.go:98: ✗ Visual mismatch in YAML snapshot: esc_dialog_open
+    esc_propagation_visual_test.go:98:   Text layer line 20 differs:
+          Expected: "                                                            "
+          Actual:   " Alt-X Exit  F1 Help  Esc Close                             "
+    esc_propagation_visual_test.go:98:   Style layer line 1 differs:
+          Expected: "▓▀▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓"
+          Actual:   "▓▄▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓"
+    esc_propagation_visual_test.go:98:   Style layer line 6 differs:
+          Expected: "░░░░░▓▓▓▓▓▓▓▓▓▓▓▀▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░░"
+          Actual:   "░░░░░▓▓▓▓▓▓▓▓▓▓▓▄▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░░"
+    esc_propagation_visual_test.go:98:     Text context: "░░░░░│          File                                  │░░░░░"
+    esc_propagation_visual_test.go:98:   Style layer line 8 differs:
+          Expected: "░░░░░▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓█▒▀▒▒▒▒▒▒██▀▒▒▒▒▒▒▒█▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░░"
+          Actual:   "░░░░░▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▀▒▄▒▒▒▒▒▒▀▀▄▒▒▒▒▒▒▒▀▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░░"
+    esc_propagation_visual_test.go:98:     Text context: "░░░░░│         │      OK     ▄ Cancel  ▄    │         │░░░░░"
+    esc_propagation_visual_test.go:98:   ... and 4 more differences
+    visual_testing.go:578: Actual YAML output saved to: /scratch/oetiker/tvision-spec/tvision/esc_propagation_visual_test.snapshots/failures/esc_dialog_open.actual.yaml
+    esc_propagation_visual_test.go:98: 
+        Run with -update-snapshots to accept these changes
+    esc_propagation_visual_test.go:103: ✗ Visual mismatch in YAML snapshot: esc_menu_in_dialog
+    esc_propagation_visual_test.go:103:   Text layer line 20 differs:
+          Expected: "                                                            "
+          Actual:   " Alt-X Exit  F1 Help  Esc Close                             "
+    esc_propagation_visual_test.go:103:   Style layer line 1 differs:
+          Expected: "▓▀▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓"
+          Actual:   "▓▄▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓"
+    esc_propagation_visual_test.go:103:   Style layer line 6 differs:
+          Expected: "░░░░░▓▓▓▓▓▓▓▓▓▓▓▀▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░░"
+          Actual:   "░░░░░▓▓▓▓▓▓▓▓▓▓▓▄▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░░"
+    esc_propagation_visual_test.go:103:     Text context: "░░░░░│          File                                  │░░░░░"
+    esc_propagation_visual_test.go:103:   Style layer line 8 differs:
+          Expected: "░░░░░▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓█▒▀▒▒▒▒▒▒██▀▒▒▒▒▒▒▒█▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░░"
+          Actual:   "░░░░░▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▀▒▄▒▒▒▒▒▒▀▀▄▒▒▒▒▒▒▒▀▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░░"
+    esc_propagation_visual_test.go:103:     Text context: "░░░░░│         │      OK     ▄ Cancel  ▄    │         │░░░░░"
+    esc_propagation_visual_test.go:103:   ... and 4 more differences
+    visual_testing.go:578: Actual YAML output saved to: /scratch/oetiker/tvision-spec/tvision/esc_propagation_visual_test.snapshots/failures/esc_menu_in_dialog.actual.yaml
+    esc_propagation_visual_test.go:103: 
+        Run with -update-snapshots to accept these changes
+    esc_propagation_visual_test.go:108: ✗ Visual mismatch in YAML snapshot: esc_menu_closed
+    esc_propagation_visual_test.go:108:   Text layer line 20 differs:
+          Expected: "                                                            "
+          Actual:   " Alt-X Exit  F1 Help  Esc Close                             "
+    esc_propagation_visual_test.go:108:   Style layer line 1 differs:
+          Expected: "▓▀▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓"
+          Actual:   "▓▄▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓"
+    esc_propagation_visual_test.go:108:   Style layer line 6 differs:
+          Expected: "░░░░░▓▓▓▓▓▓▓▓▓▓▓▀▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░░"
+          Actual:   "░░░░░▓▓▓▓▓▓▓▓▓▓▓▄▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░░"
+    esc_propagation_visual_test.go:108:     Text context: "░░░░░│          File                                  │░░░░░"
+    esc_propagation_visual_test.go:108:   Style layer line 8 differs:
+          Expected: "░░░░░▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓█▒▀▒▒▒▒▒▒██▀▒▒▒▒▒▒▒█▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░░"
+          Actual:   "░░░░░▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▀▒▄▒▒▒▒▒▒▀▀▄▒▒▒▒▒▒▒▀▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░░"
+    esc_propagation_visual_test.go:108:     Text context: "░░░░░│         │      OK     ▄ Cancel  ▄    │         │░░░░░"
+    esc_propagation_visual_test.go:108:   ... and 4 more differences
+    visual_testing.go:578: Actual YAML output saved to: /scratch/oetiker/tvision-spec/tvision/esc_propagation_visual_test.snapshots/failures/esc_menu_closed.actual.yaml
+    esc_propagation_visual_test.go:108: 
+        Run with -update-snapshots to accept these changes
+    esc_propagation_visual_test.go:113: ✗ Visual mismatch in YAML snapshot: esc_dialog_closed
+    esc_propagation_visual_test.go:113:   Text layer line 20 differs:
+          Expected: "                                                            "
+          Actual:   " Alt-X Exit  F1 Help  Esc Close                             "
+    esc_propagation_visual_test.go:113:   Style layer line 1 differs:
+          Expected: "▓▀▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓"
+          Actual:   "▓▄▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓"
+    esc_propagation_visual_test.go:113:   Style layer line 6 differs:
+          Expected: "░░░░░▓▓▓▓▓▓▓▓▓▓▓▀▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░░"
+          Actual:   "░░░░░▓▓▓▓▓▓▓▓▓▓▓▄▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░░"
+    esc_propagation_visual_test.go:113:     Text context: "░░░░░│          File                                  │░░░░░"
+    esc_propagation_visual_test.go:113:   Style layer line 8 differs:
+          Expected: "░░░░░▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓█▒▀▒▒▒▒▒▒██▀▒▒▒▒▒▒▒█▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░░"
+          Actual:   "░░░░░▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▀▒▄▒▒▒▒▒▒▀▀▄▒▒▒▒▒▒▒▀▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░░"
+    esc_propagation_visual_test.go:113:     Text context: "░░░░░│         │      OK     ▄ Cancel  ▄    │         │░░░░░"
+    esc_propagation_visual_test.go:113:   ... and 4 more differences
+    visual_testing.go:578: Actual YAML output saved to: /scratch/oetiker/tvision-spec/tvision/esc_propagation_visual_test.snapshots/failures/esc_dialog_closed.actual.yaml
+    esc_propagation_visual_test.go:113: 
+        Run with -update-snapshots to accept these changes
+    esc_propagation_visual_test.go:118: ✗ Visual mismatch in YAML snapshot: esc_no_effect
+    esc_propagation_visual_test.go:118:   Text layer line 20 differs:
+          Expected: "                                                            "
+          Actual:   " Alt-X Exit  F1 Help  Esc Close                             "
+    esc_propagation_visual_test.go:118:   Style layer line 1 differs:
+          Expected: "▓▀▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓"
+          Actual:   "▓▄▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓"
+    esc_propagation_visual_test.go:118:   Style layer line 6 differs:
+          Expected: "░░░░░▓▓▓▓▓▓▓▓▓▓▓▀▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░░"
+          Actual:   "░░░░░▓▓▓▓▓▓▓▓▓▓▓▄▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░░"
+    esc_propagation_visual_test.go:118:     Text context: "░░░░░│          File                                  │░░░░░"
+    esc_propagation_visual_test.go:118:   Style layer line 8 differs:
+          Expected: "░░░░░▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓█▒▀▒▒▒▒▒▒██▀▒▒▒▒▒▒▒█▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░░"
+          Actual:   "░░░░░▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▀▒▄▒▒▒▒▒▒▀▀▄▒▒▒▒▒▒▒▀▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░░"
+    esc_propagation_visual_test.go:118:     Text context: "░░░░░│         │      OK     ▄ Cancel  ▄    │         │░░░░░"
+    esc_propagation_visual_test.go:118:   ... and 4 more differences
+    visual_testing.go:578: Actual YAML output saved to: /scratch/oetiker/tvision-spec/tvision/esc_propagation_visual_test.snapshots/failures/esc_no_effect.actual.yaml
+    esc_propagation_visual_test.go:118: 
+        Run with -update-snapshots to accept these changes
+--- FAIL: TestESCPropagationVisual (0.21s)
+=== RUN   TestESCInNestedDialogsVisual
+    esc_propagation_visual_test.go:174: ✗ Visual mismatch in YAML snapshot: esc_first_dialog
+    esc_propagation_visual_test.go:174:   Text layer line 20 differs:
+          Expected: "                                                            "
+          Actual:   " Alt-X Exit  Esc Close                                      "
+    esc_propagation_visual_test.go:174:   Style layer line 1 differs:
+          Expected: "▓▀▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓"
+          Actual:   "▒▀▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒"
+    esc_propagation_visual_test.go:174:   Style layer line 4 differs:
+          Expected: "░░░░░░░░░░▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒░░░░░░░░░░"
+    esc_propagation_visual_test.go:174:     Text context: "░░░░░░░░░░┌──────────── First Dialog ────────────┐░░░░░░░░░░"
+    esc_propagation_visual_test.go:174:   Style layer line 5 differs:
+          Expected: "░░░░░░░░░░▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒░░░░░░░░░░"
+    esc_propagation_visual_test.go:174:     Text context: "░░░░░░░░░░│                                      │░░░░░░░░░░"
+    esc_propagation_visual_test.go:174:   ... and 26 more differences
+    visual_testing.go:578: Actual YAML output saved to: /scratch/oetiker/tvision-spec/tvision/esc_propagation_visual_test.snapshots/failures/esc_first_dialog.actual.yaml
+    esc_propagation_visual_test.go:174: 
+        Run with -update-snapshots to accept these changes
+    esc_propagation_visual_test.go:186: ✗ Visual mismatch in YAML snapshot: esc_nested_dialogs
+    esc_propagation_visual_test.go:186:   Text layer line 20 differs:
+          Expected: "                                                            "
+          Actual:   " Alt-X Exit  Esc Close                                      "
+    esc_propagation_visual_test.go:186:   Style layer line 1 differs:
+          Expected: "▓▀▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓"
+          Actual:   "▓▄▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓"
+    esc_propagation_visual_test.go:186:   Style layer line 6 differs:
+          Expected: "░░░░░░░░░░▓▓▓▓▓█▀▒▒▒▒▒▒▒▒▒▒▒▒█▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░▓▓▓▓▓▀▄▒▒▒▒▒▒▒▒▒▒▒▒▀▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░░░░░░░"
+    esc_propagation_visual_test.go:186:     Text context: "░░░░░░░░░░│     Open Second  ▄                   │░░░░░░░░░░"
+    esc_propagation_visual_test.go:186:   Style layer line 7 differs:
+          Expected: "░░░░░░░░░░▓▓▓▓▓███████████████▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░▓▓▓▓▓▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░░░░░░░"
+    esc_propagation_visual_test.go:186:     Text context: "░░░░░░░░░░│      ▀▀▀▀▀▀▀▀▀▀▀▀▀                   │░░░░░░░░░░"
+    esc_propagation_visual_test.go:186:   ... and 8 more differences
+    visual_testing.go:578: Actual YAML output saved to: /scratch/oetiker/tvision-spec/tvision/esc_propagation_visual_test.snapshots/failures/esc_nested_dialogs.actual.yaml
+    esc_propagation_visual_test.go:186: 
+        Run with -update-snapshots to accept these changes
+    esc_propagation_visual_test.go:191: ✗ Visual mismatch in YAML snapshot: esc_second_closed
+    esc_propagation_visual_test.go:191:   Text layer line 20 differs:
+          Expected: "                                                            "
+          Actual:   " Alt-X Exit  Esc Close                                      "
+    esc_propagation_visual_test.go:191:   Style layer line 1 differs:
+          Expected: "▓▀▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓"
+          Actual:   "▓▄▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓"
+    esc_propagation_visual_test.go:191:   Style layer line 6 differs:
+          Expected: "░░░░░░░░░░▓▓▓▓▓█▀▒▒▒▒▒▒▒▒▒▒▒▒█▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░▓▓▓▓▓▀▄▒▒▒▒▒▒▒▒▒▒▒▒▀▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░░░░░░░"
+    esc_propagation_visual_test.go:191:     Text context: "░░░░░░░░░░│     Open Second  ▄                   │░░░░░░░░░░"
+    esc_propagation_visual_test.go:191:   Style layer line 7 differs:
+          Expected: "░░░░░░░░░░▓▓▓▓▓███████████████▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░▓▓▓▓▓▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░░░░░░░"
+    esc_propagation_visual_test.go:191:     Text context: "░░░░░░░░░░│      ▀▀▀▀▀▀▀▀▀▀▀▀▀                   │░░░░░░░░░░"
+    esc_propagation_visual_test.go:191:   ... and 8 more differences
+    visual_testing.go:578: Actual YAML output saved to: /scratch/oetiker/tvision-spec/tvision/esc_propagation_visual_test.snapshots/failures/esc_second_closed.actual.yaml
+    esc_propagation_visual_test.go:191: 
+        Run with -update-snapshots to accept these changes
+    esc_propagation_visual_test.go:196: ✗ Visual mismatch in YAML snapshot: esc_all_closed
+    esc_propagation_visual_test.go:196:   Text layer line 20 differs:
+          Expected: "                                                            "
+          Actual:   " Alt-X Exit  Esc Close                                      "
+    esc_propagation_visual_test.go:196:   Style layer line 1 differs:
+          Expected: "▓▀▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓"
+          Actual:   "▓▄▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓"
+    esc_propagation_visual_test.go:196:   Style layer line 6 differs:
+          Expected: "░░░░░░░░░░▓▓▓▓▓█▀▒▒▒▒▒▒▒▒▒▒▒▒█▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░▓▓▓▓▓▀▄▒▒▒▒▒▒▒▒▒▒▒▒▀▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░░░░░░░"
+    esc_propagation_visual_test.go:196:     Text context: "░░░░░░░░░░│     Open Second  ▄                   │░░░░░░░░░░"
+    esc_propagation_visual_test.go:196:   Style layer line 7 differs:
+          Expected: "░░░░░░░░░░▓▓▓▓▓███████████████▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░▓▓▓▓▓▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░░░░░░░"
+    esc_propagation_visual_test.go:196:     Text context: "░░░░░░░░░░│      ▀▀▀▀▀▀▀▀▀▀▀▀▀                   │░░░░░░░░░░"
+    esc_propagation_visual_test.go:196:   ... and 8 more differences
+    visual_testing.go:578: Actual YAML output saved to: /scratch/oetiker/tvision-spec/tvision/esc_propagation_visual_test.snapshots/failures/esc_all_closed.actual.yaml
+    esc_propagation_visual_test.go:196: 
+        Run with -update-snapshots to accept these changes
+--- FAIL: TestESCInNestedDialogsVisual (0.15s)
+=== RUN   TestESCDuringDragVisual
+    esc_propagation_visual_test.go:246: ✗ Visual mismatch in YAML snapshot: esc_drag_initial
+    esc_propagation_visual_test.go:246:   Text layer line 20 differs:
+          Expected: "                                                            "
+          Actual:   " Alt-X Exit  Esc Cancel                                     "
+    esc_propagation_visual_test.go:246:   Style layer line 1 differs:
+          Expected: "▒▓▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒"
+          Actual:   "▒█▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒"
+    esc_propagation_visual_test.go:246:   Style layer line 20 differs:
+          Expected: "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "▒▓▓▓▓▓▒▒▒▒▒▒▒▓▓▓▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒"
+    esc_propagation_visual_test.go:246:     Text context: "                                                            "
+    visual_testing.go:578: Actual YAML output saved to: /scratch/oetiker/tvision-spec/tvision/esc_propagation_visual_test.snapshots/failures/esc_drag_initial.actual.yaml
+    esc_propagation_visual_test.go:246: 
+        Run with -update-snapshots to accept these changes
+    esc_propagation_visual_test.go:251: ✗ Visual mismatch in YAML snapshot: esc_drag_active
+    esc_propagation_visual_test.go:251:   Text layer line 1 differs:
+          Expected: " File                                                       "
+          Actual:   "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    esc_propagation_visual_test.go:251:   Text layer line 6 differs:
+          Expected: "░░░░░░░░░░┌──── Drag... ─────┐░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░╔═[✕] Drag... ═[△]═╗░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    esc_propagation_visual_test.go:251:   Text layer line 7 differs:
+          Expected: "░░░░░░░░░░│                  │░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░║                  ║░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    esc_propagation_visual_test.go:251:   Text layer line 8 differs:
+          Expected: "░░░░░░░░░░│                  │░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░║                  ║░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    esc_propagation_visual_test.go:251:   Text layer line 9 differs:
+          Expected: "░░░░░░░░░░│                  │░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░║                  ║░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    esc_propagation_visual_test.go:251:   Text layer line 10 differs:
+          Expected: "░░░░░░░░░░│                  │░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░║                  ║░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    esc_propagation_visual_test.go:251:   ... and 29 more differences
+    visual_testing.go:578: Actual YAML output saved to: /scratch/oetiker/tvision-spec/tvision/esc_propagation_visual_test.snapshots/failures/esc_drag_active.actual.yaml
+    esc_propagation_visual_test.go:251: 
+        Run with -update-snapshots to accept these changes
+    esc_propagation_visual_test.go:256: ✗ Visual mismatch in YAML snapshot: esc_drag_cancelled
+    esc_propagation_visual_test.go:256:   Text layer line 1 differs:
+          Expected: " File                                                       "
+          Actual:   "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    esc_propagation_visual_test.go:256:   Text layer line 6 differs:
+          Expected: "░░░░░░░░░░┌──── Drag... ─────┐░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░╔═[✕] Drag... ═[△]═╗░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    esc_propagation_visual_test.go:256:   Text layer line 7 differs:
+          Expected: "░░░░░░░░░░│                  │░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░║                  ║░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    esc_propagation_visual_test.go:256:   Text layer line 8 differs:
+          Expected: "░░░░░░░░░░│                  │░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░║                  ║░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    esc_propagation_visual_test.go:256:   Text layer line 9 differs:
+          Expected: "░░░░░░░░░░│                  │░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░║                  ║░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    esc_propagation_visual_test.go:256:   Text layer line 10 differs:
+          Expected: "░░░░░░░░░░│                  │░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░║                  ║░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    esc_propagation_visual_test.go:256:   ... and 29 more differences
+    visual_testing.go:578: Actual YAML output saved to: /scratch/oetiker/tvision-spec/tvision/esc_propagation_visual_test.snapshots/failures/esc_drag_cancelled.actual.yaml
+    esc_propagation_visual_test.go:256: 
+        Run with -update-snapshots to accept these changes
+--- FAIL: TestESCDuringDragVisual (0.16s)
+=== RUN   TestESCInMenuSubmenuVisual
+    esc_propagation_visual_test.go:330: ✗ Visual mismatch in YAML snapshot: esc_menu_open
+    esc_propagation_visual_test.go:330:   Text layer line 20 differs:
+          Expected: "                                                            "
+          Actual:   " Alt-X Exit  Esc Close                                      "
+    esc_propagation_visual_test.go:330:   Style layer line 1 differs:
+          Expected: "▒▓▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒"
+          Actual:   "▒█▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒"
+    esc_propagation_visual_test.go:330:   Style layer line 20 differs:
+          Expected: "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "▒▓▓▓▓▓▒▒▒▒▒▒▒▓▓▓▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒"
+    esc_propagation_visual_test.go:330:     Text context: "                                                            "
+    visual_testing.go:578: Actual YAML output saved to: /scratch/oetiker/tvision-spec/tvision/esc_propagation_visual_test.snapshots/failures/esc_menu_open.actual.yaml
+    esc_propagation_visual_test.go:330: 
+        Run with -update-snapshots to accept these changes
+    esc_propagation_visual_test.go:338: ✗ Visual mismatch in YAML snapshot: esc_submenu_open
+    esc_propagation_visual_test.go:338:   Text layer line 20 differs:
+          Expected: "                                                            "
+          Actual:   " Alt-X Exit  Esc Close                                      "
+    esc_propagation_visual_test.go:338:   Style layer line 1 differs:
+          Expected: "▒▓▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒"
+          Actual:   "▒█▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒"
+    esc_propagation_visual_test.go:338:   Style layer line 20 differs:
+          Expected: "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "▒▓▓▓▓▓▒▒▒▒▒▒▒▓▓▓▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒"
+    esc_propagation_visual_test.go:338:     Text context: "                                                            "
+    visual_testing.go:578: Actual YAML output saved to: /scratch/oetiker/tvision-spec/tvision/esc_propagation_visual_test.snapshots/failures/esc_submenu_open.actual.yaml
+    esc_propagation_visual_test.go:338: 
+        Run with -update-snapshots to accept these changes
+    esc_propagation_visual_test.go:346: ✗ Visual mismatch in YAML snapshot: esc_subsubmenu_open
+    esc_propagation_visual_test.go:346:   Text layer line 20 differs:
+          Expected: "                                                            "
+          Actual:   " Alt-X Exit  Esc Close                                      "
+    esc_propagation_visual_test.go:346:   Style layer line 1 differs:
+          Expected: "▒▓▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒"
+          Actual:   "▒█▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒"
+    esc_propagation_visual_test.go:346:   Style layer line 20 differs:
+          Expected: "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "▒▓▓▓▓▓▒▒▒▒▒▒▒▓▓▓▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒"
+    esc_propagation_visual_test.go:346:     Text context: "                                                            "
+    visual_testing.go:578: Actual YAML output saved to: /scratch/oetiker/tvision-spec/tvision/esc_propagation_visual_test.snapshots/failures/esc_subsubmenu_open.actual.yaml
+    esc_propagation_visual_test.go:346: 
+        Run with -update-snapshots to accept these changes
+    esc_propagation_visual_test.go:351: ✗ Visual mismatch in YAML snapshot: esc_subsubmenu_closed
+    esc_propagation_visual_test.go:351:   Text layer line 20 differs:
+          Expected: "                                                            "
+          Actual:   " Alt-X Exit  Esc Close                                      "
+    esc_propagation_visual_test.go:351:   Style layer line 1 differs:
+          Expected: "▒▓▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒"
+          Actual:   "▒█▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒"
+    esc_propagation_visual_test.go:351:   Style layer line 20 differs:
+          Expected: "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "▒▓▓▓▓▓▒▒▒▒▒▒▒▓▓▓▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒"
+    esc_propagation_visual_test.go:351:     Text context: "                                                            "
+    visual_testing.go:578: Actual YAML output saved to: /scratch/oetiker/tvision-spec/tvision/esc_propagation_visual_test.snapshots/failures/esc_subsubmenu_closed.actual.yaml
+    esc_propagation_visual_test.go:351: 
+        Run with -update-snapshots to accept these changes
+    esc_propagation_visual_test.go:356: ✗ Visual mismatch in YAML snapshot: esc_submenu_closed
+    esc_propagation_visual_test.go:356:   Text layer line 20 differs:
+          Expected: "                                                            "
+          Actual:   " Alt-X Exit  Esc Close                                      "
+    esc_propagation_visual_test.go:356:   Style layer line 1 differs:
+          Expected: "▒▓▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒"
+          Actual:   "▒█▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒"
+    esc_propagation_visual_test.go:356:   Style layer line 20 differs:
+          Expected: "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "▒▓▓▓▓▓▒▒▒▒▒▒▒▓▓▓▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒"
+    esc_propagation_visual_test.go:356:     Text context: "                                                            "
+    visual_testing.go:578: Actual YAML output saved to: /scratch/oetiker/tvision-spec/tvision/esc_propagation_visual_test.snapshots/failures/esc_submenu_closed.actual.yaml
+    esc_propagation_visual_test.go:356: 
+        Run with -update-snapshots to accept these changes
+    esc_propagation_visual_test.go:361: ✗ Visual mismatch in YAML snapshot: esc_all_menus_closed
+    esc_propagation_visual_test.go:361:   Text layer line 20 differs:
+          Expected: "                                                            "
+          Actual:   " Alt-X Exit  Esc Close                                      "
+    esc_propagation_visual_test.go:361:   Style layer line 1 differs:
+          Expected: "▒▓▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒"
+          Actual:   "▒█▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒"
+    esc_propagation_visual_test.go:361:   Style layer line 20 differs:
+          Expected: "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "▒▓▓▓▓▓▒▒▒▒▒▒▒▓▓▓▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒"
+    esc_propagation_visual_test.go:361:     Text context: "                                                            "
+    visual_testing.go:578: Actual YAML output saved to: /scratch/oetiker/tvision-spec/tvision/esc_propagation_visual_test.snapshots/failures/esc_all_menus_closed.actual.yaml
+    esc_propagation_visual_test.go:361: 
+        Run with -update-snapshots to accept these changes
+--- FAIL: TestESCInMenuSubmenuVisual (0.28s)
+=== RUN   TestESCBlockedByModalVisual
+    esc_propagation_visual_test.go:411: ✗ Visual mismatch in YAML snapshot: esc_nonmodal_window
+    esc_propagation_visual_test.go:411:   Text layer line 20 differs:
+          Expected: "                                                            "
+          Actual:   " Alt-X Exit  Esc Close                                      "
+    esc_propagation_visual_test.go:411:   Style layer line 1 differs:
+          Expected: "▒\x00▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒"
+          Actual:   "▒█▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒"
+    esc_propagation_visual_test.go:411:   Style layer line 20 differs:
+          Expected: "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "▒▓▓▓▓▓▒▒▒▒▒▒▒▓▓▓▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒"
+    esc_propagation_visual_test.go:411:     Text context: "                                                            "
+    visual_testing.go:578: Actual YAML output saved to: /scratch/oetiker/tvision-spec/tvision/esc_propagation_visual_test.snapshots/failures/esc_nonmodal_window.actual.yaml
+    esc_propagation_visual_test.go:411: 
+        Run with -update-snapshots to accept these changes
+    esc_propagation_visual_test.go:423: ✗ Visual mismatch in YAML snapshot: esc_modal_over_nonmodal
+    esc_propagation_visual_test.go:423:   Text layer line 20 differs:
+          Expected: "                                                            "
+          Actual:   " Alt-X Exit  Esc Close                                      "
+    esc_propagation_visual_test.go:423:   Style layer line 1 differs:
+          Expected: "▓▀▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓"
+          Actual:   "▓▄▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓"
+    esc_propagation_visual_test.go:423:   Style layer line 9 differs:
+          Expected: "░░░░░▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓█▒▀▒▒▒▒▒▒█▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░░░░░░░"
+          Actual:   "░░░░░▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▀▒▄▒▒▒▒▒▒▀▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░░░░░░░"
+    esc_propagation_visual_test.go:423:     Text context: "░░░░░│              │      OK     ▄              │░░░░░░░░░░"
+    esc_propagation_visual_test.go:423:   Style layer line 10 differs:
+          Expected: "░░░░░▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓██████████▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░░░░░░░"
+          Actual:   "░░░░░▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▀▀▀▀▀▀▀▀▀▀▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░░░░░░░"
+    esc_propagation_visual_test.go:423:     Text context: "░░░░░│              │      ▀▀▀▀▀▀▀▀              │░░░░░░░░░░"
+    esc_propagation_visual_test.go:423:   ... and 2 more differences
+    visual_testing.go:578: Actual YAML output saved to: /scratch/oetiker/tvision-spec/tvision/esc_propagation_visual_test.snapshots/failures/esc_modal_over_nonmodal.actual.yaml
+    esc_propagation_visual_test.go:423: 
+        Run with -update-snapshots to accept these changes
+    esc_propagation_visual_test.go:428: ✗ Visual mismatch in YAML snapshot: esc_modal_closed
+    esc_propagation_visual_test.go:428:   Text layer line 20 differs:
+          Expected: "                                                            "
+          Actual:   " Alt-X Exit  Esc Close                                      "
+    esc_propagation_visual_test.go:428:   Style layer line 1 differs:
+          Expected: "▓▀▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓"
+          Actual:   "▓▄▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓"
+    esc_propagation_visual_test.go:428:   Style layer line 9 differs:
+          Expected: "░░░░░▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓█▒▀▒▒▒▒▒▒█▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░░░░░░░"
+          Actual:   "░░░░░▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▀▒▄▒▒▒▒▒▒▀▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░░░░░░░"
+    esc_propagation_visual_test.go:428:     Text context: "░░░░░│              │      OK     ▄              │░░░░░░░░░░"
+    esc_propagation_visual_test.go:428:   Style layer line 10 differs:
+          Expected: "░░░░░▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓██████████▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░░░░░░░"
+          Actual:   "░░░░░▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▀▀▀▀▀▀▀▀▀▀▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░░░░░░░"
+    esc_propagation_visual_test.go:428:     Text context: "░░░░░│              │      ▀▀▀▀▀▀▀▀              │░░░░░░░░░░"
+    esc_propagation_visual_test.go:428:   ... and 2 more differences
+    visual_testing.go:578: Actual YAML output saved to: /scratch/oetiker/tvision-spec/tvision/esc_propagation_visual_test.snapshots/failures/esc_modal_closed.actual.yaml
+    esc_propagation_visual_test.go:428: 
+        Run with -update-snapshots to accept these changes
+    esc_propagation_visual_test.go:433: ✗ Visual mismatch in YAML snapshot: esc_nonmodal_unaffected
+    esc_propagation_visual_test.go:433:   Text layer line 20 differs:
+          Expected: "                                                            "
+          Actual:   " Alt-X Exit  Esc Close                                      "
+    esc_propagation_visual_test.go:433:   Style layer line 1 differs:
+          Expected: "▓▀▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓"
+          Actual:   "▓▄▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓"
+    esc_propagation_visual_test.go:433:   Style layer line 9 differs:
+          Expected: "░░░░░▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓█▒▀▒▒▒▒▒▒█▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░░░░░░░"
+          Actual:   "░░░░░▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▀▒▄▒▒▒▒▒▒▀▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░░░░░░░"
+    esc_propagation_visual_test.go:433:     Text context: "░░░░░│              │      OK     ▄              │░░░░░░░░░░"
+    esc_propagation_visual_test.go:433:   Style layer line 10 differs:
+          Expected: "░░░░░▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓██████████▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░░░░░░░"
+          Actual:   "░░░░░▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▀▀▀▀▀▀▀▀▀▀▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░░░░░░░"
+    esc_propagation_visual_test.go:433:     Text context: "░░░░░│              │      ▀▀▀▀▀▀▀▀              │░░░░░░░░░░"
+    esc_propagation_visual_test.go:433:   ... and 2 more differences
+    visual_testing.go:578: Actual YAML output saved to: /scratch/oetiker/tvision-spec/tvision/esc_propagation_visual_test.snapshots/failures/esc_nonmodal_unaffected.actual.yaml
+    esc_propagation_visual_test.go:433: 
+        Run with -update-snapshots to accept these changes
+--- FAIL: TestESCBlockedByModalVisual (0.14s)
+=== RUN   TestEventConstants
+--- PASS: TestEventConstants (0.00s)
+=== RUN   TestEventCreation
+=== RUN   TestEventCreation/KeyboardEvent
+=== RUN   TestEventCreation/MouseEvent
+=== RUN   TestEventCreation/MessageEvent
+--- PASS: TestEventCreation (0.00s)
+    --- PASS: TestEventCreation/KeyboardEvent (0.00s)
+    --- PASS: TestEventCreation/MouseEvent (0.00s)
+    --- PASS: TestEventCreation/MessageEvent (0.00s)
+=== RUN   TestEventClear
+--- PASS: TestEventClear (0.00s)
+=== RUN   TestKeyConstants
+--- PASS: TestKeyConstants (0.00s)
+=== RUN   TestMouseConstants
+--- PASS: TestMouseConstants (0.00s)
+=== RUN   TestCommandConstants
+--- PASS: TestCommandConstants (0.00s)
+=== RUN   TestTPoint
+=== RUN   TestTPoint/Creation
+=== RUN   TestTPoint/Equality
+=== RUN   TestTPoint/Addition
+=== RUN   TestTPoint/Subtraction
+--- PASS: TestTPoint (0.00s)
+    --- PASS: TestTPoint/Creation (0.00s)
+    --- PASS: TestTPoint/Equality (0.00s)
+    --- PASS: TestTPoint/Addition (0.00s)
+    --- PASS: TestTPoint/Subtraction (0.00s)
+=== RUN   TestTRect
+=== RUN   TestTRect/Creation
+=== RUN   TestTRect/NewTRect
+=== RUN   TestTRect/Empty
+=== RUN   TestTRect/Contains
+=== RUN   TestTRect/Intersect
+=== RUN   TestTRect/Union
+=== RUN   TestTRect/Move
+=== RUN   TestTRect/Grow
+=== RUN   TestTRect/Equals
+--- PASS: TestTRect (0.00s)
+    --- PASS: TestTRect/Creation (0.00s)
+    --- PASS: TestTRect/NewTRect (0.00s)
+    --- PASS: TestTRect/Empty (0.00s)
+    --- PASS: TestTRect/Contains (0.00s)
+    --- PASS: TestTRect/Intersect (0.00s)
+    --- PASS: TestTRect/Union (0.00s)
+    --- PASS: TestTRect/Move (0.00s)
+    --- PASS: TestTRect/Grow (0.00s)
+    --- PASS: TestTRect/Equals (0.00s)
+=== RUN   TestMenuCaptureIntegration
+    menu_capture_integration_test.go:10: Skipping until MenuCaptureHandler is implemented
+--- SKIP: TestMenuCaptureIntegration (0.00s)
+=== RUN   TestMenuAutoSelect
+    menu_capture_integration_test.go:69: Skipping until MenuCaptureHandler is implemented
+--- SKIP: TestMenuAutoSelect (0.00s)
+=== RUN   TestMenuMouseTracking
+    menu_capture_integration_test.go:79: Skipping until MenuCaptureHandler is implemented
+--- SKIP: TestMenuMouseTracking (0.00s)
+=== RUN   TestMenuKeyboardShortcuts
+    menu_capture_integration_test.go:89: Skipping until MenuCaptureHandler is implemented
+--- SKIP: TestMenuKeyboardShortcuts (0.00s)
+=== RUN   TestMenuSubmenuTransitions
+    menu_capture_integration_test.go:99: Skipping until MenuCaptureHandler is implemented
+--- SKIP: TestMenuSubmenuTransitions (0.00s)
+=== RUN   TestMenuFirstEventProtection
+    menu_capture_integration_test.go:109: Skipping until MenuCaptureHandler is implemented
+--- SKIP: TestMenuFirstEventProtection (0.00s)
+=== RUN   TestMenuSystemVisual
+    menu_system_visual_test.go:151: ✓ YAML snapshot matches: menu_system/01_initial
+    menu_system_visual_test.go:155: ✓ YAML snapshot matches: menu_system/02_f10_activated
+    menu_system_visual_test.go:159: ✓ YAML snapshot matches: menu_system/03_file_menu_open
+    menu_system_visual_test.go:163: ✓ YAML snapshot matches: menu_system/04_file_open_selected
+    menu_system_visual_test.go:170: ✓ YAML snapshot matches: menu_system/05_recent_files_highlighted
+    menu_system_visual_test.go:174: ✓ YAML snapshot matches: menu_system/06_recent_submenu_open
+    menu_system_visual_test.go:178: ✓ YAML snapshot matches: menu_system/07_submenu_navigation
+    menu_system_visual_test.go:182: ✓ YAML snapshot matches: menu_system/08_submenu_closed
+    menu_system_visual_test.go:188: ✓ YAML snapshot matches: menu_system/09_edit_menu_open
+    menu_system_visual_test.go:192: ✓ YAML snapshot matches: menu_system/10_back_to_file
+    menu_system_visual_test.go:196: ✓ YAML snapshot matches: menu_system/11_menu_closed
+    menu_system_visual_test.go:200: ✓ YAML snapshot matches: menu_system/12_mouse_click_file
+    menu_system_visual_test.go:204: ✓ YAML snapshot matches: menu_system/13_mouse_switch_menu
+    menu_system_visual_test.go:208: ✓ YAML snapshot matches: menu_system/14_click_outside_closed
+    menu_system_visual_test.go:212: ✓ YAML snapshot matches: menu_system/15_alt_f_file_menu
+    menu_system_visual_test.go:219: ✓ YAML snapshot matches: menu_system/16_alt_e_edit_menu
+--- PASS: TestMenuSystemVisual (0.75s)
+=== RUN   TestMenuBarCaptureVisual
+    menubar_capture_visual_test.go:79: ✗ Visual mismatch in YAML snapshot: menubar_capture/01_initial
+    menubar_capture_visual_test.go:79:   Text layer line 20 differs:
+          Expected: "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   " Alt-X Exit  F1 Help                                        "
+    menubar_capture_visual_test.go:79:   Style layer line 1 differs:
+          Expected: "▒▓▒▒▒▒▒▓▒▒▒▒▒▓▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒"
+          Actual:   "▒█▒▒▒▒▒█▒▒▒▒▒█▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒"
+    menubar_capture_visual_test.go:79:   Style layer line 20 differs:
+          Expected: "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "▒▓▓▓▓▓▒▒▒▒▒▒▒▓▓▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒"
+    menubar_capture_visual_test.go:79:     Text context: "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    visual_testing.go:578: Actual YAML output saved to: /scratch/oetiker/tvision-spec/tvision/menubar_capture_visual_test.snapshots/failures/menubar_capture/01_initial.actual.yaml
+    menubar_capture_visual_test.go:79: 
+        Run with -update-snapshots to accept these changes
+    menubar_capture_visual_test.go:83: ✗ Visual mismatch in YAML snapshot: menubar_capture/02_file_open
+    menubar_capture_visual_test.go:83:   Text layer line 20 differs:
+          Expected: "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   " Alt-X Exit  F1 Help                                        "
+    menubar_capture_visual_test.go:83:   Style layer line 1 differs:
+          Expected: "▒▓▒▒▒▒▒▓▒▒▒▒▒▓▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒"
+          Actual:   "▒█▒▒▒▒▒█▒▒▒▒▒█▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒"
+    menubar_capture_visual_test.go:83:   Style layer line 20 differs:
+          Expected: "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "▒▓▓▓▓▓▒▒▒▒▒▒▒▓▓▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒"
+    menubar_capture_visual_test.go:83:     Text context: "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    visual_testing.go:578: Actual YAML output saved to: /scratch/oetiker/tvision-spec/tvision/menubar_capture_visual_test.snapshots/failures/menubar_capture/02_file_open.actual.yaml
+    menubar_capture_visual_test.go:83: 
+        Run with -update-snapshots to accept these changes
+    menubar_capture_visual_test.go:91: ✗ Visual mismatch in YAML snapshot: menubar_capture/03_edit_clicked
+    menubar_capture_visual_test.go:91:   Text layer line 20 differs:
+          Expected: "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   " Alt-X Exit  F1 Help                                        "
+    menubar_capture_visual_test.go:91:   Style layer line 1 differs:
+          Expected: "▓▀▓▓▓▓▓▀▓▓▓▓▓▀▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓"
+          Actual:   "▓▄▓▓▓▓▓▄▓▓▓▓▓▄▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓"
+    menubar_capture_visual_test.go:91:   Style layer line 2 differs:
+          Expected: "▒▒▒▒▒▒██████████▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒"
+          Actual:   "▒▒▒▒▒▒▀▀▀▀▀▀▀▀▀▀▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒"
+    menubar_capture_visual_test.go:91:     Text context: "░░░░░░┌────────┐░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    menubar_capture_visual_test.go:91:   Style layer line 3 differs:
+          Expected: "▒▒▒▒▒▒█░▀░░░░░░█▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒"
+          Actual:   "▒▒▒▒▒▒▀░▄░░░░░░▀▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒"
+    menubar_capture_visual_test.go:91:     Text context: "░░░░░░│ Cut    │░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    menubar_capture_visual_test.go:91:   ... and 6 more differences
+    visual_testing.go:578: Actual YAML output saved to: /scratch/oetiker/tvision-spec/tvision/menubar_capture_visual_test.snapshots/failures/menubar_capture/03_edit_clicked.actual.yaml
+    menubar_capture_visual_test.go:91: 
+        Run with -update-snapshots to accept these changes
+    menubar_capture_visual_test.go:95: ✗ Visual mismatch in YAML snapshot: menubar_capture/04_view_clicked
+    menubar_capture_visual_test.go:95:   Text layer line 20 differs:
+          Expected: "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   " Alt-X Exit  F1 Help                                        "
+    menubar_capture_visual_test.go:95:   Style layer line 1 differs:
+          Expected: "▒▓▒▒▒▒▒▓▒▒▒▒▒▓▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒"
+          Actual:   "▒█▒▒▒▒▒█▒▒▒▒▒█▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒"
+    menubar_capture_visual_test.go:95:   Style layer line 20 differs:
+          Expected: "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "▒▓▓▓▓▓▒▒▒▒▒▒▒▓▓▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒"
+    menubar_capture_visual_test.go:95:     Text context: "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    visual_testing.go:578: Actual YAML output saved to: /scratch/oetiker/tvision-spec/tvision/menubar_capture_visual_test.snapshots/failures/menubar_capture/04_view_clicked.actual.yaml
+    menubar_capture_visual_test.go:95: 
+        Run with -update-snapshots to accept these changes
+    menubar_capture_visual_test.go:99: ✗ Visual mismatch in YAML snapshot: menubar_capture/05_closed
+    menubar_capture_visual_test.go:99:   Text layer line 20 differs:
+          Expected: "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   " Alt-X Exit  F1 Help                                        "
+    menubar_capture_visual_test.go:99:   Style layer line 1 differs:
+          Expected: "▒▓▒▒▒▒▒▓▒▒▒▒▒▓▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒"
+          Actual:   "▒█▒▒▒▒▒█▒▒▒▒▒█▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒"
+    menubar_capture_visual_test.go:99:   Style layer line 20 differs:
+          Expected: "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "▒▓▓▓▓▓▒▒▒▒▒▒▒▓▓▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒"
+    menubar_capture_visual_test.go:99:     Text context: "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    visual_testing.go:578: Actual YAML output saved to: /scratch/oetiker/tvision-spec/tvision/menubar_capture_visual_test.snapshots/failures/menubar_capture/05_closed.actual.yaml
+    menubar_capture_visual_test.go:99: 
+        Run with -update-snapshots to accept these changes
+    menubar_capture_visual_test.go:103: ✗ Visual mismatch in YAML snapshot: menubar_capture/06_file_reopened
+    menubar_capture_visual_test.go:103:   Text layer line 20 differs:
+          Expected: "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   " Alt-X Exit  F1 Help                                        "
+    menubar_capture_visual_test.go:103:   Style layer line 1 differs:
+          Expected: "▓▀▓▓▓▓▓▀▓▓▓▓▓▀▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓"
+          Actual:   "▓▄▓▓▓▓▓▄▓▓▓▓▓▄▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓"
+    menubar_capture_visual_test.go:103:   Style layer line 2 differs:
+          Expected: "██████████▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒"
+          Actual:   "▀▀▀▀▀▀▀▀▀▀▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒"
+    menubar_capture_visual_test.go:103:     Text context: "┌────────┐░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    menubar_capture_visual_test.go:103:   Style layer line 3 differs:
+          Expected: "█░▀░░░░░░█▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒"
+          Actual:   "▀░▄░░░░░░▀▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒"
+    menubar_capture_visual_test.go:103:     Text context: "│ New    │░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    menubar_capture_visual_test.go:103:   ... and 6 more differences
+    visual_testing.go:578: Actual YAML output saved to: /scratch/oetiker/tvision-spec/tvision/menubar_capture_visual_test.snapshots/failures/menubar_capture/06_file_reopened.actual.yaml
+    menubar_capture_visual_test.go:103: 
+        Run with -update-snapshots to accept these changes
+    menubar_capture_visual_test.go:107: ✗ Visual mismatch in YAML snapshot: menubar_capture/07_switch_to_edit
+    menubar_capture_visual_test.go:107:   Text layer line 20 differs:
+          Expected: "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   " Alt-X Exit  F1 Help                                        "
+    menubar_capture_visual_test.go:107:   Style layer line 1 differs:
+          Expected: "▓▀▓▓▓▓▓▀▓▓▓▓▓▀▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓"
+          Actual:   "▓▄▓▓▓▓▓▄▓▓▓▓▓▄▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓"
+    menubar_capture_visual_test.go:107:   Style layer line 2 differs:
+          Expected: "▒▒▒▒▒▒██████████▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒"
+          Actual:   "▒▒▒▒▒▒▀▀▀▀▀▀▀▀▀▀▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒"
+    menubar_capture_visual_test.go:107:     Text context: "░░░░░░┌────────┐░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    menubar_capture_visual_test.go:107:   Style layer line 3 differs:
+          Expected: "▒▒▒▒▒▒█░▀░░░░░░█▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒"
+          Actual:   "▒▒▒▒▒▒▀░▄░░░░░░▀▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒"
+    menubar_capture_visual_test.go:107:     Text context: "░░░░░░│ Cut    │░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    menubar_capture_visual_test.go:107:   ... and 6 more differences
+    visual_testing.go:578: Actual YAML output saved to: /scratch/oetiker/tvision-spec/tvision/menubar_capture_visual_test.snapshots/failures/menubar_capture/07_switch_to_edit.actual.yaml
+    menubar_capture_visual_test.go:107: 
+        Run with -update-snapshots to accept these changes
+--- FAIL: TestMenuBarCaptureVisual (0.34s)
+=== RUN   TestMenuBarMouseDragVisual
+    menubar_capture_visual_test.go:112: Skipping until TMenuCaptureHandler is implemented
+--- SKIP: TestMenuBarMouseDragVisual (0.00s)
+=== RUN   TestMenuBarKeyboardNavigationVisual
+    menubar_capture_visual_test.go:195: Skipping until TMenuCaptureHandler is implemented
+--- SKIP: TestMenuBarKeyboardNavigationVisual (0.00s)
+=== RUN   TestMenuBarDisabledItemsVisual
+    menubar_capture_visual_test.go:293: Skipping until TMenuCaptureHandler is implemented
+--- SKIP: TestMenuBarDisabledItemsVisual (0.00s)
+=== RUN   TestMenuBarSubmenuVisual
+    menubar_capture_visual_test.go:304: Skipping until TMenuCaptureHandler is implemented
+--- SKIP: TestMenuBarSubmenuVisual (0.00s)
+=== RUN   TestTButtonVisual
+    tbutton_visual_test.go:36: ✓ YAML snapshot matches: tbutton/01_single_default
+    tbutton_visual_test.go:42: ✗ No YAML snapshot found: tbutton/02_two_buttons
+    tbutton_visual_test.go:42: Run with -update-snapshots to create the YAML snapshot
+    visual_testing.go:578: Actual YAML output saved to: /scratch/oetiker/tvision-spec/tvision/tbutton_visual_test.snapshots/failures/tbutton/02_two_buttons.actual.yaml
+    tbutton_visual_test.go:50: ✗ No YAML snapshot found: tbutton/03_with_hotkey
+    tbutton_visual_test.go:50: Run with -update-snapshots to create the YAML snapshot
+    visual_testing.go:578: Actual YAML output saved to: /scratch/oetiker/tvision-spec/tvision/tbutton_visual_test.snapshots/failures/tbutton/03_with_hotkey.actual.yaml
+    tbutton_visual_test.go:58: ✗ No YAML snapshot found: tbutton/04_multiple_hotkeys
+    tbutton_visual_test.go:58: Run with -update-snapshots to create the YAML snapshot
+    visual_testing.go:578: Actual YAML output saved to: /scratch/oetiker/tvision-spec/tvision/tbutton_visual_test.snapshots/failures/tbutton/04_multiple_hotkeys.actual.yaml
+    tbutton_visual_test.go:62: ✗ No YAML snapshot found: tbutton/05_after_tab
+    tbutton_visual_test.go:62: Run with -update-snapshots to create the YAML snapshot
+    visual_testing.go:578: Actual YAML output saved to: /scratch/oetiker/tvision-spec/tvision/tbutton_visual_test.snapshots/failures/tbutton/05_after_tab.actual.yaml
+    tbutton_visual_test.go:65: ✗ No YAML snapshot found: tbutton/06_second_tab
+    tbutton_visual_test.go:65: Run with -update-snapshots to create the YAML snapshot
+    visual_testing.go:578: Actual YAML output saved to: /scratch/oetiker/tvision-spec/tvision/tbutton_visual_test.snapshots/failures/tbutton/06_second_tab.actual.yaml
+--- FAIL: TestTButtonVisual (0.17s)
+=== RUN   TestTButtonInDialogVisual
+    tbutton_visual_test.go:105: ✗ No YAML snapshot found: tbutton_dialog/01_initial
+    tbutton_visual_test.go:105: Run with -update-snapshots to create the YAML snapshot
+    visual_testing.go:578: Actual YAML output saved to: /scratch/oetiker/tvision-spec/tvision/tbutton_visual_test.snapshots/failures/tbutton_dialog/01_initial.actual.yaml
+    tbutton_visual_test.go:109: ✗ No YAML snapshot found: tbutton_dialog/02_no_focused
+    tbutton_visual_test.go:109: Run with -update-snapshots to create the YAML snapshot
+    visual_testing.go:578: Actual YAML output saved to: /scratch/oetiker/tvision-spec/tvision/tbutton_visual_test.snapshots/failures/tbutton_dialog/02_no_focused.actual.yaml
+    tbutton_visual_test.go:113: ✗ No YAML snapshot found: tbutton_dialog/03_yes_clicked
+    tbutton_visual_test.go:113: Run with -update-snapshots to create the YAML snapshot
+    visual_testing.go:578: Actual YAML output saved to: /scratch/oetiker/tvision-spec/tvision/tbutton_visual_test.snapshots/failures/tbutton_dialog/03_yes_clicked.actual.yaml
+--- FAIL: TestTButtonInDialogVisual (0.16s)
+=== RUN   TestTButtonLayoutVisual
+    tbutton_visual_test.go:169: ✗ No YAML snapshot found: tbutton_layout/01_various_sizes
+    tbutton_visual_test.go:169: Run with -update-snapshots to create the YAML snapshot
+    visual_testing.go:578: Actual YAML output saved to: /scratch/oetiker/tvision-spec/tvision/tbutton_visual_test.snapshots/failures/tbutton_layout/01_various_sizes.actual.yaml
+--- FAIL: TestTButtonLayoutVisual (0.07s)
+=== RUN   TestTButtonClickVisual
+    tbutton_visual_test.go:204: ✗ No YAML snapshot found: tbutton_click/01_before_click
+    tbutton_visual_test.go:204: Run with -update-snapshots to create the YAML snapshot
+    visual_testing.go:578: Actual YAML output saved to: /scratch/oetiker/tvision-spec/tvision/tbutton_visual_test.snapshots/failures/tbutton_click/01_before_click.actual.yaml
+panic: test timed out after 10m0s
+	running tests:
+		TestTButtonClickVisual (9m56s)
+
+goroutine 289 [running]:
+testing.(*M).startAlarm.func1()
+	/home/oetiker/.local/share/mise/installs/go/1.25.1/src/testing/testing.go:2682 +0x345
+created by time.goFunc
+	/home/oetiker/.local/share/mise/installs/go/1.25.1/src/time/sleep.go:215 +0x2d
+
+goroutine 1 [chan receive, 9 minutes]:
+testing.(*T).Run(0xc00023d180, {0x789297?, 0xc0002dfb30?}, 0x7b0d08)
+	/home/oetiker/.local/share/mise/installs/go/1.25.1/src/testing/testing.go:2005 +0x485
+testing.runTests.func1(0xc00023d180)
+	/home/oetiker/.local/share/mise/installs/go/1.25.1/src/testing/testing.go:2477 +0x37
+testing.tRunner(0xc00023d180, 0xc0002dfc70)
+	/home/oetiker/.local/share/mise/installs/go/1.25.1/src/testing/testing.go:1934 +0xea
+testing.runTests(0xc000254198, {0xa43c00, 0xd3, 0xd3}, {0x7?, 0xc00025cbc0?, 0xa46c40?})
+	/home/oetiker/.local/share/mise/installs/go/1.25.1/src/testing/testing.go:2475 +0x4b4
+testing.(*M).Run(0xc0001b23c0)
+	/home/oetiker/.local/share/mise/installs/go/1.25.1/src/testing/testing.go:2337 +0x63a
+main.main()
+	_testmain.go:477 +0x9b
+
+goroutine 273 [sleep]:
+time.Sleep(0x4c4b40)
+	/home/oetiker/.local/share/mise/installs/go/1.25.1/src/runtime/time.go:363 +0x165
+github.com/oetiker/tvision-go/tvision.(*VisualTest).waitForIdle(0xc0004bc740)
+	/scratch/oetiker/tvision-spec/tvision/visual_testing.go:126 +0x1f
+github.com/oetiker/tvision-go/tvision.(*VisualTest).Click(0xc0004bc740, 0x12, 0x6)
+	/scratch/oetiker/tvision-spec/tvision/visual_testing.go:239 +0xc7
+github.com/oetiker/tvision-go/tvision.TestTButtonClickVisual(0xc000582380?)
+	/scratch/oetiker/tvision-spec/tvision/tbutton_visual_test.go:207 +0x3aa
+testing.tRunner(0xc000582380, 0x7b0d08)
+	/home/oetiker/.local/share/mise/installs/go/1.25.1/src/testing/testing.go:1934 +0xea
+created by testing.(*T).Run in goroutine 1
+	/home/oetiker/.local/share/mise/installs/go/1.25.1/src/testing/testing.go:1997 +0x465
+
+goroutine 274 [runnable]:
+github.com/oetiker/tvision-go/tvision.(*TViewCore).MouseEvent(...)
+	/scratch/oetiker/tvision-spec/tvision/tview_core.go:484
+github.com/oetiker/tvision-go/tvision.(*TButton).HandleEvent(0xc000506f70, 0xc0001e40e0)
+	/scratch/oetiker/tvision-spec/tvision/tbutton.go:418 +0x481
+github.com/oetiker/tvision-go/tvision.(*TGroupCore).HandleEvent(0xc0004da160, 0xc0001e40e0)
+	/scratch/oetiker/tvision-spec/tvision/tgroup_core.go:457 +0x224
+github.com/oetiker/tvision-go/tvision.(*TWindow).HandleEvent(0xc0004da160, 0xc0001e40e0)
+	/scratch/oetiker/tvision-spec/tvision/twindow.go:330 +0x314
+github.com/oetiker/tvision-go/tvision.(*TGroupCore).HandleEvent(0xc0002d0b40, 0xc0001e40e0)
+	/scratch/oetiker/tvision-spec/tvision/tgroup_core.go:457 +0x224
+github.com/oetiker/tvision-go/tvision.(*TDeskTop).HandleEvent(0xc0002d0b40, 0xc0001e40e0)
+	/scratch/oetiker/tvision-spec/tvision/tdesktop.go:72 +0x25
+github.com/oetiker/tvision-go/tvision.(*TGroupCore).HandleEvent(0xc0003de000, 0xc0001e40e0)
+	/scratch/oetiker/tvision-spec/tvision/tgroup_core.go:457 +0x224
+github.com/oetiker/tvision-go/tvision.(*TProgramCore).HandleEvent(0xc0003de000?, 0xc0001e40e0?)
+	/scratch/oetiker/tvision-spec/tvision/tprogram.go:773 +0x13e
+github.com/oetiker/tvision-go/tvision.(*TProgramCore).Execute(0xc0003de000)
+	/scratch/oetiker/tvision-spec/tvision/tprogram.go:917 +0x89
+github.com/oetiker/tvision-go/tvision.(*TProgramCore).Run(0xc000631f80?)
+	/scratch/oetiker/tvision-spec/tvision/tprogram.go:902 +0x3f
+github.com/oetiker/tvision-go/tvision.(*VisualTest).NewTApplication.func1()
+	/scratch/oetiker/tvision-spec/tvision/visual_testing.go:109 +0x4f
+created by github.com/oetiker/tvision-go/tvision.(*VisualTest).NewTApplication in goroutine 273
+	/scratch/oetiker/tvision-spec/tvision/visual_testing.go:107 +0x186
+exit status 2
+FAIL	github.com/oetiker/tvision-go/tvision	600.022s
