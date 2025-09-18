@@ -19,6 +19,7 @@ type TGroupCore struct {
 	// Layout management
 	EndState CommandCode // Command that ended modal state (CmOK, CmCancel, etc.)
 	lockFlag uint8       // Lock counter for batch operations (prevents redraws)
+	removing bool        // Flag to prevent recursive removes
 }
 
 // EventPhase represents the phase of event processing
@@ -37,6 +38,40 @@ func NewTGroupCore(bounds TRect) TGroupCore {
 		first:     nil,
 		last:      nil,
 		phase:     PhaseNone,
+	}
+}
+
+// Select is NOT implemented by TGroupCore - each group type must implement it
+// This ensures types like TWindow, TDialog pass the correct view to helpers
+
+// ChangeBounds updates the group's bounds and resizes all children
+func (g *TGroupCore) ChangeBounds(bounds TRect) {
+	// Calculate size delta for child resizing
+	oldSize := g.size
+
+	// Update our own bounds first
+	g.TViewCore.ChangeBounds(bounds)
+
+	// Calculate the size change
+	delta := TPoint{
+		X: g.size.X - oldSize.X,
+		Y: g.size.Y - oldSize.Y,
+	}
+
+	// Update all children's bounds based on their grow modes
+	if delta.X != 0 || delta.Y != 0 {
+		current := g.first
+		for current != nil {
+			// Calculate new bounds for this child based on its grow mode
+			childBounds := current.GetBounds()
+			// Use the CalcBounds helper to ensure polymorphism works
+			CalcBounds(current, &childBounds, delta)
+
+			// Update the child's bounds
+			current.ChangeBounds(childBounds)
+
+			current = current.NextView()
+		}
 	}
 }
 
@@ -75,12 +110,23 @@ func (g *TGroupCore) insertCore(view TView) {
 	}
 }
 
-// Remove removes a child view from the group (O(1) with linked list)
-func (g *TGroupCore) Remove(view TView) {
+// removeHelper is an internal helper for types implementing Remove
+// The actual parameter should be the concrete type (TWindow, TDialog, etc.)
+// NOTE: There is deliberately NO Remove method on TGroupCore to force all embedders
+// to implement it and pass the actual type to this helper
+func (g *TGroupCore) removeHelper(actual TGroup, view TView) {
 	if view == nil {
-		LogDebug("TGroupCore.Remove: Called with nil view")
+		LogDebug("TGroupCore.removeHelper: Called with nil view")
 		return
 	}
+
+	// Prevent recursive removes
+	if g.removing {
+		LogDebug("TGroupCore.removeHelper: Preventing recursive remove")
+		return
+	}
+	g.removing = true
+	defer func() { g.removing = false }()
 	// Note: We can't reliably check ownership because the owner is set to the 
 	// containing interface (e.g., *TApplication) while g is the embedded TGroupCore.
 	// Just verify the view is actually in our list by checking if it has proper links
@@ -104,12 +150,13 @@ func (g *TGroupCore) Remove(view TView) {
 	
 	LogDebug("TGroupCore.Remove: Removing view %T from group", view)
 	
-	// If removing current, select another
-	if g.current == view {
-		g.SelectNext()
-		if g.current == view {
-			g.current = nil
-		}
+	// If removing current, need to update current
+	// But only if this is a permanent removal, not a temporary one for reordering
+	wasCurrent := g.current == view
+	if wasCurrent {
+		LogDebug("TGroupCore.removeHelper: Current is being removed")
+		// Temporarily clear current to avoid issues during removal
+		g.current = nil
 	}
 	
 	// Update linked list pointers
@@ -137,14 +184,17 @@ func (g *TGroupCore) Remove(view TView) {
 	view.SetState(SfFocused, false)
 	
 	// Redraw area where view was (DrawView will check if connected to program)
-	if g.GetState(SfVisible) {
-		DrawView(g)
+	if actual.GetState(SfVisible) {
+		DrawView(actual)
 	}
 }
 
-// InsertBefore inserts a view before another view in the group
-func (g *TGroupCore) InsertBefore(view, before TView) {
-	if view == nil || before == nil || before.GetOwner() != g {
+// insertBeforeHelper is an internal helper for types implementing InsertBefore
+// The actual parameter should be the concrete type (TWindow, TDialog, etc.)
+// NOTE: There is deliberately NO InsertBefore method on TGroupCore to force all embedders
+// to implement it and pass the actual type to this helper
+func (g *TGroupCore) insertBeforeHelper(actual TGroup, view, before TView) {
+	if view == nil || before == nil || before.GetOwner() != actual {
 		return
 	}
 	
@@ -162,8 +212,8 @@ func (g *TGroupCore) InsertBefore(view, before TView) {
 		g.first = view
 	}
 	
-	// Set owner
-	view.SetOwner(g)
+	// Set owner to actual group
+	view.SetOwner(actual)
 	
 	// Redraw
 	if g.GetState(SfVisible) {
@@ -179,40 +229,6 @@ func (g *TGroupCore) ForEach(fn func(TView)) {
 	}
 }
 
-// MoveToFront moves a view to the front of Z-order (O(1) operation)
-func (g *TGroupCore) MoveToFront(view TView) {
-	if view == nil || view.GetOwner() != g || view == g.last {
-		return // Already at front or not our child
-	}
-	
-	// Remove from current position
-	prev := view.PrevView()
-	next := view.NextView()
-	
-	if prev != nil {
-		prev.SetNext(next)
-	} else {
-		g.first = next
-	}
-	
-	if next != nil {
-		next.SetPrev(prev)
-	}
-	
-	// Add to end (front of Z-order)
-	view.SetPrev(g.last)
-	view.SetNext(nil)
-	
-	if g.last != nil {
-		g.last.SetNext(view)
-	}
-	g.last = view
-	
-	// Redraw if visible
-	if g.GetState(SfVisible) {
-		DrawView(g)
-	}
-}
 
 // IndexOf returns the index of a child view, or -1 if not found
 func (g *TGroupCore) IndexOf(view TView) int {
@@ -270,18 +286,29 @@ func (g *TGroupCore) SetCurrent(view TView) {
 	if view == g.current {
 		return
 	}
-	
+
 	// Unfocus old current
 	if g.current != nil {
 		g.current.SetState(SfFocused, false)
+		// For selectable views (like windows), also deselect the old current
+		// This ensures only one window is selected at a time
+		if (g.current.GetOptions() & OfSelectable) != 0 {
+			g.current.SetState(SfSelected, false)
+		}
 	}
-	
+
 	// Set new current
 	g.current = view
-	
+
 	// Focus new current if we have focus
 	if view != nil && g.GetState(SfFocused) {
 		view.SetState(SfFocused, true)
+	}
+
+	// For selectable views (like windows), also select the new current
+	// This ensures the new window becomes active and shows double-line frame
+	if view != nil && (view.GetOptions() & OfSelectable) != 0 {
+		view.SetState(SfSelected, true)
 	}
 }
 
@@ -370,10 +397,12 @@ func (g *TGroupCore) HandleEvent(event *TEvent) bool {
 	// Phase 2: Positional phase - for mouse events
 	if g.phase == PhasePositional && event.What == EvMouse {
 		// Find child under mouse position (traverse from last/front to first/back)
+		// Convert mouse coordinates to local coordinates relative to this group
+		localMouse := g.MakeLocal(event.Mouse.Where)
 		for child := g.last; child != nil; child = child.PrevView() {
 			if child.GetState(SfCursorVis|SfVisible) {
 				bounds := child.GetBounds()
-				if bounds.Contains(event.Mouse.Where) {
+				if bounds.Contains(localMouse) {
 					if child.HandleEvent(event) {
 						return true
 					}
@@ -402,17 +431,31 @@ func (g *TGroupCore) HandleEvent(event *TEvent) bool {
 	case EvMouse:
 		// Click to focus - traverse from last (front) to first (back)
 		// We need to check front-most views first for proper Z-order
+		// Convert mouse coordinates to local coordinates relative to this group
+		localMouse := g.MakeLocal(event.Mouse.Where)
 		for child := g.last; child != nil; child = child.PrevView() {
 			bounds := child.GetBounds()
-			if bounds.Contains(event.Mouse.Where) {
+			if bounds.Contains(localMouse) {
 				if child != g.current {
 					g.SetCurrent(child)
 				}
 				return child.HandleEvent(event)
 			}
 		}
+
+	case EvBroadcast:
+		// Broadcast events should be sent to all child views
+		LogDebug("TGroupCore.HandleEvent: Broadcasting event to all children")
+		handled := false
+		for child := g.first; child != nil; child = child.NextView() {
+			if child.HandleEvent(event) {
+				handled = true
+				// Don't break - broadcasts should go to all children
+			}
+		}
+		return handled
 	}
-	
+
 	return false
 }
 
@@ -455,7 +498,7 @@ func (g *TGroupCore) DrawView() {
 
 // SetState handles state changes for the group
 func (g *TGroupCore) SetState(flags StateFlags, enable bool) {
-	g.TViewCore.SetState(flags, enable)
+	g.setStateHelper(g, flags, enable)
 	
 	// Handle focus changes
 	if flags&SfFocused != 0 {
@@ -477,6 +520,50 @@ func (g *TGroupCore) SetState(flags StateFlags, enable bool) {
 	}
 }
 
+// Select implements TView interface
+func (g *TGroupCore) Select(mode SelectMode) {
+	g.selectWithHierarchy(g, mode)
+}
+
+// Focus implements TView interface
+func (g *TGroupCore) Focus() bool {
+	return g.focusHelper(g)
+}
+
+// Locate implements TView interface
+func (g *TGroupCore) Locate(bounds TRect) {
+	g.locateHelper(g, bounds)
+}
+
+// DragView implements TView interface
+func (g *TGroupCore) DragView(event *TEvent, mode byte, limits TRect, minSize, maxSize TPoint) {
+	g.dragViewHelper(g, event, mode, limits, minSize, maxSize)
+}
+
+// Show implements TView interface
+func (g *TGroupCore) Show() {
+	g.showHelper(g)
+}
+
+// Hide implements TView interface
+func (g *TGroupCore) Hide() {
+	g.hideHelper(g)
+}
+
+// BlockCursor implements TView interface
+func (g *TGroupCore) BlockCursor() {
+	g.blockCursorHelper(g)
+}
+
+// NormalCursor implements TView interface
+func (g *TGroupCore) NormalCursor() {
+	g.normalCursorHelper(g)
+}
+
+// ShutDown implements TView interface
+func (g *TGroupCore) ShutDown() {
+	g.shutDownHelper(g)
+}
 
 // FindByPoint returns the child view at the given point
 func (g *TGroupCore) FindByPoint(p TPoint) TView {
@@ -508,13 +595,15 @@ func (g *TGroupCore) Lock() {
 	g.lockFlag++
 }
 
-// Unlock decrements the lock counter and redraws when it reaches zero.
-// This prevents flicker during batch operations like Tile or Cascade.
-func (g *TGroupCore) Unlock() {
+// unlockHelper is an internal helper for types implementing Unlock
+// The actual parameter should be the concrete type (TWindow, TDialog, etc.)
+// NOTE: There is deliberately NO Unlock method on TGroupCore to force all embedders
+// to implement it and pass the actual type to this helper
+func (g *TGroupCore) unlockHelper(actual TGroup) {
 	if g.lockFlag > 0 {
 		g.lockFlag--
 		if g.lockFlag == 0 {
-			DrawView(g)
+			DrawView(actual)
 		}
 	}
 }
@@ -529,10 +618,7 @@ func (g *TGroupCore) ExecView(view TView, owner TGroup) uint16 {
 	
 	// Save current state
 	saveCurrent := g.current
-	var saveOwner TGroup
-	if viewCore, ok := view.(*TViewCore); ok {
-		saveOwner = viewCore.owner
-	}
+	saveOwner := view.GetOwner()
 	
 	// Only insert if view doesn't have an owner
 	if saveOwner == nil {
@@ -564,7 +650,9 @@ func (g *TGroupCore) ExecView(view TView, owner TGroup) uint16 {
 	// Remove view if we inserted it
 	if saveOwner == nil {
 		LogDebug("TGroupCore.ExecView: Removing inserted view")
-		g.Remove(view)
+		// Can't call g.Remove since it doesn't exist - need to call removeHelper
+		// But we need the actual type! This is a problem - ExecView needs actual too
+		g.removeHelper(owner, view)
 	}
 	
 	// Restore focus
@@ -574,8 +662,8 @@ func (g *TGroupCore) ExecView(view TView, owner TGroup) uint16 {
 	return result
 }
 
-// GetGroupCore returns the TGroupCore for internal use
-func (g *TGroupCore) GetGroupCore() *TGroupCore {
+// getGroupCore returns the TGroupCore for internal use
+func (g *TGroupCore) getGroupCore() *TGroupCore {
 	return g
 }
 
@@ -592,9 +680,13 @@ func InsertView(group TGroup, view TView) {
 	}
 	
 	// Get the core through the interface method
-	core := group.GetGroupCore()
+	// Use type assertion to access private method
+	var core *TGroupCore
+	if g, ok := group.(interface{ getGroupCore() *TGroupCore }); ok {
+		core = g.getGroupCore()
+	}
 	if core == nil {
-		panic(fmt.Sprintf("InsertView: GetGroupCore returned nil for %T", group))
+		panic(fmt.Sprintf("InsertView: getGroupCore returned nil for %T", group))
 	}
 	
 	// Set owner to the GROUP INTERFACE, not the embedded struct
@@ -605,10 +697,10 @@ func InsertView(group TGroup, view TView) {
 	// Proactive cache update: if the group is already connected to a program,
 	// cache that connection for the newly inserted view to avoid future owner chain walks
 	// MUST happen BEFORE insertCore which may draw the view
-	if prog, ok := group.(*TProgramCore); ok {
-		// Direct program insertion
-		LogDebug("InsertView: Direct program insertion, caching program for %T", view)
-		updateProgramCache(view, prog)
+	if app, ok := group.(*TApplication); ok {
+		// Direct program insertion via TApplication
+		LogDebug("InsertView: Direct program insertion via TApplication, caching program for %T", view)
+		updateProgramCache(view, app.TProgramCore)
 	} else if IsInsertedInProgram(group) {
 		// Group is connected to a program, cache it for the new view
 		// GetProgram will update the cache for any uncached items it walks past
@@ -635,14 +727,38 @@ func ExecView(group TGroup, view TView) uint16 {
 	}
 
 	// Get the core through the interface method
-	core := group.GetGroupCore()
+	// Use type assertion to access private method
+	var core *TGroupCore
+	if g, ok := group.(interface{ getGroupCore() *TGroupCore }); ok {
+		core = g.getGroupCore()
+	}
 	if core == nil {
-		panic(fmt.Sprintf("ExecView: GetGroupCore returned nil for %T", group))
+		panic(fmt.Sprintf("ExecView: getGroupCore returned nil for %T", group))
 	}
 	
 	// Call the core method with the GROUP INTERFACE as owner
 	return core.ExecView(view, group)
 }
 
-// Ensure TGroupCore satisfies TGroup interface
-var _ TGroup = (*TGroupCore)(nil)
+// SizeLimits returns the minimum and maximum size for views in a group
+// For groups, the maximum is constrained by the owner's size
+func (g *TGroupCore) SizeLimits() (min, max TPoint) {
+	// Start with default view limits
+	min, max = g.TViewCore.SizeLimits()
+
+	// If we have an owner, constrain max to owner's size
+	if g.owner != nil {
+		ownerSize := g.owner.GetBounds().Size()
+		if ownerSize.X < max.X {
+			max.X = ownerSize.X
+		}
+		if ownerSize.Y < max.Y {
+			max.Y = ownerSize.Y
+		}
+	}
+
+	return min, max
+}
+
+// NOTE: TGroupCore deliberately does NOT implement TGroup interface
+// Types that embed TGroupCore must implement Remove, InsertBefore, and Unlock

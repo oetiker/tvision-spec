@@ -100,10 +100,9 @@ func (eq *TEventQueue) GetMouseEvent(tcellEv *tcell.EventMouse, ev *TEvent) {
 		if eq.curMouse.Where == eq.lastMouse.Where {
 			// Simple mouse up at same position
 			ev.What = EvMouseUp
-			savedButtons := eq.lastMouse.Buttons
 			eq.lastMouse = eq.curMouse
 			ev.Mouse = eq.curMouse
-			ev.Mouse.Buttons = savedButtons
+			ev.Mouse.Buttons = 0  // MouseUp always has buttons=0 since button is released
 			LogDebug("EventQueue: Generated immediate MouseUp at (%d,%d)", ev.Mouse.Where.X, ev.Mouse.Where.Y)
 		} else {
 			// Mouse moved before button release

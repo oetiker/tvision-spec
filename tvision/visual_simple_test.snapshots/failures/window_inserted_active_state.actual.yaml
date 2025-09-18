@@ -3,7 +3,7 @@ metadata:
   test_name: TestVisualSimple
   step_name: window_inserted_active_state
   snapshot_type: rgb_layered
-  created_at: 2025-09-14T20:29:07.929808296Z
+  created_at: 2025-09-15T23:06:04.312483847Z
   dimensions:
     width: 40
     height: 10

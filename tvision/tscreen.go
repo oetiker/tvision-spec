@@ -204,21 +204,31 @@ func (s *TScreen) GetSize() (width, height int) {
 // In modern terminals, we only handle SmUpdate which means "terminal was resized"
 // This function reallocates the screen buffer to match the new terminal size
 func (s *TScreen) SetVideoMode(mode uint16) {
+	LogDebug("TScreen.SetVideoMode: Called with mode=0x%X (SmUpdate=0x%X)", mode, SmUpdate)
 	if mode != SmUpdate {
 		// In modern terminals, we ignore all mode changes except resize
 		// Modes like SmCO80, SmMono, SmFont8x8 were for DOS video hardware
+		LogDebug("TScreen.SetVideoMode: Mode is not SmUpdate, ignoring")
 		return
 	}
-	
+
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	
+
 	// Get the new terminal size
 	if s.terminal == nil {
+		LogDebug("TScreen.SetVideoMode: Terminal is nil, returning")
 		return
 	}
-	
+
+	// First sync the terminal to ensure we get the updated size
+	if syncer, ok := s.terminal.(interface{ Sync() }); ok {
+		syncer.Sync()
+		LogDebug("TScreen.SetVideoMode: Called Sync() on terminal")
+	}
+
 	newWidth, newHeight := s.terminal.GetScreenSize()
+	LogDebug("TScreen.SetVideoMode: Got new terminal size: %dx%d (old: %dx%d)", newWidth, newHeight, s.width, s.height)
 	
 	// Enforce minimum terminal size to prevent crashes
 	// Turbo Vision traditionally requires at least 80x25, but we'll be more flexible

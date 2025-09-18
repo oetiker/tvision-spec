@@ -286,6 +286,11 @@ func (t *TestTerminal) QueueKeyEvent(code uint32, r rune, alt, ctrl bool) {
 	}
 	
 	// Create the tcell event
+	// If we have a character key but no rune, set the rune and use KeyRune
+	if r == 0 && key >= 0 && key <= 127 && key != tcell.KeyRune {
+		r = rune(key)
+		key = tcell.KeyRune // Character keys should use KeyRune
+	}
 	keyEvent := tcell.NewEventKey(key, r, mods)
 	t.eventQueue = append(t.eventQueue, keyEvent)
 	

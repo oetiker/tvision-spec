@@ -12,7 +12,7 @@ type TViewCore struct {
 	origin   TPoint // Top-left corner for drawing
 	size     TPoint // Cached size for quick access
 	cursor   TPoint // Cursor position within view
-	
+
 	// Behavior flags
 	growMode  GrowModeFlags  // How view resizes with owner (Gf* constants)
 	dragMode  DragModeFlags  // How view can be dragged (Dm* constants)
@@ -20,14 +20,17 @@ type TViewCore struct {
 	state     StateFlags     // Current state flags (Sf* constants)
 	options   OptionFlags    // View options (Of* constants)
 	eventMask EventMask      // Which events this view wants
-	
+
 	// Hierarchy (using interfaces, not concrete types)
 	owner TGroup // Parent container
 	next  TView  // Next sibling in Z-order (linked list)
 	prev  TView  // Previous sibling in Z-order (linked list)
-	
+
 	// Drag state (only used during drag operations)
 	dragState *DragState
+
+	// Resize balance tracking (for recovering original sizes)
+	resizeBalance TPoint
 }
 
 // DragState is now defined in tdrag.go
@@ -71,28 +74,83 @@ func (v *TViewCore) SetBounds(bounds TRect) {
 
 // ChangeBounds is called when bounds change (for derived types to override)
 func (v *TViewCore) ChangeBounds(bounds TRect) {
-	// Base implementation - derived types override
+	// Base implementation - just update the bounds directly without calling SetBounds
+	// to avoid infinite recursion
+	v.bounds = bounds
+	v.origin = bounds.A
+	v.size = bounds.Size()
 }
 
-// CalcBoundsRect calculates new bounds based on delta
-func (v *TViewCore) CalcBoundsRect(bounds TRect, delta TPoint) TRect {
-	newBounds := bounds
-	
-	// Apply grow mode logic
-	if v.growMode&GfGrowHiX != 0 {
-		newBounds.B.X += delta.X
+
+// grow applies the grow logic from C++ TurboVision
+// When GfGrowRel is set, it scales proportionally
+func (v *TViewCore) grow(pos int, oldSize int, delta int) int {
+	if v.growMode&GfGrowRel != 0 {
+		// Proportional scaling when GfGrowRel is set
+		// Formula from C++: i = (i * s + ((s - d) >> 1)) / (s - d)
+		// where s = new size, d = delta, s - d = old size
+		newSize := oldSize + delta
+		if oldSize != 0 {
+			// Scale proportionally, with rounding
+			return (pos*newSize + (oldSize >> 1)) / oldSize
+		}
 	}
-	if v.growMode&GfGrowHiY != 0 {
-		newBounds.B.Y += delta.Y
+	// Absolute movement when GfGrowRel is not set
+	return pos + delta
+}
+
+// SizeLimits returns the minimum and maximum size for this view
+// Base implementation from C++ TView::sizeLimits
+func (v *TViewCore) SizeLimits() (TPoint, TPoint) {
+	min := TPoint{X: 0, Y: 0}
+	max := TPoint{X: 32767, Y: 32767} // INT_MAX equivalent
+
+	if v.growMode&GfFixed == 0 && v.owner != nil {
+		// If not fixed and has owner, max is owner's size
+		ownerBounds := v.owner.GetBounds()
+		max = ownerBounds.Size()
 	}
-	if v.growMode&GfGrowLoX != 0 {
-		newBounds.A.X += delta.X
+
+	return min, max
+}
+
+// rangeClamp clamps a value to the given range (equivalent to C++ range function)
+func rangeClamp(val, min, max int) int {
+	if min > max {
+		min = max
 	}
-	if v.growMode&GfGrowLoY != 0 {
-		newBounds.A.Y += delta.Y
+	if val < min {
+		return min
+	} else if val > max {
+		return max
+	} else {
+		return val
 	}
-	
-	return newBounds
+}
+
+// balancedRange fits a value into a range but keeps track of remainders
+// to allow views to recover their original sizes (from C++ TurboVision)
+func balancedRange(val, min, max int, balance *int) int {
+	if min > max {
+		max = min
+	}
+	if val < min {
+		*balance += val - min
+		return min
+	} else if val > max {
+		*balance += val - max
+		return max
+	} else {
+		// Apply balance back when possible using range function like C++
+		offset := rangeClamp(val + *balance, min, max) - val
+		*balance -= offset
+		return val + offset
+	}
+}
+
+// fitToLimits adjusts bounds to fit within size limits (from C++ TurboVision)
+func (v *TViewCore) fitToLimits(a, b *int, min, max int, balance *int) {
+	*b = *a + balancedRange(*b - *a, min, max, balance)
 }
 
 
@@ -102,16 +160,18 @@ func (v *TViewCore) GetState(flags StateFlags) bool {
 }
 
 // SetState modifies state flags
-func (v *TViewCore) SetState(flags StateFlags, enable bool) {
+// setStateHelper is an internal helper for types implementing SetState
+// The actual parameter should be the concrete type (TWindow, TButton, etc.)
+func (v *TViewCore) setStateHelper(actual TView, flags StateFlags, enable bool) {
 	if enable {
 		v.state |= flags
 	} else {
 		v.state &^= flags
 	}
-	
-	// Handle state change side effects
+
+	// Handle state change side effects with the actual view
 	if flags&SfVisible != 0 {
-		DrawView(v)
+		DrawView(actual)
 	}
 	if flags&SfFocused != 0 && enable {
 		v.ResetCursor()
@@ -134,22 +194,56 @@ func (v *TViewCore) GetExtent() TRect {
 }
 
 func (v *TViewCore) GetClipRect() TRect {
-	return v.bounds
+	// Start with our bounds in local coordinates (extent)
+	clip := v.GetExtent()
+
+	// If we have an owner, intersect with owner's clip rect
+	if v.owner != nil {
+		// Get owner's clip rect and convert to our coordinate system
+		ownerClip := v.owner.GetClipRect()
+		// Owner's clip is in owner's coordinates, we need it in our parent's coordinates
+		// then adjusted for our origin
+		ownerClip.Move(-v.origin.X, -v.origin.Y)
+		clip.Intersect(ownerClip)
+	}
+
+	return clip
 }
 
 func (v *TViewCore) GetOrigin() TPoint {
 	return v.origin
 }
 
-func (v *TViewCore) SizeLimits() (min, max TPoint) {
-	// Default: can be any size from 0,0 to maxInt,maxInt
-	min.X, min.Y = 0, 0
-	max.X, max.Y = MaxViewWidth, MaxViewHeight
-	return
-}
 
 func (v *TViewCore) CalcBounds(bounds *TRect, delta TPoint) {
-	*bounds = v.CalcBoundsRect(*bounds, delta)
+	// Base implementation - no size limits for basic views
+	newBounds := v.GetBounds()
+
+	// Get the old owner size (before resize)
+	oldOwnerSize := TPoint{X: 0, Y: 0}
+	if v.owner != nil {
+		ownerBounds := v.owner.GetBounds()
+		ownerSize := ownerBounds.Size()
+		oldOwnerSize.X = ownerSize.X - delta.X
+		oldOwnerSize.Y = ownerSize.Y - delta.Y
+	}
+
+	// Apply grow mode logic based on flags
+	if v.growMode&GfGrowLoX != 0 {
+		newBounds.A.X = v.grow(newBounds.A.X, oldOwnerSize.X, delta.X)
+	}
+	if v.growMode&GfGrowHiX != 0 {
+		newBounds.B.X = v.grow(newBounds.B.X, oldOwnerSize.X, delta.X)
+	}
+	if v.growMode&GfGrowLoY != 0 {
+		newBounds.A.Y = v.grow(newBounds.A.Y, oldOwnerSize.Y, delta.Y)
+	}
+	if v.growMode&GfGrowHiY != 0 {
+		newBounds.B.Y = v.grow(newBounds.B.Y, oldOwnerSize.Y, delta.Y)
+	}
+
+	// Base views have no size limits - derived types can override to add them
+	*bounds = newBounds
 }
 
 func (v *TViewCore) GrowTo(x, y int) {
@@ -202,20 +296,63 @@ func (v *TViewCore) Exposed() bool {
 	return v.GetState(SfExposed)
 }
 
-func (v *TViewCore) Focus() bool {
+// focusHelper is an internal helper for types implementing Focus
+// The actual parameter should be the concrete type (TWindow, TButton, etc.)
+func (v *TViewCore) focusHelper(actual TView) bool {
+	LogDebug("TViewCore.focusHelper: Called with actual=%T", actual)
 	if v.owner != nil && v.GetState(SfCursorVis|SfVisible) {
-		// v.owner.SetCurrent(v) // Will implement when we have proper TGroup
+		LogDebug("TViewCore.focusHelper: Owner exists and view is visible/enabled")
+		if group, ok := v.owner.(TGroup); ok {
+			LogDebug("TViewCore.focusHelper: Owner is a TGroup, calling SetCurrent")
+			group.SetCurrent(actual)  // Pass the actual view, not embedded core
+			if (v.options & OfSelectable) != 0 {
+				LogDebug("TViewCore.focusHelper: View is selectable, calling Select")
+				actual.Select(SelectEnable)
+			}
+		} else {
+			LogDebug("TViewCore.focusHelper: Owner is not a TGroup: %T", v.owner)
+		}
+	} else {
+		LogDebug("TViewCore.focusHelper: No owner or view not visible/enabled (owner=%v, visible=%v, enabled=%v)",
+			v.owner != nil, v.GetState(SfVisible), v.GetState(SfCursorVis))
 	}
-	return v.GetState(SfFocused)
+	result := v.GetState(SfFocused)
+	LogDebug("TViewCore.focusHelper: Returning %v", result)
+	return result
 }
 
-func (v *TViewCore) Select(mode SelectMode) {
+// Select is NOT implemented by TViewCore - each type must implement it
+// This forces types to explicitly handle selection and pass the correct view
+
+// selectBasic provides basic selection state management
+// This is an internal helper used by types implementing Select()
+// The actual parameter must be the concrete view type for proper DrawView behavior
+func (v *TViewCore) selectBasic(actual TView, mode SelectMode) {
 	if mode == SelectEnable {
-		v.SetState(SfSelected, true)
+		actual.SetState(SfSelected, true)
 	} else {
-		v.SetState(SfSelected, false)
+		actual.SetState(SfSelected, false)
 	}
 }
+
+// selectWithHierarchy provides selection with view hierarchy management
+// This is an internal helper used by types that need MakeFirst or SetCurrent
+func (v *TViewCore) selectWithHierarchy(actual TView, mode SelectMode) {
+	if mode == SelectEnable && (v.options&OfSelectable) != 0 && v.owner != nil {
+		if (v.options & OfTopSelect) != 0 {
+			// For views with OfTopSelect, bring to front
+			MakeFirst(actual)
+		} else {
+			// Use the owner's SetCurrent method with the actual view
+			if group, ok := v.owner.(interface{ SetCurrent(TView) }); ok {
+				group.SetCurrent(actual)
+			}
+		}
+	}
+	v.selectBasic(actual, mode)
+}
+
+
 
 func (v *TViewCore) GetEvent(event *TEvent) {
 	// Not implemented in core
@@ -245,25 +382,7 @@ func (v *TViewCore) ResetCursor() {
 	}
 }
 
-// Show makes the view visible
-func (v *TViewCore) Show() {
-	v.SetState(SfVisible, true)
-}
 
-// Hide makes the view invisible
-func (v *TViewCore) Hide() {
-	v.SetState(SfVisible, false)
-}
-
-// Enable enables the view
-func (v *TViewCore) Enable() {
-	v.SetState(SfCursorVis, true)
-}
-
-// Disable disables the view
-func (v *TViewCore) Disable() {
-	v.SetState(SfCursorVis, false)
-}
 
 // GetCursor returns the cursor position
 func (v *TViewCore) GetCursor() TPoint {
@@ -279,14 +398,16 @@ func (v *TViewCore) SetCursor(x, y int) {
 	}
 }
 
-// BlockCursor hides the cursor
-func (v *TViewCore) BlockCursor() {
-	v.SetState(SfCursorIns, true)
+// blockCursorHelper is an internal helper for types implementing BlockCursor
+func (v *TViewCore) blockCursorHelper(actual TView) {
+	// Set the cursor insert state
+	actual.SetState(SfCursorIns, true)
 }
 
-// NormalCursor shows the cursor
-func (v *TViewCore) NormalCursor() {
-	v.SetState(SfCursorIns, false)
+// normalCursorHelper is an internal helper for types implementing NormalCursor
+func (v *TViewCore) normalCursorHelper(actual TView) {
+	// Clear the cursor insert state
+	actual.SetState(SfCursorIns, false)
 }
 
 // WriteBuf writes a draw buffer at the specified position
@@ -309,14 +430,33 @@ func (v *TViewCore) WriteBuf(x, y, w, h int, buf *TDrawBuffer) {
 
 // WriteChar writes a single character with attributes at the specified position
 func (v *TViewCore) WriteChar(x, y int, ch rune, attr TColorAttr) {
-	// Convert to global coordinates
-	globalPos := v.MakeGlobal(TPoint{X: x, Y: y})
-	
-	// Get screen from program context
-	prog := GetProgram(v)  // Will panic if no program found
+	// Check if position is within clip rect
+	clipRect := v.GetClipRect()
+	localPos := TPoint{X: x, Y: y}
+	if !clipRect.Contains(localPos) {
+		// Position is outside clip rect, don't draw
+		return
+	}
 
-	if prog.screen != nil {
-		screen := prog.screen
+	// Convert to global coordinates
+	globalPos := v.MakeGlobal(localPos)
+
+	// Get screen by walking owner chain
+	var screen *TScreen
+	current := v.owner
+	for current != nil {
+		if app, ok := current.(*TApplication); ok && app.screen != nil {
+			screen = app.screen
+			break
+		}
+		if prog, ok := current.(*TProgram); ok && prog.screen != nil {
+			screen = prog.screen
+			break
+		}
+		current = current.GetOwner()
+	}
+
+	if screen != nil {
 
 		// Debug frame drawing - check for any box drawing characters
 		if ch == '┌' || ch == '─' || ch == '│' || ch == '┐' || ch == '└' || ch == '┘' {
@@ -374,60 +514,50 @@ func (v *TViewCore) ReadScreenCell(x, y int) (rune, TColorAttr) {
 	// Convert to global coordinates
 	globalPos := v.MakeGlobal(TPoint{X: x, Y: y})
 
-	// Read from screen via program context
-	prog := GetProgram(v)
-	if prog != nil && prog.screen != nil {
-		// prog.screen is now *TScreen directly - no type assertion needed
-		return prog.screen.GetCell(globalPos.X, globalPos.Y)
+	// Get screen by walking owner chain
+	current := v.owner
+	for current != nil {
+		if app, ok := current.(*TApplication); ok && app.screen != nil {
+			return app.screen.GetCell(globalPos.X, globalPos.Y)
+		}
+		if prog, ok := current.(*TProgram); ok && prog.screen != nil {
+			return prog.screen.GetCell(globalPos.X, globalPos.Y)
+		}
+		current = current.GetOwner()
 	}
 	return ' ', TColorAttr{}
 }
 
-// ShutDown performs cleanup when the view is destroyed
-func (v *TViewCore) ShutDown() {
+// shutDownHelper is an internal helper for types implementing ShutDown
+func (v *TViewCore) shutDownHelper(actual TView) {
 	// Set state to not visible
-	v.SetState(SfVisible, false)
+	actual.SetState(SfVisible, false)
 	// Clear owner reference
 	v.owner = nil
 }
 
-// PutInFrontOf moves this view in front of the target view
-func (v *TViewCore) PutInFrontOf(target TView) {
-	if v.owner == nil || target == nil {
-		return
-	}
-	
-	// Get the target's owner - need to check if it's the same as ours
-	targetCore, ok := target.(*TViewCore)
-	if !ok {
-		return
-	}
-	
-	if targetCore.owner != v.owner {
-		return
-	}
-	
-	// If we're already in front of target, nothing to do
-	if v.next == target {
-		return
-	}
-	
-	// The owner will handle the actual reordering
-	if v.owner != nil {
-		v.owner.Remove(v)
-		v.owner.InsertBefore(v, target)
-	}
+// showHelper is an internal helper for types implementing Show
+func (v *TViewCore) showHelper(actual TView) {
+	actual.SetState(SfVisible, true)
 }
 
+// hideHelper is an internal helper for types implementing Hide
+func (v *TViewCore) hideHelper(actual TView) {
+	actual.SetState(SfVisible, false)
+}
+
+
 // Locate moves and resizes the view to the specified bounds with size limits enforcement
-func (v *TViewCore) Locate(bounds TRect) {
+// locateHelper is an internal helper for types implementing Locate
+// The actual parameter should be the concrete type (TWindow, TButton, etc.)
+func (v *TViewCore) locateHelper(actual TView, bounds TRect) {
 	// Get size limits
 	minSize, maxSize := v.SizeLimits()
-	
+
 	// Calculate the requested size
 	width := bounds.B.X - bounds.A.X
 	height := bounds.B.Y - bounds.A.Y
-	
+
 	// Clamp size to limits
 	if width < minSize.X {
 		width = minSize.X
@@ -441,7 +571,7 @@ func (v *TViewCore) Locate(bounds TRect) {
 	if height > maxSize.Y {
 		height = maxSize.Y
 	}
-	
+
 	// Set the new bounds
 	v.bounds = TRect{
 		A: bounds.A,
@@ -450,17 +580,17 @@ func (v *TViewCore) Locate(bounds TRect) {
 			Y: bounds.A.Y + height,
 		},
 	}
-	
+
 	// Update related fields
 	v.origin = v.bounds.A
 	v.size = v.bounds.Size()
-	
+
 	// Notify of bounds change
 	v.ChangeBounds(v.bounds)
-	
-	// Draw if visible
+
+	// Draw if visible - using actual view
 	if v.GetState(SfVisible) {
-		DrawView(v)
+		DrawView(actual)
 	}
 }
 
@@ -491,13 +621,15 @@ func (v *TViewCore) SetPrev(prev TView) {
 
 // DragView starts a drag operation (matches C++ TView::dragView)
 // Instead of blocking with local event loops, it uses the capture stack
-func (v *TViewCore) DragView(event *TEvent, mode byte, limits TRect, minSize, maxSize TPoint) {
-	LogDebug("TViewCore.DragView: Starting drag with mode %d, limits (%d,%d)-(%d,%d)", 
-		mode, limits.A.X, limits.A.Y, limits.B.X, limits.B.Y)
-	
-	// Set dragging state
-	v.SetState(SfDragging, true)
-	
+// dragViewHelper is an internal helper for types implementing DragView
+// It takes the actual view as a parameter to avoid the embedding problem
+func (v *TViewCore) dragViewHelper(actual TView, event *TEvent, mode byte, limits TRect, minSize, maxSize TPoint) {
+	LogDebug("TViewCore.dragViewHelper: Starting drag with mode %d, limits (%d,%d)-(%d,%d), actual type=%T",
+		mode, limits.A.X, limits.A.Y, limits.B.X, limits.B.Y, actual)
+
+	// Set dragging state using the actual view
+	actual.SetState(SfDragging, true)
+
 	// Initialize drag state
 	v.dragState = &DragState{
 		mode:        mode,
@@ -506,7 +638,7 @@ func (v *TViewCore) DragView(event *TEvent, mode byte, limits TRect, minSize, ma
 		maxSize:     maxSize,
 		startBounds: v.GetBounds(),
 	}
-	
+
 	// Calculate offset based on drag mode and event type
 	if event.What == EvMouseDown {
 		if mode & DmDragMove != 0 {
@@ -531,210 +663,40 @@ func (v *TViewCore) DragView(event *TEvent, mode byte, limits TRect, minSize, ma
 			}
 		}
 	}
-	
-	// Push onto capture stack instead of entering local event loop
-	prog := GetProgram(v)
+
+	// Push onto capture stack using the actual view
+	prog := GetProgram(actual)
 	if prog != nil {
-		LogDebug("TViewCore.DragView: Pushing view onto capture stack")
-		prog.PushCapture(v)
+		LogDebug("TViewCore.dragViewHelper: Creating and pushing drag capture handler")
+		dragHandler := NewTDragCaptureHandler(actual, mode, event.Mouse.Where)
+		LogDebug("TViewCore.dragViewHelper: Created handler of type %T", dragHandler)
+		prog.PushCaptureHandler(dragHandler)
+		LogDebug("TViewCore.dragViewHelper: Handler pushed to capture stack")
 	}
 
 	// Force immediate redraw to show drag state
-	deskTop := GetDeskTop(v)
+	deskTop := GetDeskTop(actual)
 	if prog != nil && deskTop != nil {
-		LogDebug("TViewCore.DragView: Forcing desktop redraw after setting SfDragging")
+		LogDebug("TViewCore.dragViewHelper: Forcing desktop redraw after setting SfDragging")
 		DrawView(deskTop)
 	}
 }
 
-// HandleDragEvent processes events during drag (called while on capture stack)
-func (v *TViewCore) HandleDragEvent(event *TEvent) bool {
-	if v.dragState == nil {
-		return false
-	}
-	
-	switch event.What {
-	case EvMouseMove:
-		// Update position/size based on drag mode
-		v.updateDragPosition(event.Mouse.Where)
-		ClearEvent(event)
-		return true
-		
-	case EvMouseUp:
-		// End drag on mouse release
-		LogDebug("TViewCore.HandleDragEvent: Mouse up, ending drag")
-		v.endDrag(true)
-		ClearEvent(event)
-		return true
-		
-	case EvKeyDown:
-		switch event.KeyDown.KeyCode {
-		case KbEsc:
-			// Cancel drag, restore original bounds
-			LogDebug("TViewCore.HandleDragEvent: ESC pressed, canceling drag")
-			v.endDrag(false)
-			ClearEvent(event)
-			return true
-		case KbEnter:
-			// Confirm drag
-			LogDebug("TViewCore.HandleDragEvent: Enter pressed, confirming drag")
-			v.endDrag(true)
-			ClearEvent(event)
-			return true
-		case KbLeft, KbRight, KbUp, KbDown,
-		     KbCtrlLeft, KbCtrlRight, KbCtrlUp, KbCtrlDown,
-		     KbHome, KbEnd, KbPgUp, KbPgDn:
-			// Handle keyboard dragging (like C++)
-			v.handleDragKeyboard(event.KeyDown.KeyCode, event.KeyDown.ControlKeyState)
-			ClearEvent(event)
-			return true
-		}
-	}
-	return false
-}
 
-// updateDragPosition updates the view position during mouse drag
-func (v *TViewCore) updateDragPosition(mousePos TPoint) {
-	if v.dragState == nil {
-		return
-	}
-	
-	mode := v.dragState.mode
-	limits := v.dragState.limits
-	minSize := v.dragState.minSize
-	maxSize := v.dragState.maxSize
-	
-	if mode & DmDragMove != 0 {
-		// Move mode - update origin based on mouse position
-		newOrigin := TPoint{
-			X: mousePos.X + v.dragState.offset.X,
-			Y: mousePos.Y + v.dragState.offset.Y,
-		}
-		v.moveGrow(newOrigin, v.size, limits, minSize, maxSize, mode)
-	} else if mode & DmDragGrow != 0 {
-		// Grow mode - update size based on mouse position
-		newSize := TPoint{
-			X: mousePos.X + v.dragState.offset.X,
-			Y: mousePos.Y + v.dragState.offset.Y,
-		}
-		v.moveGrow(v.origin, newSize, limits, minSize, maxSize, mode)
-	} else if mode & DmDragGrowLeft != 0 {
-		// Grow left mode - resize from bottom-left corner
-		bounds := v.GetBounds()
-		bounds.A.X = min(max(mousePos.X, bounds.B.X - maxSize.X), bounds.B.X - minSize.X)
-		bounds.B.Y = mousePos.Y
-		newOrigin := bounds.A
-		newSize := TPoint{X: bounds.B.X - bounds.A.X, Y: bounds.B.Y - bounds.A.Y}
-		v.moveGrow(newOrigin, newSize, limits, minSize, maxSize, mode)
-	}
-}
-
-// handleDragKeyboard handles keyboard input during drag
-func (v *TViewCore) handleDragKeyboard(keyCode uint32, ctrlState uint16) {
-	if v.dragState == nil {
-		return
-	}
-	
-	p := v.origin
-	s := v.size
-	
-	// Movement deltas (matching C++)
-	var delta TPoint
-	switch keyCode {
-	case KbLeft:
-		delta = TPoint{X: -1, Y: 0}
-	case KbRight:
-		delta = TPoint{X: 1, Y: 0}
-	case KbUp:
-		delta = TPoint{X: 0, Y: -1}
-	case KbDown:
-		delta = TPoint{X: 0, Y: 1}
-	case KbCtrlLeft:
-		delta = TPoint{X: -8, Y: 0}
-	case KbCtrlRight:
-		delta = TPoint{X: 8, Y: 0}
-	case KbCtrlUp:
-		delta = TPoint{X: 0, Y: -4}
-	case KbCtrlDown:
-		delta = TPoint{X: 0, Y: 4}
-	case KbHome:
-		p.X = v.dragState.limits.A.X
-	case KbEnd:
-		p.X = v.dragState.limits.B.X - s.X
-	case KbPgUp:
-		p.Y = v.dragState.limits.A.Y
-	case KbPgDn:
-		p.Y = v.dragState.limits.B.Y - s.Y
-	}
-	
-	// Apply delta based on mode
-	if delta.X != 0 || delta.Y != 0 {
-		if v.dragState.mode & DmDragMove != 0 {
-			p.X += delta.X
-			p.Y += delta.Y
-		}
-		if v.dragState.mode & DmDragGrow != 0 {
-			s.X += delta.X
-			s.Y += delta.Y
-		}
-	}
-	
-	v.moveGrow(p, s, v.dragState.limits, v.dragState.minSize, v.dragState.maxSize, v.dragState.mode)
-}
-
-// moveGrow updates the view's position and size within constraints
-func (v *TViewCore) moveGrow(p, s TPoint, limits TRect, minSize, maxSize TPoint, mode byte) {
-	// Enforce size constraints
-	s.X = max(minSize.X, min(maxSize.X, s.X))
-	s.Y = max(minSize.Y, min(maxSize.Y, s.Y))
-	
-	// Enforce position limits
-	p.X = max(limits.A.X, min(limits.B.X - s.X, p.X))
-	p.Y = max(limits.A.Y, min(limits.B.Y - s.Y, p.Y))
-	
-	// Create new bounds
-	newBounds := TRect{
-		A: p,
-		B: TPoint{X: p.X + s.X, Y: p.Y + s.Y},
-	}
-	
-	// Apply the new bounds
-	v.Locate(newBounds)
-}
-
-// endDrag ends the drag operation
-func (v *TViewCore) endDrag(accept bool) {
-	if v.dragState == nil {
-		return
-	}
-	
-	// If canceled, restore original bounds
-	if !accept {
-		v.Locate(v.dragState.startBounds)
-	}
-	
-	// Clear dragging state
-	v.SetState(SfDragging, false)
-	v.dragState = nil
-	
-	// Pop from capture stack
-	prog := GetProgram(v)
-	if prog != nil {
-		LogDebug("TViewCore.endDrag: Popping from capture stack")
-		prog.PopCapture()
-
-		// Force desktop redraw after clearing SfDragging
-		deskTop := GetDeskTop(v)
-		if deskTop != nil {
-			LogDebug("TViewCore.endDrag: Forcing desktop redraw after clearing SfDragging")
-			DrawView(deskTop)
-		}
-	}
-}
 
 // GetDragMode returns the view's drag mode
 func (v *TViewCore) GetDragMode() byte {
 	return byte(v.dragMode)
+}
+
+// CalcBounds is a helper function that ensures polymorphic CalcBounds calls work correctly
+// Similar to DrawView, this ensures the correct CalcBounds implementation is called
+func CalcBounds(v TView, bounds *TRect, delta TPoint) {
+	if v == nil || bounds == nil {
+		return
+	}
+	// Interface dispatch ensures correct CalcBounds() is called
+	v.CalcBounds(bounds, delta)
 }
 
 // DrawView is a helper function that draws a view if it's exposed and connected to a program
@@ -760,4 +722,63 @@ func DrawView(v TView) {
 	LogDebug("DrawView: Drawing %T (SfExposed=true)", v)
 	v.Draw()  // Interface dispatch ensures correct Draw() is called
 	// TODO: Add drawCursor equivalent if needed
+}
+
+// MakeFirst moves a view to the front of its owner's view list
+// Equivalent to C++ TView::makeFirst()
+func MakeFirst(v TView) {
+	if v == nil || v.GetOwner() == nil {
+		return
+	}
+
+	if group, ok := v.GetOwner().(TGroup); ok {
+		PutInFrontOf(v, group.First())
+	}
+}
+
+// PutInFrontOf moves a view in front of the target view
+// Equivalent to C++ TView::putInFrontOf()
+func PutInFrontOf(v TView, target TView) {
+	if v == nil || v.GetOwner() == nil || target == v || target == v.NextView() {
+		return
+	}
+
+	// Check if target is nil (move to end) or has same owner
+	if target != nil && target.GetOwner() != v.GetOwner() {
+		return
+	}
+
+	// Get the group for manipulation
+	group, ok := v.GetOwner().(TGroup)
+	if !ok {
+		return
+	}
+
+	// Following C++ logic: handle visible vs non-visible differently
+	if v.GetState(SfVisible) {
+		// For visible views, need to handle redraw carefully
+		// The C++ code does complex redraw optimization here
+		// For now, simplified approach: move without hiding
+		LogDebug("PutInFrontOf: Moving visible view %T in front of %T", v, target)
+
+		group.Remove(v)
+		group.InsertBefore(v, target)
+
+		// Make sure it remains visible
+		v.SetState(SfVisible, true)
+
+		// If selectable, might need to reset cursor
+		if v.GetOptions()&OfSelectable != 0 {
+			group.ResetCursor()
+		}
+
+		// Redraw the group
+		if group.GetState(SfVisible) {
+			DrawView(group)
+		}
+	} else {
+		// For non-visible views, just reorder
+		group.Remove(v)
+		group.InsertBefore(v, target)
+	}
 }

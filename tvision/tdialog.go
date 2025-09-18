@@ -29,6 +29,11 @@ func NewTDialog(v TView, bounds TRect, title string) *TBaseDialog {
 }
 
 
+// Select implements TView interface for dialogs
+func (d *TBaseDialog) Select(mode SelectMode) {
+	d.selectWithHierarchy(d, mode)
+}
+
 // HandleEvent handles dialog events
 func (d *TBaseDialog) HandleEvent(event *TEvent) bool {
 	switch event.What {
@@ -138,7 +143,7 @@ type TDialogCaptureHandler struct {
 // NewTDialogCaptureHandler creates a new dialog capture handler
 func NewTDialogCaptureHandler(dialog *TDialog) *TDialogCaptureHandler {
 	return &TDialogCaptureHandler{
-		TBaseCaptureHandler: NewTBaseCaptureHandler(dialog, PriorityDialog, true), // Dialogs are modal
+		TBaseCaptureHandler: NewTBaseCaptureHandler(dialog),
 		dialog:             dialog,
 		resultChan:         make(chan CommandCode, 1),
 		valid:              true,

@@ -96,6 +96,12 @@ func (t *Terminal) GetScreenSize() (width, height int) {
 	return 80, 25 // Default size
 }
 
+func (t *Terminal) Sync() {
+	if t.screen != nil {
+		t.screen.Sync()
+	}
+}
+
 func (t *Terminal) SetCursorPos(x, y int) {
 	if t.screen != nil {
 		t.screen.ShowCursor(x, y)

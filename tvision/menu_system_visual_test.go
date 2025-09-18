@@ -145,7 +145,7 @@ func TestMenuSystemVisual(t *testing.T) {
 	
 	// Initial draw to see the state
 	DrawView(app)
-	app.screen.Flush()
+	
 	
 	// Test 1: Initial state with menu bar and window
 	vt.AssertSnapshot("menu_system/01_initial", "Initial state with menu bar, window, and status line")

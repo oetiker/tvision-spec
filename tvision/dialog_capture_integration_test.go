@@ -22,10 +22,8 @@ func TestDialogCaptureIntegration(t *testing.T) {
 	dialogHandler := NewTDialogCaptureHandler(dialog)
 	stack.Push(dialogHandler)
 	
-	// Verify it's modal
-	if !dialogHandler.IsModal() {
-		t.Error("Dialog handler must be modal")
-	}
+	// Dialog handlers now handle modality internally
+	// No need to check IsModal
 	
 	// Test OK command closes dialog
 	okCommand := &TEvent{
@@ -53,9 +51,12 @@ func TestDialogCaptureIntegration(t *testing.T) {
 
 // TestDialogESCHandling tests ESC key closes dialog with Cancel
 func TestDialogESCHandling(t *testing.T) {
-	// Create a proper program with screen for testing
-	screen := NewTScreen()
-	program := NewTProgramCore(screen, nil, nil, nil)
+	// Use visual test framework which provides mock screen
+	vt := NewVisualTest(t, 80, 25)
+
+	// Create a minimal application for testing
+	app := vt.NewTApplication(nil, nil, nil)
+	program := app.TProgramCore
 	stack := NewTCaptureStack(program)
 
 	// Create dialog with program as context
@@ -96,9 +97,12 @@ func TestDialogESCHandling(t *testing.T) {
 
 // TestDialogCommandValidation tests dialog command validation
 func TestDialogCommandValidation(t *testing.T) {
-	// Create a proper program with screen for testing
-	screen := NewTScreen()
-	program := NewTProgramCore(screen, nil, nil, nil)
+	// Use visual test framework which provides mock screen
+	vt := NewVisualTest(t, 80, 25)
+
+	// Create a minimal application for testing
+	app := vt.NewTApplication(nil, nil, nil)
+	program := app.TProgramCore
 	stack := NewTCaptureStack(program)
 
 	// Create dialog with program as context
@@ -130,13 +134,16 @@ func TestDialogCommandValidation(t *testing.T) {
 
 // TestDialogModalBlocking tests dialog blocks all lower handlers
 func TestDialogModalBlocking(t *testing.T) {
-	// Create a proper program with screen for testing
-	screen := NewTScreen()
-	program := NewTProgramCore(screen, nil, nil, nil)
+	// Use visual test framework which provides mock screen
+	vt := NewVisualTest(t, 80, 25)
+
+	// Create a minimal application for testing
+	app := vt.NewTApplication(nil, nil, nil)
+	program := app.TProgramCore
 	stack := NewTCaptureStack(program)
 
 	var baseHandled bool
-	baseHandler := NewTSimpleCaptureHandler(nil, PriorityNormal, false, func(e *TEvent) bool {
+	baseHandler := NewTSimpleCaptureHandler(nil, func(e *TEvent) bool {
 		baseHandled = true
 		return true
 	})
@@ -163,9 +170,12 @@ func TestDialogModalBlocking(t *testing.T) {
 
 // TestDialogResultChannel tests result channel behavior
 func TestDialogResultChannel(t *testing.T) {
-	// Create a proper program with screen for testing
-	screen := NewTScreen()
-	program := NewTProgramCore(screen, nil, nil, nil)
+	// Use visual test framework which provides mock screen
+	vt := NewVisualTest(t, 80, 25)
+
+	// Create a minimal application for testing
+	app := vt.NewTApplication(nil, nil, nil)
+	program := app.TProgramCore
 
 	// Create dialog with program as context
 	dialog := NewTDialog(program, NewTRect(10, 5, 50, 15), "Test Dialog")

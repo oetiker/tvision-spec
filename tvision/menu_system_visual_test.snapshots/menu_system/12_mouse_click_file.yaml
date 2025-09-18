@@ -3,7 +3,7 @@ metadata:
   test_name: TestMenuSystemVisual
   step_name: menu_system/12_mouse_click_file
   snapshot_type: rgb_layered
-  created_at: 2025-09-13T19:45:19.971385772Z
+  created_at: 2025-09-15T23:17:09.832041142Z
   dimensions:
     width: 80
     height: 25

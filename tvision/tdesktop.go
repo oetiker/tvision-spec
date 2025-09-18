@@ -18,6 +18,56 @@ func NewTBackground(bounds TRect, pattern rune) *TBackground {
 	return b
 }
 
+// Select implements TView interface
+func (b *TBackground) Select(mode SelectMode) {
+	b.selectBasic(b, mode)
+}
+
+// SetState implements TView interface
+func (b *TBackground) SetState(flags StateFlags, enable bool) {
+	b.setStateHelper(b, flags, enable)
+}
+
+// Focus implements TView interface
+func (b *TBackground) Focus() bool {
+	return b.focusHelper(b)
+}
+
+// Locate implements TView interface
+func (b *TBackground) Locate(bounds TRect) {
+	b.locateHelper(b, bounds)
+}
+
+// DragView implements TView interface
+func (b *TBackground) DragView(event *TEvent, mode byte, limits TRect, minSize, maxSize TPoint) {
+	b.dragViewHelper(b, event, mode, limits, minSize, maxSize)
+}
+
+// Show implements TView interface
+func (b *TBackground) Show() {
+	b.showHelper(b)
+}
+
+// Hide implements TView interface
+func (b *TBackground) Hide() {
+	b.hideHelper(b)
+}
+
+// BlockCursor implements TView interface
+func (b *TBackground) BlockCursor() {
+	b.blockCursorHelper(b)
+}
+
+// NormalCursor implements TView interface
+func (b *TBackground) NormalCursor() {
+	b.normalCursorHelper(b)
+}
+
+// ShutDown implements TView interface
+func (b *TBackground) ShutDown() {
+	b.shutDownHelper(b)
+}
+
 // Draw renders the background pattern
 func (b *TBackground) Draw() {
 	// Get background color from theme
@@ -66,6 +116,11 @@ func NewTDeskTop(bounds TRect) *TDeskTop {
 	return d
 }
 
+// Select implements TView interface for desktop
+func (d *TDeskTop) Select(mode SelectMode) {
+	d.selectWithHierarchy(d, mode)
+}
+
 // HandleEvent processes desktop events
 func (d *TDeskTop) HandleEvent(event *TEvent) bool {
 	// First let TGroupCore handle it
@@ -83,7 +138,7 @@ func (d *TDeskTop) HandleEvent(event *TEvent) bool {
 			return true
 		case CmPrev:
 			if d.Valid(CmReleasedFocus) && d.current != nil {
-				d.current.PutInFrontOf(d.Background)
+				PutInFrontOf(d.current, d.Background)
 			}
 			event.Clear()
 			return true
@@ -163,7 +218,22 @@ func (d *TDeskTop) TileError() {
 // ShutDown performs cleanup when the desktop is destroyed
 func (d *TDeskTop) ShutDown() {
 	d.Background = nil
-	d.TGroupCore.ShutDown()
+	d.shutDownHelper(d)
+}
+
+// Remove implements TGroup interface
+func (d *TDeskTop) Remove(view TView) {
+	d.removeHelper(d, view)
+}
+
+// InsertBefore implements TGroup interface
+func (d *TDeskTop) InsertBefore(view, before TView) {
+	d.insertBeforeHelper(d, view, before)
+}
+
+// Unlock implements TGroup interface
+func (d *TDeskTop) Unlock() {
+	d.unlockHelper(d)
 }
 
 // getTileableViews returns a slice of all tileable views in the desktop

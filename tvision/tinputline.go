@@ -74,6 +74,60 @@ func NewTInputLineWithMode(bounds TRect, limit int, limitMode uint16) *TInputLin
 	return il
 }
 
+// Select implements TView interface
+func (il *TInputLine) Select(mode SelectMode) {
+	il.selectBasic(il, mode)
+}
+
+// SetState implements TView interface
+func (il *TInputLine) SetState(flags StateFlags, enable bool) {
+	il.setStateHelper(il, flags, enable)
+
+	if flags == SfSelected || (flags == SfActive && il.GetState(SfSelected)) {
+		il.SelectAll(enable)
+	}
+}
+
+// Focus implements TView interface
+func (il *TInputLine) Focus() bool {
+	return il.focusHelper(il)
+}
+
+// Locate implements TView interface
+func (il *TInputLine) Locate(bounds TRect) {
+	il.locateHelper(il, bounds)
+}
+
+// DragView implements TView interface
+func (il *TInputLine) DragView(event *TEvent, mode byte, limits TRect, minSize, maxSize TPoint) {
+	il.dragViewHelper(il, event, mode, limits, minSize, maxSize)
+}
+
+// Show implements TView interface
+func (il *TInputLine) Show() {
+	il.showHelper(il)
+}
+
+// Hide implements TView interface
+func (il *TInputLine) Hide() {
+	il.hideHelper(il)
+}
+
+// BlockCursor implements TView interface
+func (il *TInputLine) BlockCursor() {
+	il.blockCursorHelper(il)
+}
+
+// NormalCursor implements TView interface
+func (il *TInputLine) NormalCursor() {
+	il.normalCursorHelper(il)
+}
+
+// ShutDown implements TView interface
+func (il *TInputLine) ShutDown() {
+	il.shutDownHelper(il)
+}
+
 // Draw renders the input line
 func (il *TInputLine) Draw() {
 	// Create draw buffer
@@ -411,14 +465,6 @@ func (il *TInputLine) SelectAll(enable bool) {
 	il.updateCommands()
 }
 
-// SetState handles state changes
-func (il *TInputLine) SetState(aState uint16, enable bool) {
-	il.TViewCore.SetState(aState, enable)
-	
-	if aState == SfSelected || (aState == SfActive && il.GetState(SfSelected)) {
-		il.SelectAll(enable)
-	}
-}
 
 // GetData returns the current text data (implements TView interface)
 func (il *TInputLine) GetData(rec interface{}) {

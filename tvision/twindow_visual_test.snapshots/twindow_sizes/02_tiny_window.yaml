@@ -3,7 +3,7 @@ metadata:
   test_name: TestTWindowSizesVisual
   step_name: twindow_sizes/02_tiny_window
   snapshot_type: rgb_layered
-  created_at: 2025-09-14T20:57:10.786362529Z
+  created_at: 2025-09-15T23:17:28.218383646Z
   dimensions:
     width: 80
     height: 22

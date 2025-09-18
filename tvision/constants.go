@@ -551,13 +551,6 @@ const (
 	MaxViewHeight = 60
 )
 
-// Capture handler priorities
-const (
-	PriorityNormal = 0   // Base priority for normal handlers
-	PriorityMenu   = 10  // Priority for menu handlers
-	PriorityDialog = 20  // Priority for modal dialogs
-	PriorityDrag   = 30  // Priority for drag operations (highest)
-)
 
 // Menu action states (from C++ TMenuView)
 const (

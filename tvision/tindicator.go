@@ -20,6 +20,56 @@ func NewTIndicator(bounds TRect) *TIndicator {
 	return i
 }
 
+// Select implements TView interface
+func (i *TIndicator) Select(mode SelectMode) {
+	i.selectBasic(i, mode)
+}
+
+// SetState implements TView interface
+func (i *TIndicator) SetState(flags StateFlags, enable bool) {
+	i.setStateHelper(i, flags, enable)
+}
+
+// Focus implements TView interface
+func (i *TIndicator) Focus() bool {
+	return i.focusHelper(i)
+}
+
+// Locate implements TView interface
+func (i *TIndicator) Locate(bounds TRect) {
+	i.locateHelper(i, bounds)
+}
+
+// DragView implements TView interface
+func (i *TIndicator) DragView(event *TEvent, mode byte, limits TRect, minSize, maxSize TPoint) {
+	i.dragViewHelper(i, event, mode, limits, minSize, maxSize)
+}
+
+// Show implements TView interface
+func (i *TIndicator) Show() {
+	i.showHelper(i)
+}
+
+// Hide implements TView interface
+func (i *TIndicator) Hide() {
+	i.hideHelper(i)
+}
+
+// BlockCursor implements TView interface
+func (i *TIndicator) BlockCursor() {
+	i.blockCursorHelper(i)
+}
+
+// NormalCursor implements TView interface
+func (i *TIndicator) NormalCursor() {
+	i.normalCursorHelper(i)
+}
+
+// ShutDown implements TView interface
+func (i *TIndicator) ShutDown() {
+	i.shutDownHelper(i)
+}
+
 // Draw renders the indicator
 func (i *TIndicator) Draw() {
 	// Get color from theme

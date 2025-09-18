@@ -207,7 +207,7 @@ func (ov *TOutlineViewer) Selected(i int) {
 	// Send selection message
 	message := MessageEvent{
 		Command: CmOutlineItemSelected,
-		InfoInt: int16(i),
+		InfoInt: i,
 	}
 	ev := TEvent{
 		What:    EvBroadcast,

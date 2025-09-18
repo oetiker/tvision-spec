@@ -58,6 +58,56 @@ func NewTStatusLine(bounds TRect, defs *TStatusDef) *TStatusLine {
 	return s
 }
 
+// Select implements TView interface
+func (s *TStatusLine) Select(mode SelectMode) {
+	s.selectBasic(s, mode)
+}
+
+// SetState implements TView interface
+func (s *TStatusLine) SetState(flags StateFlags, enable bool) {
+	s.setStateHelper(s, flags, enable)
+}
+
+// Focus implements TView interface
+func (s *TStatusLine) Focus() bool {
+	return s.focusHelper(s)
+}
+
+// Locate implements TView interface
+func (s *TStatusLine) Locate(bounds TRect) {
+	s.locateHelper(s, bounds)
+}
+
+// DragView implements TView interface
+func (s *TStatusLine) DragView(event *TEvent, mode byte, limits TRect, minSize, maxSize TPoint) {
+	s.dragViewHelper(s, event, mode, limits, minSize, maxSize)
+}
+
+// Show implements TView interface
+func (s *TStatusLine) Show() {
+	s.showHelper(s)
+}
+
+// Hide implements TView interface
+func (s *TStatusLine) Hide() {
+	s.hideHelper(s)
+}
+
+// BlockCursor implements TView interface
+func (s *TStatusLine) BlockCursor() {
+	s.blockCursorHelper(s)
+}
+
+// NormalCursor implements TView interface
+func (s *TStatusLine) NormalCursor() {
+	s.normalCursorHelper(s)
+}
+
+// ShutDown implements TView interface
+func (s *TStatusLine) ShutDown() {
+	s.shutDownHelper(s)
+}
+
 // findItems finds the appropriate status items for the current help context
 func (s *TStatusLine) findItems() {
 	// Get the current help context from the focused view

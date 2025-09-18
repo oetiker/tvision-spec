@@ -61,12 +61,26 @@ func captureRGBLayered(screen *TScreen, testName, stepName string) *UnifiedSnaps
 		styleSymbols = append(styleSymbols, rangeSymbols...)
 	}
 	
-	// First pass: collect all unique styles
+	// Read entire screen buffer once to avoid race conditions
+	// Store both character and attributes for each cell
+	type cell struct {
+		ch   rune
+		attr TColorAttr
+	}
+	screenBuffer := make([][]cell, height)
+	for y := 0; y < height; y++ {
+		screenBuffer[y] = make([]cell, width)
+		for x := 0; x < width; x++ {
+			ch, attr := screen.GetCell(x, y)
+			screenBuffer[y][x] = cell{ch: ch, attr: attr}
+		}
+	}
+
+	// First pass: collect all unique styles from the captured buffer
 	uniqueStyles := make(map[styleKey]bool)
 	for y := 0; y < height; y++ {
 		for x := 0; x < width; x++ {
-			_, attr := screen.GetCell(x, y)
-			key := makeStyleKey(attr)
+			key := makeStyleKey(screenBuffer[y][x].attr)
 			uniqueStyles[key] = true
 		}
 	}
@@ -105,20 +119,27 @@ func captureRGBLayered(screen *TScreen, testName, stepName string) *UnifiedSnaps
 	for y := 0; y < height; y++ {
 		textLine := make([]rune, width)
 		styleLine := make([]rune, width)
-		
+
 		for x := 0; x < width; x++ {
-			ch, attr := screen.GetCell(x, y)
-			
+			cell := screenBuffer[y][x]
+
 			// Text layer
-			if ch == 0 || ch == ' ' {
+			if cell.ch == 0 || cell.ch == ' ' {
 				textLine[x] = ' '
 			} else {
-				textLine[x] = ch
+				textLine[x] = cell.ch
 			}
-			
+
 			// Style layer
-			key := makeStyleKey(attr)
-			styleLine[x] = styleMap[key]
+			key := makeStyleKey(cell.attr)
+			symbol, ok := styleMap[key]
+			if !ok {
+				// This should never happen now that we read atomically
+				// Log it if it does for debugging
+				symbol = '!'
+				styleMap[key] = symbol
+			}
+			styleLine[x] = symbol
 		}
 		
 		textLayer[y] = string(textLine)

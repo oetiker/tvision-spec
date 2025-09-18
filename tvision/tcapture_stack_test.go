@@ -4,71 +4,71 @@ import (
 	"testing"
 )
 
-// TestCaptureStackPriority verifies handlers are ordered by priority
-func TestCaptureStackPriority(t *testing.T) {
+// TestCaptureStackLIFO verifies handlers are processed in LIFO order
+func TestCaptureStackLIFO(t *testing.T) {
 	program := &TProgramCore{}
 	stack := NewTCaptureStack(program)
-	
+
 	var eventOrder []string
-	
-	// Create handlers with different priorities
-	normalHandler := NewTSimpleCaptureHandler(nil, PriorityNormal, false, func(e *TEvent) bool {
-		eventOrder = append(eventOrder, "normal")
+
+	// Create handlers
+	firstHandler := NewTSimpleCaptureHandler(nil, func(e *TEvent) bool {
+		eventOrder = append(eventOrder, "first")
 		return false // Don't consume event
 	})
-	
-	menuHandler := NewTSimpleCaptureHandler(nil, PriorityMenu, false, func(e *TEvent) bool {
-		eventOrder = append(eventOrder, "menu")
+
+	secondHandler := NewTSimpleCaptureHandler(nil, func(e *TEvent) bool {
+		eventOrder = append(eventOrder, "second")
 		return false // Don't consume event
 	})
-	
-	dialogHandler := NewTSimpleCaptureHandler(nil, PriorityDialog, false, func(e *TEvent) bool {
-		eventOrder = append(eventOrder, "dialog")
+
+	thirdHandler := NewTSimpleCaptureHandler(nil, func(e *TEvent) bool {
+		eventOrder = append(eventOrder, "third")
 		return true // Consume event
 	})
-	
-	// Push in mixed order
-	stack.Push(menuHandler)
-	stack.Push(normalHandler)
-	stack.Push(dialogHandler)
-	
+
+	// Push in order
+	stack.Push(firstHandler)
+	stack.Push(secondHandler)
+	stack.Push(thirdHandler)
+
 	// Verify stack depth
 	if stack.Depth() != 3 {
 		t.Errorf("Stack depth = %d, want 3", stack.Depth())
 	}
-	
+
 	// Route an event
 	event := &TEvent{What: EvKeyDown}
 	handled := stack.RouteEvent(event)
-	
+
 	if !handled {
-		t.Error("Event should have been handled by dialog handler")
+		t.Error("Event should have been handled by third handler")
 	}
-	
-	// Check order - should be dialog first (highest priority)
-	if len(eventOrder) != 1 || eventOrder[0] != "dialog" {
-		t.Errorf("Event routing order wrong: %v, expected [dialog]", eventOrder)
+
+	// Check order - should be third first (LIFO - last pushed)
+	if len(eventOrder) != 1 || eventOrder[0] != "third" {
+		t.Errorf("Event routing order wrong: %v, expected [third]", eventOrder)
 	}
-	
+
 	// Test with non-consuming handlers
 	eventOrder = nil
-	dialogHandler.handleFunc = func(e *TEvent) bool {
-		eventOrder = append(eventOrder, "dialog")
+	thirdHandler.handleFunc = func(e *TEvent) bool {
+		eventOrder = append(eventOrder, "third")
 		return false // Don't consume this time
 	}
-	
+
 	handled = stack.RouteEvent(event)
-	
+
 	if handled {
 		t.Error("Event should not have been handled when all return false")
 	}
-	
-	// Should have been offered to all handlers in priority order
-	expectedOrder := []string{"dialog", "menu", "normal"}
+
+	// Should have been offered to all handlers in LIFO order
+	expectedOrder := []string{"third", "second", "first"}
 	if len(eventOrder) != len(expectedOrder) {
 		t.Fatalf("Wrong number of handlers called: %d, want %d", len(eventOrder), len(expectedOrder))
 	}
-	
+
 	for i, expected := range expectedOrder {
 		if eventOrder[i] != expected {
 			t.Errorf("Handler order[%d] = %s, want %s", i, eventOrder[i], expected)
@@ -92,9 +92,9 @@ func TestCaptureStackPushPop(t *testing.T) {
 	}
 	
 	// Push multiple handlers
-	h1 := NewTBaseCaptureHandler(nil, PriorityNormal, false)
-	h2 := NewTBaseCaptureHandler(nil, PriorityMenu, false)
-	h3 := NewTBaseCaptureHandler(nil, PriorityDialog, false)
+	h1 := NewTBaseCaptureHandler(nil)
+	h2 := NewTBaseCaptureHandler(nil)
+	h3 := NewTBaseCaptureHandler(nil)
 	
 	stack.Push(h1)
 	stack.Push(h2)
@@ -125,7 +125,7 @@ func TestCaptureStackPeek(t *testing.T) {
 		t.Error("Peek on empty stack should return nil")
 	}
 	
-	handler := NewTBaseCaptureHandler(nil, PriorityNormal, false)
+	handler := NewTBaseCaptureHandler(nil)
 	stack.Push(handler)
 	
 	// Peek should return handler without removing
@@ -155,7 +155,7 @@ func TestCaptureStackClear(t *testing.T) {
 	// Push multiple handlers
 	for i := 0; i < 5; i++ {
 		id := string(rune('A' + i))
-		handler := NewTSimpleCaptureHandler(nil, PriorityNormal, false, nil)
+		handler := NewTSimpleCaptureHandler(nil, nil)
 		
 		// Track OnPop calls
 		handler.OnPopFunc = func(s *TCaptureStack) {
@@ -192,9 +192,9 @@ func TestCaptureStackFindByView(t *testing.T) {
 	view1 := &TButton{}
 	view2 := &TLabel{}
 	
-	h1 := NewTBaseCaptureHandler(view1, PriorityNormal, false)
-	h2 := NewTBaseCaptureHandler(view2, PriorityMenu, false)
-	h3 := NewTBaseCaptureHandler(nil, PriorityDialog, false) // No view
+	h1 := NewTBaseCaptureHandler(view1)
+	h2 := NewTBaseCaptureHandler(view2)
+	h3 := NewTBaseCaptureHandler(nil) // No view
 	
 	stack.Push(h1)
 	stack.Push(h2)
@@ -234,8 +234,8 @@ func TestCaptureStackRemoveByView(t *testing.T) {
 	view1 := &TButton{}
 	view2 := &TLabel{}
 	
-	h1 := NewTBaseCaptureHandler(view1, PriorityNormal, false)
-	h2 := NewTBaseCaptureHandler(view2, PriorityMenu, false)
+	h1 := NewTBaseCaptureHandler(view1)
+	h2 := NewTBaseCaptureHandler(view2)
 	
 	stack.Push(h1)
 	stack.Push(h2)
@@ -271,49 +271,50 @@ func TestCaptureStackRemoveByView(t *testing.T) {
 func TestCaptureStackDuplicateView(t *testing.T) {
 	program := &TProgramCore{}
 	stack := NewTCaptureStack(program)
-	
+
 	view := &TButton{}
-	
-	h1 := NewTBaseCaptureHandler(view, PriorityNormal, false)
-	h2 := NewTBaseCaptureHandler(view, PriorityMenu, false)
-	
+
+	h1 := NewTBaseCaptureHandler(view)
+	h2 := NewTBaseCaptureHandler(view)
+
 	stack.Push(h1)
 	stack.Push(h2) // Should replace h1
-	
+
 	if stack.Depth() != 1 {
 		t.Errorf("Stack should have 1 handler after duplicate view, got %d", stack.Depth())
 	}
-	
+
 	found := stack.FindByView(view)
 	if found != h2 {
 		t.Error("Newer handler should replace older with same view")
 	}
 }
 
-// TestCaptureStackDepthLimit verifies maximum depth enforcement
-func TestCaptureStackDepthLimit(t *testing.T) {
+// TestCaptureStackManyHandlers verifies stack can handle many handlers
+func TestCaptureStackManyHandlers(t *testing.T) {
 	program := &TProgramCore{}
 	stack := NewTCaptureStack(program)
-	
-	// Push up to limit (32)
-	for i := 0; i < 32; i++ {
-		handler := NewTBaseCaptureHandler(nil, PriorityNormal, false)
+
+	// Push many handlers
+	for i := 0; i < 100; i++ {
+		handler := NewTBaseCaptureHandler(nil)
 		stack.Push(handler)
 	}
-	
-	if stack.Depth() != 32 {
-		t.Errorf("Stack should accept 32 handlers, got %d", stack.Depth())
+
+	if stack.Depth() != 100 {
+		t.Errorf("Stack should accept 100 handlers, got %d", stack.Depth())
 	}
-	
-	// Try to push beyond limit - should panic
-	defer func() {
-		if r := recover(); r == nil {
-			t.Error("Stack should panic when exceeding depth limit")
+
+	// Pop them all
+	for i := 0; i < 100; i++ {
+		if stack.Pop() == nil {
+			t.Errorf("Pop failed at iteration %d", i)
 		}
-	}()
-	
-	overflow := NewTBaseCaptureHandler(nil, PriorityNormal, false)
-	stack.Push(overflow) // Should panic
+	}
+
+	if stack.Depth() != 0 {
+		t.Errorf("Stack should be empty after popping all, got %d", stack.Depth())
+	}
 }
 
 // TestCaptureStackGetHandlers verifies getting all handlers
@@ -321,9 +322,9 @@ func TestCaptureStackGetHandlers(t *testing.T) {
 	program := &TProgramCore{}
 	stack := NewTCaptureStack(program)
 	
-	h1 := NewTBaseCaptureHandler(nil, PriorityNormal, false)
-	h2 := NewTBaseCaptureHandler(nil, PriorityMenu, false)
-	h3 := NewTBaseCaptureHandler(nil, PriorityDialog, false)
+	h1 := NewTBaseCaptureHandler(nil)
+	h2 := NewTBaseCaptureHandler(nil)
+	h3 := NewTBaseCaptureHandler(nil)
 	
 	stack.Push(h1)
 	stack.Push(h2)
@@ -335,14 +336,14 @@ func TestCaptureStackGetHandlers(t *testing.T) {
 		t.Fatalf("GetHandlers returned %d handlers, want 3", len(handlers))
 	}
 	
-	// Should be in priority order (highest first)
+	// Should be in LIFO order (last pushed first)
 	if handlers[0] != h3 {
-		t.Error("First handler should be highest priority (dialog)")
+		t.Error("First handler should be last pushed (h3)")
 	}
 	if handlers[1] != h2 {
-		t.Error("Second handler should be menu priority")
+		t.Error("Second handler should be h2")
 	}
 	if handlers[2] != h1 {
-		t.Error("Third handler should be normal priority")
+		t.Error("Third handler should be first pushed (h1)")
 	}
 }

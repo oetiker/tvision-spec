@@ -43,6 +43,56 @@ func NewTScrollBar(bounds TRect) *TScrollBar {
 	return sb
 }
 
+// Select implements TView interface
+func (sb *TScrollBar) Select(mode SelectMode) {
+	sb.selectBasic(sb, mode)
+}
+
+// SetState implements TView interface
+func (sb *TScrollBar) SetState(flags StateFlags, enable bool) {
+	sb.setStateHelper(sb, flags, enable)
+}
+
+// Focus implements TView interface
+func (sb *TScrollBar) Focus() bool {
+	return sb.focusHelper(sb)
+}
+
+// Locate implements TView interface
+func (sb *TScrollBar) Locate(bounds TRect) {
+	sb.locateHelper(sb, bounds)
+}
+
+// DragView implements TView interface
+func (sb *TScrollBar) DragView(event *TEvent, mode byte, limits TRect, minSize, maxSize TPoint) {
+	sb.dragViewHelper(sb, event, mode, limits, minSize, maxSize)
+}
+
+// Show implements TView interface
+func (sb *TScrollBar) Show() {
+	sb.showHelper(sb)
+}
+
+// Hide implements TView interface
+func (sb *TScrollBar) Hide() {
+	sb.hideHelper(sb)
+}
+
+// BlockCursor implements TView interface
+func (sb *TScrollBar) BlockCursor() {
+	sb.blockCursorHelper(sb)
+}
+
+// NormalCursor implements TView interface
+func (sb *TScrollBar) NormalCursor() {
+	sb.normalCursorHelper(sb)
+}
+
+// ShutDown implements TView interface
+func (sb *TScrollBar) ShutDown() {
+	sb.shutDownHelper(sb)
+}
+
 // SetParams sets all scroll bar parameters
 func (sb *TScrollBar) SetParams(value, min, max, pgStep, arStep int) {
 	// Ensure max is at least min
@@ -333,7 +383,7 @@ func (sb *TScrollBar) handleMouseDown(event *TEvent) bool {
 			InfoPtr: sb,
 		}
 		ev := TEvent{
-			What:    EvCommand,
+			What:    EvBroadcast,
 			Message: msg,
 		}
 		sb.GetOwner().HandleEvent(&ev)
@@ -422,11 +472,24 @@ func (sb *TScrollBar) handleMouseMove(event *TEvent) bool {
 
 // handleKeyDown processes keyboard events
 func (sb *TScrollBar) handleKeyDown(event *TEvent) bool {
-	// Only handle keys if focused
-	if !sb.GetState(SfFocused) {
+	// Only handle keys if visible (matching C++ behavior)
+	if !sb.GetState(SfVisible) {
 		return false
 	}
 	
+	// Send clicked message to owner (matching C++ behavior)
+	if sb.GetOwner() != nil {
+		msg := MessageEvent{
+			Command: CmScrollBarClicked,
+			InfoPtr: sb,
+		}
+		ev := TEvent{
+			What:    EvBroadcast,
+			Message: msg,
+		}
+		sb.GetOwner().HandleEvent(&ev)
+	}
+
 	size := sb.bounds.Size()
 	handled := false
 	if size.X == 1 {

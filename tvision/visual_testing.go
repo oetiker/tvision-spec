@@ -10,7 +10,7 @@ import (
 	"sync"
 	"testing"
 	"time"
-	
+
 	"github.com/oetiker/tvision-go/internal/platform"
 )
 
@@ -18,41 +18,41 @@ import (
 var (
 	updateSnapshots = flag.Bool("update-snapshots", false, "Update snapshots instead of comparing")
 	debugMode       = flag.Bool("debug", false, "Enable interactive debug mode")
-	
+
 	// Global test mutex to ensure visual tests don't interfere with each other
 	visualTestMutex sync.Mutex
 )
 
 // VisualTest provides high-level API for visual testing
 type VisualTest struct {
-	t            *testing.T
-	terminal     *platform.TestTerminal
-	app          *TApplication  // Changed to TApplication
-	testName     string
-	stepNum      int
-	debug        bool
-	updateMode   bool
-	appRunning   bool
-	appDone      chan struct{}
+	t          *testing.T
+	terminal   *platform.TestTerminal
+	app        *TApplication // Changed to TApplication
+	testName   string
+	stepNum    int
+	debug      bool
+	updateMode bool
+	appRunning bool
+	appDone    chan struct{}
 }
 
 // NewVisualTest creates a new visual test instance
 func NewVisualTest(t *testing.T, width, height int) *VisualTest {
 	// Acquire global test lock to ensure test isolation
 	visualTestMutex.Lock()
-	
+
 	// Parse flags if not already done
 	if !flag.Parsed() {
 		flag.Parse()
 	}
-	
+
 	// Ensure clean global state before starting test
 	// This prevents interference from previous tests
 	// Note: Screen global variable removed, no cleanup needed
-	
+
 	// Create test terminal
 	terminal := platform.NewTestTerminal(width, height)
-	
+
 	vt := &VisualTest{
 		t:          t,
 		terminal:   terminal,
@@ -60,15 +60,15 @@ func NewVisualTest(t *testing.T, width, height int) *VisualTest {
 		debug:      *debugMode,
 		updateMode: *updateSnapshots,
 	}
-	
+
 	// Register cleanup for terminal and global state
 	t.Cleanup(func() {
 		// Clean up the visual test
-		vt.Cleanup()
+		vt.cleanup()
 		// Release the global test lock
 		visualTestMutex.Unlock()
 	})
-	
+
 	return vt
 }
 
@@ -112,27 +112,35 @@ func (vt *VisualTest) NewTApplication(
 	// Register automatic cleanup when test ends
 	vt.t.Cleanup(func() {
 		if vt.appRunning {
-			vt.StopApp()
+			vt.stopApp()
 		}
 	})
 
 	return vt.app
 }
 
-// WaitForIdle waits until the event queue is empty and the app is idle
-func (vt *VisualTest) WaitForIdle() {
+// waitForIdle waits until the event queue is empty and the app is idle
+func (vt *VisualTest) waitForIdle() {
 	// Wait for any pending events to be processed
 	for vt.terminal.HasPendingEvents() {
 		time.Sleep(5 * time.Millisecond)
 	}
-	// Give the event loop a bit more time to process the last event
-	time.Sleep(10 * time.Millisecond)
+
+	// Give the event loop time to process the last event and trigger any draws
+	// This should be enough time for all drawing operations to complete
+	time.Sleep(15 * time.Millisecond)
+
+	// Ensure all drawing is complete by flushing the screen
+	// This writes all dirty cells to the terminal
+	if vt.app != nil && vt.app.screen != nil {
+		vt.app.screen.Flush()
+	}
 }
 
 // createTestScreen creates a TScreen that uses a test terminal
 func (vt *VisualTest) createTestScreen(terminal platform.TerminalInterface) *TScreen {
 	width, height := terminal.GetScreenSize()
-	
+
 	screen := &TScreen{
 		terminal:      terminal,
 		width:         width,
@@ -140,7 +148,7 @@ func (vt *VisualTest) createTestScreen(terminal platform.TerminalInterface) *TSc
 		dirty:         make(map[TPoint]bool),
 		doubleClickMs: 500,
 	}
-	
+
 	// Allocate screen buffer
 	screen.buffer = make([][]TScreenCell, height)
 	for y := 0; y < height; y++ {
@@ -152,25 +160,25 @@ func (vt *VisualTest) createTestScreen(terminal platform.TerminalInterface) *TSc
 			}
 		}
 	}
-	
+
 	screen.HideCursor()
 	terminal.Clear()
-	
+
 	return screen
 }
 
 // Cleanup cleans up the visual test (optional - cleanup happens automatically)
-func (vt *VisualTest) Cleanup() {
+func (vt *VisualTest) cleanup() {
 	// Stop the app if it's running
 	if vt.appRunning {
-		vt.StopApp()
+		vt.stopApp()
 	}
-	
+
 	// Additional wait to ensure all goroutines have stopped
 	time.Sleep(50 * time.Millisecond)
-	
+
 	// Note: Global Screen removed, no cleanup needed
-	
+
 	if vt.terminal != nil {
 		vt.terminal.Close()
 		vt.terminal = nil
@@ -178,11 +186,11 @@ func (vt *VisualTest) Cleanup() {
 }
 
 // StopApp cleanly stops the running application
-func (vt *VisualTest) StopApp() {
+func (vt *VisualTest) stopApp() {
 	if !vt.appRunning {
 		return
 	}
-	
+
 	// Send test exit command to cleanly stop the app
 	event := TEvent{
 		What: EvCommand,
@@ -191,7 +199,7 @@ func (vt *VisualTest) StopApp() {
 		},
 	}
 	vt.app.PutEvent(&event)
-	
+
 	// Wait for app to finish
 	select {
 	case <-vt.appDone:
@@ -200,20 +208,20 @@ func (vt *VisualTest) StopApp() {
 		// Timeout - force exit
 		vt.app.EndModal(CmTestExit)
 	}
-	
+
 	vt.appRunning = false
 }
 
 // SendKey sends a key event
 func (vt *VisualTest) SendKey(keyCode uint32) {
 	vt.terminal.QueueKeyEvent(keyCode, 0, false, false)
-	vt.WaitForIdle()
+	vt.waitForIdle()
 }
 
 // SendKeyWithModifiers sends a key event with modifiers
 func (vt *VisualTest) SendKeyWithModifiers(keyCode uint32, alt, ctrl bool) {
 	vt.terminal.QueueKeyEvent(keyCode, 0, alt, ctrl)
-	vt.WaitForIdle()
+	vt.waitForIdle()
 }
 
 // SendKeys sends a string of characters as key events
@@ -221,21 +229,23 @@ func (vt *VisualTest) SendKeys(text string) {
 	for _, r := range text {
 		vt.terminal.QueueKeyEvent(0, r, false, false)
 	}
-	vt.WaitForIdle()
+	vt.waitForIdle()
 }
 
 // SendKeyChar sends a single character as a key event
 func (vt *VisualTest) SendKeyChar(char rune) {
 	vt.terminal.QueueKeyEvent(0, char, false, false)
-	vt.WaitForIdle()
+	vt.waitForIdle()
 }
 
 // Click simulates a mouse click at the given position
 func (vt *VisualTest) Click(x, y int) {
+	LogDebug("VisualTest.Click: Clicking at (%d,%d)", x, y)
 	// Queue mouse press and release
 	vt.terminal.QueueMouseEvent(x, y, 1, platform.MousePress)
 	vt.terminal.QueueMouseEvent(x, y, 0, platform.MouseRelease)
-	vt.WaitForIdle()
+	vt.waitForIdle()
+	LogDebug("VisualTest.Click: Click completed")
 }
 
 // DoubleClick simulates a double click at the given position
@@ -246,82 +256,83 @@ func (vt *VisualTest) DoubleClick(x, y int) {
 	time.Sleep(50 * time.Millisecond)
 	vt.terminal.QueueMouseEvent(x, y, 1, platform.MousePress)
 	vt.terminal.QueueMouseEvent(x, y, 0, platform.MouseRelease)
-	vt.WaitForIdle()
+	vt.waitForIdle()
 }
 
 // Drag simulates dragging from one position to another
 func (vt *VisualTest) Drag(x1, y1, x2, y2 int) {
 	LogDebug("VisualTest.Drag: Queueing drag from (%d,%d) to (%d,%d)", x1, y1, x2, y2)
-	
+
 	// Queue all drag events at once
 	vt.terminal.QueueMouseEvent(x1, y1, 1, platform.MousePress)
-	
-	// Queue intermediate drag positions  
+
+	// Queue intermediate drag positions
 	steps := 5
 	for i := 1; i <= steps; i++ {
 		x := x1 + (x2-x1)*i/steps
 		y := y1 + (y2-y1)*i/steps
 		vt.terminal.QueueMouseEvent(x, y, 1, platform.MouseDrag)
 	}
-	
+
 	// Queue final release
 	vt.terminal.QueueMouseEvent(x2, y2, 0, platform.MouseRelease)
-	
+
 	// Wait for all events to be processed
-	vt.WaitForIdle()
+	vt.waitForIdle()
 }
 
 // ResizeTerminal changes the terminal size and notifies the application
 func (vt *VisualTest) ResizeTerminal(width, height int) {
 	// Resize the test terminal
 	vt.terminal.SetSize(width, height)
-	
-	// Update the screen size
-	if vt.app != nil && vt.app.screen != nil {
-		// Screen resize would be handled by the application's SetScreenMode
-		// For testing, we assume the screen handles resize internally
-	}
-	
-	// Notify the application about the resize
+
+	// Send a resize event to the application (simulating what tcell would do)
 	if vt.app != nil {
-		// Update the desktop bounds to match new size
-		if vt.app != nil && vt.app.deskTop != nil {
-			newBounds := NewTRect(0, 0, width, height-1) // -1 for status line space
-			vt.app.deskTop.SetBounds(newBounds)
-			DrawView(vt.app.deskTop)
+		// Create a resize event
+		var resizeEvent TEvent
+		resizeEvent.What = EvCommand
+		resizeEvent.Message = MessageEvent{
+			Command: CmScreenChanged,
+		}
+
+		// Process the resize event through the application
+		vt.app.HandleEvent(&resizeEvent)
+
+		// Force a redraw
+		DrawView(vt.app)
+		if vt.app.screen != nil {
+			vt.app.screen.Flush()
 		}
 	}
-	
+
 	// Wait for redraw
-	vt.WaitForIdle()
+	vt.waitForIdle()
 }
 
 // Note: Wait() method has been removed as it was redundant.
 // AssertSnapshot() automatically calls WaitForIdle() to ensure system stability
 // before capturing snapshots, so explicit waits are unnecessary.
 
-
-
 // AssertSnapshot compares the current screen with a saved snapshot
 // This captures both text and color/style information in a layered format
 // The expectedVisual parameter describes what should be visible in this snapshot
 func (vt *VisualTest) AssertSnapshot(name string, expectedVisual string) {
 	vt.t.Helper() // Mark this as a test helper to skip it in stack traces
-	
+
 	// Always wait for pending events to be processed before capturing
-	vt.WaitForIdle()
-	
+	vt.waitForIdle()
+
 	vt.stepNum++
-	
+
 	// Capture current state as layered RGB snapshot
 	yamlSnapshot := vt.captureYAMLSnapshot(name)
 	yamlSnapshot.Metadata.ExpectedVisual = expectedVisual
-	
+
 	// If in debug mode, show the screen
 	if vt.debug {
 		vt.showDebugYAMLScreen(yamlSnapshot)
 	}
-	
+
 	// In update mode, just save the snapshot
 	if vt.updateMode {
 		if err := vt.saveYAMLSnapshot(name, yamlSnapshot); err != nil {
@@ -330,35 +341,35 @@ func (vt *VisualTest) AssertSnapshot(name string, expectedVisual string) {
 		vt.t.Logf("✓ Updated YAML snapshot: %s", name)
 		return
 	}
-	
+
 	// Load expected YAML snapshot
 	expected, err := vt.loadYAMLSnapshot(name)
 	if err != nil {
 		vt.t.Fatalf("Failed to load YAML snapshot: %v", err)
 	}
-	
+
 	// Compare YAML snapshots
 	if expected == nil {
 		// No snapshot exists yet
 		vt.t.Errorf("✗ No YAML snapshot found: %s", name)
 		vt.t.Logf("Run with -update-snapshots to create the YAML snapshot")
-		
+
 		// Save actual output for review
 		vt.saveYAMLFailureOutput(name, yamlSnapshot)
 		return
 	}
-	
+
 	// Check if they match
 	equal, diffs, err := expected.Compare(yamlSnapshot)
 	if err != nil {
 		vt.t.Fatalf("Failed to compare snapshots: %v", err)
 	}
-	
+
 	if equal {
 		vt.t.Logf("✓ YAML snapshot matches: %s", name)
 	} else {
 		vt.t.Errorf("✗ Visual mismatch in YAML snapshot: %s", name)
-		
+
 		// Print differences
 		for i, diff := range diffs {
 			if i > 5 { // Limit output
@@ -367,10 +378,10 @@ func (vt *VisualTest) AssertSnapshot(name string, expectedVisual string) {
 			}
 			vt.t.Logf("  %s", diff)
 		}
-		
+
 		// Save actual output for debugging
 		vt.saveYAMLFailureOutput(name, yamlSnapshot)
-		
+
 		vt.t.Logf("\nRun with -update-snapshots to accept these changes")
 	}
 }
@@ -378,23 +389,23 @@ func (vt *VisualTest) AssertSnapshot(name string, expectedVisual string) {
 // AssertScreenContains checks if the screen contains the given text
 func (vt *VisualTest) AssertScreenContains(text string) {
 	// Wait for any pending events to be processed
-	vt.WaitForIdle()
-	
+	vt.waitForIdle()
+
 	// Ensure screen buffer is flushed before reading
 	if vt.app != nil && vt.app.screen != nil {
 		vt.app.screen.Flush()
 	}
-	
+
 	lines := vt.terminal.GetScreenText()
 	found := false
-	
+
 	for _, line := range lines {
 		if strings.Contains(line, text) {
 			found = true
 			break
 		}
 	}
-	
+
 	if !found {
 		vt.t.Errorf("Screen does not contain text: %q", text)
 		vt.t.Log("Current screen content:")
@@ -411,7 +422,7 @@ func (vt *VisualTest) AssertWindowCount(expected int) {
 	if vt.app == nil || vt.app.deskTop == nil {
 		vt.t.Fatal("App or desktop not initialized")
 	}
-	
+
 	// Count windows in desktop
 	count := 0
 	// Manual counting
@@ -420,7 +431,7 @@ func (vt *VisualTest) AssertWindowCount(expected int) {
 			count++
 		}
 	})
-	
+
 	if count != expected {
 		vt.t.Errorf("Expected %d windows, found %d", expected, count)
 	}
@@ -429,26 +440,25 @@ func (vt *VisualTest) AssertWindowCount(expected int) {
 // DumpScreen returns the current screen content as text
 func (vt *VisualTest) DumpScreen() string {
 	// Wait for any pending events to be processed before dumping
-	vt.WaitForIdle()
-	
+	vt.waitForIdle()
+
 	// Ensure screen buffer is flushed before reading
 	if vt.app != nil && vt.app.screen != nil {
 		vt.app.screen.Flush()
 	}
-	
+
 	lines := vt.terminal.GetScreenText()
 	return strings.Join(lines, "\n")
 }
-
 
 // showDebugYAMLScreen displays the current screen in debug mode for YAML snapshots
 func (vt *VisualTest) showDebugYAMLScreen(snapshot *UnifiedSnapshot) {
 	fmt.Println("\n=== DEBUG: Current Screen ===")
 	fmt.Printf("Test: %s, Step: %s\n", snapshot.Metadata.TestName, snapshot.Metadata.StepName)
-	fmt.Printf("Type: %s, Size: %dx%d\n", snapshot.Metadata.SnapshotType, 
+	fmt.Printf("Type: %s, Size: %dx%d\n", snapshot.Metadata.SnapshotType,
 		snapshot.Metadata.Dimensions.Width, snapshot.Metadata.Dimensions.Height)
 	fmt.Println("---")
-	
+
 	if snapshot.Content.Type == "text" {
 		for i, line := range snapshot.Content.ScreenLines {
 			if line != "" || i == 0 || i == len(snapshot.Content.ScreenLines)-1 {
@@ -467,7 +477,7 @@ func (vt *VisualTest) showDebugYAMLScreen(snapshot *UnifiedSnapshot) {
 			}
 		}
 	}
-	
+
 	fmt.Println("---")
 	fmt.Println("Press Enter to continue...")
 	var input string
@@ -483,12 +493,12 @@ func (vt *VisualTest) determineSnapshotDir() string {
 		// Fallback to old behavior if we can't determine the file
 		return filepath.Join("testdata", "snapshots", strings.ReplaceAll(vt.t.Name(), "/", "_"))
 	}
-	
+
 	// Create directory name: test_file.snapshots/
 	dir := filepath.Dir(testFile)
 	base := strings.TrimSuffix(filepath.Base(testFile), ".go")
 	snapshotDir := filepath.Join(dir, base+".snapshots")
-	
+
 	return snapshotDir
 }
 
@@ -499,13 +509,13 @@ func (vt *VisualTest) findTestFile() string {
 		if !ok {
 			break
 		}
-		
+
 		// Look for _test.go files
 		if strings.HasSuffix(file, "_test.go") {
 			return file
 		}
 	}
-	
+
 	return "" // Not found
 }
 
@@ -546,20 +556,20 @@ func (vt *VisualTest) colorToString(color TColorDesired) string {
 func (vt *VisualTest) saveYAMLSnapshot(name string, snapshot *UnifiedSnapshot) error {
 	snapshotDir := vt.determineSnapshotDir()
 	os.MkdirAll(snapshotDir, 0755)
-	
+
 	fileName := fmt.Sprintf("%s.yaml", name)
 	filePath := filepath.Join(snapshotDir, fileName)
-	
+
 	return snapshot.SaveYAML(filePath)
 }
 
 // loadYAMLSnapshot loads a YAML snapshot from disk
 func (vt *VisualTest) loadYAMLSnapshot(name string) (*UnifiedSnapshot, error) {
 	snapshotDir := vt.determineSnapshotDir()
-	
+
 	// Always use the layered format
 	fileName := fmt.Sprintf("%s.yaml", name)
-	
+
 	filePath := filepath.Join(snapshotDir, fileName)
 	return LoadYAML(filePath)
 }
@@ -568,10 +578,10 @@ func (vt *VisualTest) loadYAMLSnapshot(name string) (*UnifiedSnapshot, error) {
 func (vt *VisualTest) saveYAMLFailureOutput(name string, snapshot *UnifiedSnapshot) {
 	failureDir := filepath.Join(vt.determineSnapshotDir(), "failures")
 	os.MkdirAll(failureDir, 0755)
-	
+
 	fileName := fmt.Sprintf("%s.actual.yaml", name)
 	failurePath := filepath.Join(failureDir, fileName)
-	
+
 	if err := snapshot.SaveYAML(failurePath); err == nil {
 		vt.t.Logf("Actual YAML output saved to: %s", failurePath)
 	}

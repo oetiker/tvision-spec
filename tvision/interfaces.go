@@ -26,6 +26,10 @@ type TView interface {
 	Hide()
 	Focus() bool
 	Select(mode SelectMode)
+	BlockCursor()
+	NormalCursor()
+	ResetCursor()
+	ShutDown()
 	
 	// Event handling
 	HandleEvent(event *TEvent) bool
@@ -40,7 +44,6 @@ type TView interface {
 	SetOwner(owner TGroup)
 	
 	// View management
-	PutInFrontOf(target TView)
 	Locate(bounds TRect)
 	GetOptions() uint16
 	NextView() TView
@@ -60,7 +63,6 @@ type TGroup interface {
 	// Child management
 	Remove(view TView)
 	InsertBefore(view, before TView)
-	MoveToFront(view TView)
 	ForEach(fn func(TView))
 	IndexOf(view TView) int
 	At(index int) TView
@@ -80,9 +82,10 @@ type TGroup interface {
 	
 	// Search
 	FindByPoint(p TPoint) TView
-	
-	// Internal access for helper functions
-	GetGroupCore() *TGroupCore
+
+	// Lock management
+	Lock()
+	Unlock()
 }
 
 // SelectMode for view selection

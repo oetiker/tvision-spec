@@ -30,7 +30,7 @@ func TestButtonSimpleVisual(t *testing.T) {
 
 	// Initial draw to see the state
 	DrawView(app)
-	app.screen.Flush()
+	
 
 	// Just desktop initially
 	vt.AssertSnapshot("button_simple/01_desktop", "Empty desktop with background pattern")
@@ -42,7 +42,7 @@ func TestButtonSimpleVisual(t *testing.T) {
 
 	// Draw after inserting
 	DrawView(app)
-	app.screen.Flush()
+	
 	vt.AssertSnapshot("button_simple/02_window", "Empty window titled 'Buttons'")
 
 	// Add a single button to test
@@ -51,7 +51,7 @@ func TestButtonSimpleVisual(t *testing.T) {
 
 	// Draw after inserting
 	DrawView(app)
-	app.screen.Flush()
+	
 	vt.AssertSnapshot("button_simple/03_button_added", "Window with Test button added")
 
 	t.Log("✓ Button visual test completed")
@@ -92,7 +92,7 @@ func TestButtonHotkeySimpleVisual(t *testing.T) {
 
 	// Draw after all insertions
 	DrawView(app)
-	app.screen.Flush()
+	
 
 	vt.AssertSnapshot("button_hotkey/01_ok_button", "Window with OK button showing hotkey O")
 
@@ -102,7 +102,7 @@ func TestButtonHotkeySimpleVisual(t *testing.T) {
 
 	// Draw after inserting
 	DrawView(app)
-	app.screen.Flush()
+	
 
 	vt.AssertSnapshot("button_hotkey/02_two_buttons", "Window with OK and Cancel buttons with hotkeys")
 

@@ -5,11 +5,6 @@ import (
 	"github.com/gdamore/tcell/v2"
 )
 
-// EnableFunctionKeyWorkarounds controls whether Alt+number combinations are mapped to F-keys
-// When true: Alt+1 through Alt+9 = F1-F9, Alt+0 = F10, Alt+- = F11, Alt+= = F12
-// When false: Alt+number combinations are passed through as-is
-var EnableFunctionKeyWorkarounds = true
-
 // TKey provides key normalization for consistent comparisons
 // This is the Go equivalent of the C++ TKey class
 type TKey struct {
@@ -279,6 +274,8 @@ func MapTcellKeyEvent(ev *tcell.EventKey) KeyDownEvent {
 	key := ev.Key()
 	rune := ev.Rune()
 	mods := ev.Modifiers()
+
+	LogDebug("MapTcellKeyEvent: key=%d, rune='%c' (%d), mods=%d", key, rune, rune, mods)
 	
 	// Debug logging for F10
 	if key == tcell.KeyF10 {
@@ -298,11 +295,14 @@ func MapTcellKeyEvent(ev *tcell.EventKey) KeyDownEvent {
 	}
 	
 	// Handle special keys first
+	LogDebug("MapTcellKeyEvent: key=%d, tcell.KeyRune=%d, checking if special key", key, tcell.KeyRune)
 	if key != tcell.KeyRune {
+		LogDebug("MapTcellKeyEvent: treating as special key")
 		keyCode := mapSpecialKey(key, mods)
 		if keyCode == KbF10 {
 			LogDebug("MapTcellKeyEvent: mapSpecialKey returned KbF10")
 		}
+		LogDebug("MapTcellKeyEvent: mapSpecialKey returned %d", keyCode)
 		if keyCode != 0 {
 			return KeyDownEvent{
 				KeyCode:         keyCode,
@@ -334,45 +334,9 @@ func MapTcellKeyEvent(ev *tcell.EventKey) KeyDownEvent {
 				}
 			}
 		}
-		
-		// Check for Alt+number/symbol as F-key workaround
-		if EnableFunctionKeyWorkarounds && mods&tcell.ModAlt != 0 {
-			// Alt+1 through Alt+9 = F1-F9
-			if rune >= '1' && rune <= '9' {
-				fKey := KbF1 + uint32(rune-'1')
-				return KeyDownEvent{
-					KeyCode:         fKey,
-					ControlKeyState: controlState &^ KbAltShift, // Remove Alt since it's now an F-key
-					Text:            "",
-				}
-			}
-			// Alt+0 = F10
-			if rune == '0' {
-				return KeyDownEvent{
-					KeyCode:         KbF10,
-					ControlKeyState: controlState &^ KbAltShift,
-					Text:            "",
-				}
-			}
-			// Alt+- = F11
-			if rune == '-' {
-				return KeyDownEvent{
-					KeyCode:         KbF11,
-					ControlKeyState: controlState &^ KbAltShift,
-					Text:            "",
-				}
-			}
-			// Alt+= = F12
-			if rune == '=' {
-				return KeyDownEvent{
-					KeyCode:         KbF12,
-					ControlKeyState: controlState &^ KbAltShift,
-					Text:            "",
-				}
-			}
-		}
-		
+
 		// Check for Alt+letter combinations
+		LogDebug("MapTcellKeyEvent: Checking Alt combinations, mods=%d, tcell.ModAlt=%d, mods&tcell.ModAlt=%d", mods, tcell.ModAlt, mods&tcell.ModAlt)
 		if mods&tcell.ModAlt != 0 {
 			if rune >= 'a' && rune <= 'z' {
 				altKey := lookupAltKeyStatic(uint32(rune))
@@ -394,9 +358,11 @@ func MapTcellKeyEvent(ev *tcell.EventKey) KeyDownEvent {
 					}
 				}
 			}
-			// Alt+number - only if workarounds are disabled
-			if !EnableFunctionKeyWorkarounds && rune >= '0' && rune <= '9' {
+			// Alt+number
+			if rune >= '0' && rune <= '9' {
+				LogDebug("MapTcellKeyEvent: Alt+number detected, rune='%c' (%d), mods=%d", rune, rune, mods)
 				altKey := mapAltNumber(rune)
+				LogDebug("MapTcellKeyEvent: mapAltNumber('%c') returned %d", rune, altKey)
 				if altKey != 0 {
 					return KeyDownEvent{
 						KeyCode:         altKey,

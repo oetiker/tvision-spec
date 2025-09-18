@@ -28,14 +28,14 @@ func TestTWindowVisual(t *testing.T) {
 	window1 := NewTWindow(NewTRect(10, 3, 50, 12), "Basic Window", 1)
 	InsertView(desktop, window1)
 	DrawView(app)
-	app.screen.Flush()
+	
 	vt.AssertSnapshot("twindow/01_basic_window", "Single window with title 'Basic Window' and number 1")
 
 	// Test 2: Window without number
 	window2 := NewTWindow(NewTRect(25, 8, 70, 18), "No Number Window", WnNoNumber)
 	InsertView(desktop, window2)
 	DrawView(app)
-	app.screen.Flush()
+	
 	vt.AssertSnapshot("twindow/02_no_number_window", "Two windows, second one without window number")
 
 	// Test 3: Window activation by clicking
@@ -71,7 +71,7 @@ func TestTWindowFlagsVisual(t *testing.T) {
 	allFlags := NewTWindow(NewTRect(5, 2, 35, 10), "All Flags", 1)
 	InsertView(desktop, allFlags)
 	DrawView(app)
-	app.screen.Flush()
+	
 	vt.AssertSnapshot("twindow_flags/01_all_flags", "Window with all flags: move, grow, close, zoom")
 
 	// Test 2: Window with only move and close flags
@@ -79,7 +79,7 @@ func TestTWindowFlagsVisual(t *testing.T) {
 	moveClose.Flags = WfMove | WfClose
 	InsertView(desktop, moveClose)
 	DrawView(app)
-	app.screen.Flush()
+	
 	vt.AssertSnapshot("twindow_flags/02_move_close_only", "Window with only move and close flags")
 
 	// Test 3: Window with only move flag
@@ -87,7 +87,7 @@ func TestTWindowFlagsVisual(t *testing.T) {
 	moveOnly.Flags = WfMove
 	InsertView(desktop, moveOnly)
 	DrawView(app)
-	app.screen.Flush()
+	
 	vt.AssertSnapshot("twindow_flags/03_move_only", "Window with only move flag (no close or zoom buttons)")
 }
 
@@ -127,7 +127,7 @@ func TestTWindowPalettesVisual(t *testing.T) {
 	InsertView(desktop, grayWindow)
 
 	DrawView(app)
-	app.screen.Flush()
+	
 	vt.AssertSnapshot("twindow_palettes/01_all_palettes", "Three windows showing blue, cyan, and gray color palettes")
 }
 
@@ -166,14 +166,14 @@ func TestTWindowContentVisual(t *testing.T) {
 	InsertView(desktop, buttonWindow)
 
 	DrawView(app)
-	app.screen.Flush()
+	
 	vt.AssertSnapshot("twindow_content/01_windows_with_content", "Two windows with different content types")
 
 	// Test 3: Empty window
 	emptyWindow := NewTWindow(NewTRect(10, 10, 50, 15), "Empty Window", 3)
 	InsertView(desktop, emptyWindow)
 	DrawView(app)
-	app.screen.Flush()
+	
 	vt.AssertSnapshot("twindow_content/02_empty_window_added", "Empty window added showing just the frame")
 }
 
@@ -210,7 +210,7 @@ func TestTWindowSizesVisual(t *testing.T) {
 	InsertView(desktop, largeWindow)
 
 	DrawView(app)
-	app.screen.Flush()
+	
 	vt.AssertSnapshot("twindow_sizes/01_various_sizes", "Windows of different sizes: minimum, medium, and large")
 
 	// Test 4: Very small window (near minimum)
@@ -221,7 +221,7 @@ func TestTWindowSizesVisual(t *testing.T) {
 	tinyWindow := NewTWindow(NewTRect(20, 5, 36, 11), "Tiny", WnNoNumber)
 	InsertView(desktop, tinyWindow)
 	DrawView(app)
-	app.screen.Flush()
+	
 	vt.AssertSnapshot("twindow_sizes/02_tiny_window", "Very small window showing minimum viable size")
 }
 
@@ -257,7 +257,7 @@ func TestTWindowInteractionVisual(t *testing.T) {
 	InsertView(desktop, window2)
 
 	DrawView(app)
-	app.screen.Flush()
+	
 	vt.AssertSnapshot("twindow_interaction/01_two_windows", "Two overlapping windows before interaction")
 
 	// Test clicking on first window to bring it forward
@@ -293,14 +293,14 @@ func TestTWindowTitleVisual(t *testing.T) {
 	normalTitle := NewTWindow(NewTRect(5, 2, 35, 8), "Normal Title", 1)
 	InsertView(desktop, normalTitle)
 	DrawView(app)
-	app.screen.Flush()
+	
 	vt.AssertSnapshot("twindow_title/01_normal_title", "Window with standard title text")
 
 	// Test 2: Window with long title
 	longTitle := NewTWindow(NewTRect(35, 2, 65, 6), "Very Long Window Title That May Truncate", 2)
 	InsertView(desktop, longTitle)
 	DrawView(app)
-	app.screen.Flush()
+	
 	vt.AssertSnapshot("twindow_title/02_long_title", "Window with long title text that may be truncated")
 
 	// Test 3: Window with short title
@@ -308,13 +308,13 @@ func TestTWindowTitleVisual(t *testing.T) {
 	shortTitle := NewTWindow(NewTRect(10, 6, 50, 10), "Hi", WnNoNumber)
 	InsertView(desktop, shortTitle)
 	DrawView(app)
-	app.screen.Flush()
+	
 	vt.AssertSnapshot("twindow_title/03_short_title", "Window with very short title")
 
 	// Test 4: Dynamic title update
 	shortTitle.SetTitle("Updated Title")
 	DrawView(app)
-	app.screen.Flush()
+	
 	vt.AssertSnapshot("twindow_title/04_title_updated", "Window title updated dynamically")
 }
 
@@ -352,7 +352,7 @@ func TestTWindowZOrderVisual(t *testing.T) {
 	InsertView(desktop, window3)
 
 	DrawView(app)
-	app.screen.Flush()
+	
 	vt.AssertSnapshot("twindow_zorder/01_three_windows", "Three overlapping windows in insertion order")
 
 	// Click on first window to bring it to front

@@ -31,7 +31,7 @@ func TestTDialogVisual(t *testing.T) {
 	dialog1 := NewTDialog(desktop, NewTRect(20, 5, 50, 12), "Basic Dialog")
 	InsertView(desktop, dialog1)
 	DrawView(app)
-	app.screen.Flush()
+	
 	vt.AssertSnapshot("tdialog/01_empty_dialog", "Empty dialog window with title 'Basic Dialog'")
 
 	// Test 2: Dialog with OK and Cancel buttons
@@ -45,7 +45,7 @@ func TestTDialogVisual(t *testing.T) {
 	InsertView(dialog2, cancelBtn)
 	InsertView(desktop, dialog2)
 	DrawView(app)
-	app.screen.Flush()
+	
 	vt.AssertSnapshot("tdialog/02_ok_cancel_buttons", "Dialog with OK (default) and Cancel buttons")
 
 	// Test 3: Dialog with message text
@@ -63,21 +63,21 @@ func TestTDialogVisual(t *testing.T) {
 	InsertView(dialog3, helpBtn)
 	InsertView(desktop, dialog3)
 	DrawView(app)
-	app.screen.Flush()
+	
 	vt.AssertSnapshot("tdialog/03_message_dialog", "Dialog with multi-line message and Yes/No/Help buttons")
 
 	// Test 4: Dialog focus and keyboard navigation
 	vt.SendKey(KbTab)
-	app.screen.Flush()
+	
 	vt.AssertSnapshot("tdialog/04_after_tab", "Focus moved to No button after Tab key")
 
 	vt.SendKey(KbTab)
-	app.screen.Flush()
+	
 	vt.AssertSnapshot("tdialog/05_after_second_tab", "Focus moved to Help button after second Tab")
 
 	// Test 5: ESC key handling (should trigger cancel)
 	vt.SendKey(KbEsc)
-	app.screen.Flush()
+	
 	vt.AssertSnapshot("tdialog/06_after_escape", "State after pressing ESC key (should close/cancel)")
 }
 
@@ -218,7 +218,7 @@ func TestTDialogCommandsVisual(t *testing.T) {
 
 	// Ensure we draw before taking snapshot
 	DrawView(app)
-	app.screen.Flush()
+	
 
 	vt.AssertSnapshot("tdialog_commands/01_command_buttons", "Dialog with OK and Cancel command buttons")
 
@@ -239,7 +239,7 @@ func TestTDialogCommandsVisual(t *testing.T) {
 
 	// Ensure we draw before taking snapshot
 	DrawView(app)
-	app.screen.Flush()
+	
 
 	vt.AssertSnapshot("tdialog_commands/03_yes_no_dialog", "Dialog with Yes (default) and No buttons")
 }

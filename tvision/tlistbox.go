@@ -44,6 +44,56 @@ func NewTListBoxWithItems(bounds TRect, numCols int, scrollBar *TScrollBar, item
 	return lb
 }
 
+// Select implements TView interface
+func (lb *TListBox) Select(mode SelectMode) {
+	lb.selectBasic(lb, mode)
+}
+
+// SetState implements TView interface
+func (lb *TListBox) SetState(flags StateFlags, enable bool) {
+	lb.setStateHelper(lb, flags, enable)
+}
+
+// Focus implements TView interface
+func (lb *TListBox) Focus() bool {
+	return lb.focusHelper(lb)
+}
+
+// Locate implements TView interface
+func (lb *TListBox) Locate(bounds TRect) {
+	lb.locateHelper(lb, bounds)
+}
+
+// DragView implements TView interface
+func (lb *TListBox) DragView(event *TEvent, mode byte, limits TRect, minSize, maxSize TPoint) {
+	lb.dragViewHelper(lb, event, mode, limits, minSize, maxSize)
+}
+
+// Show implements TView interface
+func (lb *TListBox) Show() {
+	lb.showHelper(lb)
+}
+
+// Hide implements TView interface
+func (lb *TListBox) Hide() {
+	lb.hideHelper(lb)
+}
+
+// BlockCursor implements TView interface
+func (lb *TListBox) BlockCursor() {
+	lb.blockCursorHelper(lb)
+}
+
+// NormalCursor implements TView interface
+func (lb *TListBox) NormalCursor() {
+	lb.normalCursorHelper(lb)
+}
+
+// ShutDown implements TView interface
+func (lb *TListBox) ShutDown() {
+	lb.shutDownHelper(lb)
+}
+
 // GetText retrieves the text for a list item
 func (lb *TListBox) GetText(dest []byte, item int, maxLen int) {
 	text := ""

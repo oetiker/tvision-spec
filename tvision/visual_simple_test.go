@@ -7,7 +7,6 @@ import (
 // TestVisualSimple demonstrates basic desktop and window rendering
 func TestVisualSimple(t *testing.T) {
 	vt := NewVisualTest(t, 40, 10)
-	defer vt.Cleanup()
 	
 	// Create application with simple desktop
 	app := vt.NewTApplication(

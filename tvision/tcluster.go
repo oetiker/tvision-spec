@@ -46,6 +46,51 @@ func NewTCluster(bounds TRect, strings *TSItem) *TCluster {
 	return c
 }
 
+// Select implements TView interface
+func (c *TCluster) Select(mode SelectMode) {
+	c.selectBasic(c, mode)
+}
+
+// Focus implements TView interface
+func (c *TCluster) Focus() bool {
+	return c.focusHelper(c)
+}
+
+// Locate implements TView interface
+func (c *TCluster) Locate(bounds TRect) {
+	c.locateHelper(c, bounds)
+}
+
+// DragView implements TView interface
+func (c *TCluster) DragView(event *TEvent, mode byte, limits TRect, minSize, maxSize TPoint) {
+	c.dragViewHelper(c, event, mode, limits, minSize, maxSize)
+}
+
+// Show implements TView interface
+func (c *TCluster) Show() {
+	c.showHelper(c)
+}
+
+// Hide implements TView interface
+func (c *TCluster) Hide() {
+	c.hideHelper(c)
+}
+
+// BlockCursor implements TView interface
+func (c *TCluster) BlockCursor() {
+	c.blockCursorHelper(c)
+}
+
+// NormalCursor implements TView interface
+func (c *TCluster) NormalCursor() {
+	c.normalCursorHelper(c)
+}
+
+// ShutDown implements TView interface
+func (c *TCluster) ShutDown() {
+	c.shutDownHelper(c)
+}
+
 // DataSize returns the size of the cluster's data
 func (c *TCluster) DataSize() uint16 {
 	return 4 // uint32 value

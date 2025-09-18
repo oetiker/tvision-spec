@@ -12,7 +12,7 @@ func TestCaptureHandlerLifecycle(t *testing.T) {
 	pushCount := 0
 	popCount := 0
 	
-	handler := NewTSimpleCaptureHandler(nil, PriorityNormal, false, func(e *TEvent) bool {
+	handler := NewTSimpleCaptureHandler(nil, func(e *TEvent) bool {
 		return false
 	})
 	
@@ -54,22 +54,14 @@ func TestCaptureHandlerLifecycle(t *testing.T) {
 // TestCaptureHandlerGetters verifies all getter methods work correctly
 func TestCaptureHandlerGetters(t *testing.T) {
 	view := &TButton{} // Mock view
-	handler := NewTBaseCaptureHandler(view, PriorityMenu, true)
+	handler := NewTBaseCaptureHandler(view)
 	
 	// Test GetView
 	if handler.GetView() != view {
 		t.Error("GetView returned wrong view")
 	}
 	
-	// Test GetPriority
-	if handler.GetPriority() != PriorityMenu {
-		t.Errorf("GetPriority = %d, want %d", handler.GetPriority(), PriorityMenu)
-	}
-	
-	// Test IsModal
-	if !handler.IsModal() {
-		t.Error("IsModal should return true")
-	}
+	// Priority and modal are removed from simplified capture stack
 	
 	// Test CanClose (default is true)
 	if !handler.CanClose() {
@@ -84,19 +76,9 @@ func TestCaptureHandlerGetters(t *testing.T) {
 
 // TestCaptureHandlerSetters verifies setter methods work correctly
 func TestCaptureHandlerSetters(t *testing.T) {
-	handler := NewTBaseCaptureHandler(nil, PriorityNormal, false)
+	handler := NewTBaseCaptureHandler(nil)
 	
-	// Test SetPriority
-	handler.SetPriority(PriorityDialog)
-	if handler.GetPriority() != PriorityDialog {
-		t.Errorf("SetPriority failed: got %d, want %d", handler.GetPriority(), PriorityDialog)
-	}
-	
-	// Test SetModal
-	handler.SetModal(true)
-	if !handler.IsModal() {
-		t.Error("SetModal(true) failed")
-	}
+	// Priority and modal setters removed from simplified capture stack
 	
 	// Test SetView
 	view := &TLabel{}
@@ -110,7 +92,7 @@ func TestCaptureHandlerSetters(t *testing.T) {
 func TestSimpleCaptureHandler(t *testing.T) {
 	eventHandled := false
 	
-	handler := NewTSimpleCaptureHandler(nil, PriorityNormal, false, func(e *TEvent) bool {
+	handler := NewTSimpleCaptureHandler(nil, func(e *TEvent) bool {
 		eventHandled = true
 		return true
 	})
@@ -129,7 +111,7 @@ func TestSimpleCaptureHandler(t *testing.T) {
 
 // TestBaseCaptureHandlerDefaults verifies default behavior
 func TestBaseCaptureHandlerDefaults(t *testing.T) {
-	handler := NewTBaseCaptureHandler(nil, PriorityNormal, false)
+	handler := NewTBaseCaptureHandler(nil)
 	
 	// Default HandleEvent should return false
 	event := &TEvent{What: EvMouseDown}
@@ -149,7 +131,7 @@ func TestCaptureHandlerPopSelf(t *testing.T) {
 	stack := NewTCaptureStack(program)
 	
 	view := &TButton{}
-	handler := NewTBaseCaptureHandler(view, PriorityNormal, false)
+	handler := NewTBaseCaptureHandler(view)
 	
 	// Push handler
 	stack.Push(handler)
@@ -175,15 +157,7 @@ func TestDragCaptureHandler(t *testing.T) {
 	
 	handler := NewTDragCaptureHandler(view, DmDragMove, startPoint)
 	
-	// Should have drag priority
-	if handler.GetPriority() != PriorityDrag {
-		t.Errorf("Drag handler priority = %d, want %d", handler.GetPriority(), PriorityDrag)
-	}
-	
-	// Should not be modal
-	if handler.IsModal() {
-		t.Error("Drag handler should not be modal")
-	}
+	// Priority and modal removed from simplified capture stack
 	
 	// Test ESC key cancels drag
 	escEvent := &TEvent{

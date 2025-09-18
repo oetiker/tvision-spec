@@ -27,6 +27,56 @@ func NewTRadioButton(bounds TRect, text string, group int) *TRadioButton {
 	return rb
 }
 
+// Select implements TView interface
+func (rb *TRadioButton) Select(mode SelectMode) {
+	rb.selectBasic(rb, mode)
+}
+
+// SetState implements TView interface
+func (rb *TRadioButton) SetState(flags StateFlags, enable bool) {
+	rb.setStateHelper(rb, flags, enable)
+}
+
+// Focus implements TView interface
+func (rb *TRadioButton) Focus() bool {
+	return rb.focusHelper(rb)
+}
+
+// Locate implements TView interface
+func (rb *TRadioButton) Locate(bounds TRect) {
+	rb.locateHelper(rb, bounds)
+}
+
+// DragView implements TView interface
+func (rb *TRadioButton) DragView(event *TEvent, mode byte, limits TRect, minSize, maxSize TPoint) {
+	rb.dragViewHelper(rb, event, mode, limits, minSize, maxSize)
+}
+
+// Show implements TView interface
+func (rb *TRadioButton) Show() {
+	rb.showHelper(rb)
+}
+
+// Hide implements TView interface
+func (rb *TRadioButton) Hide() {
+	rb.hideHelper(rb)
+}
+
+// BlockCursor implements TView interface
+func (rb *TRadioButton) BlockCursor() {
+	rb.blockCursorHelper(rb)
+}
+
+// NormalCursor implements TView interface
+func (rb *TRadioButton) NormalCursor() {
+	rb.normalCursorHelper(rb)
+}
+
+// ShutDown implements TView interface
+func (rb *TRadioButton) ShutDown() {
+	rb.shutDownHelper(rb)
+}
+
 // Draw renders the radio button
 func (rb *TRadioButton) Draw() {
 	// Create draw buffer
@@ -122,15 +172,6 @@ func (rb *TRadioButton) SelectRadio() {
 	}
 }
 
-// Select implements TView interface
-func (rb *TRadioButton) Select(mode SelectMode) {
-	// TViewCore doesn't have Select method, just handle selection
-	if mode == SelectEnable {
-		rb.state |= SfSelected
-	} else {
-		rb.state &^= SfSelected
-	}
-}
 
 // Deselect deselects this radio button
 func (rb *TRadioButton) Deselect() {
@@ -183,18 +224,6 @@ func (rb *TRadioButton) SetValue(value bool) {
 }
 
 
-// SetState handles state changes
-func (rb *TRadioButton) SetState(aState uint16, enable bool) {
-	// Update state in TViewCore
-	if enable {
-		rb.state |= aState
-	} else {
-		rb.state &^= aState
-	}
-	if aState == SfFocused {
-		DrawView(rb)
-	}
-}
 
 // notifySelection sends a notification when the radio button is selected
 func (rb *TRadioButton) notifySelection() {
@@ -253,6 +282,76 @@ func NewTRadioButtons(bounds TRect, items []string) *TRadioButtons {
 	rg.eventMask = EvKeyDown | EvBroadcast
 	
 	return rg
+}
+
+// Select implements TView interface for radio button group
+func (rg *TRadioButtons) Select(mode SelectMode) {
+	rg.selectWithHierarchy(rg, mode)
+}
+
+// SetState implements TView interface
+func (rg *TRadioButtons) SetState(flags StateFlags, enable bool) {
+	rg.setStateHelper(rg, flags, enable)
+}
+
+// Focus implements TView interface
+func (rg *TRadioButtons) Focus() bool {
+	return rg.focusHelper(rg)
+}
+
+// Locate implements TView interface
+func (rg *TRadioButtons) Locate(bounds TRect) {
+	rg.locateHelper(rg, bounds)
+}
+
+// DragView implements TView interface
+func (rg *TRadioButtons) DragView(event *TEvent, mode byte, limits TRect, minSize, maxSize TPoint) {
+	rg.dragViewHelper(rg, event, mode, limits, minSize, maxSize)
+}
+
+// Show implements TView interface
+func (rg *TRadioButtons) Show() {
+	rg.showHelper(rg)
+}
+
+// Hide implements TView interface
+func (rg *TRadioButtons) Hide() {
+	rg.hideHelper(rg)
+}
+
+// BlockCursor implements TView interface
+func (rg *TRadioButtons) BlockCursor() {
+	rg.blockCursorHelper(rg)
+}
+
+// NormalCursor implements TView interface
+func (rg *TRadioButtons) NormalCursor() {
+	rg.normalCursorHelper(rg)
+}
+
+// ResetCursor implements TView interface
+func (rg *TRadioButtons) ResetCursor() {
+	rg.TGroupCore.ResetCursor()
+}
+
+// ShutDown implements TView interface
+func (rg *TRadioButtons) ShutDown() {
+	rg.shutDownHelper(rg)
+}
+
+// Remove implements TGroup interface
+func (rg *TRadioButtons) Remove(view TView) {
+	rg.removeHelper(rg, view)
+}
+
+// InsertBefore implements TGroup interface
+func (rg *TRadioButtons) InsertBefore(view, before TView) {
+	rg.insertBeforeHelper(rg, view, before)
+}
+
+// Unlock implements TGroup interface
+func (rg *TRadioButtons) Unlock() {
+	rg.unlockHelper(rg)
 }
 
 // HandleEvent processes radio button group events

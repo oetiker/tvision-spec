@@ -55,6 +55,180 @@ func (w *TWindow) SetTitle(title string) {
 	DrawView(w.Frame) // Redraw frame to show new title
 }
 
+// SizeLimits overrides the base implementation to enforce minimum window size
+func (w *TWindow) SizeLimits() (TPoint, TPoint) {
+	min, max := w.TGroupCore.SizeLimits()
+	// Enforce minimum window size like C++ TWindow
+	min = MinWinSize
+	LogDebug("TWindow.SizeLimits: Returning min=%dx%d, max=%dx%d", min.X, min.Y, max.X, max.Y)
+	return min, max
+}
+
+// CalcBounds overrides to apply minimum window size constraints
+func (w *TWindow) CalcBounds(bounds *TRect, delta TPoint) {
+	LogDebug("TWindow.CalcBounds: Called with bounds %v, delta %v", *bounds, delta)
+	// First apply the standard grow mode logic
+	newBounds := w.GetBounds()
+
+	// Get the old owner size (before resize)
+	oldOwnerSize := TPoint{X: 0, Y: 0}
+	owner := w.GetOwner()
+	if owner != nil {
+		ownerBounds := owner.GetBounds()
+		ownerSize := ownerBounds.Size()
+		oldOwnerSize.X = ownerSize.X - delta.X
+		oldOwnerSize.Y = ownerSize.Y - delta.Y
+	}
+
+	// Apply grow mode logic based on flags
+	if w.growMode&GfGrowLoX != 0 {
+		newBounds.A.X = w.grow(newBounds.A.X, oldOwnerSize.X, delta.X)
+	}
+	if w.growMode&GfGrowHiX != 0 {
+		newBounds.B.X = w.grow(newBounds.B.X, oldOwnerSize.X, delta.X)
+	}
+	if w.growMode&GfGrowLoY != 0 {
+		newBounds.A.Y = w.grow(newBounds.A.Y, oldOwnerSize.Y, delta.Y)
+	}
+	if w.growMode&GfGrowHiY != 0 {
+		newBounds.B.Y = w.grow(newBounds.B.Y, oldOwnerSize.Y, delta.Y)
+	}
+
+	// Apply TWindow's size limits
+	minLim, maxLim := w.SizeLimits()
+	w.fitToLimits(&newBounds.A.X, &newBounds.B.X, minLim.X, maxLim.X, &w.resizeBalance.X)
+	w.fitToLimits(&newBounds.A.Y, &newBounds.B.Y, minLim.Y, maxLim.Y, &w.resizeBalance.Y)
+
+	// If the window is at minimum size and would extend beyond the owner,
+	// adjust its position to keep it within bounds
+	if owner != nil {
+		ownerBounds := owner.GetBounds()
+		ownerSize := ownerBounds.Size()
+
+		// Check if window extends beyond right edge
+		if newBounds.B.X > ownerSize.X {
+			shift := newBounds.B.X - ownerSize.X
+			newBounds.A.X -= shift
+			newBounds.B.X -= shift
+			// But don't go past the left edge
+			if newBounds.A.X < 0 {
+				newBounds.A.X = 0
+				newBounds.B.X = minLim.X // Use minimum width
+			}
+		}
+
+		// Check if window extends beyond bottom edge
+		if newBounds.B.Y > ownerSize.Y {
+			shift := newBounds.B.Y - ownerSize.Y
+			newBounds.A.Y -= shift
+			newBounds.B.Y -= shift
+			// But don't go past the top edge
+			if newBounds.A.Y < 0 {
+				newBounds.A.Y = 0
+				newBounds.B.Y = minLim.Y // Use minimum height
+			}
+		}
+	}
+
+	LogDebug("TWindow.CalcBounds: Returning bounds %v (size %dx%d)", newBounds,
+		newBounds.B.X-newBounds.A.X, newBounds.B.Y-newBounds.A.Y)
+	*bounds = newBounds
+}
+
+// grow applies the grow logic from C++ TurboVision (need this since it's not exported from TViewCore)
+func (w *TWindow) grow(pos int, oldSize int, delta int) int {
+	if w.growMode&GfGrowRel != 0 {
+		// Proportional scaling when GfGrowRel is set
+		newSize := oldSize + delta
+		if oldSize != 0 {
+			// Scale proportionally, with rounding
+			return (pos*newSize + (oldSize >> 1)) / oldSize
+		}
+	}
+	// Absolute movement when GfGrowRel is not set
+	return pos + delta
+}
+
+// fitToLimits adjusts bounds to fit within size limits (need this since it's not exported from TViewCore)
+func (w *TWindow) fitToLimits(a, b *int, min, max int, balance *int) {
+	*b = *a + balancedRange(*b-*a, min, max, balance)
+}
+
+// SetBounds sets the window bounds and updates the frame
+func (w *TWindow) SetBounds(bounds TRect) {
+	LogDebug("TWindow.SetBounds: Called with bounds (%d,%d)-(%d,%d)",
+		bounds.A.X, bounds.A.Y, bounds.B.X, bounds.B.Y)
+
+	// Call parent implementation first to update size
+	w.TGroupCore.SetBounds(bounds)
+
+	// Update frame to match new window size
+	w.updateFrameBounds()
+}
+
+// Locate moves and resizes the window to the specified bounds
+func (w *TWindow) Locate(bounds TRect) {
+	LogDebug("TWindow.Locate: Called with bounds %v", bounds)
+
+	// Call base implementation using helper
+	w.locateHelper(w, bounds)
+
+	// Update frame to match new window size
+	w.updateFrameBounds()
+}
+
+// updateFrameBounds updates the frame to match the window size
+func (w *TWindow) updateFrameBounds() {
+	// The frame should fill the entire window extent (0,0 to size.X,size.Y)
+	if w.Frame != nil {
+		// Frame bounds are relative to window, so always starts at (0,0)
+		frameBounds := TRect{
+			A: TPoint{X: 0, Y: 0},
+			B: TPoint{X: w.size.X, Y: w.size.Y},
+		}
+		w.Frame.SetBounds(frameBounds)
+		LogDebug("TWindow.updateFrameBounds: Updated frame bounds to (%d,%d)-(%d,%d) for window size (%d,%d)",
+			frameBounds.A.X, frameBounds.A.Y, frameBounds.B.X, frameBounds.B.Y, w.size.X, w.size.Y)
+	}
+}
+
+// DragView overrides to ensure the drag handler gets *TWindow, not *TViewCore
+func (w *TWindow) DragView(event *TEvent, mode byte, limits TRect, minSize, maxSize TPoint) {
+	LogDebug("TWindow.DragView: Starting drag with mode %d, passing *TWindow to handler", mode)
+
+	// Set dragging state
+	w.SetState(SfDragging, true)
+
+	// Initialize drag state (this is on the embedded TViewCore)
+	w.dragState = &DragState{
+		mode:        mode,
+		limits:      limits,
+		minSize:     minSize,
+		maxSize:     maxSize,
+		startBounds: w.GetBounds(),
+	}
+
+	// Calculate offset for mouse drag
+	if event.What == EvMouseDown || event.What == EvMouseMove {
+		w.dragState.startPoint = event.Mouse.Where
+		w.dragState.offset = TPoint{
+			X: event.Mouse.Where.X - w.bounds.A.X,
+			Y: event.Mouse.Where.Y - w.bounds.A.Y,
+		}
+	}
+
+	// Push drag handler - passing w (*TWindow) not v (*TViewCore)!
+	prog := GetProgram(w)
+	if prog != nil {
+		LogDebug("TWindow.DragView: Creating drag handler with *TWindow")
+		dragHandler := NewTDragCaptureHandler(w, mode, event.Mouse.Where)
+		dragHandler.SetLimits(limits)
+		dragHandler.SetMinSize(minSize)
+		dragHandler.SetMaxSize(maxSize)
+		prog.PushCaptureHandler(dragHandler)
+	}
+}
+
 func (w *TWindow) Close() {
 	if w.Valid(CmClose) {
 		event := NewCommandEvent(CmClose)
@@ -229,9 +403,25 @@ func (w *TWindow) HandleEvent(event *TEvent) bool {
 			}
 		}
 	}
-	
+
+	// Handle broadcast events
+	if event.What == EvBroadcast {
+		switch event.Message.Command {
+		case CmSelectWindowNum:
+			// Check if this window's number matches and it's selectable
+			LogDebug("TWindow.HandleEvent: CmSelectWindowNum - InfoInt=%d, w.Number=%d, selectable=%t", event.Message.InfoInt, w.Number, (w.options&OfSelectable) != 0)
+			if event.Message.InfoInt == w.Number && (w.options&OfSelectable) != 0 {
+				LogDebug("TWindow.HandleEvent: Received CmSelectWindowNum for window %d, calling Select", w.Number)
+				w.Select(SelectEnable)
+				ClearEvent(event)
+				return true
+			}
+		}
+	}
+
 	return false
 }
+
 
 func (w *TWindow) Valid(command uint16) bool {
 	if command == CmClose {
@@ -240,21 +430,19 @@ func (w *TWindow) Valid(command uint16) bool {
 	return w.TGroupCore.Valid(command)
 }
 
-func (w *TWindow) SizeLimits() (min, max TPoint) {
-	// Get base limits from TGroupCore (uses owner's size)
-	min, max = w.TGroupCore.SizeLimits()
-	
-	// Override minimum with window minimum
-	min = MinWinSize
-	
-	return min, max
+
+// Select implements TView interface for windows
+// Windows with OfTopSelect will be brought to front
+func (w *TWindow) Select(mode SelectMode) {
+	w.selectWithHierarchy(w, mode)
 }
 
 // SetState handles window state changes, including SfActive propagation
+
 func (w *TWindow) SetState(aState uint16, enable bool) {
 	// Call base group SetState first
 	w.TGroupCore.SetState(aState, enable)
-	
+
 	// Handle window-specific state logic
 	if (aState & SfSelected) != 0 {
 		// When window becomes selected, also set SfActive
@@ -267,8 +455,8 @@ func (w *TWindow) SetState(aState uint16, enable bool) {
 			w.Frame.SetState(SfActive, enable)
 		}
 		// When window becomes selected, move it to front
-		if enable && w.owner != nil {
-			w.owner.MoveToFront(w)
+		if enable {
+			MakeFirst(w)
 		}
 	}
 }
@@ -310,4 +498,49 @@ func (w *TWindow) StandardScrollBar(options uint16) *TScrollBar {
 	}
 	
 	return sb
+}
+
+// Focus implements TView interface
+func (w *TWindow) Focus() bool {
+	return w.focusHelper(w)
+}
+
+// Show implements TView interface
+func (w *TWindow) Show() {
+	w.showHelper(w)
+}
+
+// Hide implements TView interface
+func (w *TWindow) Hide() {
+	w.hideHelper(w)
+}
+
+// BlockCursor implements TView interface
+func (w *TWindow) BlockCursor() {
+	w.blockCursorHelper(w)
+}
+
+// NormalCursor implements TView interface
+func (w *TWindow) NormalCursor() {
+	w.normalCursorHelper(w)
+}
+
+// ShutDown implements TView interface
+func (w *TWindow) ShutDown() {
+	w.shutDownHelper(w)
+}
+
+// Remove implements TGroup interface
+func (w *TWindow) Remove(view TView) {
+	w.removeHelper(w, view)
+}
+
+// InsertBefore implements TGroup interface
+func (w *TWindow) InsertBefore(view, before TView) {
+	w.insertBeforeHelper(w, view, before)
+}
+
+// Unlock implements TGroup interface
+func (w *TWindow) Unlock() {
+	w.unlockHelper(w)
 }

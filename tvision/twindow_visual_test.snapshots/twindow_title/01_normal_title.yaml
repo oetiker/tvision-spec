@@ -3,7 +3,7 @@ metadata:
   test_name: TestTWindowTitleVisual
   step_name: twindow_title/01_normal_title
   snapshot_type: rgb_layered
-  created_at: 2025-09-14T20:57:11.033076211Z
+  created_at: 2025-09-15T23:17:28.489389917Z
   dimensions:
     width: 70
     height: 12

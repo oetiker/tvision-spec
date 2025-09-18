@@ -132,6 +132,57 @@ func NewTMenuView(bounds TRect, menu *TMenu, parent *TMenuView) *TMenuView {
 	return m
 }
 
+// Select implements TView interface
+// Menu views don't participate in selection
+func (m *TMenuView) Select(mode SelectMode) {
+	m.selectBasic(m, mode)
+}
+
+// SetState implements TView interface
+func (m *TMenuView) SetState(flags StateFlags, enable bool) {
+	m.setStateHelper(m, flags, enable)
+}
+
+// Focus implements TView interface
+func (m *TMenuView) Focus() bool {
+	return m.focusHelper(m)
+}
+
+// Locate implements TView interface
+func (m *TMenuView) Locate(bounds TRect) {
+	m.locateHelper(m, bounds)
+}
+
+// DragView implements TView interface
+func (m *TMenuView) DragView(event *TEvent, mode byte, limits TRect, minSize, maxSize TPoint) {
+	m.dragViewHelper(m, event, mode, limits, minSize, maxSize)
+}
+
+// Show implements TView interface
+func (m *TMenuView) Show() {
+	m.showHelper(m)
+}
+
+// Hide implements TView interface
+func (m *TMenuView) Hide() {
+	m.hideHelper(m)
+}
+
+// BlockCursor implements TView interface
+func (m *TMenuView) BlockCursor() {
+	m.blockCursorHelper(m)
+}
+
+// NormalCursor implements TView interface
+func (m *TMenuView) NormalCursor() {
+	m.normalCursorHelper(m)
+}
+
+// ShutDown implements TView interface
+func (m *TMenuView) ShutDown() {
+	m.shutDownHelper(m)
+}
+
 // FindItem finds a menu item by its shortcut character
 func (m *TMenuView) FindItem(ch byte) *TMenuItem {
 	if m.Menu == nil {
@@ -597,15 +648,11 @@ func (m *TMenuView) doASelect(event *TEvent) {
 		handler.menuBox = submenuView // Store reference to the actual view for removal
 		handler.current = menuView.Current // Set handler's current to match menu view
 		
-		// Only give higher priority if this is actually a nested submenu (has SubMenu)
-		// Top-level dropdown menus (File, Edit, etc.) should keep normal priority
+		// Log whether this is a nested submenu or top-level dropdown
 		if m.ParentMenu != nil {
-			// This is a submenu within a menu - give higher priority
-			handler.TBaseCaptureHandler.SetPriority(PriorityMenu + 1)
-			LogDebug("TMenuView.doASelect: Set submenu priority to %d (nested submenu)", handler.GetPriority())
+			LogDebug("TMenuView.doASelect: Pushing nested submenu handler")
 		} else {
-			// This is a top-level dropdown menu - use normal priority
-			LogDebug("TMenuView.doASelect: Set menu priority to %d (top-level dropdown)", handler.GetPriority())
+			LogDebug("TMenuView.doASelect: Pushing top-level dropdown handler")
 		}
 
 		if prog != nil {
@@ -702,6 +749,11 @@ func NewTMenuBar(bounds TRect, menu *TMenu) *TMenuBar {
 	// No Self pointer needed!
 	
 	return m
+}
+
+// Select implements TView interface
+func (m *TMenuBar) Select(mode SelectMode) {
+	m.selectBasic(m, mode)
 }
 
 // Draw draws the menu bar
@@ -1111,14 +1163,8 @@ type TMenuCaptureHandler struct {
 
 // NewTMenuCaptureHandler creates a new menu capture handler
 func NewTMenuCaptureHandler(menuView *TMenuView, isMenuBar bool) *TMenuCaptureHandler {
-	priority := PriorityMenu
-	if isMenuBar {
-		// Menu bars may need slightly different priority
-		priority = PriorityMenu
-	}
-	
 	return &TMenuCaptureHandler{
-		TBaseCaptureHandler: NewTBaseCaptureHandler(menuView, priority, false), // Menus are non-modal
+		TBaseCaptureHandler: NewTBaseCaptureHandler(menuView),
 		menuView:           menuView,
 		isMenuBar:          isMenuBar,
 		action:             MenuDoNothing,
@@ -1129,8 +1175,8 @@ func NewTMenuCaptureHandler(menuView *TMenuView, isMenuBar bool) *TMenuCaptureHa
 
 // HandleEvent processes menu events
 func (h *TMenuCaptureHandler) HandleEvent(event *TEvent) bool {
-	LogDebug("TMenuCaptureHandler.HandleEvent: Handler %s (priority %d) got event What=%d", 
-		h.GetID(), h.GetPriority(), event.What)
+	LogDebug("TMenuCaptureHandler.HandleEvent: Handler %s got event What=%d",
+		h.GetID(), event.What)
 	
 	// Preserve exact C++ menu logic from TMenuView::execute()
 	
@@ -1503,11 +1549,8 @@ func (h *TMenuCaptureHandler) openSubmenu(item *TMenuItem) {
 	submenuHandler.menuBox = submenuView     // Store reference for removal
 	submenuHandler.current = submenuMenuView.Current // Set handler's current to match menu view
 	
-	// Give submenu higher priority so it receives events first
-	// This is always a true submenu (cascade menu), so always gets higher priority
-	submenuHandler.TBaseCaptureHandler.SetPriority(PriorityMenu + 1)
-	LogDebug("TMenuCaptureHandler.openSubmenu: Set cascade submenu priority to %d (parent has %d)", 
-		submenuHandler.GetPriority(), h.GetPriority())
+	// Log that we're pushing a cascade submenu
+	LogDebug("TMenuCaptureHandler.openSubmenu: Pushing cascade submenu handler")
 	
 	// Push submenu handler
 	if h.stack != nil {

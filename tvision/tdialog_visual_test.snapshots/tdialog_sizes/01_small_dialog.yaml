@@ -3,7 +3,7 @@ metadata:
   test_name: TestTDialogSizesVisual
   step_name: tdialog_sizes/01_small_dialog
   snapshot_type: rgb_layered
-  created_at: 2025-09-14T20:52:19.80560231Z
+  created_at: 2025-09-15T23:17:13.460784974Z
   dimensions:
     width: 80
     height: 25

@@ -78,6 +78,56 @@ func NewModalDialogHandler(dialog TView, program *TProgramCore) *ModalDialogHand
 	}
 }
 
+// Select implements TView interface
+func (m *ModalDialogHandler) Select(mode SelectMode) {
+	m.selectBasic(m, mode)
+}
+
+// SetState implements TView interface
+func (m *ModalDialogHandler) SetState(flags StateFlags, enable bool) {
+	m.setStateHelper(m, flags, enable)
+}
+
+// Focus implements TView interface
+func (m *ModalDialogHandler) Focus() bool {
+	return m.focusHelper(m)
+}
+
+// Locate implements TView interface
+func (m *ModalDialogHandler) Locate(bounds TRect) {
+	m.locateHelper(m, bounds)
+}
+
+// DragView implements TView interface
+func (m *ModalDialogHandler) DragView(event *TEvent, mode byte, limits TRect, minSize, maxSize TPoint) {
+	m.dragViewHelper(m, event, mode, limits, minSize, maxSize)
+}
+
+// Show implements TView interface
+func (m *ModalDialogHandler) Show() {
+	m.showHelper(m)
+}
+
+// Hide implements TView interface
+func (m *ModalDialogHandler) Hide() {
+	m.hideHelper(m)
+}
+
+// BlockCursor implements TView interface
+func (m *ModalDialogHandler) BlockCursor() {
+	m.blockCursorHelper(m)
+}
+
+// NormalCursor implements TView interface
+func (m *ModalDialogHandler) NormalCursor() {
+	m.normalCursorHelper(m)
+}
+
+// ShutDown implements TView interface
+func (m *ModalDialogHandler) ShutDown() {
+	m.shutDownHelper(m)
+}
+
 // HandleEvent intercepts commands that should end the modal dialog
 func (m *ModalDialogHandler) HandleEvent(event *TEvent) bool {
 	// Check for modal ending commands
@@ -358,8 +408,8 @@ func NewTProgramCore(
 		captureStack:   nil, // Will be initialized after p is created
 	}
 
-	// Continue with normal initialization
-	return initializeProgram(p)
+	// Don't initialize here - let the embedding type do it
+	return p
 }
 
 // NewTProgram creates a new TProgram wrapper for compatibility
@@ -370,13 +420,100 @@ func NewTProgram(
 	initDeskTop func(bounds TRect) *TDeskTop,
 ) *TProgram {
 	core := NewTProgramCore(screen, initStatusLine, initMenuBar, initDeskTop)
-	return &TProgram{
+	prog := &TProgram{
 		TProgramCore: core,
 	}
+
+	// Initialize with the actual TProgram
+	initializeProgram(prog, core)
+
+	return prog
 }
 
-// initializeProgram completes the initialization of a TProgramCore
-func initializeProgram(p *TProgramCore) *TProgramCore {
+// ============ TProgram boilerplate implementations ============
+
+// SetState implements TView interface
+func (p *TProgram) SetState(flags StateFlags, enable bool) {
+	p.setStateHelper(p, flags, enable)
+}
+
+// Focus implements TView interface
+func (p *TProgram) Focus() bool {
+	return p.focusHelper(p)
+}
+
+// Locate implements TView interface
+func (p *TProgram) Locate(bounds TRect) {
+	p.locateHelper(p, bounds)
+}
+
+// DragView implements TView interface
+func (p *TProgram) DragView(event *TEvent, mode byte, limits TRect, minSize, maxSize TPoint) {
+	p.dragViewHelper(p, event, mode, limits, minSize, maxSize)
+}
+
+// Show implements TView interface
+func (p *TProgram) Show() {
+	p.showHelper(p)
+}
+
+// Hide implements TView interface
+func (p *TProgram) Hide() {
+	p.hideHelper(p)
+}
+
+// BlockCursor implements TView interface
+func (p *TProgram) BlockCursor() {
+	p.blockCursorHelper(p)
+}
+
+// NormalCursor implements TView interface
+func (p *TProgram) NormalCursor() {
+	p.normalCursorHelper(p)
+}
+
+// ShutDown implements TView interface
+func (p *TProgram) ShutDown() {
+	// Remove components in reverse order
+	if p.statusLine != nil {
+		p.Remove(p.statusLine)
+	}
+	if p.menuBar != nil {
+		p.Remove(p.menuBar)
+	}
+	if p.deskTop != nil {
+		p.Remove(p.deskTop)
+	}
+
+	// Perform core shutdown
+	p.shutDownCore()
+
+	// Call helper
+	p.shutDownHelper(p)
+}
+
+// Remove implements TGroup interface
+func (p *TProgram) Remove(view TView) {
+	p.removeHelper(p, view)
+}
+
+// InsertBefore implements TGroup interface
+func (p *TProgram) InsertBefore(view, before TView) {
+	p.insertBeforeHelper(p, view, before)
+}
+
+// Unlock implements TGroup interface
+func (p *TProgram) Unlock() {
+	p.unlockHelper(p)
+}
+
+// Select implements TView interface
+func (p *TProgram) Select(mode SelectMode) {
+	p.selectWithHierarchy(p, mode)
+}
+
+// initializeProgram completes the initialization of a program
+func initializeProgram(actual TGroup, p *TProgramCore) *TProgramCore {
 
 	// No more globals! Each instance is independent
 
@@ -389,6 +526,10 @@ func initializeProgram(p *TProgramCore) *TProgramCore {
 			// Handle error - for now just panic
 			panic(err)
 		}
+		// Update program bounds to match actual screen size
+		width, height := p.screen.GetSize()
+		p.SetBounds(NewTRect(0, 0, width, height))
+		LogDebug("initializeProgram: Updated bounds to actual screen size: %dx%d", width, height)
 	}
 
 	// Initialize display mode (color vs monochrome)
@@ -402,7 +543,7 @@ func initializeProgram(p *TProgramCore) *TProgramCore {
 	if p.initDeskTop != nil {
 		p.deskTop = p.initDeskTop(p.GetExtent())
 		if p.deskTop != nil {
-			InsertView(p, p.deskTop)
+			InsertView(actual, p.deskTop)
 		}
 	}
 
@@ -410,7 +551,7 @@ func initializeProgram(p *TProgramCore) *TProgramCore {
 	if p.initStatusLine != nil {
 		p.statusLine = p.initStatusLine(p.GetExtent())
 		if p.statusLine != nil {
-			InsertView(p, p.statusLine)
+			InsertView(actual, p.statusLine)
 		}
 	}
 
@@ -418,7 +559,7 @@ func initializeProgram(p *TProgramCore) *TProgramCore {
 	if p.initMenuBar != nil {
 		p.menuBar = p.initMenuBar(p.GetExtent())
 		if p.menuBar != nil {
-			InsertView(p, p.menuBar)
+			InsertView(actual, p.menuBar)
 		}
 	}
 
@@ -434,6 +575,11 @@ func initializeProgram(p *TProgramCore) *TProgramCore {
 	}
 
 	return p
+}
+
+// Select implements TView interface for program
+func (p *TProgramCore) Select(mode SelectMode) {
+	p.selectWithHierarchy(p, mode)
 }
 
 // CanMoveFocus checks if focus can be moved
@@ -545,8 +691,8 @@ func (p *TProgramCore) GetEvent(event *TEvent) {
 							return
 						}
 					}
-				} else if event.What == EvMouseDown {
-					// Check if mouse is in status line
+				} else if event.What == EvMouseDown || event.What == EvMouseUp {
+					// Check if mouse is in status line for both MouseDown and MouseUp
 					if p.statusLine != nil {
 						mouse := MakeLocal(event.Mouse.Where, p.statusLine.origin)
 						if mouse.X >= 0 && mouse.X < p.statusLine.size.X &&
@@ -584,6 +730,9 @@ func (p *TProgramCore) GetEvent(event *TEvent) {
 
 // translatePlatformEvent converts platform events to TEvent
 func (p *TProgramCore) translatePlatformEvent(platformEvent interface{}, event *TEvent) {
+	// Debug log the actual tcell event type
+	LogDebug("TProgram.translatePlatformEvent: Got tcell event type: %T", platformEvent)
+
 	switch e := platformEvent.(type) {
 	case *tcell.EventKey:
 		// Use the improved keyboard mapping
@@ -610,6 +759,7 @@ func (p *TProgramCore) translatePlatformEvent(platformEvent interface{}, event *
 		// - Buffer reallocation
 		// - View hierarchy resizing via GrowMode
 		// - Complete redraw
+		LogDebug("TProgram.translatePlatformEvent: Got EventResize! Generating CmScreenChanged")
 		event.What = EvCommand
 		event.Message = MessageEvent{
 			Command: CmScreenChanged,
@@ -629,7 +779,7 @@ func (p *TProgramCore) translatePlatformEvent(platformEvent interface{}, event *
 func (p *TProgramCore) PushCapture(view TView) {
 	if view != nil && p.captureStack != nil {
 		// Create a simple capture handler for backward compatibility
-		handler := NewTSimpleCaptureHandler(view, PriorityNormal, false, func(e *TEvent) bool {
+		handler := NewTSimpleCaptureHandler(view, func(e *TEvent) bool {
 			// Let the view handle the event
 			return view.HandleEvent(e)
 		})
@@ -698,11 +848,14 @@ func (p *TProgramCore) GetCaptureStack() *TCaptureStack {
 }
 
 // HasModalCapture returns true if there's a modal handler on the stack
+// Note: With simplified capture stack, modality is handled by the dialog itself
 func (p *TProgramCore) HasModalCapture() bool {
+	// For now, just check if there's any capture handler
+	// In future, might want to check for dialog handlers specifically
 	if p.captureStack == nil {
 		return false
 	}
-	return p.captureStack.HasModal()
+	return p.captureStack.Depth() > 0
 }
 
 // ExecuteModal executes a dialog modally using the new capture system
@@ -760,7 +913,36 @@ func (p *TProgramCore) HandleEvent(event *TEvent) bool {
 			}
 		}
 	}
-	
+
+	// Handle keyboard events for Alt+number window selection
+	if event.What == EvKeyDown {
+		switch event.KeyDown.KeyCode {
+		case KbAlt0, KbAlt1, KbAlt2, KbAlt3, KbAlt4, KbAlt5, KbAlt6, KbAlt7, KbAlt8, KbAlt9:
+			// Extract the number from the keycode
+			windowNum := int(event.KeyDown.KeyCode&0xFF) - '0'
+			LogDebug("TProgram.HandleEvent: Alt+%d pressed, broadcasting CmSelectWindowNum", windowNum)
+
+			// Create broadcast event to select window with this number
+			broadcastEvent := &TEvent{
+				What: EvBroadcast,
+				Message: MessageEvent{
+					Command: CmSelectWindowNum,
+					InfoInt: windowNum,
+				},
+			}
+
+			// Send broadcast to desktop
+			if p.deskTop != nil {
+				p.deskTop.HandleEvent(broadcastEvent)
+				// If any window handled the broadcast, clear the original event
+				if broadcastEvent.What == EvNothing {
+					ClearEvent(event)
+					return true
+				}
+			}
+		}
+	}
+
 	// Pass to base group
 	return p.TGroupCore.HandleEvent(event)
 }
@@ -786,6 +968,9 @@ func (p *TProgramCore) InitScreen() {
 
 // ChangeBounds handles resizing of the program and updates standard components
 func (p *TProgramCore) ChangeBounds(bounds TRect) {
+	LogDebug("TProgram.ChangeBounds: Called with bounds (%d,%d)-(%d,%d)",
+		bounds.A.X, bounds.A.Y, bounds.B.X, bounds.B.Y)
+
 	// First update our own bounds
 	p.TGroupCore.ChangeBounds(bounds)
 	
@@ -807,6 +992,8 @@ func (p *TProgramCore) ChangeBounds(bounds TRect) {
 	if p.deskTop != nil {
 		// Desktop fills the space between menu bar and status line
 		desktopBounds := NewTRect(0, 1, bounds.B.X, bounds.B.Y-1)
+		LogDebug("TProgram.ChangeBounds: Updating desktop bounds to (%d,%d)-(%d,%d)",
+			desktopBounds.A.X, desktopBounds.A.Y, desktopBounds.B.X, desktopBounds.B.Y)
 		p.deskTop.ChangeBounds(desktopBounds)
 	}
 }
@@ -818,7 +1005,9 @@ func (p *TProgramCore) ChangeBounds(bounds TRect) {
 // - SmUpdate flag means "terminal was resized, update everything"
 // - Other mode flags are ignored in modern systems
 func (p *TProgramCore) SetScreenMode(mode uint16) {
+	LogDebug("TProgram.SetScreenMode: Called with mode=0x%X (SmUpdate=0x%X)", mode, SmUpdate)
 	if p.screen == nil {
+		LogDebug("TProgram.SetScreenMode: Screen is nil, returning")
 		return
 	}
 
@@ -834,15 +1023,24 @@ func (p *TProgramCore) SetScreenMode(mode uint16) {
 	// Update application bounds to new screen size
 	width, height := p.screen.GetSize()
 	newBounds := NewTRect(0, 0, width, height)
+	LogDebug("TProgram.SetScreenMode: Calling ChangeBounds with new size %dx%d", width, height)
 	p.ChangeBounds(newBounds)
 	
 	// Force complete redraw by toggling exposed state
 	p.SetState(SfExposed, false)
 	p.SetState(SfExposed, true)
 	
-	// Redraw the entire application (TProgram embeds TGroupCore which has Redraw)
-	p.Redraw()
-	
+	// Redraw the entire application
+	// Use DrawView instead of Redraw to ensure everything is redrawn including the desktop background
+	LogDebug("TProgram.SetScreenMode: Calling DrawView()")
+	DrawView(p)
+
+	// Force a screen flush to ensure changes are visible
+	if p.screen != nil {
+		LogDebug("TProgram.SetScreenMode: Flushing screen")
+		p.screen.Flush()
+	}
+
 	// Show mouse cursor
 	// TODO: Implement mouse hide/show when mouse support is added
 }
@@ -944,23 +1142,12 @@ func (p *TProgramCore) ValidView(view TView) TView {
 	return view
 }
 
-// ShutDown shuts down the program
-func (p *TProgramCore) ShutDown() {
-	// Shutdown in reverse order of initialization
-	if p.statusLine != nil {
-		p.Remove(p.statusLine)
-		p.statusLine = nil
-	}
-
-	if p.menuBar != nil {
-		p.Remove(p.menuBar)
-		p.menuBar = nil
-	}
-
-	if p.deskTop != nil {
-		p.Remove(p.deskTop)
-		p.deskTop = nil
-	}
+// shutDownCore performs core shutdown tasks
+func (p *TProgramCore) shutDownCore() {
+	// Just clear references - actual removal is handled by the containing type
+	p.statusLine = nil
+	p.menuBar = nil
+	p.deskTop = nil
 
 	// Shutdown screen
 	if p.screen != nil {

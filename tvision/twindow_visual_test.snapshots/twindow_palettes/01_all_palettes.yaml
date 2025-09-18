@@ -3,7 +3,7 @@ metadata:
   test_name: TestTWindowPalettesVisual
   step_name: twindow_palettes/01_all_palettes
   snapshot_type: rgb_layered
-  created_at: 2025-09-14T20:57:10.618072931Z
+  created_at: 2025-09-15T23:17:28.03043196Z
   dimensions:
     width: 90
     height: 25

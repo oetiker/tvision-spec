@@ -3,7 +3,7 @@ metadata:
   test_name: TestTWindowInteractionVisual
   step_name: twindow_interaction/01_two_windows
   snapshot_type: rgb_layered
-  created_at: 2025-09-14T20:57:10.856484301Z
+  created_at: 2025-09-15T23:17:28.291113128Z
   dimensions:
     width: 60
     height: 15

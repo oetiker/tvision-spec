@@ -3,7 +3,7 @@ metadata:
   test_name: TestTDialogVisual
   step_name: tdialog/01_empty_dialog
   snapshot_type: rgb_layered
-  created_at: 2025-09-14T20:52:09.942405497Z
+  created_at: 2025-09-15T23:17:13.219150664Z
   dimensions:
     width: 70
     height: 20

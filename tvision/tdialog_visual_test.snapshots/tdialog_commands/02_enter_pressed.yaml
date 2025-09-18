@@ -3,7 +3,7 @@ metadata:
   test_name: TestTDialogCommandsVisual
   step_name: tdialog_commands/02_enter_pressed
   snapshot_type: rgb_layered
-  created_at: 2025-09-14T20:55:03.224107563Z
+  created_at: 2025-09-15T23:17:13.725224Z
   dimensions:
     width: 50
     height: 12

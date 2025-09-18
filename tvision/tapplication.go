@@ -42,6 +42,9 @@ func NewTApplication(
 		TProgramCore:    progCore,
 	}
 
+	// Now initialize the program with the actual TApplication
+	initializeProgram(app, progCore)
+
 	return app
 }
 
@@ -171,4 +174,81 @@ func NewMessage(command uint16, infoPtr interface{}) TEvent {
 		},
 	}
 	return event
+}
+
+// ============ TApplication forced implementations ============
+
+// SetState implements TView interface
+func (app *TApplication) SetState(flags StateFlags, enable bool) {
+	app.setStateHelper(app, flags, enable)
+}
+
+// Focus implements TView interface
+func (app *TApplication) Focus() bool {
+	return app.focusHelper(app)
+}
+
+// Locate implements TView interface
+func (app *TApplication) Locate(bounds TRect) {
+	app.locateHelper(app, bounds)
+}
+
+// DragView implements TView interface
+func (app *TApplication) DragView(event *TEvent, mode byte, limits TRect, minSize, maxSize TPoint) {
+	app.dragViewHelper(app, event, mode, limits, minSize, maxSize)
+}
+
+// Show implements TView interface
+func (app *TApplication) Show() {
+	app.showHelper(app)
+}
+
+// Hide implements TView interface
+func (app *TApplication) Hide() {
+	app.hideHelper(app)
+}
+
+// BlockCursor implements TView interface
+func (app *TApplication) BlockCursor() {
+	app.blockCursorHelper(app)
+}
+
+// NormalCursor implements TView interface
+func (app *TApplication) NormalCursor() {
+	app.normalCursorHelper(app)
+}
+
+// ShutDown implements TView interface
+func (app *TApplication) ShutDown() {
+	// Remove components in reverse order
+	if app.statusLine != nil {
+		app.Remove(app.statusLine)
+	}
+	if app.menuBar != nil {
+		app.Remove(app.menuBar)
+	}
+	if app.deskTop != nil {
+		app.Remove(app.deskTop)
+	}
+
+	// Perform core shutdown
+	app.shutDownCore()
+
+	// Call helper
+	app.shutDownHelper(app)
+}
+
+// Remove implements TGroup interface
+func (app *TApplication) Remove(view TView) {
+	app.removeHelper(app, view)
+}
+
+// InsertBefore implements TGroup interface
+func (app *TApplication) InsertBefore(view, before TView) {
+	app.insertBeforeHelper(app, view, before)
+}
+
+// Unlock implements TGroup interface
+func (app *TApplication) Unlock() {
+	app.unlockHelper(app)
 }

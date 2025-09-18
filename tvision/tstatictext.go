@@ -22,6 +22,56 @@ func NewTStaticText(bounds TRect, text string) *TStaticText {
 	return st
 }
 
+// Select implements TView interface
+func (s *TStaticText) Select(mode SelectMode) {
+	s.selectBasic(s, mode)
+}
+
+// SetState implements TView interface
+func (st *TStaticText) SetState(flags StateFlags, enable bool) {
+	st.setStateHelper(st, flags, enable)
+}
+
+// Focus implements TView interface
+func (st *TStaticText) Focus() bool {
+	return st.focusHelper(st)
+}
+
+// Locate implements TView interface
+func (st *TStaticText) Locate(bounds TRect) {
+	st.locateHelper(st, bounds)
+}
+
+// DragView implements TView interface
+func (st *TStaticText) DragView(event *TEvent, mode byte, limits TRect, minSize, maxSize TPoint) {
+	st.dragViewHelper(st, event, mode, limits, minSize, maxSize)
+}
+
+// Show implements TView interface
+func (st *TStaticText) Show() {
+	st.showHelper(st)
+}
+
+// Hide implements TView interface
+func (st *TStaticText) Hide() {
+	st.hideHelper(st)
+}
+
+// BlockCursor implements TView interface
+func (st *TStaticText) BlockCursor() {
+	st.blockCursorHelper(st)
+}
+
+// NormalCursor implements TView interface
+func (st *TStaticText) NormalCursor() {
+	st.normalCursorHelper(st)
+}
+
+// ShutDown implements TView interface
+func (st *TStaticText) ShutDown() {
+	st.shutDownHelper(st)
+}
+
 // Draw renders the static text
 func (st *TStaticText) Draw() {
 	// Get the theme color
@@ -148,6 +198,56 @@ func NewTParamText(bounds TRect) *TParamText {
 	// No Self pointer needed!
 	
 	return pt
+}
+
+// Select implements TView interface
+func (pt *TParamText) Select(mode SelectMode) {
+	pt.selectBasic(pt, mode)
+}
+
+// SetState implements TView interface
+func (pt *TParamText) SetState(flags StateFlags, enable bool) {
+	pt.setStateHelper(pt, flags, enable)
+}
+
+// Focus implements TView interface
+func (pt *TParamText) Focus() bool {
+	return pt.focusHelper(pt)
+}
+
+// Locate implements TView interface
+func (pt *TParamText) Locate(bounds TRect) {
+	pt.locateHelper(pt, bounds)
+}
+
+// DragView implements TView interface
+func (pt *TParamText) DragView(event *TEvent, mode byte, limits TRect, minSize, maxSize TPoint) {
+	pt.dragViewHelper(pt, event, mode, limits, minSize, maxSize)
+}
+
+// Show implements TView interface
+func (pt *TParamText) Show() {
+	pt.showHelper(pt)
+}
+
+// Hide implements TView interface
+func (pt *TParamText) Hide() {
+	pt.hideHelper(pt)
+}
+
+// BlockCursor implements TView interface
+func (pt *TParamText) BlockCursor() {
+	pt.blockCursorHelper(pt)
+}
+
+// NormalCursor implements TView interface
+func (pt *TParamText) NormalCursor() {
+	pt.normalCursorHelper(pt)
+}
+
+// ShutDown implements TView interface
+func (pt *TParamText) ShutDown() {
+	pt.shutDownHelper(pt)
 }
 
 // SetFormat sets the format string and parameters

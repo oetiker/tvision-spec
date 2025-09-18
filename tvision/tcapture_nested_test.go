@@ -12,13 +12,13 @@ func TestNestedCaptures(t *testing.T) {
 	var eventPath []string
 	
 	// Base handler (like main window)
-	baseHandler := NewTSimpleCaptureHandler(nil, PriorityNormal, false, func(e *TEvent) bool {
+	baseHandler := NewTSimpleCaptureHandler(nil, func(e *TEvent) bool {
 		eventPath = append(eventPath, "base")
 		return false
 	})
 	
 	// Dialog handler (modal)
-	dialogHandler := NewTSimpleCaptureHandler(nil, PriorityDialog, true, func(e *TEvent) bool {
+	dialogHandler := NewTSimpleCaptureHandler(nil, func(e *TEvent) bool {
 		eventPath = append(eventPath, "dialog")
 		// Only handle dialog commands
 		if e.What == EvCommand {
@@ -31,7 +31,7 @@ func TestNestedCaptures(t *testing.T) {
 	})
 	
 	// Menu handler (non-modal, but higher priority than dialog)
-	menuHandler := NewTSimpleCaptureHandler(nil, PriorityDrag, false, func(e *TEvent) bool {
+	menuHandler := NewTSimpleCaptureHandler(nil, func(e *TEvent) bool {
 		eventPath = append(eventPath, "menu")
 		// Only handle menu keys
 		if e.What == EvKeyDown {
@@ -128,13 +128,13 @@ func TestNestedDialogs(t *testing.T) {
 	var eventPath []string
 	
 	// First dialog
-	dialog1 := NewTSimpleCaptureHandler(nil, PriorityDialog, true, func(e *TEvent) bool {
+	dialog1 := NewTSimpleCaptureHandler(nil, func(e *TEvent) bool {
 		eventPath = append(eventPath, "dialog1")
 		return false
 	})
 	
 	// Second dialog (same priority, but pushed later)
-	dialog2 := NewTSimpleCaptureHandler(nil, PriorityDialog, true, func(e *TEvent) bool {
+	dialog2 := NewTSimpleCaptureHandler(nil, func(e *TEvent) bool {
 		eventPath = append(eventPath, "dialog2")
 		return true
 	})
@@ -163,7 +163,7 @@ func TestCaptureRemovalDuringEvent(t *testing.T) {
 	var selfRemoved bool
 	
 	// Handler that removes itself
-	selfRemover := NewTSimpleCaptureHandler(nil, PriorityNormal, false, func(e *TEvent) bool {
+	selfRemover := NewTSimpleCaptureHandler(nil, func(e *TEvent) bool {
 		if !selfRemoved {
 			selfRemoved = true
 			// Note: In real implementation, this would be deferred
@@ -200,13 +200,13 @@ func TestDragOverModalDialog(t *testing.T) {
 	var eventPath []string
 	
 	// Modal dialog
-	dialog := NewTSimpleCaptureHandler(nil, PriorityDialog, true, func(e *TEvent) bool {
+	dialog := NewTSimpleCaptureHandler(nil, func(e *TEvent) bool {
 		eventPath = append(eventPath, "dialog")
 		return false
 	})
 	
 	// Drag operation (highest priority)
-	drag := NewTSimpleCaptureHandler(nil, PriorityDrag, false, func(e *TEvent) bool {
+	drag := NewTSimpleCaptureHandler(nil, func(e *TEvent) bool {
 		eventPath = append(eventPath, "drag")
 		return true
 	})

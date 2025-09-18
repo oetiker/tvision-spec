@@ -7,7 +7,6 @@ import (
 // TestBasicButtonVisual tests basic button rendering and hotkey display
 func TestBasicButtonVisual(t *testing.T) {
 	vt := NewVisualTest(t, 60, 15)
-	defer vt.Cleanup()
 
 	// Create desktop with proper bounds
 	bounds := TRect{A: TPoint{X: 0, Y: 0}, B: TPoint{X: 60, Y: 14}}
@@ -72,7 +71,6 @@ func TestBasicButtonVisual(t *testing.T) {
 // TestStaticTextVisual tests static text rendering
 func TestStaticTextVisual(t *testing.T) {
 	vt := NewVisualTest(t, 60, 15)
-	defer vt.Cleanup()
 
 	// Create desktop with proper bounds
 	bounds := TRect{A: TPoint{X: 0, Y: 0}, B: TPoint{X: 60, Y: 14}}
@@ -125,7 +123,6 @@ func TestStaticTextVisual(t *testing.T) {
 // TestSimpleDialogVisual tests a simple dialog with buttons
 func TestSimpleDialogVisual(t *testing.T) {
 	vt := NewVisualTest(t, 60, 15)
-	defer vt.Cleanup()
 
 	// Create desktop with proper bounds
 	bounds := TRect{A: TPoint{X: 0, Y: 0}, B: TPoint{X: 60, Y: 14}}
@@ -186,7 +183,6 @@ func TestSimpleDialogVisual(t *testing.T) {
 // TestWindowFrameVisual tests window frame rendering
 func TestWindowFrameVisual(t *testing.T) {
 	vt := NewVisualTest(t, 80, 20)
-	defer vt.Cleanup()
 
 	// Create desktop with proper bounds
 	bounds := TRect{A: TPoint{X: 0, Y: 0}, B: TPoint{X: 80, Y: 19}}

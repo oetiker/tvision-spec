@@ -3,7 +3,7 @@ metadata:
   test_name: TestTDialogVisual
   step_name: tdialog/06_after_escape
   snapshot_type: rgb_layered
-  created_at: 2025-09-14T20:52:10.064855438Z
+  created_at: 2025-09-15T23:17:13.382280412Z
   dimensions:
     width: 70
     height: 20

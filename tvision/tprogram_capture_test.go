@@ -28,6 +28,19 @@ func (m *MockCaptureView) HandleEvent(event *TEvent) bool {
 	return m.handleResult
 }
 
+// Add all required TView methods
+func (m *MockCaptureView) Select(mode SelectMode) { m.selectBasic(m, mode) }
+func (m *MockCaptureView) SetState(flags StateFlags, enable bool) { m.setStateHelper(m, flags, enable) }
+func (m *MockCaptureView) Focus() bool { return m.focusHelper(m) }
+func (m *MockCaptureView) Locate(bounds TRect) { m.locateHelper(m, bounds) }
+func (m *MockCaptureView) DragView(event *TEvent, mode byte, limits TRect, minSize, maxSize TPoint) { m.dragViewHelper(m, event, mode, limits, minSize, maxSize) }
+func (m *MockCaptureView) Show() { m.showHelper(m) }
+func (m *MockCaptureView) Hide() { m.hideHelper(m) }
+func (m *MockCaptureView) BlockCursor() { m.blockCursorHelper(m) }
+func (m *MockCaptureView) NormalCursor() { m.normalCursorHelper(m) }
+func (m *MockCaptureView) ResetCursor() { m.TViewCore.ResetCursor() }
+func (m *MockCaptureView) ShutDown() { m.shutDownHelper(m) }
+
 func TestTProgram_CaptureStackBasics(t *testing.T) {
 	// Create a minimal TProgram for testing
 	progCore := &TProgramCore{
@@ -47,7 +60,7 @@ func TestTProgram_CaptureStackBasics(t *testing.T) {
 	// Test push
 	view1 := NewMockCaptureView("view1", true)
 	prog.PushCapture(view1)
-	
+
 	if prog.PeekCapture() != view1 {
 		t.Error("PeekCapture should return view1")
 	}
@@ -112,30 +125,30 @@ func TestTProgram_RouteToCapture(t *testing.T) {
 	// Add view that doesn't handle events
 	view1 := NewMockCaptureView("view1", false)
 	prog.PushCapture(view1)
-	
+
 	if prog.RouteToCapture(event) {
 		t.Error("Should return false when view doesn't handle event")
 	}
-	
+
 	if !view1.eventHandled {
 		t.Error("View should have received the event")
 	}
-	
+
 	// Add view that handles events
 	view2 := NewMockCaptureView("view2", true)
 	prog.PushCapture(view2)
-	
+
 	// Reset view1
 	view1.eventHandled = false
-	
+
 	if !prog.RouteToCapture(event) {
 		t.Error("Should return true when view handles event")
 	}
-	
+
 	if !view2.eventHandled {
 		t.Error("View2 should have received the event")
 	}
-	
+
 	if view1.eventHandled {
 		t.Error("View1 should not have received event (view2 handled it)")
 	}
@@ -151,26 +164,26 @@ func TestTProgram_RouteToCapture_Order(t *testing.T) {
 	view1 := NewMockCaptureView("view1", false) // doesn't handle
 	view2 := NewMockCaptureView("view2", true)  // handles
 	view3 := NewMockCaptureView("view3", true)  // handles
-	
+
 	prog.PushCapture(view1)
 	prog.PushCapture(view2)
 	prog.PushCapture(view3)
-	
+
 	event := &TEvent{What: EvKeyDown}
-	
+
 	if !prog.RouteToCapture(event) {
 		t.Error("Should return true when top view handles event")
 	}
-	
+
 	// Only view3 (top) should have handled it
 	if !view3.eventHandled {
 		t.Error("View3 (top) should have handled the event")
 	}
-	
+
 	if view2.eventHandled {
 		t.Error("View2 should not have received event")
 	}
-	
+
 	if view1.eventHandled {
 		t.Error("View1 should not have received event")
 	}

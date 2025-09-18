@@ -87,6 +87,51 @@ func (cb *TCheckBox) Draw() {
 	}
 }
 
+// Select implements TView interface
+func (cb *TCheckBox) Select(mode SelectMode) {
+	cb.selectBasic(cb, mode)
+}
+
+// Focus implements TView interface
+func (cb *TCheckBox) Focus() bool {
+	return cb.focusHelper(cb)
+}
+
+// Locate implements TView interface
+func (cb *TCheckBox) Locate(bounds TRect) {
+	cb.locateHelper(cb, bounds)
+}
+
+// DragView implements TView interface
+func (cb *TCheckBox) DragView(event *TEvent, mode byte, limits TRect, minSize, maxSize TPoint) {
+	cb.dragViewHelper(cb, event, mode, limits, minSize, maxSize)
+}
+
+// Show implements TView interface
+func (cb *TCheckBox) Show() {
+	cb.showHelper(cb)
+}
+
+// Hide implements TView interface
+func (cb *TCheckBox) Hide() {
+	cb.hideHelper(cb)
+}
+
+// BlockCursor implements TView interface
+func (cb *TCheckBox) BlockCursor() {
+	cb.blockCursorHelper(cb)
+}
+
+// NormalCursor implements TView interface
+func (cb *TCheckBox) NormalCursor() {
+	cb.normalCursorHelper(cb)
+}
+
+// ShutDown implements TView interface
+func (cb *TCheckBox) ShutDown() {
+	cb.shutDownHelper(cb)
+}
+
 // HandleEvent processes checkbox events
 func (cb *TCheckBox) HandleEvent(event *TEvent) bool {
 	switch event.What {

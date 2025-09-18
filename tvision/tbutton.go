@@ -104,14 +104,6 @@ func (b *TButton) DrawState(down bool) {
 				// Dialogs have their own background
 				parentBg = GetThemeColor(ThemeDialogBackground).Background
 				owner = nil // Found it, stop walking
-			case *TGroupCore:
-				// This is just an organizational container, keep walking up
-				// TGroupCore embeds TViewCore which has owner field
-				if gc, ok := owner.(*TGroupCore); ok {
-					owner = gc.owner
-				} else {
-					owner = nil
-				}
 			default:
 				// Unknown type - check if it's modal (likely a dialog)
 				if owner.GetState(SfModal) {
@@ -370,7 +362,62 @@ func (b *TButton) drawTitle(buf *TDrawBuffer, s, i int, cButton TColorAttr, down
 }
 
 
+// Select implements TView interface
+func (b *TButton) Select(mode SelectMode) {
+	b.selectBasic(b, mode)
+}
+
+// Focus implements TView interface
+func (b *TButton) Focus() bool {
+	return b.focusHelper(b)
+}
+
+// Locate implements TView interface
+func (b *TButton) Locate(bounds TRect) {
+	b.locateHelper(b, bounds)
+}
+
+// DragView implements TView interface
+func (b *TButton) DragView(event *TEvent, mode byte, limits TRect, minSize, maxSize TPoint) {
+	b.dragViewHelper(b, event, mode, limits, minSize, maxSize)
+}
+
+// Show implements TView interface
+func (b *TButton) Show() {
+	b.showHelper(b)
+}
+
+// Hide implements TView interface
+func (b *TButton) Hide() {
+	b.hideHelper(b)
+}
+
+// BlockCursor implements TView interface
+func (b *TButton) BlockCursor() {
+	b.blockCursorHelper(b)
+}
+
+// NormalCursor implements TView interface
+func (b *TButton) NormalCursor() {
+	b.normalCursorHelper(b)
+}
+
+// ShutDown implements TView interface
+func (b *TButton) ShutDown() {
+	// Clean up animation timer
+	if b.animationTimer != -1 {
+		if prog := GetProgram(b); prog != nil {
+			prog.KillTimer(b.animationTimer)
+		}
+		b.animationTimer = -1
+	}
+
+	// Call base shutdown
+	b.shutDownHelper(b)
+}
+
 // HandleEvent handles button events
+
 func (b *TButton) HandleEvent(event *TEvent) bool {
 	// Get active rectangle for mouse handling
 	rect := b.getActiveRect()
@@ -393,51 +440,35 @@ func (b *TButton) HandleEvent(event *TEvent) bool {
 					b.Focus()
 				}
 			}
-			
-			// Implement C++ style blocking mouse tracking
+
+			// Use capture handler for mouse tracking (Go idiomatic approach)
 			// Increment rect to match C++ clickRect.b.x++ logic
 			clickRect := rect
 			clickRect.B.X++
-			
-			// Start with button not pressed
-			down := false
-			
-			// Loop until mouse up, tracking whether mouse is over button
-			for {
-				mouse = b.MakeLocal(event.Mouse.Where)
-				insideButton := clickRect.Contains(mouse)
-				
-				// Toggle pressed state if crossing button boundary
-				if down != insideButton {
-					down = insideButton
-					b.DrawState(down)
-					// Screen will be flushed automatically in event loop
-				}
-				
-				// Block and get next mouse event (move or up)
-				if !b.MouseEvent(event, EvMouseMove) {
-					// Got MouseUp instead of MouseMove, exit loop
-					break
-				}
+
+			// Create and push capture handler
+			handler := NewTButtonCaptureHandler(b)
+			handler.clickRect = clickRect
+			handler.isPressed = true // Start with button pressed
+			b.DrawState(true) // Show button as pressed
+
+			// Push to capture stack
+			if prog := GetProgram(b); prog != nil && prog.captureStack != nil {
+				prog.captureStack.Push(handler)
 			}
-			
-			// If button was pressed when mouse released, execute command
-			if down {
-				b.Press()
-				b.DrawState(false) // Return to normal state
-			}
-			
+
 			ClearEvent(event)
 			return true
 		}
 		
 	case EvMouseMove:
-		// With the C++ blocking pattern, we don't handle MouseMove separately
-		// The blocking loop in MouseDown handles all movement tracking
-		
+		// Mouse move during button tracking is handled by TButtonCaptureHandler
+		// This case is for mouse moves when not tracking
+
 	case EvMouseUp:
-		// With the C++ blocking pattern, MouseUp is handled within the MouseDown loop
-		// This case should rarely be reached, but clear any stale tracking state
+		// Mouse up during button tracking is handled by TButtonCaptureHandler
+		// This case is for mouse up events when not tracking
+		// Clear any stale tracking state
 		if b.isTracking {
 			b.isTracking = false
 			b.DrawState(false) // Show normal state
@@ -571,8 +602,8 @@ func (b *TButton) Press() {
 }
 
 // SetState handles state changes
-func (b *TButton) SetState(state uint16, enable bool) {
-	b.TViewCore.SetState(state, enable)
+func (b *TButton) SetState(state StateFlags, enable bool) {
+	b.setStateHelper(b, state, enable)
 	
 	if state == SfSelected || state == SfActive || state == SfFocused {
 		DrawView(b)
@@ -630,16 +661,65 @@ func (b *TButton) Valid(command uint16) bool {
 	return b.TViewCore.Valid(command)
 }
 
-// ShutDown performs cleanup when the button is destroyed
-func (b *TButton) ShutDown() {
-	// Clean up animation timer
-	if b.animationTimer != -1 {
-		if prog := GetProgram(b); prog != nil {
-			prog.KillTimer(b.animationTimer)
-		}
-		b.animationTimer = -1
+
+// TButtonCaptureHandler handles mouse tracking for button press/release
+// This replaces the C++ blocking mouse tracking pattern with Go's event-driven approach
+type TButtonCaptureHandler struct {
+	*TBaseCaptureHandler
+	button       *TButton
+	isPressed    bool    // Whether button is currently shown as pressed
+	clickRect    TRect   // Area where mouse up will trigger button
+}
+
+// NewTButtonCaptureHandler creates a capture handler for button mouse tracking
+func NewTButtonCaptureHandler(button *TButton) *TButtonCaptureHandler {
+	return &TButtonCaptureHandler{
+		TBaseCaptureHandler: NewTBaseCaptureHandler(button),
+		button:              button,
+		isPressed:           false,
 	}
-	
-	// Call base shutdown
-	b.TViewCore.ShutDown()
+}
+
+// HandleEvent processes mouse events during button tracking
+func (h *TButtonCaptureHandler) HandleEvent(event *TEvent) bool {
+	switch event.What {
+	case EvMouseMove:
+		// Check if mouse is still over button
+		mouse := h.button.MakeLocal(event.Mouse.Where)
+		insideButton := h.clickRect.Contains(mouse)
+
+		// Update pressed state if it changed
+		if h.isPressed != insideButton {
+			h.isPressed = insideButton
+			h.button.DrawState(h.isPressed)
+		}
+		return true
+
+	case EvMouseUp:
+		// End tracking
+		if h.isPressed {
+			// Mouse was released over button, execute command
+			h.button.Press()
+			h.button.DrawState(false) // Return to normal state
+		}
+
+		// Remove from capture stack
+		if prog := GetProgram(h.button); prog != nil && prog.captureStack != nil {
+			prog.captureStack.Pop()
+		}
+		return true
+
+	case EvKeyDown:
+		// ESC cancels button press
+		if event.KeyDown.KeyCode == KbEsc {
+			h.button.DrawState(false) // Return to normal state
+			// Remove from capture stack
+			if prog := GetProgram(h.button); prog != nil && prog.captureStack != nil {
+				prog.captureStack.Pop()
+			}
+			return true
+		}
+	}
+
+	return false
 }

@@ -28,6 +28,11 @@ func NewTLabel(bounds TRect, text string, link TView) *TLabel {
 	return l
 }
 
+// Select implements TView interface
+func (l *TLabel) Select(mode SelectMode) {
+	l.selectBasic(l, mode)
+}
+
 // Draw renders the label with hotkey highlighting
 func (l *TLabel) Draw() {
 	size := l.bounds.Size()

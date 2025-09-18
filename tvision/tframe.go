@@ -19,6 +19,51 @@ func NewTFrame(bounds TRect) *TFrame {
 	return f
 }
 
+// Select implements TView interface
+func (f *TFrame) Select(mode SelectMode) {
+	f.selectBasic(f, mode)
+}
+
+// Focus implements TView interface
+func (f *TFrame) Focus() bool {
+	return f.focusHelper(f)
+}
+
+// Locate implements TView interface
+func (f *TFrame) Locate(bounds TRect) {
+	f.locateHelper(f, bounds)
+}
+
+// DragView implements TView interface
+func (f *TFrame) DragView(event *TEvent, mode byte, limits TRect, minSize, maxSize TPoint) {
+	f.dragViewHelper(f, event, mode, limits, minSize, maxSize)
+}
+
+// Show implements TView interface
+func (f *TFrame) Show() {
+	f.showHelper(f)
+}
+
+// Hide implements TView interface
+func (f *TFrame) Hide() {
+	f.hideHelper(f)
+}
+
+// BlockCursor implements TView interface
+func (f *TFrame) BlockCursor() {
+	f.blockCursorHelper(f)
+}
+
+// NormalCursor implements TView interface
+func (f *TFrame) NormalCursor() {
+	f.normalCursorHelper(f)
+}
+
+// ShutDown implements TView interface
+func (f *TFrame) ShutDown() {
+	f.shutDownHelper(f)
+}
+
 // Draw renders the frame
 func (f *TFrame) Draw() {
 	// Get frame dimensions
@@ -268,16 +313,28 @@ func (f *TFrame) HandleEvent(event *TEvent) bool {
 // handleMouse handles mouse events on the frame
 func (f *TFrame) handleMouse(event *TEvent) {
 	size := f.bounds.Size()
-	mouse := MakeLocal(event.Mouse.Where, f.origin)
-	
-	// Debug logging - ALWAYS log for debugging
-	LogDebug("TFrame.handleMouse: global mouse (%d, %d), local mouse (%d, %d), frame origin (%d, %d), frame size (%d, %d), buttons: %d", 
-		event.Mouse.Where.X, event.Mouse.Where.Y, mouse.X, mouse.Y, f.origin.X, f.origin.Y, size.X, size.Y, event.Mouse.Buttons)
-	
+	// The event coordinates are still global when they reach the frame
+	// We need to convert them to be relative to the frame itself
+	// Since the frame is at (0,0) within its owner, we use the frame's actual screen origin
+	mouse := f.MakeLocal(event.Mouse.Where)
+
 	// Check if click is on frame
 	if mouse.X < 0 || mouse.X >= size.X || mouse.Y < 0 || mouse.Y >= size.Y {
 		LogDebug("TFrame.handleMouse: mouse outside frame bounds")
 		return
+	}
+
+	// Log which part of the frame was clicked
+	if mouse.Y == 0 {
+		LogDebug("TFrame.handleMouse: Click on title bar")
+	} else if mouse.Y == size.Y-1 {
+		LogDebug("TFrame.handleMouse: Click on bottom frame")
+	} else if mouse.X == 0 {
+		LogDebug("TFrame.handleMouse: Click on left frame")
+	} else if mouse.X == size.X-1 {
+		LogDebug("TFrame.handleMouse: Click on right frame")
+	} else {
+		LogDebug("TFrame.handleMouse: Click inside frame content area")
 	}
 	
 	// Get window flags if we have a TWindow owner
@@ -343,19 +400,23 @@ func (f *TFrame) handleMouse(event *TEvent) {
 				}
 			}
 		}
-	} else if mouse.Y == f.size.Y-1 && f.owner != nil && f.owner.GetState(SfActive) {
-		// Bottom frame clicked - check for resize corners
-		if windowFlags&WfGrow != 0 {
-			LogDebug("TFrame: Bottom frame clicked at X=%d, Size.X=%d (need X>=%d for right corner)", 
-				mouse.X, f.size.X, f.size.X-2)
-			if mouse.X >= f.size.X-2 {
-				// Bottom-right corner - resize from bottom-right
-				LogDebug("TFrame: Starting resize from bottom-right corner")
-				f.dragWindow(event, DmDragGrow)
-			} else if mouse.X <= 1 {
-				// Bottom-left corner - resize from bottom-left
-				LogDebug("TFrame: Starting resize from bottom-left corner")
-				f.dragWindow(event, DmDragGrowLeft)
+	} else if mouse.Y == f.size.Y-1 {
+		if f.owner != nil && f.owner.GetState(SfActive) {
+			// Bottom frame clicked - check for resize corners
+			if windowFlags&WfGrow != 0 {
+				LogDebug("TFrame: Bottom frame clicked at X=%d, Size.X=%d (need X>=%d for right corner, X<=%d for left corner)",
+					mouse.X, f.size.X, f.size.X-2, 1)
+				if mouse.X >= f.size.X-2 {
+					// Bottom-right corner - resize from bottom-right
+					LogDebug("TFrame: Starting resize from bottom-right corner")
+					f.dragWindow(event, DmDragGrow)
+				} else if mouse.X <= 1 {
+					// Bottom-left corner - resize from bottom-left
+					LogDebug("TFrame: Starting resize from bottom-left corner")
+					f.dragWindow(event, DmDragGrowLeft)
+				} else {
+					LogDebug("TFrame: Bottom frame clicked but not in corner (X=%d)", mouse.X)
+				}
 			}
 		}
 	} else if event.Mouse.Buttons&MbMiddleButton != 0 {
@@ -416,9 +477,15 @@ func (f *TFrame) SetState(aState uint16, enable bool) {
 	}
 	if aState == SfActive || aState == SfDragging {
 		if aState == SfDragging {
-			LogDebug("TFrame.SetState: SfDragging=%v, calling DrawView", enable)
+			LogDebug("TFrame.SetState: SfDragging=%v, redrawing owner", enable)
 		}
-		DrawView(f)
+		// Redraw the entire owner (window) to ensure children are redrawn too
+		// The frame is part of the window, so redrawing the window will redraw the frame
+		if f.owner != nil {
+			DrawView(f.owner)
+		} else {
+			DrawView(f)
+		}
 		// Screen will be flushed automatically in event loop
 	}
 }

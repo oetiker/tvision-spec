@@ -26,9 +26,9 @@ type TDragCaptureHandler struct {
 // NewTDragCaptureHandler creates a new drag capture handler
 func NewTDragCaptureHandler(view TView, mode byte, startPoint TPoint) *TDragCaptureHandler {
 	bounds := view.GetBounds()
-	
+
 	return &TDragCaptureHandler{
-		TBaseCaptureHandler: NewTBaseCaptureHandler(view, PriorityDrag, false), // Non-modal but highest priority
+		TBaseCaptureHandler: NewTBaseCaptureHandler(view),
 		view:               view,
 		dragMode:           mode,
 		startPoint:         startPoint,
@@ -41,17 +41,19 @@ func NewTDragCaptureHandler(view TView, mode byte, startPoint TPoint) *TDragCapt
 
 // HandleEvent processes drag events
 func (h *TDragCaptureHandler) HandleEvent(event *TEvent) bool {
+	LogDebug("TDragCaptureHandler.HandleEvent: Received event What=%d, Buttons=%d", event.What, event.Mouse.Buttons)
 	switch event.What {
 	case EvMouseMove:
 		h.handleMouseMove(event)
 		return true
-		
+
 	case EvMouseUp:
+		LogDebug("TDragCaptureHandler.HandleEvent: Got MouseUp, buttons=%d", event.Mouse.Buttons)
 		// End drag on mouse release
-		if event.Mouse.Buttons&MbLeftButton == 0 {
-			h.endDrag(event.Mouse.Where, false)
-			return true
-		}
+		// MouseUp means button was released, regardless of the Buttons field value
+		LogDebug("TDragCaptureHandler.HandleEvent: Mouse released, ending drag")
+		h.endDrag(event.Mouse.Where, false)
+		return true
 		
 	case EvKeyDown:
 		// ESC cancels drag
@@ -68,14 +70,16 @@ func (h *TDragCaptureHandler) HandleEvent(event *TEvent) bool {
 // handleMouseMove updates drag position/size
 func (h *TDragCaptureHandler) handleMouseMove(event *TEvent) {
 	newPos := event.Mouse.Where
-	
 	// Use bitwise operations with the classic TVision drag mode constants
 	if h.dragMode&DmDragMove != 0 {
+		LogDebug("TDragCaptureHandler: Moving view to (%d,%d)", newPos.X, newPos.Y)
 		h.moveView(newPos)
-	} else if h.dragMode&DmDragGrow != 0 {
+	} else if h.dragMode&(DmDragGrow|DmDragGrowLeft) != 0 {
 		// For grow/resize operations, determine which edges to resize
 		resizeLeft := h.dragMode&DmDragGrowLeft != 0
-		h.resizeView(newPos, true, true, false, resizeLeft)
+		resizeRight := !resizeLeft  // If resizing from left, don't resize right edge
+		LogDebug("TDragCaptureHandler: Resizing view, mouse at (%d,%d), resizeLeft=%v", newPos.X, newPos.Y, resizeLeft)
+		h.resizeView(newPos, true, resizeRight, false, resizeLeft)
 	}
 	
 	// Update visual feedback
@@ -119,25 +123,42 @@ func (h *TDragCaptureHandler) moveView(mousePos TPoint) {
 				Y: newY + (h.startBounds.B.Y - h.startBounds.A.Y),
 			},
 		}
-		h.view.ChangeBounds(newBounds)
+		h.view.SetBounds(newBounds)
+
+		// Force redraw to show new position immediately
+		deskTop := GetDeskTop(h.view)
+		if deskTop != nil {
+			DrawView(deskTop)
+		}
 	}
 }
 
 // resizeView resizes the view based on drag mode
 func (h *TDragCaptureHandler) resizeView(mousePos TPoint, resizeBottom, resizeRight, resizeTop, resizeLeft bool) {
-	newBounds := h.view.GetBounds()
-	
+	oldBounds := h.view.GetBounds()
+	newBounds := oldBounds
+
+	LogDebug("TDragCaptureHandler.resizeView: Old bounds=(%d,%d)-(%d,%d), mouse at (%d,%d)",
+		oldBounds.A.X, oldBounds.A.Y, oldBounds.B.X, oldBounds.B.Y, mousePos.X, mousePos.Y)
+
+	// Convert global mouse position to parent-relative coordinates
+	// The view's bounds are relative to its owner
+	localMouse := mousePos
+	if owner := h.view.GetOwner(); owner != nil {
+		localMouse = owner.MakeLocal(mousePos)
+	}
+
 	if resizeRight {
-		newBounds.B.X = mousePos.X
+		newBounds.B.X = localMouse.X
 	}
 	if resizeBottom {
-		newBounds.B.Y = mousePos.Y
+		newBounds.B.Y = localMouse.Y
 	}
 	if resizeLeft {
-		newBounds.A.X = mousePos.X
+		newBounds.A.X = localMouse.X
 	}
 	if resizeTop {
-		newBounds.A.Y = mousePos.Y
+		newBounds.A.Y = localMouse.Y
 	}
 	
 	// Apply minimum size constraints
@@ -179,33 +200,56 @@ func (h *TDragCaptureHandler) resizeView(mousePos TPoint, resizeBottom, resizeRi
 	
 	// Update view bounds
 	if h.view != nil {
-		h.view.ChangeBounds(newBounds)
+		LogDebug("TDragCaptureHandler.resizeView: Setting new bounds=(%d,%d)-(%d,%d)",
+			newBounds.A.X, newBounds.A.Y, newBounds.B.X, newBounds.B.Y)
+
+		h.view.SetBounds(newBounds)
+
+		// Verify the bounds were actually set
+		actualBounds := h.view.GetBounds()
+		LogDebug("TDragCaptureHandler.resizeView: After SetBounds, actual bounds=(%d,%d)-(%d,%d)",
+			actualBounds.A.X, actualBounds.A.Y, actualBounds.B.X, actualBounds.B.Y)
+
+		// Force redraw of entire desktop to clear any trails when shrinking
+		deskTop := GetDeskTop(h.view)
+		if deskTop != nil {
+			DrawView(deskTop)
+		}
 	}
 }
 
 // endDrag completes or cancels the drag operation
 func (h *TDragCaptureHandler) endDrag(finalPos TPoint, cancelled bool) {
+	LogDebug("TDragCaptureHandler.endDrag: Ending drag, cancelled=%v, finalPos=(%d,%d)", cancelled, finalPos.X, finalPos.Y)
 	if cancelled {
 		// Restore original bounds
 		if h.view != nil {
-			h.view.ChangeBounds(h.startBounds)
+			h.view.SetBounds(h.startBounds)
 		}
 	}
-	
+
+	// Clear dragging state from the view
+	if h.view != nil {
+		h.view.SetState(SfDragging, false)
+	}
+
 	// Clear outline if shown
 	if h.showOutline {
 		h.clearOutline()
 	}
-	
+
 	// Pop from capture stack
 	if h.stack != nil {
 		h.stack.Pop()
 	}
-	
-	// Redraw affected area - needs proper implementation
-	// if h.view != nil && owner != nil {
-	//     DrawView(owner)
-	// }
+
+	// Force redraw to update visual state
+	if h.view != nil && IsInsertedInProgram(h.view) {
+		desktop := GetDeskTop(h.view)
+		if desktop != nil {
+			DrawView(desktop)
+		}
+	}
 }
 
 // drawOutline draws visual feedback during drag
@@ -258,11 +302,6 @@ func (h *TDragCaptureHandler) OnPop(stack *TCaptureStack) {
 	}
 	
 	h.stack = nil
-}
-
-// GetPriority returns highest priority for drag operations
-func (h *TDragCaptureHandler) GetPriority() int {
-	return PriorityDrag
 }
 
 // DragState holds state information for drag operations

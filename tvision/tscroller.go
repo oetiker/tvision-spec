@@ -41,6 +41,53 @@ func NewTScroller(bounds TRect, aHScrollBar, aVScrollBar *TScrollBar) *TScroller
 	return s
 }
 
+// Select implements TView interface
+func (s *TScroller) Select(mode SelectMode) {
+	s.selectBasic(s, mode)
+}
+
+// Focus implements TView interface
+func (s *TScroller) Focus() bool {
+	return s.focusHelper(s)
+}
+
+// Locate implements TView interface
+func (s *TScroller) Locate(bounds TRect) {
+	s.locateHelper(s, bounds)
+}
+
+// DragView implements TView interface
+func (s *TScroller) DragView(event *TEvent, mode byte, limits TRect, minSize, maxSize TPoint) {
+	s.dragViewHelper(s, event, mode, limits, minSize, maxSize)
+}
+
+// Show implements TView interface
+func (s *TScroller) Show() {
+	s.showHelper(s)
+}
+
+// Hide implements TView interface
+func (s *TScroller) Hide() {
+	s.hideHelper(s)
+}
+
+// BlockCursor implements TView interface
+func (s *TScroller) BlockCursor() {
+	s.blockCursorHelper(s)
+}
+
+// NormalCursor implements TView interface
+func (s *TScroller) NormalCursor() {
+	s.normalCursorHelper(s)
+}
+
+// ShutDown implements TView interface
+func (s *TScroller) ShutDown() {
+	s.HScrollBar = nil
+	s.VScrollBar = nil
+	s.shutDownHelper(s)
+}
+
 // ScrollTo scrolls to the specified position
 func (s *TScroller) ScrollTo(x, y int) {
 	// Constrain scroll position to limits
@@ -67,20 +114,26 @@ func (s *TScroller) ScrollTo(x, y int) {
 	if x != s.Delta.X || y != s.Delta.Y {
 		s.Delta.X = x
 		s.Delta.Y = y
-		
-		// Update scroll bars
-		if s.DrawLock != 0 {
-			s.DrawFlag = true
-		} else {
-			DrawView(s)
-		}
-		
+
+		// Increment lock to prevent recursive updates
+		s.DrawLock++
+
 		// Update scroll bar positions
 		if s.HScrollBar != nil {
 			s.HScrollBar.SetValue(x)
 		}
 		if s.VScrollBar != nil {
 			s.VScrollBar.SetValue(y)
+		}
+
+		// Decrement lock and check if drawing needed
+		s.DrawLock--
+
+		// Handle drawing based on lock state
+		if s.DrawLock != 0 {
+			s.DrawFlag = true
+		} else {
+			DrawView(s)
 		}
 	}
 }
@@ -127,14 +180,11 @@ func (s *TScroller) HandleEvent(event *TEvent) bool {
 	
 	switch event.What {
 	case EvBroadcast:
-		// Handle scroll bar changes
+		// Handle scroll bar changes (matching C++ pattern)
 		if event.Message.Command == CmScrollBarChanged {
-			if event.Message.InfoPtr == s.HScrollBar {
-				s.ScrollTo(s.HScrollBar.Value, s.Delta.Y)
-				ClearEvent(event)
-				return true
-			} else if event.Message.InfoPtr == s.VScrollBar {
-				s.ScrollTo(s.Delta.X, s.VScrollBar.Value)
+			if event.Message.InfoPtr == s.HScrollBar || event.Message.InfoPtr == s.VScrollBar {
+				// Use ScrollDraw helper to pull values from scrollbars
+				ScrollDraw(s)
 				ClearEvent(event)
 				return true
 			}
@@ -200,6 +250,46 @@ func (s *TScroller) HandleEvent(event *TEvent) bool {
 	return false
 }
 
+// ScrollDraw synchronizes with scrollbars and updates the display
+// This is the Go idiomatic equivalent of C++ scrollDraw that pulls values from scrollbars
+func ScrollDraw(s *TScroller) {
+	// Pull values from scrollbars (matching C++ behavior)
+	newDelta := TPoint{X: 0, Y: 0}
+
+	if s.HScrollBar != nil {
+		newDelta.X = s.HScrollBar.Value
+	}
+	if s.VScrollBar != nil {
+		newDelta.Y = s.VScrollBar.Value
+	}
+
+	// Check if position changed
+	if newDelta.X != s.Delta.X || newDelta.Y != s.Delta.Y {
+		// Update cursor position (adjust by delta change)
+		s.cursor.X += s.Delta.X - newDelta.X
+		s.cursor.Y += s.Delta.Y - newDelta.Y
+
+		// Update delta
+		s.Delta = newDelta
+
+		// Handle drawing based on lock state
+		if s.DrawLock != 0 {
+			s.DrawFlag = true
+		} else {
+			DrawView(s)
+		}
+	}
+}
+
+// CheckDraw checks if drawing is needed and performs it if the lock is released
+// This is the Go idiomatic equivalent of C++ checkDraw
+func CheckDraw(s *TScroller) {
+	if s.DrawLock == 0 && s.DrawFlag {
+		s.DrawFlag = false
+		DrawView(s)
+	}
+}
+
 // ScrollDraw draws the scrollable content (override in derived classes)
 func (s *TScroller) ScrollDraw() {
 	// Base implementation does nothing
@@ -237,15 +327,11 @@ func (s *TScroller) CheckDraw() {
 }
 
 // SetState handles state changes
-func (s *TScroller) SetState(aState uint16, enable bool) {
-	// Update state in TViewCore
-	if enable {
-		s.state |= aState
-	} else {
-		s.state &^= aState
-	}
-	
-	if aState == SfActive || aState == SfSelected {
+// SetState implements TView interface
+func (s *TScroller) SetState(flags StateFlags, enable bool) {
+	s.setStateHelper(s, flags, enable)
+
+	if flags == SfActive || flags == SfSelected {
 		if s.HScrollBar != nil {
 			if enable {
 				s.ShowScrollBar(s.HScrollBar)
@@ -277,9 +363,3 @@ func (s *TScroller) HideScrollBar(sb *TScrollBar) {
 	}
 }
 
-// ShutDown handles cleanup
-func (s *TScroller) ShutDown() {
-	s.HScrollBar = nil
-	s.VScrollBar = nil
-	// TViewCore doesn't need explicit shutdown
-}

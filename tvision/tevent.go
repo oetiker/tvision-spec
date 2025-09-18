@@ -24,7 +24,7 @@ type MessageEvent struct {
 	InfoPtr  interface{}
 	InfoLong int32
 	InfoWord uint16
-	InfoInt  int16
+	InfoInt  int
 	InfoByte uint8
 	InfoChar int8
 }

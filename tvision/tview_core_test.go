@@ -4,6 +4,32 @@ import (
 	"testing"
 )
 
+// MockCoreView is a minimal TView implementation for testing TViewCore
+type MockCoreView struct {
+	TViewCore
+}
+
+func NewMockCoreView(bounds TRect) *MockCoreView {
+	return &MockCoreView{
+		TViewCore: NewTViewCore(bounds),
+	}
+}
+
+// Implement TView interface methods using helpers
+func (m *MockCoreView) Select(mode SelectMode) { m.selectBasic(m, mode) }
+func (m *MockCoreView) SetState(flags StateFlags, enable bool) { m.setStateHelper(m, flags, enable) }
+func (m *MockCoreView) Focus() bool { return m.focusHelper(m) }
+func (m *MockCoreView) Locate(bounds TRect) { m.locateHelper(m, bounds) }
+func (m *MockCoreView) DragView(event *TEvent, mode byte, limits TRect, minSize, maxSize TPoint) { m.dragViewHelper(m, event, mode, limits, minSize, maxSize) }
+func (m *MockCoreView) Show() { m.showHelper(m) }
+func (m *MockCoreView) Hide() { m.hideHelper(m) }
+func (m *MockCoreView) BlockCursor() { m.blockCursorHelper(m) }
+func (m *MockCoreView) NormalCursor() { m.normalCursorHelper(m) }
+func (m *MockCoreView) ResetCursor() { m.TViewCore.ResetCursor() }
+func (m *MockCoreView) ShutDown() { m.shutDownHelper(m) }
+func (m *MockCoreView) HandleEvent(event *TEvent) bool { return false }
+func (m *MockCoreView) Draw() {}
+
 func TestTViewCore_Creation(t *testing.T) {
 	bounds := TRect{A: TPoint{X: 10, Y: 5}, B: TPoint{X: 30, Y: 15}}
 	view := NewTViewCore(bounds)
@@ -47,20 +73,20 @@ func TestTViewCore_NoSelfPointer(t *testing.T) {
 }
 
 func TestTViewCore_StateManagement(t *testing.T) {
-	view := NewTViewCore(TRect{})
-	
+	view := NewMockCoreView(TRect{})
+
 	// Test setting state
 	view.SetState(SfFocused, true)
 	if !view.GetState(SfFocused) {
 		t.Error("Failed to set SfFocused")
 	}
-	
+
 	// Test clearing state
 	view.SetState(SfFocused, false)
 	if view.GetState(SfFocused) {
 		t.Error("Failed to clear SfFocused")
 	}
-	
+
 	// Test multiple states
 	view.SetState(SfVisible|SfCursorVis, true)
 	if !view.GetState(SfVisible) || !view.GetState(SfCursorVis) {
@@ -109,32 +135,33 @@ func TestTViewCore_CalcBounds(t *testing.T) {
 
 func TestTViewCore_SizeLimits(t *testing.T) {
 	view := NewTViewCore(TRect{})
-	
+
 	min, max := view.SizeLimits()
-	
+
 	if min.X != 0 || min.Y != 0 {
 		t.Errorf("Expected min size (0,0), got %v", min)
 	}
-	
-	if max.X != MaxViewWidth || max.Y != MaxViewHeight {
-		t.Errorf("Expected max size (%d,%d), got %v", MaxViewWidth, MaxViewHeight, max)
+
+	// TViewCore returns INT_MAX equivalent for max size
+	if max.X != 32767 || max.Y != 32767 {
+		t.Errorf("Expected max size (32767,32767), got %v", max)
 	}
 }
 
 func TestTViewCore_ShowHide(t *testing.T) {
-	view := NewTViewCore(TRect{})
-	
+	view := NewMockCoreView(TRect{})
+
 	// Should be visible by default
 	if !view.GetState(uint16(SfVisible)) {
 		t.Error("View should be visible by default")
 	}
-	
+
 	// Test Hide
 	view.Hide()
 	if view.GetState(SfVisible) {
 		t.Error("View should be hidden after Hide()")
 	}
-	
+
 	// Test Show
 	view.Show()
 	if !view.GetState(uint16(SfVisible)) {
@@ -142,44 +169,44 @@ func TestTViewCore_ShowHide(t *testing.T) {
 	}
 }
 
-func TestTViewCore_EnableDisable(t *testing.T) {
-	view := NewTViewCore(TRect{})
-	
-	// Should be enabled by default
-	if !view.GetState(uint16(SfCursorVis)) {
-		t.Error("View should be enabled by default")
+func TestTViewCore_DisabledState(t *testing.T) {
+	view := NewMockCoreView(TRect{})
+
+	// Should not be disabled by default
+	if view.GetState(SfDisabled) {
+		t.Error("View should not be disabled by default")
 	}
-	
-	// Test Disable
-	view.Disable()
-	if view.GetState(SfCursorVis) {
-		t.Error("View should be disabled after Disable()")
+
+	// Test setting disabled state
+	view.SetState(SfDisabled, true)
+	if !view.GetState(SfDisabled) {
+		t.Error("View should be disabled after SetState(SfDisabled, true)")
 	}
-	
-	// Test Enable
-	view.Enable()
-	if !view.GetState(uint16(SfCursorVis)) {
-		t.Error("View should be enabled after Enable()")
+
+	// Test clearing disabled state
+	view.SetState(SfDisabled, false)
+	if view.GetState(SfDisabled) {
+		t.Error("View should not be disabled after SetState(SfDisabled, false)")
 	}
 }
 
 func TestTViewCore_Cursor(t *testing.T) {
-	view := NewTViewCore(TRect{})
-	
+	view := NewMockCoreView(TRect{})
+
 	// Test SetCursor
 	view.SetCursor(5, 3)
 	cursor := view.GetCursor()
-	
+
 	if cursor.X != 5 || cursor.Y != 3 {
 		t.Errorf("Expected cursor (5,3), got %v", cursor)
 	}
-	
+
 	// Test BlockCursor
 	view.BlockCursor()
 	if !view.GetState(SfCursorIns) {
 		t.Error("Cursor should be blocked")
 	}
-	
+
 	// Test NormalCursor
 	view.NormalCursor()
 	if view.GetState(SfCursorIns) {
@@ -198,8 +225,8 @@ func BenchmarkTViewCore_Creation(b *testing.B) {
 }
 
 func BenchmarkTViewCore_StateChanges(b *testing.B) {
-	view := NewTViewCore(TRect{})
-	
+	view := NewMockCoreView(TRect{})
+
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
 		view.SetState(SfFocused, true)
