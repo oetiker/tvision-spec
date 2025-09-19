@@ -3,7 +3,7 @@ metadata:
   test_name: TestTInputLineVisual
   step_name: focused_input_line
   snapshot_type: rgb_layered
-  created_at: 2025-09-15T23:17:14.626606415Z
+  created_at: 2025-09-18T16:00:38.713421288Z
   dimensions:
     width: 80
     height: 25

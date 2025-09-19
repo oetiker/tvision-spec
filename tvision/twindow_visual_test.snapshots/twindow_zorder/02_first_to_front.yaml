@@ -3,7 +3,7 @@ metadata:
   test_name: TestTWindowZOrderVisual
   step_name: twindow_zorder/02_first_to_front
   snapshot_type: rgb_layered
-  created_at: 2025-09-15T23:17:28.673391109Z
+  created_at: 2025-09-18T16:00:52.614626295Z
   dimensions:
     width: 60
     height: 18

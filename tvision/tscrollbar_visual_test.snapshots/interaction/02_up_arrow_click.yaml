@@ -3,7 +3,7 @@ metadata:
   test_name: TestTScrollBarInteractionVisual
   step_name: interaction/02_up_arrow_click
   snapshot_type: rgb_layered
-  created_at: 2025-09-15T23:17:24.543173616Z
+  created_at: 2025-09-18T16:00:48.518485366Z
   dimensions:
     width: 80
     height: 25

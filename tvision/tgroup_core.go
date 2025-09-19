@@ -103,7 +103,13 @@ func (g *TGroupCore) insertCore(view TView) {
 		g.current = view
 		view.SetState(SfFocused, true)
 	}
-	
+
+	// For views with OfTopSelect (like windows), automatically select them when inserted
+	// This makes newly inserted windows come to front and become active
+	if (view.GetOptions() & OfTopSelect) != 0 {
+		view.Select(SelectEnable)
+	}
+
 	// Redraw if visible (DrawView will check if connected to program)
 	if g.GetState(SfVisible) {
 		DrawView(view)
@@ -193,28 +199,67 @@ func (g *TGroupCore) removeHelper(actual TGroup, view TView) {
 // The actual parameter should be the concrete type (TWindow, TDialog, etc.)
 // NOTE: There is deliberately NO InsertBefore method on TGroupCore to force all embedders
 // to implement it and pass the actual type to this helper
+//
+// IMPORTANT WINDOW STACKING SEMANTICS (DOS/TurboVision):
+// - "first" = first window inserted (bottom of stack, drawn first, behind all others)
+// - "last" = last window inserted (top of stack, drawn last, covers all earlier windows)
+// - New windows get inserted on top of each other (become the new "last")
+// - Drawing order: first → last (bottom to top of window stack)
+//
+// When before == nil: Insert at END of list (make view the new "last" = topmost window)
+// When before != nil: Insert before the specified view in the Z-order
 func (g *TGroupCore) insertBeforeHelper(actual TGroup, view, before TView) {
-	if view == nil || before == nil || before.GetOwner() != actual {
+	if view == nil {
 		return
 	}
-	
+
+	// Handle inserting at end (nil target = make it topmost/last)
+	if before == nil {
+		// Insert as the new "last" (topmost window in Z-order)
+		if g.last == nil {
+			// Empty group - view becomes both first and last
+			g.first = view
+			g.last = view
+			view.SetPrev(nil)
+			view.SetNext(nil)
+		} else {
+			// Add after current last (make it the new topmost)
+			g.last.SetNext(view)
+			view.SetPrev(g.last)
+			view.SetNext(nil)
+			g.last = view
+		}
+		view.SetOwner(actual)
+
+		// Redraw
+		if g.GetState(SfVisible) {
+			DrawView(view)
+		}
+		return
+	}
+
+	// Validate that 'before' belongs to this group
+	if before.GetOwner() != actual {
+		return
+	}
+
 	// Insert view before 'before' in the linked list
 	prev := before.PrevView()
-	
+
 	view.SetPrev(prev)
 	view.SetNext(before)
 	before.SetPrev(view)
-	
+
 	if prev != nil {
 		prev.SetNext(view)
 	} else {
-		// 'before' was first, so view becomes first
+		// 'before' was first, so view becomes the new first (bottom of stack)
 		g.first = view
 	}
-	
+
 	// Set owner to actual group
 	view.SetOwner(actual)
-	
+
 	// Redraw
 	if g.GetState(SfVisible) {
 		DrawView(view)
@@ -266,12 +311,14 @@ func (g *TGroupCore) Count() int {
 	return count
 }
 
-// First returns the first child in Z-order (back-most)
+// First returns the first child inserted (bottom of window stack, drawn first, behind all others)
+// In DOS/TurboVision semantics: "first" = first window inserted = bottom of Z-order
 func (g *TGroupCore) First() TView {
 	return g.first
 }
 
-// Last returns the last child in Z-order (front-most)  
+// Last returns the last child inserted (top of window stack, drawn last, covers all earlier windows)
+// In DOS/TurboVision semantics: "last" = last window inserted = top of Z-order
 func (g *TGroupCore) Last() TView {
 	return g.last
 }
@@ -670,6 +717,17 @@ func (g *TGroupCore) getGroupCore() *TGroupCore {
 // InsertView inserts a view into a group with proper owner setting
 // This ensures the owner is set to the actual group interface (TProgram, TWindow, etc.),
 // not the embedded TGroupCore, fixing the event routing chain.
+//
+// IMPORTANT WINDOW STACKING SEMANTICS (DOS/TurboVision):
+// New views are inserted at the END of the list, becoming the "last" (topmost window)!
+// - Views are added on TOP of existing windows (covering them)
+// - "first" = first window inserted = bottom of stack (drawn first, behind all others)
+// - "last" = last window inserted = top of stack (drawn last, covers all earlier windows)
+// - Drawing order: first → last (bottom to top of window stack)
+//
+// Example: InsertView(desktop, windowA), then InsertView(desktop, windowB)
+//          Results in: windowA at bottom, windowB on top (covering windowA)
+//
 // This follows the same pattern as DrawView for proper interface dispatch.
 func InsertView(group TGroup, view TView) {
 	if group == nil {

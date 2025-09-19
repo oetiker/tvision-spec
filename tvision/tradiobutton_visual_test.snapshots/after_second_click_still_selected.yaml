@@ -3,7 +3,7 @@ metadata:
   test_name: TestTRadioButtonBasicVisual
   step_name: after_second_click_still_selected
   snapshot_type: rgb_layered
-  created_at: 2025-09-15T23:17:22.195640324Z
+  created_at: 2025-09-18T16:00:46.186194706Z
   dimensions:
     width: 80
     height: 25

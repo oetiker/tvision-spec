@@ -3,7 +3,7 @@ metadata:
   test_name: TestTInputLineVisual
   step_name: cursor_at_home
   snapshot_type: rgb_layered
-  created_at: 2025-09-15T23:17:15.08069957Z
+  created_at: 2025-09-18T16:00:39.173935916Z
   dimensions:
     width: 80
     height: 25

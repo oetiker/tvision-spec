@@ -3,7 +3,7 @@ metadata:
   test_name: TestTDeskTopBackgroundVisual
   step_name: tdesktop_background/02_custom_pattern
   snapshot_type: rgb_layered
-  created_at: 2025-09-15T23:17:12.330732225Z
+  created_at: 2025-09-18T16:00:36.440272262Z
   dimensions:
     width: 60
     height: 15

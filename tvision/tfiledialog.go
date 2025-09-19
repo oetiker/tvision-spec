@@ -133,14 +133,45 @@ func NewTFileDialog(v TView, wildCard string, title string, inputLabel string,
 func (d *TFileDialog) SizeLimits() (min, max TPoint) {
 	// Get base limits from parent
 	min, max = d.TDialog.SizeLimits()
-	
+
 	// File dialogs need more space for the file list and controls
 	// Match C++ TFileDialog::sizeLimits which sets min to (49, 19)
 	min.X = 49
 	min.Y = 19
-	
+
 	LogDebug("TFileDialog.SizeLimits called: returning min=%v, max=%v", min, max)
 	return min, max
+}
+
+// ChangeBounds overrides to ensure proper size limits are applied
+func (d *TFileDialog) ChangeBounds(bounds TRect) {
+	LogDebug("TFileDialog.ChangeBounds: Called with bounds (%d,%d)-(%d,%d)",
+		bounds.A.X, bounds.A.Y, bounds.B.X, bounds.B.Y)
+
+	// Apply our size limits
+	newBounds := bounds
+	minLim, maxLim := d.SizeLimits()
+
+	// Use the same fitting logic as TWindow
+	size := newBounds.Size()
+	if size.X < minLim.X {
+		newBounds.B.X = newBounds.A.X + minLim.X
+	}
+	if size.Y < minLim.Y {
+		newBounds.B.Y = newBounds.A.Y + minLim.Y
+	}
+	if size.X > maxLim.X {
+		newBounds.B.X = newBounds.A.X + maxLim.X
+	}
+	if size.Y > maxLim.Y {
+		newBounds.B.Y = newBounds.A.Y + maxLim.Y
+	}
+
+	LogDebug("TFileDialog.ChangeBounds: Size limits applied, new bounds (%d,%d)-(%d,%d)",
+		newBounds.A.X, newBounds.A.Y, newBounds.B.X, newBounds.B.Y)
+
+	// Call parent implementation with validated bounds
+	d.TDialog.ChangeBounds(newBounds)
 }
 
 // getShortDirectory returns a shortened version of the directory path

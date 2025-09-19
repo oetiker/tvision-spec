@@ -3,7 +3,7 @@ metadata:
   test_name: TestWindowZoomVisual
   step_name: 05_mouse_restore
   snapshot_type: rgb_layered
-  created_at: 2025-09-15T23:17:32.113334479Z
+  created_at: 2025-09-18T16:00:57.044508815Z
   dimensions:
     width: 80
     height: 25

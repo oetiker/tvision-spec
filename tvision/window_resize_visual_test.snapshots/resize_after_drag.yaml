@@ -3,7 +3,7 @@ metadata:
   test_name: TestWindowResizeDebug
   step_name: resize_after_drag
   snapshot_type: rgb_layered
-  created_at: 2025-09-15T23:17:30.612754206Z
+  created_at: 2025-09-18T16:00:55.54958652Z
   dimensions:
     width: 60
     height: 20

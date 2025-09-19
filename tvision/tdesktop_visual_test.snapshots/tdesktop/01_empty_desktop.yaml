@@ -3,7 +3,7 @@ metadata:
   test_name: TestTDeskTopVisual
   step_name: tdesktop/01_empty_desktop
   snapshot_type: rgb_layered
-  created_at: 2025-09-15T23:17:12.178137559Z
+  created_at: 2025-09-18T16:00:36.300652351Z
   dimensions:
     width: 80
     height: 25

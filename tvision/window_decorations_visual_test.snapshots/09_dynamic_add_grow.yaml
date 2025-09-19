@@ -3,7 +3,7 @@ metadata:
   test_name: TestWindowDecorationsVisual
   step_name: 09_dynamic_add_grow
   snapshot_type: rgb_layered
-  created_at: 2025-09-15T23:17:28.998620742Z
+  created_at: 2025-09-18T16:00:52.940179227Z
   dimensions:
     width: 80
     height: 25

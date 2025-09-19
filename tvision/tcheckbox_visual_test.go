@@ -36,7 +36,7 @@ func TestTCheckBoxVisual(t *testing.T) {
 	// Click on checkbox to check it
 	vt.Click(12, 5) // Click on the checkbox area [ ]
 	vt.AssertSnapshot("after_click_checked", "Checkbox checked after click")
-	
+
 	// VERIFY: Should be checked now
 	if !checkbox.IsChecked() {
 		t.Errorf("CHECKBOX CLICK BROKEN: Expected checkbox to be checked after click, but IsChecked()=%v", checkbox.IsChecked())
@@ -44,11 +44,11 @@ func TestTCheckBoxVisual(t *testing.T) {
 	if checkbox.GetValue() != CbChecked {
 		t.Errorf("CHECKBOX CLICK BROKEN: Expected value to be CbChecked (%d), but got %d", CbChecked, checkbox.GetValue())
 	}
-	
+
 	// Click again to uncheck
 	vt.Click(12, 5)
 	vt.AssertSnapshot("after_second_click_unchecked", "Checkbox unchecked after second click")
-	
+
 	// VERIFY: Should be unchecked again
 	if checkbox.IsChecked() {
 		t.Errorf("CHECKBOX TOGGLE BROKEN: Expected checkbox to be unchecked after second click, but IsChecked()=%v", checkbox.IsChecked())
@@ -57,14 +57,14 @@ func TestTCheckBoxVisual(t *testing.T) {
 		t.Errorf("CHECKBOX TOGGLE BROKEN: Expected value to be CbUnchecked (%d), but got %d", CbUnchecked, checkbox.GetValue())
 	}
 	
-	// Test keyboard input - focus and use space key
-	vt.Click(12, 5) // Focus the checkbox
-	vt.SendKey(' ')  // Space key should toggle
-	vt.AssertSnapshot("after_space_key", "Checkbox toggled with space key")
-	
-	// VERIFY: Space key should have toggled it to checked
-	if !checkbox.IsChecked() {
-		t.Errorf("CHECKBOX SPACE KEY BROKEN: Expected checkbox to be checked after space key, but IsChecked()=%v", checkbox.IsChecked())
+	// Test keyboard input - third click toggles, then space key toggles again
+	vt.Click(12, 5) // This will toggle checkbox (unchecked -> checked)
+	vt.SendKey(' ')  // Space key should toggle back (checked -> unchecked)
+	vt.AssertSnapshot("after_space_key", "Checkbox after space key")
+
+	// VERIFY: After click to check, then space to uncheck, should be unchecked
+	if checkbox.IsChecked() {
+		t.Errorf("CHECKBOX SPACE KEY BROKEN: Expected checkbox to be unchecked after space key, but IsChecked()=%v", checkbox.IsChecked())
 	}
 }
 

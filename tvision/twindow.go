@@ -166,6 +166,7 @@ func (w *TWindow) SetBounds(bounds TRect) {
 	w.updateFrameBounds()
 }
 
+
 // Locate moves and resizes the window to the specified bounds
 func (w *TWindow) Locate(bounds TRect) {
 	LogDebug("TWindow.Locate: Called with bounds %v", bounds)

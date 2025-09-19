@@ -42,7 +42,7 @@ func TestTerminalResizeVisual(t *testing.T) {
 		TRect{A: TPoint{X: 30, Y: 10}, B: TPoint{X: 70, Y: 20}},
 		"Growing Window",
 		WnNoNumber)
-	// Set grow mode to grow with screen on the right and bottom
+	// Set grow mode to grow with screen on the right and bottom (clear GfGrowRel for absolute movement)
 	// TWindow embeds TGroupCore which embeds TViewCore, so we access growMode directly
 	window2.growMode = GfGrowHiX | GfGrowHiY
 	InsertView(desktop, window2)

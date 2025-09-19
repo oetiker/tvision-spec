@@ -134,6 +134,11 @@ func (cb *TCheckBox) ShutDown() {
 
 // HandleEvent processes checkbox events
 func (cb *TCheckBox) HandleEvent(event *TEvent) bool {
+	// Don't process input events if disabled
+	if cb.GetState(SfDisabled) {
+		return false
+	}
+
 	switch event.What {
 	case EvMouseDown:
 		// Check if mouse click is within checkbox bounds
@@ -141,12 +146,20 @@ func (cb *TCheckBox) HandleEvent(event *TEvent) bool {
 		size := cb.bounds.Size()
 		bounds := NewTRect(0, 0, size.X, size.Y)
 		if bounds.Contains(mouse) {
+			// If not focused, focus first but don't toggle
+			if !cb.GetState(SfFocused) && (cb.options&OfSelectable) != 0 {
+				cb.Focus()
+				ClearEvent(event)
+				return true
+			}
+
+			// If already focused, toggle the checkbox
 			cb.Toggle()
 			DrawView(cb)
 			ClearEvent(event)
 			return true
 		}
-		
+
 	case EvKeyDown:
 		// Handle space key to toggle
 		if event.KeyDown.CharCode == ' ' {

@@ -3,7 +3,7 @@ metadata:
   test_name: TestTInputLineMaxLengthVisual
   step_name: at_max_length
   snapshot_type: rgb_layered
-  created_at: 2025-09-15T23:17:17.067024191Z
+  created_at: 2025-09-18T16:00:41.152794633Z
   dimensions:
     width: 80
     height: 25

@@ -3,7 +3,7 @@ metadata:
   test_name: TestTInputLineSelectionVisual
   step_name: select_all
   snapshot_type: rgb_layered
-  created_at: 2025-09-15T23:17:16.740294371Z
+  created_at: 2025-09-18T16:00:40.836727342Z
   dimensions:
     width: 80
     height: 25

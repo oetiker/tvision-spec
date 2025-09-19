@@ -75,12 +75,19 @@ func TestWindowBroadcastMechanism(t *testing.T) {
 	t.Log("Broadcast test 1 OK: Window 1 is now selected")
 
 	// Test 2: Send broadcast to select window 2
+	broadcastEvent.What = EvBroadcast  // Make sure event type is still set
 	broadcastEvent.Message.InfoInt = 2
 	t.Log("Sending broadcast to select window 2...")
-	desktop.HandleEvent(broadcastEvent)
+	t.Logf("Window numbers: w1=%d, w2=%d, w3=%d", window1.Number, window2.Number, window3.Number)
+	t.Logf("Before broadcast: w1.selected=%v, w2.selected=%v, w3.selected=%v",
+		window1.GetState(SfSelected), window2.GetState(SfSelected), window3.GetState(SfSelected))
+	handled2 := desktop.HandleEvent(broadcastEvent)
+	t.Logf("Broadcast handled=%v", handled2)
+	t.Logf("After broadcast: w1.selected=%v, w2.selected=%v, w3.selected=%v",
+		window1.GetState(SfSelected), window2.GetState(SfSelected), window3.GetState(SfSelected))
 
 	if !window2.GetState(SfSelected) {
-		t.Error("Window 2 should be selected after broadcast")
+		t.Errorf("Window 2 should be selected after broadcast (state=%v)", window2.GetState(SfSelected))
 	}
 	if window1.GetState(SfSelected) || window3.GetState(SfSelected) {
 		t.Error("Windows 1 and 3 should not be selected after selecting window 2")
@@ -89,6 +96,7 @@ func TestWindowBroadcastMechanism(t *testing.T) {
 	t.Log("Broadcast test 2 OK: Window 2 is now selected")
 
 	// Test 3: Send broadcast with non-existent window number
+	broadcastEvent.What = EvBroadcast  // Make sure event type is still set
 	broadcastEvent.Message.InfoInt = 99
 	t.Log("Sending broadcast for non-existent window 99...")
 	desktop.HandleEvent(broadcastEvent)
@@ -128,6 +136,7 @@ func TestWindowBroadcastMechanism(t *testing.T) {
 	// Test 5: Test with window that has OfSelectable disabled
 	window2.options &= ^OfSelectable
 
+	broadcastEvent.What = EvBroadcast  // Make sure event type is still set
 	broadcastEvent.Message.InfoInt = 2
 	t.Log("Sending broadcast to non-selectable window 2...")
 	desktop.HandleEvent(broadcastEvent)
@@ -141,4 +150,7 @@ func TestWindowBroadcastMechanism(t *testing.T) {
 	}
 
 	t.Log("Non-selectable test OK: Window 2 not selected when OfSelectable is disabled")
+
+	// Test passed
+	t.Log("All window broadcast tests passed")
 }

@@ -3,7 +3,7 @@ metadata:
   test_name: TestTRadioButtonGroupMutualExclusionVisual
   step_name: group_programmatic_select
   snapshot_type: rgb_layered
-  created_at: 2025-09-17T15:27:25.001576972Z
+  created_at: 2025-09-18T14:58:52.591653003Z
   dimensions:
     width: 80
     height: 25

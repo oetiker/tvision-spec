@@ -340,8 +340,13 @@ func (v *TViewCore) selectBasic(actual TView, mode SelectMode) {
 func (v *TViewCore) selectWithHierarchy(actual TView, mode SelectMode) {
 	if mode == SelectEnable && (v.options&OfSelectable) != 0 && v.owner != nil {
 		if (v.options & OfTopSelect) != 0 {
-			// For views with OfTopSelect, bring to front
+			// For views with OfTopSelect, bring to front AND set as current
+			// This ensures proper window activation state management
 			MakeFirst(actual)
+			// Also call SetCurrent to properly deactivate the previous window
+			if group, ok := v.owner.(interface{ SetCurrent(TView) }); ok {
+				group.SetCurrent(actual)
+			}
 		} else {
 			// Use the owner's SetCurrent method with the actual view
 			if group, ok := v.owner.(interface{ SetCurrent(TView) }); ok {
@@ -724,20 +729,42 @@ func DrawView(v TView) {
 	// TODO: Add drawCursor equivalent if needed
 }
 
-// MakeFirst moves a view to the front of its owner's view list
+// MakeFirst moves a view to be first in the owner's view list
 // Equivalent to C++ TView::makeFirst()
+//
+// IMPORTANT WINDOW STACKING SEMANTICS (DOS/TurboVision):
+// Despite its confusing name, MakeFirst brings the window to the TOP of the window stack!
+// - In C++ TurboVision's circular list, makeFirst() makes a window the topmost
+// - This is used when windows with ofTopSelect are clicked - they come to the front
+// - The name is misleading but the behavior is: bring window to front/top
+//
+// Example: If you have windows A, B, C stacked (C on top), calling MakeFirst(A)
+//          results in A coming to the top: B, C (bottom), A (top)
 func MakeFirst(v TView) {
 	if v == nil || v.GetOwner() == nil {
 		return
 	}
 
-	if group, ok := v.GetOwner().(TGroup); ok {
-		PutInFrontOf(v, group.First())
-	}
+	// Bring to TOP by using PutInFrontOf with nil (end of list)
+	PutInFrontOf(v, nil)
 }
 
-// PutInFrontOf moves a view in front of the target view
+// PutInFrontOf moves a view in front of the target view in the drawing order
 // Equivalent to C++ TView::putInFrontOf()
+//
+// IMPORTANT WINDOW STACKING SEMANTICS (DOS/TurboVision):
+// This function positions a view "in front of" another in the DRAWING ORDER, not Z-order!
+// - If target == nil: Move view to END of list (become "last" = topmost window)
+// - If target == First(): Move view to beginning (become "first" = bottom window)
+// - Otherwise: Position view before target in the drawing order
+//
+// Drawing order goes: first → last (bottom to top of window stack)
+// So "in front of" in drawing order means "drawn before" = "behind in Z-order"
+//
+// Examples:
+// - PutInFrontOf(window, nil) → window becomes topmost (last in list, drawn last, covers all)
+// - PutInFrontOf(window, group.First()) → window goes to bottom (first in list, drawn first)
+// - PutInFrontOf(A, B) → A is positioned to be drawn just before B
 func PutInFrontOf(v TView, target TView) {
 	if v == nil || v.GetOwner() == nil || target == v || target == v.NextView() {
 		return

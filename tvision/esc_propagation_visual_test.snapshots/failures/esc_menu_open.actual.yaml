@@ -3,7 +3,7 @@ metadata:
   test_name: TestESCInMenuSubmenuVisual
   step_name: esc_menu_open
   snapshot_type: rgb_layered
-  created_at: 2025-09-18T11:02:20.469274939Z
+  created_at: 2025-09-18T14:58:05.458437549Z
   dimensions:
     width: 60
     height: 20

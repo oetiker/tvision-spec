@@ -3,7 +3,7 @@ metadata:
   test_name: TestTScrollBarDragVisual
   step_name: drag/06_horizontal_drag_left
   snapshot_type: rgb_layered
-  created_at: 2025-09-15T23:17:26.73431272Z
+  created_at: 2025-09-18T16:00:50.690785455Z
   dimensions:
     width: 80
     height: 25

@@ -3,7 +3,7 @@ metadata:
   test_name: TestTWindowInteractionVisual
   step_name: twindow_interaction/02_first_activated
   snapshot_type: rgb_layered
-  created_at: 2025-09-15T23:17:28.350316425Z
+  created_at: 2025-09-18T16:00:52.290979551Z
   dimensions:
     width: 60
     height: 15

@@ -3,7 +3,7 @@ metadata:
   test_name: TestTCheckBoxVisual
   step_name: after_click_checked
   snapshot_type: rgb_layered
-  created_at: 2025-09-15T23:17:11.334074791Z
+  created_at: 2025-09-18T16:08:25.048610578Z
   dimensions:
     width: 80
     height: 25

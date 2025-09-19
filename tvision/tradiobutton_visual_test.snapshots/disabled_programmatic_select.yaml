@@ -3,7 +3,7 @@ metadata:
   test_name: TestTRadioButtonDisabledStateVisual
   step_name: disabled_programmatic_select
   snapshot_type: rgb_layered
-  created_at: 2025-09-15T23:17:23.247191541Z
+  created_at: 2025-09-18T16:03:00.67684754Z
   dimensions:
     width: 80
     height: 25

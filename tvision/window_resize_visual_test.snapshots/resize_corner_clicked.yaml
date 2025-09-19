@@ -3,7 +3,7 @@ metadata:
   test_name: TestWindowResizeDebug
   step_name: resize_corner_clicked
   snapshot_type: rgb_layered
-  created_at: 2025-09-15T23:17:30.442584948Z
+  created_at: 2025-09-18T16:00:55.383929377Z
   dimensions:
     width: 60
     height: 20

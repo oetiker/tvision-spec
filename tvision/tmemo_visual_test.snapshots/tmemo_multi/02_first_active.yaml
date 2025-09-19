@@ -3,7 +3,7 @@ metadata:
   test_name: TestTMemoMultiWindowVisual
   step_name: tmemo_multi/02_first_active
   snapshot_type: rgb_layered
-  created_at: 2025-09-15T23:17:21.275180349Z
+  created_at: 2025-09-18T16:00:45.276530124Z
   dimensions:
     width: 80
     height: 24

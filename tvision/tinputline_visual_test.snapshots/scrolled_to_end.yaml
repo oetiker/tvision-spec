@@ -3,7 +3,7 @@ metadata:
   test_name: TestTInputLineLongTextVisual
   step_name: scrolled_to_end
   snapshot_type: rgb_layered
-  created_at: 2025-09-15T23:17:16.34434211Z
+  created_at: 2025-09-18T16:00:40.450587062Z
   dimensions:
     width: 80
     height: 25
