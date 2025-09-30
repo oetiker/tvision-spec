@@ -3,7 +3,7 @@ metadata:
   test_name: TestTDialogModalVisual
   step_name: tdialog_modal/01_modal_over_window
   snapshot_type: rgb_layered
-  created_at: 2025-09-29T15:07:17.141635265Z
+  created_at: 2025-09-30T18:37:40.025249953Z
   dimensions:
     width: 60
     height: 15

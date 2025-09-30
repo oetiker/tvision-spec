@@ -3,7 +3,7 @@ metadata:
   test_name: TestESCInNestedDialogsVisual
   step_name: esc_second_closed
   snapshot_type: rgb_layered
-  created_at: 2025-09-29T15:07:12.224562814Z
+  created_at: 2025-09-30T18:37:35.229359302Z
   dimensions:
     width: 60
     height: 20

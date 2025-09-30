@@ -3,7 +3,7 @@ metadata:
   test_name: TestTDeskTopEdgeCasesVisual
   step_name: tdesktop_edge/03_boundary_window
   snapshot_type: rgb_layered
-  created_at: 2025-09-29T15:07:16.745486294Z
+  created_at: 2025-09-30T18:37:39.60649445Z
   dimensions:
     width: 40
     height: 10

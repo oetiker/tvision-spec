@@ -260,16 +260,25 @@ const (
 	MfOKCancel     uint16 = MfOKButton | MfCancelButton
 )
 
-// File dialog options (from stddlg.h)
+// File dialog options (from stddlg.h lines 378-388)
 const (
-	FdOkButton     uint16 = 0x0001
-	FdOpenButton   uint16 = 0x0002
-	FdSaveButton   uint16 = 0x0004
-	FdReplaceButton uint16 = 0x0008
-	FdClearButton  uint16 = 0x0010
-	FdHelpButton   uint16 = 0x0020
-	FdCancelButton uint16 = 0x0040
-	FdNoLoadDir    uint16 = 0x0080
+	FdOkButton      uint16 = 0x0001
+	FdOpenButton    uint16 = 0x0002
+	FdReplaceButton uint16 = 0x0004
+	FdClearButton   uint16 = 0x0008
+	FdHelpButton    uint16 = 0x0010
+	FdNoLoadDir     uint16 = 0x0100
+)
+
+// File attribute constants (from dos.h lines 40-46)
+const (
+	FaNormal uint8 = 0x00 // Normal file, no attributes
+	FaRdonly uint8 = 0x01 // Read only attribute
+	FaHidden uint8 = 0x02 // Hidden file
+	FaSystem uint8 = 0x04 // System file
+	FaLabel  uint8 = 0x08 // Volume label
+	FaDirec  uint8 = 0x10 // Directory
+	FaArch   uint8 = 0x20 // Archive
 )
 
 // Keyboard constants

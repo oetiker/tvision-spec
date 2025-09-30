@@ -13,7 +13,7 @@
 //
 // Or created manually for full control:
 //
-//   dialog := NewTFileDialog("*.txt", "Open File", "~N~ame", FdOpenButton|FdCancelButton, 0)
+//   dialog := NewTFileDialog("*.txt", "Open File", "~N~ame", FdOpenButton, 0)
 //   resultChan := prog.ExecuteDialog(dialog, nil)
 //
 // The helper functions (OpenFileDialog, SaveFileDialog, etc.) return configured
@@ -103,13 +103,12 @@ func NewTFileDialog(v TView, wildCard string, title string, inputLabel string,
 		buttonX -= 14
 	}
 	
-	if options&FdCancelButton != 0 {
-		cancelBounds := NewTRect(buttonX-12, buttonY, buttonX-2, buttonY+2)
-		cancelBtn := NewTButton(cancelBounds, "~C~ancel", CmCancel, BfNormal)
-		cancelBtn.growMode = GfGrowLoX | GfGrowHiX | GfGrowLoY | GfGrowHiY  // Move with bottom-right corner
-		d.Insert(cancelBtn)
-		buttonX -= 14
-	}
+	// Cancel button is ALWAYS present (not optional in C++)
+	cancelBounds := NewTRect(buttonX-12, buttonY, buttonX-2, buttonY+2)
+	cancelBtn := NewTButton(cancelBounds, "~C~ancel", CmCancel, BfNormal)
+	cancelBtn.growMode = GfGrowLoX | GfGrowHiX | GfGrowLoY | GfGrowHiY  // Move with bottom-right corner
+	d.Insert(cancelBtn)
+	buttonX -= 14
 	
 	if options&FdHelpButton != 0 {
 		helpBounds := NewTRect(buttonX-12, buttonY, buttonX-2, buttonY+2)
@@ -263,12 +262,12 @@ func (d *TFileDialog) HandleEvent(event *TEvent) bool {
 
 // NextView implements TView interface with proper receiver
 func (d *TFileDialog) NextView() TView {
-	return d.TDialog.NextView()
+	return d.nextViewHelper(d)
 }
 
 // PrevView implements TView interface with proper receiver
 func (d *TFileDialog) PrevView() TView {
-	return d.TDialog.PrevView()
+	return d.prevViewHelper(d)
 }
 
 // GetFileName returns the selected file name
@@ -332,7 +331,7 @@ func (d *TFileDialog) Valid(command uint16) bool {
 // StdFileDialog creates a standard file dialog ready for execution
 func StdFileDialog(v TView, title, wildCard string, options uint16) *TFileDialog {
 	return NewTFileDialog(v, wildCard, title, "~N~ame",
-		options|FdOkButton|FdCancelButton, 0)
+		options|FdOkButton, 0)
 }
 
 // OpenFileDialog creates an open file dialog ready for execution
@@ -342,7 +341,7 @@ func OpenFileDialog(v TView, wildCard string) *TFileDialog {
 
 // SaveFileDialog creates a save file dialog ready for execution
 func SaveFileDialog(v TView, wildCard string) *TFileDialog {
-	return StdFileDialog(v, "Save File As", wildCard, FdSaveButton)
+	return StdFileDialog(v, "Save File As", wildCard, FdReplaceButton)
 }
 
 // These command constants should be imported from constants.go

@@ -3,7 +3,7 @@ metadata:
   test_name: TestTFileDialogVisual
   step_name: tfiledialog/01_default_size
   snapshot_type: rgb_layered
-  created_at: 2025-09-29T15:07:17.830648486Z
+  created_at: 2025-09-30T18:47:15.316293923Z
   dimensions:
     width: 80
     height: 25

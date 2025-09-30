@@ -3,7 +3,7 @@ metadata:
   test_name: TestButtonMouseInteraction
   step_name: button_mouse/08_up_outside_still_normal
   snapshot_type: rgb_layered
-  created_at: 2025-09-29T15:07:09.950147502Z
+  created_at: 2025-09-30T18:37:32.872524769Z
   dimensions:
     width: 30
     height: 10

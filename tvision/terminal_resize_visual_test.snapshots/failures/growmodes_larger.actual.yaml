@@ -3,7 +3,7 @@ metadata:
   test_name: TestWindowGrowModes
   step_name: growmodes_larger
   snapshot_type: rgb_layered
-  created_at: 2025-09-29T15:07:17.734229551Z
+  created_at: 2025-09-30T18:37:40.599222268Z
   dimensions:
     width: 100
     height: 30

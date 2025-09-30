@@ -3,7 +3,7 @@ metadata:
   test_name: TestESCBlockedByModalVisual
   step_name: esc_modal_over_nonmodal
   snapshot_type: rgb_layered
-  created_at: 2025-09-29T15:07:12.806775881Z
+  created_at: 2025-09-30T18:37:35.812832332Z
   dimensions:
     width: 60
     height: 20

@@ -25,7 +25,7 @@ func TestTFileDialogVisual(t *testing.T) {
 
 	// Test 1: File dialog at default size
 	dialog1 := NewTFileDialog(desktop, "*.*", "Open File", "~N~ame",
-		FdOkButton|FdCancelButton|FdHelpButton, 0)
+		FdOkButton|FdHelpButton, 0)
 	desktop.Insert(dialog1)
 	app.DrawView()
 	
@@ -34,7 +34,7 @@ func TestTFileDialogVisual(t *testing.T) {
 
 	// Test 2: File dialog at minimum size (49x19)
 	dialog2 := NewTFileDialog(desktop, "*.*", "Select File", "~F~ile",
-		FdOkButton|FdCancelButton, 0)
+		FdOkButton, 0)
 	// Force to minimum size
 	minBounds := NewTRect(15, 3, 64, 22)  // 49x19
 	dialog2.ChangeBounds(minBounds)
@@ -46,7 +46,7 @@ func TestTFileDialogVisual(t *testing.T) {
 
 	// Test 3: File dialog resized larger
 	dialog3 := NewTFileDialog(desktop, "*.go", "Open Go File", "~S~ource",
-		FdOkButton|FdCancelButton|FdHelpButton, 0)
+		FdOkButton|FdHelpButton, 0)
 	largeBounds := NewTRect(5, 2, 75, 22)  // 70x20
 	dialog3.ChangeBounds(largeBounds)
 	desktop.Insert(dialog3)
@@ -102,7 +102,7 @@ func TestTFileDialogResizingVisual(t *testing.T) {
 
 	// Create a file dialog
 	dialog := NewTFileDialog(desktop, "*.*", "Resizable File Dialog", "~F~ilename",
-		FdOkButton|FdCancelButton|FdHelpButton, 0)
+		FdOkButton|FdHelpButton, 0)
 
 	// Start at a medium size
 	bounds := NewTRect(10, 3, 70, 23)  // 60x20
@@ -171,7 +171,7 @@ func TestTFileDialogBorderIntegrity(t *testing.T) {
 
 	// Create file dialog at minimum size with long filenames
 	dialog := NewTFileDialog(desktop, "*.*", "Border Test", "~F~ile",
-		FdOkButton|FdCancelButton, 0)
+		FdOkButton, 0)
 
 	// Set to minimum size
 	minBounds := NewTRect(5, 3, 54, 22)  // 49x19

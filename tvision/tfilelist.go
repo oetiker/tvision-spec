@@ -5,7 +5,17 @@ import (
 	"path/filepath"
 	"sort"
 	"strings"
+	"time"
 )
+
+// TSearchRec represents file information for directory listings
+// Corresponds to C++ TSearchRec from stddlg.h
+type TSearchRec struct {
+	Attr uint8     // File attributes (FaDirec, FaRdonly, etc.)
+	Time time.Time // File timestamp
+	Size int64     // File size
+	Name string    // Filename
+}
 
 // TFileList displays a list of files from a directory
 type TFileList struct {

@@ -1,8 +1,15 @@
 # Active Context - TVision Go Port
 
-## Current State (2025-09-28)
+## Current State (2025-09-30)
 
-**Status**: Menu system fixes completed and tests passing
+**Status**: TFileDialog C++ port implementation in progress
+
+### Current Work: TFileDialog C++ Port (2025-09-30)
+- 🔄 Comprehensive analysis completed - found 12 critical gaps vs C++ original
+- 🔄 Implementation plan created with 37 steps across 8 phases
+- **Key Issues**: Wrong constants, missing TFileInfoPane, missing broadcast events, incomplete Valid() logic
+- **Estimated Effort**: 2-3 days of focused development
+- **Reference**: archive/tfiledialog-implementation-plan.md for full analysis and plan
 
 ### Recently Completed: Menu System Corrections (2025-09-28)
 - ✅ Fixed TMenuPopup HandleEvent hotkey execution (added GetCtrlChar, proper command execution)

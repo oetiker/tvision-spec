@@ -3,7 +3,7 @@ metadata:
   test_name: TestTDeskTopEventHandlingVisual
   step_name: tdesktop_events/03_background_click
   snapshot_type: rgb_layered
-  created_at: 2025-09-29T15:07:16.427405766Z
+  created_at: 2025-09-30T18:37:39.288763415Z
   dimensions:
     width: 60
     height: 15
