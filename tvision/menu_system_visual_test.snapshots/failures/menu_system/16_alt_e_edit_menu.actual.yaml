@@ -3,7 +3,7 @@ metadata:
   test_name: TestMenuSystemVisual
   step_name: menu_system/16_alt_e_edit_menu
   snapshot_type: rgb_layered
-  created_at: 2025-09-29T21:33:54.782250138Z
+  created_at: 2025-09-30T15:54:52.489815603Z
   dimensions:
     width: 80
     height: 25

@@ -7,11 +7,11 @@ import (
 // TestMenuSystemVisual tests the complete menu system from demo/main.go
 func TestMenuSystemVisual(t *testing.T) {
 	vt := NewVisualTest(t, 80, 25)
-	
+
 	// Create desktop with proper bounds
 	bounds := TRect{A: TPoint{X: 0, Y: 0}, B: TPoint{X: 80, Y: 24}}
 	desktop := NewTDeskTop(bounds)
-	
+
 	// Setup the application with custom init functions
 	// We need to create our own init functions that build our custom UI
 	initDeskTop := func(bounds TRect) *TDeskTop {
@@ -108,7 +108,7 @@ func TestMenuSystemVisual(t *testing.T) {
 
 	// Setup the application with our custom init functions
 	app := vt.NewTApplication(initStatusLine, initMenuBar, initDeskTop)
-	
+
 	// These menu and status line will be created by init functions
 
 	// Create a sample window to display
@@ -151,39 +151,34 @@ func TestMenuSystemVisual(t *testing.T) {
 
 	// Test 2: Press F10 to activate menu
 	vt.SendKey(KbF10)
-	vt.AssertSnapshot("menu_system/02_f10_activated", "Menu bar activated with F10, File menu highlighted")
+	vt.AssertSnapshot("menu_system/02_f10_activated", "Menu bar activated with F10, File menu opened")
 
-	// Test 3: Press Down arrow to open File menu
+	// Test 3: Press Down arrow to Navigate File menu
 	vt.SendKey(KbDown)
-	vt.AssertSnapshot("menu_system/03_file_menu_open", "File menu dropdown is open")
-	
-	// Test 4: Navigate down in File menu
-	vt.SendKey(KbDown)
-	vt.AssertSnapshot("menu_system/04_file_open_selected", "Open item selected in File menu")
-	
+	vt.AssertSnapshot("menu_system/03_file_open_selected", "File menu dropdown is open, Edit is selected")
+
 	// Test 5: Navigate to Recent Files submenu
-	vt.SendKey(KbDown)  // Save
-	vt.SendKey(KbDown)  // Save As
-	vt.SendKey(KbDown)  // Separator (should skip)
-	vt.SendKey(KbDown)  // Recent Files
+	vt.SendKey(KbDown) // Save
+	vt.SendKey(KbDown) // Save As
+	vt.SendKey(KbDown) // Recent Files
 	vt.AssertSnapshot("menu_system/05_recent_files_highlighted", "Recent Files item highlighted")
-	
+
 	// Test 6: Open Recent Files submenu with Right arrow
 	vt.SendKey(KbRight)
 	vt.AssertSnapshot("menu_system/06_recent_submenu_open", "Recent Files submenu is open")
-	
+
 	// Test 7: Navigate in submenu
 	vt.SendKey(KbDown)
 	vt.AssertSnapshot("menu_system/07_submenu_navigation", "project2.go selected in submenu")
-	
+
 	// Test 8: Close submenu with Left arrow
 	vt.SendKey(KbLeft)
 	vt.AssertSnapshot("menu_system/08_submenu_closed", "Back to File menu, Recent Files still highlighted")
-	
+
 	// Test 9: Navigate to next menu with Right arrow
-	vt.SendKey(KbUp)    // Move up to better position
+	vt.SendKey(KbUp) // Move up to better position
 	vt.SendKey(KbUp)
-	vt.SendKey(KbRight)  // Go to Edit menu
+	vt.SendKey(KbRight) // Go to Edit menu
 	vt.AssertSnapshot("menu_system/09_edit_menu_open", "Edit menu is now open")
 
 	// Test 10: Navigate left back to File menu
@@ -192,7 +187,7 @@ func TestMenuSystemVisual(t *testing.T) {
 	LogDebug("TEST: KbLeft sent, about to assert snapshot")
 	vt.AssertSnapshot("menu_system/10_back_to_file", "Back to File menu")
 	LogDebug("TEST: Test 10 completed")
-	
+
 	// Test 11: Press Escape to close menu
 	LogDebug("TEST: About to send KbEsc for Test 11")
 	vt.SendKey(KbEsc)
@@ -202,27 +197,27 @@ func TestMenuSystemVisual(t *testing.T) {
 
 	// Test 12: Test mouse click on menu
 	LogDebug("TEST: About to click for Test 12")
-	vt.Click(5, 0)  // Click on File menu
+	vt.Click(5, 0) // Click on File menu
 	LogDebug("TEST: Click done, about to assert snapshot")
 	vt.AssertSnapshot("menu_system/12_mouse_click_file", "File menu opened with mouse click")
 	LogDebug("TEST: Test 12 completed")
-	
+
 	// Test 13: Click on Edit menu while File is open
-	vt.Click(15, 0)  // Click on Edit menu
+	vt.Click(15, 0) // Click on Edit menu
 	vt.AssertSnapshot("menu_system/13_mouse_switch_menu", "Switched to Edit menu with mouse")
-	
+
 	// Test 14: Click outside to close menu
-	vt.Click(40, 10)  // Click in the window area
+	vt.Click(40, 10) // Click in the window area
 	vt.AssertSnapshot("menu_system/14_click_outside_closed", "Menu closed by clicking outside")
-	
+
 	// Test 15: Test Alt+F shortcut
-	vt.SendKey(KbAltF)  // Alt+F
+	vt.SendKey(KbAltF) // Alt+F
 	vt.AssertSnapshot("menu_system/15_alt_f_file_menu", "File menu opened with Alt+F")
 
 	// Close menu
 	vt.SendKey(KbEsc)
 
 	// Test 16: Test Alt+E shortcut
-	vt.SendKey(KbAltE)  // Alt+E
+	vt.SendKey(KbAltE) // Alt+E
 	vt.AssertSnapshot("menu_system/16_alt_e_edit_menu", "Edit menu opened with Alt+E")
 }

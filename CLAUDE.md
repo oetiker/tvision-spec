@@ -124,7 +124,7 @@ This project uses a structured memory bank system with specialized context files
 
 * Use internal Tools whenever possible
 * Use perl one-liners over shell scripts and pipes
-* Search files with `rg "pattern"` (do not use grep)
+* Search files with `rg --text "pattern"` (do not use grep)
 * Find files with `fdfind "name"` (do not use find)
-* List files with `rg --files` or `fdfind . -t f`
+* List files with `fdfind . -t f` (do not use find)
 * NEVER try to using *.x and pipes

@@ -525,7 +525,8 @@ func (m *TMenuView) doASelect(event *TEvent) {
 			return
 		}
 
-		// Close any existing menu handlers first
+		// CRITICAL FIX: Close any existing menu handlers first
+		// We must remove ALL menu views from display BEFORE opening the new one
 		if prog.GetCaptureStack() != nil {
 			stack := prog.GetCaptureStack()
 			if stack.Depth() > 0 {
@@ -540,16 +541,30 @@ func (m *TMenuView) doASelect(event *TEvent) {
 					}
 				}
 
-				// Close all collected handlers (this will properly remove them from stack and views)
+				// STEP 1: Remove all menu views from the display (without individual redraws)
 				for _, handler := range handlersToClose {
-					LogDebug("TMenuView.doASelect: Closing existing menu before opening new one")
-					handler.closeMenu() // Use closeMenu instead of closeMenuInternal to handle stack properly
+					if handler.menuBox != nil {
+						owner := handler.menuBox.GetOwner()
+						if owner != nil {
+							LogDebug("TMenuView.doASelect: Removing menu view for handler %s", handler.GetID())
+							owner.Remove(handler.menuBox)
+						}
+					}
 				}
 
-				// Force a complete redraw AFTER closing all menus
-				if prog != nil && len(handlersToClose) > 0 {
-					prog.DrawView()
+				// STEP 2: Pop all handlers from the stack
+				for len(handlersToClose) > 0 {
+					if stack.Depth() > 0 {
+						stack.Pop()
+						handlersToClose = handlersToClose[:len(handlersToClose)-1]
+					} else {
+						break
+					}
 				}
+
+				// STEP 3: Force a single complete redraw AFTER all menus are removed
+				prog.DrawView()
+				LogDebug("TMenuView.doASelect: All old menus removed and screen redrawn")
 			}
 		}
 
@@ -1395,7 +1410,7 @@ func (h *TMenuCaptureHandler) handleKeyDown(event *TEvent) bool {
 			LogDebug("TMenuCaptureHandler.handleKeyDown: In submenu with parent handler, closing submenu")
 			LogDebug("TMenuCaptureHandler.handleKeyDown: Parent handler type: %T", h.parentHandler)
 			h.action = MenuDoReturn
-			
+
 			// Close the submenu view from the display
 			if h.menuBox != nil {
 				owner := h.menuBox.GetOwner()
@@ -1405,7 +1420,7 @@ func (h *TMenuCaptureHandler) handleKeyDown(event *TEvent) bool {
 					LogDebug("TMenuCaptureHandler.handleKeyDown: Removed submenu from display")
 				}
 			}
-			
+
 			// Pop from capture stack
 			if h.stack != nil {
 				h.stack.Pop()
@@ -1413,13 +1428,55 @@ func (h *TMenuCaptureHandler) handleKeyDown(event *TEvent) bool {
 			}
 			return true
 		} else {
-			// In dropdown, put event back to parent menubar (C++ pattern: tmnuview.cpp:291-293, 402-404)
-			// Parent menubar will receive the event and handle navigation normally
-			LogDebug("TMenuCaptureHandler.handleKeyDown: In dropdown, putting Left event back to parent")
+			// In dropdown, navigate the parent menubar directly
+			// C++ uses event putback + execute() return, but Go's capture stack requires direct navigation
+			LogDebug("TMenuCaptureHandler.handleKeyDown: In dropdown, navigating left on parent menubar")
 			if h.menuView != nil && h.menuView.ParentMenu != nil {
-				h.menuView.PutEvent(event)
-				h.closeMenu()
-				return true
+				// Get the parent menubar items to navigate
+				items := h.getParentMenuBarItems()
+				if len(items) == 0 {
+					return true
+				}
+
+				// Find which menubar item opened this dropdown
+				currentMenubarItem := h.menuView.ParentMenu.Current
+				currentIdx := h.findMenuBarItemInList(currentMenubarItem, items)
+
+				if currentIdx >= 0 && len(items) > 1 {
+					// Calculate previous menu item (with wrapping)
+					prevIdx := (currentIdx - 1 + len(items)) % len(items)
+					nextItem := items[prevIdx]
+
+					LogDebug("TMenuCaptureHandler.handleKeyDown: Moving from %s to %s", currentMenubarItem.Name, nextItem.Name)
+
+					// Remove current dropdown from display
+					if h.menuBox != nil {
+						owner := h.menuBox.GetOwner()
+						if owner != nil {
+							LogDebug("TMenuCaptureHandler.handleKeyDown: Removing dropdown from display")
+							owner.Remove(h.menuBox)
+							// Force immediate redraw to clear old menu
+							owner.DrawView()
+						}
+					}
+
+					// Pop this handler from stack
+					if h.stack != nil {
+						h.stack.Pop()
+					}
+
+					// Now directly trigger opening the new menu by calling doASelect on the parent menubar
+					// This simulates what C++ does when the menubar's execute() receives the event
+					h.menuView.ParentMenu.Current = nextItem
+					h.menuView.ParentMenu.doASelect(&TEvent{
+						What: EvMouseDown,
+						Mouse: MouseEvent{
+							Where: TPoint{X: 0, Y: 0}, // Dummy coordinates, not used for keyboard navigation
+						},
+					})
+
+					return true
+				}
 			}
 		}
 
@@ -1436,13 +1493,55 @@ func (h *TMenuCaptureHandler) handleKeyDown(event *TEvent) bool {
 			h.openSubmenu(h.current)
 			return true
 		} else {
-			// In dropdown, put event back to parent menubar (C++ pattern: tmnuview.cpp:287-293, 402-404)
-			// Parent menubar will receive the event and handle navigation normally
-			LogDebug("TMenuCaptureHandler.handleKeyDown: In dropdown, putting Right event back to parent")
+			// In dropdown, navigate the parent menubar directly
+			// C++ uses event putback + execute() return, but Go's capture stack requires direct navigation
+			LogDebug("TMenuCaptureHandler.handleKeyDown: In dropdown, navigating right on parent menubar")
 			if h.menuView != nil && h.menuView.ParentMenu != nil {
-				h.menuView.PutEvent(event)
-				h.closeMenu()
-				return true
+				// Get the parent menubar items to navigate
+				items := h.getParentMenuBarItems()
+				if len(items) == 0 {
+					return true
+				}
+
+				// Find which menubar item opened this dropdown
+				currentMenubarItem := h.menuView.ParentMenu.Current
+				currentIdx := h.findMenuBarItemInList(currentMenubarItem, items)
+
+				if currentIdx >= 0 && len(items) > 1 {
+					// Calculate next menu item (with wrapping)
+					nextIdx := (currentIdx + 1) % len(items)
+					nextItem := items[nextIdx]
+
+					LogDebug("TMenuCaptureHandler.handleKeyDown: Moving from %s to %s", currentMenubarItem.Name, nextItem.Name)
+
+					// Remove current dropdown from display
+					if h.menuBox != nil {
+						owner := h.menuBox.GetOwner()
+						if owner != nil {
+							LogDebug("TMenuCaptureHandler.handleKeyDown: Removing dropdown from display")
+							owner.Remove(h.menuBox)
+							// Force immediate redraw to clear old menu
+							owner.DrawView()
+						}
+					}
+
+					// Pop this handler from stack
+					if h.stack != nil {
+						h.stack.Pop()
+					}
+
+					// Now directly trigger opening the new menu by calling doASelect on the parent menubar
+					// This simulates what C++ does when the menubar's execute() receives the event
+					h.menuView.ParentMenu.Current = nextItem
+					h.menuView.ParentMenu.doASelect(&TEvent{
+						What: EvMouseDown,
+						Mouse: MouseEvent{
+							Where: TPoint{X: 0, Y: 0}, // Dummy coordinates, not used for keyboard navigation
+						},
+					})
+
+					return true
+				}
 			}
 		}
 	}
@@ -2290,4 +2389,29 @@ func (h *TMenuCaptureHandler) GetMenuView() *TMenuView {
 // GetAction returns the menu action state (for internal use)
 func (h *TMenuCaptureHandler) GetAction() MenuAction {
 	return h.action
+}
+
+// getParentMenuBarItems returns the menu items from the parent menubar
+func (h *TMenuCaptureHandler) getParentMenuBarItems() []*TMenuItem {
+	if h.menuView == nil || h.menuView.ParentMenu == nil || h.menuView.ParentMenu.Menu == nil {
+		return []*TMenuItem{}
+	}
+
+	var items []*TMenuItem
+	for item := h.menuView.ParentMenu.Menu.Items; item != nil; item = item.Next {
+		if item.Name != "" && !item.Disabled && item.SubMenu != nil { // Only include named, enabled items with submenus
+			items = append(items, item)
+		}
+	}
+	return items
+}
+
+// findMenuBarItemInList finds the index of an item in a list
+func (h *TMenuCaptureHandler) findMenuBarItemInList(item *TMenuItem, items []*TMenuItem) int {
+	for i, it := range items {
+		if it == item {
+			return i
+		}
+	}
+	return -1
 }
