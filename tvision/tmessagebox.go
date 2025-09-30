@@ -48,8 +48,10 @@ func NewTMessageBox(v TView, msg string, options uint16) *TMessageBox {
 	// Center the dialog
 	screenWidth := 80
 	screenHeight := 25
-	if prog := GetProgram(v); prog != nil && prog.screen != nil {
-		screenWidth, screenHeight = prog.screen.GetSize()
+	if prog := GetProgram(v); prog != nil {
+		if screen := prog.GetScreen(); screen != nil {
+			screenWidth, screenHeight = screen.GetSize()
+		}
 	}
 	
 	x := (screenWidth - dialogWidth) / 2
@@ -84,7 +86,7 @@ func NewTMessageBox(v TView, msg string, options uint16) *TMessageBox {
 		}
 		textBounds := NewTRect(3, textY, dialogWidth-3, textY+1)
 		text := NewTStaticText(textBounds, line)
-		InsertView(mb, text)
+		mb.Insert(text)
 		textY++
 	}
 	
@@ -130,7 +132,7 @@ func NewTMessageBox(v TView, msg string, options uint16) *TMessageBox {
 	
 	for _, btn := range buttons {
 		btn.MoveTo(buttonX, buttonY)
-		InsertView(mb, btn)
+		mb.Insert(btn)
 		buttonX += 12
 	}
 	

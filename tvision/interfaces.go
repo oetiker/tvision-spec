@@ -1,5 +1,7 @@
 package tvision
 
+import "time"
+
 // TView is the interface for all view components
 type TView interface {
 	// Bounds and positioning
@@ -17,6 +19,7 @@ type TView interface {
 	
 	// Drawing
 	Draw()
+	DrawView()
 	Exposed() bool
 	
 	// State management
@@ -46,10 +49,12 @@ type TView interface {
 	// View management
 	Locate(bounds TRect)
 	GetOptions() uint16
-	NextView() TView
+	GetNext() TView  // Get raw next pointer (maintains circular list)
+	NextView() TView // Get next view for iteration (returns nil at end)
 	PrevView() TView
 	SetNext(next TView)
-	SetPrev(prev TView)
+	MakeFirst()
+	PutInFrontOf(target TView)
 	
 	// Drag support (matching C++ TView)
 	DragView(event *TEvent, mode byte, limits TRect, minSize, maxSize TPoint)
@@ -62,7 +67,9 @@ type TGroup interface {
 	
 	// Child management
 	Remove(view TView)
+	Insert(view TView)
 	InsertBefore(view, before TView)
+	ExecView(view TView) <-chan CommandCode
 	ForEach(fn func(TView))
 	IndexOf(view TView) int
 	At(index int) TView
@@ -79,6 +86,7 @@ type TGroup interface {
 	SelectPrev()
 	GetCurrent() TView
 	SetCurrent(view TView)
+	ResetCurrent() // Finds and focuses first selectable view
 	
 	// Search
 	FindByPoint(p TPoint) TView
@@ -86,6 +94,70 @@ type TGroup interface {
 	// Lock management
 	Lock()
 	Unlock()
+}
+
+// TProgram is the interface for program components
+type TProgram interface {
+	TGroup
+
+	// Program lifecycle
+	Run()
+	Execute() uint16
+	EndModal(command uint16)
+	Suspend()
+	Resume()
+
+	// Event system
+	GetEvent(event *TEvent)
+	PutEvent(event *TEvent)
+	EventAvail() bool
+	Idle()
+
+	// Capture stack management
+	PushCapture(view TView)
+	PopCapture() TView
+	PeekCapture() TView
+	RouteToCapture(event *TEvent) bool
+	ClearCapture()
+	HasModalCapture() bool
+	PushCaptureHandler(handler TCaptureHandler)
+	PopCaptureHandler() TCaptureHandler
+	GetCaptureStack() *TCaptureStack
+
+	// Dialog execution
+	ExecuteModal(dialog *TDialog) CommandCode
+	ExecuteDialog(dialog TView, data interface{}) <-chan CommandCode
+
+	// Screen management
+	InitScreen()
+	SetScreenMode(mode uint16)
+	GetScreen() *TScreen
+	GetMenuBar() *TMenuBar
+	GetStatusLine() *TStatusLine
+	GetDeskTop() *TDeskTop
+
+	// Window management
+	InsertWindow(window *TWindow) *TWindow
+	ValidView(view TView) TView
+
+	// Timer system
+	SetTimer(timeoutMs uint, periodMs int) TTimerId
+	KillTimer(id TTimerId)
+
+	// Visual updates
+	RegisterPendingVisualUpdate(delay time.Duration, description string) VisualUpdateHandle
+	CancelVisualUpdate(handle VisualUpdateHandle)
+	HasPendingVisualUpdates() bool
+
+	// Diagnostics
+	GetEventDiagnostics() EventDiagnostics
+}
+
+// DataExchange interface for views that can exchange data
+// Matches C++ setData/getData pattern
+type DataExchange interface {
+	SetData(data interface{})
+	GetData(data interface{})
 }
 
 // SelectMode for view selection

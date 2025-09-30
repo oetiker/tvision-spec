@@ -3,7 +3,7 @@ package tvision
 // TDragCaptureHandler handles drag operations with highest priority
 // This replaces the local event loop in C++ drag operations
 type TDragCaptureHandler struct {
-	*TBaseCaptureHandler
+	TCaptureHandlerCore
 	
 	// Drag state
 	view        TView          // View being dragged
@@ -28,7 +28,7 @@ func NewTDragCaptureHandler(view TView, mode byte, startPoint TPoint) *TDragCapt
 	bounds := view.GetBounds()
 
 	return &TDragCaptureHandler{
-		TBaseCaptureHandler: NewTBaseCaptureHandler(view),
+		TCaptureHandlerCore: NewTCaptureHandlerCore(view),
 		view:               view,
 		dragMode:           mode,
 		startPoint:         startPoint,
@@ -128,7 +128,7 @@ func (h *TDragCaptureHandler) moveView(mousePos TPoint) {
 		// Force redraw to show new position immediately
 		deskTop := GetDeskTop(h.view)
 		if deskTop != nil {
-			DrawView(deskTop)
+			deskTop.DrawView()
 		}
 	}
 }
@@ -213,7 +213,7 @@ func (h *TDragCaptureHandler) resizeView(mousePos TPoint, resizeBottom, resizeRi
 		// Force redraw of entire desktop to clear any trails when shrinking
 		deskTop := GetDeskTop(h.view)
 		if deskTop != nil {
-			DrawView(deskTop)
+			deskTop.DrawView()
 		}
 	}
 }
@@ -247,7 +247,7 @@ func (h *TDragCaptureHandler) endDrag(finalPos TPoint, cancelled bool) {
 	if h.view != nil && IsInsertedInProgram(h.view) {
 		desktop := GetDeskTop(h.view)
 		if desktop != nil {
-			DrawView(desktop)
+			desktop.DrawView()
 		}
 	}
 }

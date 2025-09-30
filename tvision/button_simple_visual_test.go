@@ -29,7 +29,7 @@ func TestButtonSimpleVisual(t *testing.T) {
 	app := vt.NewTApplication(initStatusLine, initMenuBar, initDeskTop)
 
 	// Initial draw to see the state
-	DrawView(app)
+	app.DrawView()
 	
 
 	// Just desktop initially
@@ -38,19 +38,19 @@ func TestButtonSimpleVisual(t *testing.T) {
 	// Add a window
 	window := NewTWindow(NewTRect(5, 2, 45, 9), "Buttons", WnNoNumber)
 	desktop = GetDeskTop(app)
-	InsertView(desktop, window)
+	desktop.Insert(window)
 
 	// Draw after inserting
-	DrawView(app)
+	app.DrawView()
 	
 	vt.AssertSnapshot("button_simple/02_window", "Empty window titled 'Buttons'")
 
 	// Add a single button to test
 	button := NewTButton(NewTRect(2, 2, 15, 4), "Test", CmOK, BfNormal)
-	InsertView(window, button)
+	window.Insert(button)
 
 	// Draw after inserting
-	DrawView(app)
+	app.DrawView()
 	
 	vt.AssertSnapshot("button_simple/03_button_added", "Window with Test button added")
 
@@ -84,24 +84,24 @@ func TestButtonHotkeySimpleVisual(t *testing.T) {
 	// Add a window
 	window := NewTWindow(NewTRect(5, 2, 45, 9), "Hotkeys", WnNoNumber)
 	desktop = GetDeskTop(app)
-	InsertView(desktop, window)
+	desktop.Insert(window)
 
 	// Button with hotkey marker
 	button := NewTButton(NewTRect(2, 2, 20, 4), "~O~K", CmOK, BfNormal)
-	InsertView(window, button)
+	window.Insert(button)
 
 	// Draw after all insertions
-	DrawView(app)
+	app.DrawView()
 	
 
 	vt.AssertSnapshot("button_hotkey/01_ok_button", "Window with OK button showing hotkey O")
 
 	// Add another button with different hotkey - adjust position to fit
 	button2 := NewTButton(NewTRect(18, 2, 34, 4), "~C~ancel", CmCancel, BfNormal)
-	InsertView(window, button2)
+	window.Insert(button2)
 
 	// Draw after inserting
-	DrawView(app)
+	app.DrawView()
 	
 
 	vt.AssertSnapshot("button_hotkey/02_two_buttons", "Window with OK and Cancel buttons with hotkeys")

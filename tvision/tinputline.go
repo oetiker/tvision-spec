@@ -74,62 +74,17 @@ func NewTInputLineWithMode(bounds TRect, limit int, limitMode uint16) *TInputLin
 	return il
 }
 
-// Select implements TView interface
-func (il *TInputLine) Select(mode SelectMode) {
-	il.selectBasic(il, mode)
-}
-
-// SetState implements TView interface
-func (il *TInputLine) SetState(flags StateFlags, enable bool) {
-	il.setStateHelper(il, flags, enable)
+// setStateHelper implements TView interface
+func (il *TInputLine) setStateViewHelper(actual TView, flags StateFlags, enable bool) {
+	il.TViewCore.setStateViewHelper(actual, flags, enable)
 
 	if flags == SfSelected || (flags == SfActive && il.GetState(SfSelected)) {
 		il.SelectAll(enable)
 	}
 }
 
-// Focus implements TView interface
-func (il *TInputLine) Focus() bool {
-	return il.focusHelper(il)
-}
-
-// Locate implements TView interface
-func (il *TInputLine) Locate(bounds TRect) {
-	il.locateHelper(il, bounds)
-}
-
-// DragView implements TView interface
-func (il *TInputLine) DragView(event *TEvent, mode byte, limits TRect, minSize, maxSize TPoint) {
-	il.dragViewHelper(il, event, mode, limits, minSize, maxSize)
-}
-
-// Show implements TView interface
-func (il *TInputLine) Show() {
-	il.showHelper(il)
-}
-
-// Hide implements TView interface
-func (il *TInputLine) Hide() {
-	il.hideHelper(il)
-}
-
-// BlockCursor implements TView interface
-func (il *TInputLine) BlockCursor() {
-	il.blockCursorHelper(il)
-}
-
-// NormalCursor implements TView interface
-func (il *TInputLine) NormalCursor() {
-	il.normalCursorHelper(il)
-}
-
-// ShutDown implements TView interface
-func (il *TInputLine) ShutDown() {
-	il.shutDownHelper(il)
-}
-
-// Draw renders the input line
-func (il *TInputLine) Draw() {
+// drawHelper renders the input line
+func (il *TInputLine) drawHelper(actual TView) {
 	// Create draw buffer
 	size := il.bounds.Size()
 	buf := NewTDrawBuffer(size.X)
@@ -205,8 +160,8 @@ func (il *TInputLine) Draw() {
 	il.SetCursor(cursorX, 0)
 }
 
-// HandleEvent processes input line events
-func (il *TInputLine) HandleEvent(event *TEvent) bool {
+// handleEventHelper processes input line events
+func (il *TInputLine) handleEventViewHelper(actual TView, event *TEvent) bool {
 	// Save state for validation
 	oldState := il.GetState(SfSelected)
 	
@@ -265,7 +220,7 @@ func (il *TInputLine) handleMouseDown(event *TEvent) {
 		if newPos != il.CurPos {
 			il.CurPos = newPos
 			il.adjustSelectBlock()
-			DrawView(il)
+			il.DrawView()
 		}
 		
 		// For now, just handle single click
@@ -402,7 +357,7 @@ func (il *TInputLine) handleKeyDown(event *TEvent) {
 	
 	// Adjust view to show cursor
 	il.adjustView()
-	DrawView(il)
+	il.DrawView()
 	il.updateCommands()
 	ClearEvent(event)
 }
@@ -417,7 +372,7 @@ func (il *TInputLine) handleCommand(event *TEvent) {
 			il.deleteSelect()
 			il.SelStart = 0
 			il.SelEnd = 0
-			DrawView(il)
+			il.DrawView()
 			il.updateCommands()
 			ClearEvent(event)
 			return
@@ -442,7 +397,7 @@ func (il *TInputLine) handleCommand(event *TEvent) {
 			il.deleteSelect()
 			il.SelStart = 0
 			il.SelEnd = 0
-			DrawView(il)
+			il.DrawView()
 			il.updateCommands()
 			ClearEvent(event)
 			return
@@ -461,7 +416,7 @@ func (il *TInputLine) SelectAll(enable bool) {
 		il.SelEnd = 0
 	}
 	il.adjustView()
-	DrawView(il)
+	il.DrawView()
 	il.updateCommands()
 }
 
@@ -857,6 +812,9 @@ func (il *TInputLine) updateCommands() {
 	setCmdState(CmPaste, true) // Always enabled
 	setCmdState(CmClear, hasSelection)
 }
+
+
+
 
 // Helper functions
 

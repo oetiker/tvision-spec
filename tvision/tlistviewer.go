@@ -41,46 +41,6 @@ func NewTListViewer(bounds TRect, numCols int, hScrollBar, vScrollBar *TScrollBa
 	return lv
 }
 
-// Select implements TView interface
-func (lv *TListViewer) Select(mode SelectMode) {
-	lv.selectBasic(lv, mode)
-}
-
-// Focus implements TView interface
-func (lv *TListViewer) Focus() bool {
-	return lv.focusHelper(lv)
-}
-
-// Locate implements TView interface
-func (lv *TListViewer) Locate(bounds TRect) {
-	lv.locateHelper(lv, bounds)
-}
-
-// DragView implements TView interface
-func (lv *TListViewer) DragView(event *TEvent, mode byte, limits TRect, minSize, maxSize TPoint) {
-	lv.dragViewHelper(lv, event, mode, limits, minSize, maxSize)
-}
-
-// Show implements TView interface
-func (lv *TListViewer) Show() {
-	lv.showHelper(lv)
-}
-
-// Hide implements TView interface
-func (lv *TListViewer) Hide() {
-	lv.hideHelper(lv)
-}
-
-// BlockCursor implements TView interface
-func (lv *TListViewer) BlockCursor() {
-	lv.blockCursorHelper(lv)
-}
-
-// NormalCursor implements TView interface
-func (lv *TListViewer) NormalCursor() {
-	lv.normalCursorHelper(lv)
-}
-
 // SetRange sets the total number of items
 func (lv *TListViewer) SetRange(newRange int) {
 	lv.Range = newRange
@@ -98,11 +58,11 @@ func (lv *TListViewer) SetRange(newRange int) {
 	lv.updateScrollBars()
 	
 	// Redraw
-	DrawView(lv)
+	lv.DrawView()
 }
 
-// Draw renders the list viewer
-func (lv *TListViewer) Draw() {
+// drawHelper renders the list viewer
+func (lv *TListViewer) drawHelper(actual TView) {
 	numItems := lv.Range
 	
 	// Calculate visible items
@@ -235,7 +195,7 @@ func (lv *TListViewer) FocusItem(item int) {
 	lv.updateScrollBars()
 	
 	// Redraw
-	DrawView(lv)
+	lv.DrawView()
 }
 
 // FocusItemNum focuses on an item by number (same as FocusItem)
@@ -243,8 +203,8 @@ func (lv *TListViewer) FocusItemNum(item int) {
 	lv.FocusItem(item)
 }
 
-// HandleEvent processes list viewer events
-func (lv *TListViewer) HandleEvent(event *TEvent) bool {
+// handleEventHelper processes list viewer events
+func (lv *TListViewer) handleEventViewHelper(actual TView, event *TEvent) bool {
 	// Save old focused item
 	oldFocused := lv.Focused
 	
@@ -432,13 +392,13 @@ func (lv *TListViewer) handleScrollBarChanged(event *TEvent) bool {
 	if sb == lv.VScrollBar {
 		// Vertical scroll bar changed
 		lv.TopItem = sb.Value
-		DrawView(lv)
+		lv.DrawView()
 		ClearEvent(event)
 		return true
 	} else if sb == lv.HScrollBar {
 		// Horizontal scroll bar changed (for multi-column lists)
 		// Not fully implemented yet
-		DrawView(lv)
+		lv.DrawView()
 		ClearEvent(event)
 		return true
 	}
@@ -462,12 +422,6 @@ func (lv *TListViewer) updateScrollBars() {
 	}
 }
 
-// SetState handles state changes
-// SetState implements TView interface
-func (lv *TListViewer) SetState(flags StateFlags, enable bool) {
-	lv.setStateHelper(lv, flags, enable)
-}
-
 // ChangeBounds handles bounds changes
 func (lv *TListViewer) ChangeBounds(bounds TRect) {
 	lv.TViewCore.ChangeBounds(bounds)
@@ -485,12 +439,12 @@ func (lv *TListViewer) ChangeBounds(bounds TRect) {
 	lv.updateScrollBars()
 }
 
-// ShutDown performs cleanup
-// ShutDown implements TView interface
-func (lv *TListViewer) ShutDown() {
+// shutDownHelper performs cleanup
+// shutDownHelper implements TView interface
+func (lv *TListViewer) shutDownViewHelper(actual TView) {
 	lv.HScrollBar = nil
 	lv.VScrollBar = nil
-	lv.shutDownHelper(lv)
+	lv.TViewCore.shutDownHelper(actual)
 }
 
 // Helper function to format integers
@@ -516,3 +470,4 @@ func formatInt(n int) string {
 	
 	return string(result)
 }
+

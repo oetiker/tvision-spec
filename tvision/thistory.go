@@ -31,56 +31,6 @@ func NewTHistory(bounds TRect, link *TInputLine, historyID uint16) *THistory {
 	return h
 }
 
-// Select implements TView interface
-func (h *THistory) Select(mode SelectMode) {
-	h.selectBasic(h, mode)
-}
-
-// SetState implements TView interface
-func (h *THistory) SetState(flags StateFlags, enable bool) {
-	h.setStateHelper(h, flags, enable)
-}
-
-// Focus implements TView interface
-func (h *THistory) Focus() bool {
-	return h.focusHelper(h)
-}
-
-// Locate implements TView interface
-func (h *THistory) Locate(bounds TRect) {
-	h.locateHelper(h, bounds)
-}
-
-// DragView implements TView interface
-func (h *THistory) DragView(event *TEvent, mode byte, limits TRect, minSize, maxSize TPoint) {
-	h.dragViewHelper(h, event, mode, limits, minSize, maxSize)
-}
-
-// Show implements TView interface
-func (h *THistory) Show() {
-	h.showHelper(h)
-}
-
-// Hide implements TView interface
-func (h *THistory) Hide() {
-	h.hideHelper(h)
-}
-
-// BlockCursor implements TView interface
-func (h *THistory) BlockCursor() {
-	h.blockCursorHelper(h)
-}
-
-// NormalCursor implements TView interface
-func (h *THistory) NormalCursor() {
-	h.normalCursorHelper(h)
-}
-
-// ShutDown implements TView interface
-func (h *THistory) ShutDown() {
-	h.shutDownHelper(h)
-}
-
 // Draw renders the history button (down arrow icon)
 func (h *THistory) Draw() {
 	// Get color based on state
@@ -159,7 +109,7 @@ func (h *THistory) ShowHistoryWindow() {
 		// For now, just select the first item
 		if len(list) > 0 {
 			h.Link.Data = list[0]
-			DrawView(h.Link)
+			h.Link.DrawView()
 		}
 	}
 }
@@ -226,56 +176,6 @@ func NewTHistoryViewer(bounds TRect, hScrollBar, vScrollBar *TScrollBar, history
 	return hv
 }
 
-// Select implements TView interface
-func (hv *THistoryViewer) Select(mode SelectMode) {
-	hv.selectBasic(hv, mode)
-}
-
-// SetState implements TView interface
-func (hv *THistoryViewer) SetState(flags StateFlags, enable bool) {
-	hv.setStateHelper(hv, flags, enable)
-}
-
-// Focus implements TView interface
-func (hv *THistoryViewer) Focus() bool {
-	return hv.focusHelper(hv)
-}
-
-// Locate implements TView interface
-func (hv *THistoryViewer) Locate(bounds TRect) {
-	hv.locateHelper(hv, bounds)
-}
-
-// DragView implements TView interface
-func (hv *THistoryViewer) DragView(event *TEvent, mode byte, limits TRect, minSize, maxSize TPoint) {
-	hv.dragViewHelper(hv, event, mode, limits, minSize, maxSize)
-}
-
-// Show implements TView interface
-func (hv *THistoryViewer) Show() {
-	hv.showHelper(hv)
-}
-
-// Hide implements TView interface
-func (hv *THistoryViewer) Hide() {
-	hv.hideHelper(hv)
-}
-
-// BlockCursor implements TView interface
-func (hv *THistoryViewer) BlockCursor() {
-	hv.blockCursorHelper(hv)
-}
-
-// NormalCursor implements TView interface
-func (hv *THistoryViewer) NormalCursor() {
-	hv.normalCursorHelper(hv)
-}
-
-// ShutDown implements TView interface
-func (hv *THistoryViewer) ShutDown() {
-	hv.shutDownHelper(hv)
-}
-
 // LoadHistory loads the history list
 func (hv *THistoryViewer) LoadHistory() {
 	historyMutex.RLock()
@@ -334,7 +234,7 @@ func NewTHistoryWindow(bounds TRect, historyID uint16) *THistoryWindow {
 	r := hw.GetExtent()
 	r.Grow(-1, -1) // Leave space for frame
 	hw.Viewer = NewTHistoryViewer(r, nil, nil, historyID)
-	InsertView(hw, hw.Viewer)
+	hw.Insert(hw.Viewer)
 	
 	// No Self pointer needed!
 	

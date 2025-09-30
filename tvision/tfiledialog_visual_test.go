@@ -26,8 +26,8 @@ func TestTFileDialogVisual(t *testing.T) {
 	// Test 1: File dialog at default size
 	dialog1 := NewTFileDialog(desktop, "*.*", "Open File", "~N~ame",
 		FdOkButton|FdCancelButton|FdHelpButton, 0)
-	InsertView(desktop, dialog1)
-	DrawView(app)
+	desktop.Insert(dialog1)
+	app.DrawView()
 	
 	vt.AssertSnapshot("tfiledialog/01_default_size", "File dialog at default size (49x19)")
 	desktop.Remove(dialog1)
@@ -38,8 +38,8 @@ func TestTFileDialogVisual(t *testing.T) {
 	// Force to minimum size
 	minBounds := NewTRect(15, 3, 64, 22)  // 49x19
 	dialog2.ChangeBounds(minBounds)
-	InsertView(desktop, dialog2)
-	DrawView(app)
+	desktop.Insert(dialog2)
+	app.DrawView()
 	
 	vt.AssertSnapshot("tfiledialog/02_minimum_size", "File dialog at minimum size - components should be clipped properly")
 	desktop.Remove(dialog2)
@@ -49,8 +49,8 @@ func TestTFileDialogVisual(t *testing.T) {
 		FdOkButton|FdCancelButton|FdHelpButton, 0)
 	largeBounds := NewTRect(5, 2, 75, 22)  // 70x20
 	dialog3.ChangeBounds(largeBounds)
-	InsertView(desktop, dialog3)
-	DrawView(app)
+	desktop.Insert(dialog3)
+	app.DrawView()
 	
 	vt.AssertSnapshot("tfiledialog/03_large_size", "File dialog resized larger - components should grow")
 	desktop.Remove(dialog3)
@@ -68,8 +68,8 @@ func TestTFileDialogVisual(t *testing.T) {
 		Y: actualBounds.B.Y - actualBounds.A.Y,
 	}
 
-	InsertView(desktop, dialog4)
-	DrawView(app)
+	desktop.Insert(dialog4)
+	app.DrawView()
 	
 	vt.AssertSnapshot("tfiledialog/04_clamped_to_minimum",
 		"File dialog resize attempt below minimum - should be clamped to 49x19")
@@ -107,15 +107,15 @@ func TestTFileDialogResizingVisual(t *testing.T) {
 	// Start at a medium size
 	bounds := NewTRect(10, 3, 70, 23)  // 60x20
 	dialog.ChangeBounds(bounds)
-	InsertView(desktop, dialog)
-	DrawView(app)
+	desktop.Insert(dialog)
+	app.DrawView()
 	
 	vt.AssertSnapshot("tfiledialog_resize/01_medium", "File dialog at medium size (60x20)")
 
 	// Resize to minimum
 	minBounds := NewTRect(10, 3, 59, 22)  // 49x19 - minimum
 	dialog.ChangeBounds(minBounds)
-	DrawView(app)
+	app.DrawView()
 	
 	vt.AssertSnapshot("tfiledialog_resize/02_minimum",
 		"File dialog at minimum size (49x19) - all components visible and clipped")
@@ -123,7 +123,7 @@ func TestTFileDialogResizingVisual(t *testing.T) {
 	// Resize to very large
 	largeBounds := NewTRect(5, 2, 85, 27)  // 80x25
 	dialog.ChangeBounds(largeBounds)
-	DrawView(app)
+	app.DrawView()
 	
 	vt.AssertSnapshot("tfiledialog_resize/03_large",
 		"File dialog at large size (80x25) - components expanded")
@@ -131,7 +131,7 @@ func TestTFileDialogResizingVisual(t *testing.T) {
 	// Try to resize below minimum (should clamp)
 	tinyBounds := NewTRect(30, 10, 45, 15)  // 15x5 - way too small
 	dialog.ChangeBounds(tinyBounds)
-	DrawView(app)
+	app.DrawView()
 	
 
 	// Verify it was clamped
@@ -181,8 +181,8 @@ func TestTFileDialogBorderIntegrity(t *testing.T) {
 	// Note: This would normally come from ReadDirectory() but we'll simulate it
 	// by directly accessing the file list if possible
 
-	InsertView(desktop, dialog)
-	DrawView(app)
+	desktop.Insert(dialog)
+	app.DrawView()
 	
 	vt.AssertSnapshot("tfiledialog_border/01_minimum_with_content",
 		"File dialog at minimum size - borders should be intact, content clipped")
@@ -190,7 +190,7 @@ func TestTFileDialogBorderIntegrity(t *testing.T) {
 	// Now position at edge of screen to test edge clipping
 	edgeBounds := NewTRect(0, 0, 49, 19)  // At top-left corner
 	dialog.ChangeBounds(edgeBounds)
-	DrawView(app)
+	app.DrawView()
 	
 	vt.AssertSnapshot("tfiledialog_border/02_at_screen_edge",
 		"File dialog at screen edge - borders visible and intact")
@@ -198,7 +198,7 @@ func TestTFileDialogBorderIntegrity(t *testing.T) {
 	// Position partially off-screen (if bounds allow)
 	cornerBounds := NewTRect(11, 5, 60, 24)  // 49x19 but extends past desktop
 	dialog.ChangeBounds(cornerBounds)
-	DrawView(app)
+	app.DrawView()
 	
 	vt.AssertSnapshot("tfiledialog_border/03_at_desktop_edge",
 		"File dialog at desktop edge - should be fully visible within desktop bounds")

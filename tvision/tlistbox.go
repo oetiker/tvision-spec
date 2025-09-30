@@ -8,8 +8,8 @@ type TListBoxRec struct {
 
 // TListBox represents a scrollable list control
 type TListBox struct {
-	TListViewer  // Value embedding, no pointer
-	Items *TCollection // Collection of list items
+	TListViewer              // Value embedding, no pointer
+	Items       *TCollection // Collection of list items
 }
 
 // NewTListBox creates a new list box
@@ -18,89 +18,39 @@ func NewTListBox(bounds TRect, numCols int, scrollBar *TScrollBar) *TListBox {
 		TListViewer: *NewTListViewer(bounds, numCols, nil, scrollBar),
 		Items:       NewTCollection(0, 5),
 	}
-	
+
 	// Set initial range
 	lb.SetRange(0)
-	
+
 	// No Self pointer needed!
-	
+
 	return lb
 }
 
 // NewTListBoxWithItems creates a new list box with initial items
 func NewTListBoxWithItems(bounds TRect, numCols int, scrollBar *TScrollBar, items []string) *TListBox {
 	lb := NewTListBox(bounds, numCols, scrollBar)
-	
+
 	// Add initial items
 	for _, item := range items {
 		lb.Items.Insert(item)
 	}
-	
+
 	// Update range
 	lb.SetRange(lb.Items.GetCount())
-	
+
 	// No Self pointer needed!
-	
+
 	return lb
-}
-
-// Select implements TView interface
-func (lb *TListBox) Select(mode SelectMode) {
-	lb.selectBasic(lb, mode)
-}
-
-// SetState implements TView interface
-func (lb *TListBox) SetState(flags StateFlags, enable bool) {
-	lb.setStateHelper(lb, flags, enable)
-}
-
-// Focus implements TView interface
-func (lb *TListBox) Focus() bool {
-	return lb.focusHelper(lb)
-}
-
-// Locate implements TView interface
-func (lb *TListBox) Locate(bounds TRect) {
-	lb.locateHelper(lb, bounds)
-}
-
-// DragView implements TView interface
-func (lb *TListBox) DragView(event *TEvent, mode byte, limits TRect, minSize, maxSize TPoint) {
-	lb.dragViewHelper(lb, event, mode, limits, minSize, maxSize)
-}
-
-// Show implements TView interface
-func (lb *TListBox) Show() {
-	lb.showHelper(lb)
-}
-
-// Hide implements TView interface
-func (lb *TListBox) Hide() {
-	lb.hideHelper(lb)
-}
-
-// BlockCursor implements TView interface
-func (lb *TListBox) BlockCursor() {
-	lb.blockCursorHelper(lb)
-}
-
-// NormalCursor implements TView interface
-func (lb *TListBox) NormalCursor() {
-	lb.normalCursorHelper(lb)
-}
-
-// ShutDown implements TView interface
-func (lb *TListBox) ShutDown() {
-	lb.shutDownHelper(lb)
 }
 
 // GetText retrieves the text for a list item
 func (lb *TListBox) GetText(dest []byte, item int, maxLen int) {
 	text := ""
-	
+
 	if item >= 0 && item < lb.Items.GetCount() {
 		itemData := lb.Items.At(item)
-		
+
 		// Handle string items
 		if s, ok := itemData.(string); ok {
 			text = s
@@ -110,7 +60,7 @@ func (lb *TListBox) GetText(dest []byte, item int, maxLen int) {
 			text = "Item"
 		}
 	}
-	
+
 	// Copy to destination buffer
 	for i := 0; i < maxLen; i++ {
 		if i < len(text) {
@@ -121,24 +71,24 @@ func (lb *TListBox) GetText(dest []byte, item int, maxLen int) {
 	}
 }
 
-// Draw renders the list box with proper text from items
-func (lb *TListBox) Draw() {
+// drawHelper renders the list box with proper text from items
+func (lb *TListBox) drawHelper(actual TView) {
 	numItems := lb.Range
-	
+
 	// Calculate visible items
 	size := lb.bounds.Size()
 	visibleRows := size.Y
-	
+
 	// Draw each visible row
 	for y := 0; y < visibleRows; y++ {
 		// Calculate item index for this row
 		item := lb.TopItem + y
-		
+
 		if item < numItems {
 			// Get text for this item using our GetText
 			text := make([]byte, size.X)
 			lb.GetText(text, item, size.X)
-			
+
 			// Determine color based on focus/selection using theme colors
 			var attr TColorAttr
 			if item == lb.Focused && lb.GetState(SfFocused) {
@@ -150,13 +100,13 @@ func (lb *TListBox) Draw() {
 			} else {
 				attr = GetThemeColor(ThemeListNormal)
 			}
-			
+
 			// Create draw buffer
 			buf := NewTDrawBuffer(size.X)
 			for i := 0; i < size.X; i++ {
 				buf.MoveChar(i, rune(text[i]), attr, 1)
 			}
-			
+
 			lb.WriteBuf(0, y, size.X, 1, buf)
 		} else {
 			// Clear empty rows
@@ -166,7 +116,7 @@ func (lb *TListBox) Draw() {
 			lb.WriteBuf(0, y, size.X, 1, buf)
 		}
 	}
-	
+
 	// Update cursor position if visible
 	if lb.GetState(SfFocused) && lb.Focused >= lb.TopItem && lb.Focused < lb.TopItem+visibleRows {
 		lb.SetCursor(0, lb.Focused-lb.TopItem)
@@ -181,14 +131,14 @@ func (lb *TListBox) NewList(aList *TCollection) {
 	if aList != lb.Items {
 		// Replace the collection
 		lb.Items = aList
-		
+
 		// Update range and reset selection
 		if aList != nil {
 			lb.SetRange(aList.GetCount())
 		} else {
 			lb.SetRange(0)
 		}
-		
+
 		// Reset to first item
 		if lb.Range > 0 {
 			lb.FocusItem(0)
@@ -236,7 +186,7 @@ func (lb *TListBox) InsertItem(item interface{}) int {
 func (lb *TListBox) InsertItemAt(index int, item interface{}) {
 	lb.Items.AtInsert(index, item)
 	lb.SetRange(lb.Items.GetCount())
-	
+
 	// Adjust focus if needed
 	if lb.Focused >= index {
 		lb.FocusItem(lb.Focused + 1)
@@ -256,10 +206,10 @@ func (lb *TListBox) RemoveItemAt(index int) {
 	if index >= 0 && index < lb.Items.GetCount() {
 		// Save original focus before SetRange modifies it
 		oldFocused := lb.Focused
-		
+
 		lb.Items.AtRemove(index)
 		lb.SetRange(lb.Items.GetCount())
-		
+
 		// Adjust focus based on the original focused item
 		if lb.Items.GetCount() == 0 {
 			lb.Focused = 0
@@ -282,7 +232,7 @@ func (lb *TListBox) ClearItems() {
 	lb.SetRange(0)
 	lb.Focused = 0
 	lb.TopItem = 0
-	DrawView(lb)
+	lb.DrawView()
 }
 
 // GetFocusedItem returns the currently focused item
@@ -336,14 +286,14 @@ func (lb *TListBox) GetItems() []string {
 	return result
 }
 
-// HandleEvent processes list box specific events
-func (lb *TListBox) HandleEvent(event *TEvent) bool {
+// handleEventHelper processes list box specific events
+func (lb *TListBox) handleEventViewHelper(actual TView, event *TEvent) bool {
 	// Let TListViewer handle most events
-	handled := lb.TListViewer.HandleEvent(event)
+	handled := lb.TListViewer.handleEventViewHelper(actual, event)
 	if handled {
 		return true
 	}
-	
+
 	// Handle list box specific commands
 	switch event.What {
 	case EvCommand:
@@ -354,7 +304,7 @@ func (lb *TListBox) HandleEvent(event *TEvent) bool {
 			return false
 		}
 	}
-	
+
 	return false
 }
 
@@ -389,11 +339,11 @@ func contains(s, substr string) bool {
 	if len(substr) > len(s) {
 		return false
 	}
-	
+
 	// Convert to uppercase for case-insensitive comparison
 	sUpper := toUpper(s)
 	substrUpper := toUpper(substr)
-	
+
 	// Simple substring search
 	for i := 0; i <= len(sUpper)-len(substrUpper); i++ {
 		match := true

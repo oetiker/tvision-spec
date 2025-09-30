@@ -29,8 +29,8 @@ func TestTDialogVisual(t *testing.T) {
 
 	// Test 1: Basic empty dialog
 	dialog1 := NewTDialog(desktop, NewTRect(20, 5, 50, 12), "Basic Dialog")
-	InsertView(desktop, dialog1)
-	DrawView(app)
+	desktop.Insert(dialog1)
+	app.DrawView()
 	
 	vt.AssertSnapshot("tdialog/01_empty_dialog", "Empty dialog window with title 'Basic Dialog'")
 
@@ -41,10 +41,10 @@ func TestTDialogVisual(t *testing.T) {
 	okBtn := NewTButton(NewTRect(8, 5, 18, 7), "~O~K", CmOK, BfDefault)
 	cancelBtn := NewTButton(NewTRect(20, 5, 32, 7), "~C~ancel", CmCancel, BfNormal)
 
-	InsertView(dialog2, okBtn)
-	InsertView(dialog2, cancelBtn)
-	InsertView(desktop, dialog2)
-	DrawView(app)
+	dialog2.Insert(okBtn)
+	dialog2.Insert(cancelBtn)
+	desktop.Insert(dialog2)
+	app.DrawView()
 	
 	vt.AssertSnapshot("tdialog/02_ok_cancel_buttons", "Dialog with OK (default) and Cancel buttons")
 
@@ -57,12 +57,12 @@ func TestTDialogVisual(t *testing.T) {
 	noBtn := NewTButton(NewTRect(22, 7, 32, 9), "~N~o", CmNo, BfNormal)
 	helpBtn := NewTButton(NewTRect(34, 7, 44, 9), "~H~elp", CmHelp, BfNormal)
 
-	InsertView(dialog3, msg)
-	InsertView(dialog3, yesBtn)
-	InsertView(dialog3, noBtn)
-	InsertView(dialog3, helpBtn)
-	InsertView(desktop, dialog3)
-	DrawView(app)
+	dialog3.Insert(msg)
+	dialog3.Insert(yesBtn)
+	dialog3.Insert(noBtn)
+	dialog3.Insert(helpBtn)
+	desktop.Insert(dialog3)
+	app.DrawView()
 	
 	vt.AssertSnapshot("tdialog/03_message_dialog", "Dialog with multi-line message and Yes/No/Help buttons")
 
@@ -107,9 +107,9 @@ func TestTDialogSizesVisual(t *testing.T) {
 	// Test 1: Small dialog
 	smallDialog := NewTDialog(desktop, NewTRect(25, 8, 55, 16), "Small")
 	smallBtn := NewTButton(NewTRect(10, 4, 20, 6), "OK", CmOK, BfDefault)
-	InsertView(smallDialog, smallBtn)
-	InsertView(desktop, smallDialog)
-	DrawView(app)
+	smallDialog.Insert(smallBtn)
+	desktop.Insert(smallDialog)
+	app.DrawView()
 	vt.AssertSnapshot("tdialog_sizes/01_small_dialog", "Small dialog window with single OK button")
 
 	// Test 2: Large dialog with multiple elements
@@ -124,14 +124,14 @@ func TestTDialogSizesVisual(t *testing.T) {
 	btn3 := NewTButton(NewTRect(35, 12, 48, 14), "Button 3", CmHelp, BfNormal)
 	btn4 := NewTButton(NewTRect(50, 12, 63, 14), "Button 4", CmClose, BfNormal)
 
-	InsertView(largeDialog, title)
-	InsertView(largeDialog, desc)
-	InsertView(largeDialog, btn1)
-	InsertView(largeDialog, btn2)
-	InsertView(largeDialog, btn3)
-	InsertView(largeDialog, btn4)
-	InsertView(desktop, largeDialog)
-	DrawView(app)
+	largeDialog.Insert(title)
+	largeDialog.Insert(desc)
+	largeDialog.Insert(btn1)
+	largeDialog.Insert(btn2)
+	largeDialog.Insert(btn3)
+	largeDialog.Insert(btn4)
+	desktop.Insert(largeDialog)
+	app.DrawView()
 	vt.AssertSnapshot("tdialog_sizes/02_large_dialog", "Large dialog with title, description text, and four buttons")
 }
 
@@ -161,8 +161,8 @@ func TestTDialogModalVisual(t *testing.T) {
 	// Create a background window
 	bgWindow := NewTWindow(NewTRect(5, 2, 35, 10), "Background Window", 1)
 	bgText := NewTStaticText(NewTRect(2, 2, 28, 4), "This window is in\nthe background.")
-	InsertView(bgWindow, bgText)
-	InsertView(desktop, bgWindow)
+	bgWindow.Insert(bgText)
+	desktop.Insert(bgWindow)
 
 	// Create modal dialog on top
 	modalDialog := NewTDialog(desktop, NewTRect(20, 6, 50, 13), "Modal Dialog")
@@ -171,10 +171,10 @@ func TestTDialogModalVisual(t *testing.T) {
 	modalText := NewTStaticText(NewTRect(2, 1, 28, 2), "Modal dialog on top")
 	okBtn := NewTButton(NewTRect(8, 3, 18, 5), "OK", CmOK, BfDefault)
 
-	InsertView(modalDialog, modalText)
-	InsertView(modalDialog, okBtn)
-	InsertView(desktop, modalDialog)
-	DrawView(app)
+	modalDialog.Insert(modalText)
+	modalDialog.Insert(okBtn)
+	desktop.Insert(modalDialog)
+	app.DrawView()
 
 	vt.AssertSnapshot("tdialog_modal/01_modal_over_window", "Modal dialog displayed over background window")
 
@@ -212,12 +212,12 @@ func TestTDialogCommandsVisual(t *testing.T) {
 	btn1 := NewTButton(NewTRect(2, 2, 12, 4), "OK", CmOK, BfDefault)
 	btn2 := NewTButton(NewTRect(14, 2, 26, 4), "Cancel", CmCancel, BfNormal)
 
-	InsertView(cmdDialog, btn1)
-	InsertView(cmdDialog, btn2)
-	InsertView(desktop, cmdDialog)
+	cmdDialog.Insert(btn1)
+	cmdDialog.Insert(btn2)
+	desktop.Insert(cmdDialog)
 
 	// Ensure we draw before taking snapshot
-	DrawView(app)
+	app.DrawView()
 	
 
 	vt.AssertSnapshot("tdialog_commands/01_command_buttons", "Dialog with OK and Cancel command buttons")
@@ -233,12 +233,12 @@ func TestTDialogCommandsVisual(t *testing.T) {
 	yesBtn := NewTButton(NewTRect(2, 1, 12, 3), "Yes", CmYes, BfDefault)
 	noBtn := NewTButton(NewTRect(14, 1, 22, 3), "No", CmNo, BfNormal)
 
-	InsertView(yesNoDialog, yesBtn)
-	InsertView(yesNoDialog, noBtn)
-	InsertView(desktop, yesNoDialog)
+	yesNoDialog.Insert(yesBtn)
+	yesNoDialog.Insert(noBtn)
+	desktop.Insert(yesNoDialog)
 
 	// Ensure we draw before taking snapshot
-	DrawView(app)
+	app.DrawView()
 	
 
 	vt.AssertSnapshot("tdialog_commands/03_yes_no_dialog", "Dialog with Yes (default) and No buttons")
@@ -273,10 +273,10 @@ func TestTDialogPaletteVisual(t *testing.T) {
 	text := NewTStaticText(NewTRect(2, 2, 38, 4), "Dialog with default palette\nshowing colors and borders")
 	okBtn := NewTButton(NewTRect(15, 5, 25, 7), "OK", CmOK, BfDefault)
 
-	InsertView(paletteDialog, text)
-	InsertView(paletteDialog, okBtn)
-	InsertView(desktop, paletteDialog)
-	DrawView(app)
+	paletteDialog.Insert(text)
+	paletteDialog.Insert(okBtn)
+	desktop.Insert(paletteDialog)
+	app.DrawView()
 
 	vt.AssertSnapshot("tdialog_palette/01_default_colors", "Dialog showing default color palette and styling")
 }

@@ -39,7 +39,7 @@ func NewTWindow(bounds TRect, title string, number int) *TWindow {
 	
 	// Create and insert frame
 	w.Frame = NewTFrame(w.GetExtent())
-	InsertView(w, w.Frame)
+	w.Insert(w.Frame)
 	// Owner is already correctly set by InsertView - don't override it!
 	
 	return w
@@ -52,7 +52,7 @@ func (w *TWindow) GetTitle() string {
 func (w *TWindow) SetTitle(title string) {
 	w.Title = title
 	// DrawView will check for nil and if connected to program before drawing
-	DrawView(w.Frame) // Redraw frame to show new title
+	w.Frame.DrawView() // Redraw frame to show new title
 }
 
 // SizeLimits overrides the base implementation to enforce minimum window size
@@ -167,12 +167,12 @@ func (w *TWindow) SetBounds(bounds TRect) {
 }
 
 
-// Locate moves and resizes the window to the specified bounds
-func (w *TWindow) Locate(bounds TRect) {
-	LogDebug("TWindow.Locate: Called with bounds %v", bounds)
+// locateHelper moves and resizes the window to the specified bounds
+func (w *TWindow) locateViewHelper(actual TView, bounds TRect) {
+	LogDebug("TWindow.locateViewHelper: Called with bounds %v", bounds)
 
 	// Call base implementation using helper
-	w.locateHelper(w, bounds)
+	w.TViewCore.locateHelper(actual, bounds)
 
 	// Update frame to match new window size
 	w.updateFrameBounds()
@@ -193,8 +193,8 @@ func (w *TWindow) updateFrameBounds() {
 	}
 }
 
-// DragView overrides to ensure the drag handler gets *TWindow, not *TViewCore
-func (w *TWindow) DragView(event *TEvent, mode byte, limits TRect, minSize, maxSize TPoint) {
+// dragViewHelper overrides to ensure the drag handler gets *TWindow, not *TViewCore
+func (w *TWindow) dragViewViewHelper(actual TView, event *TEvent, mode byte, limits TRect, minSize, maxSize TPoint) {
 	LogDebug("TWindow.DragView: Starting drag with mode %d, passing *TWindow to handler", mode)
 
 	// Set dragging state
@@ -273,7 +273,7 @@ func (w *TWindow) Zoom() {
 		// Force a full desktop redraw after zoom/unzoom to clear any artifacts
 		if w.owner != nil {
 			if ownerView, ok := w.owner.(TView); ok {
-				DrawView(ownerView)
+				ownerView.DrawView()
 				// Screen will be flushed automatically in event loop
 			}
 		}
@@ -292,25 +292,40 @@ func (w *TWindow) Zoom() {
 	}
 }
 
-func (w *TWindow) HandleEvent(event *TEvent) bool {
-	// Handle mouse activation BEFORE routing to children
+func (w *TWindow) handleEventGroupHelper(actual TView, event *TEvent) bool {
+	// Call TGroup's handleEvent FIRST (like C++ does)
+	// This gives child controls (buttons, inputs) first chance at the event
+	if event.What == EvKeyDown {
+		LogDebug("TWindow.handleEventGroupHelper: About to call handleEventGroupHelper for EvKeyDown")
+	}
+	result := w.TGroupCore.handleEventGroupHelper(actual.(TGroup), event)
+	if event.What == EvKeyDown {
+		LogDebug("TWindow.handleEventGroupHelper: handleEventGroupHelper returned %v for EvKeyDown", result)
+	}
+	if result {
+		return true
+	}
+
+	// Handle mouse activation AFTER children have had their chance
 	// This is needed because TGroupCore.HandleEvent doesn't call TViewCore.HandleEvent
 	if event.What == EvMouseDown {
 		// Check if click is within this window's bounds
 		local := w.MakeLocal(event.Mouse.Where)
-		LogDebug("TWindow.HandleEvent: Window %d received mouse down at global(%d,%d), local(%d,%d)",
-			w.Number, event.Mouse.Where.X, event.Mouse.Where.Y, local.X, local.Y)
-		
+		LogDebug("TWindow.HandleEvent: Window %d '%s' received mouse down at global(%d,%d), local(%d,%d)",
+			w.Number, w.Title, event.Mouse.Where.X, event.Mouse.Where.Y, local.X, local.Y)
+
 		if w.GetExtent().Contains(local) {
 			LogDebug("TWindow.HandleEvent: Click is within window bounds")
-			// If not selected and is selectable, activate this window
-			if !w.GetState(SfSelected) && (w.options&OfSelectable) != 0 {
-				LogDebug("TWindow.HandleEvent: Window not selected, calling Focus()")
+			// Match C++ behavior EXACTLY: only process if NOT selected and IS selectable
+			// C++ code: if(!(state & (sfSelected | sfDisabled)) && (options & ofSelectable))
+			if !w.GetState(SfSelected|SfDisabled) && (w.options&OfSelectable) != 0 {
+				LogDebug("TWindow.HandleEvent: Window not selected/disabled and is selectable, calling Focus()")
 				// Focus this window (which will bring it to front via Select)
 				if w.Focus() {
-					LogDebug("TWindow.HandleEvent: Focus() returned true, consuming event")
+					LogDebug("TWindow.HandleEvent: Focus() returned true")
 					// We successfully focused, consume the event unless OfFirstClick is set
 					if (w.options&OfFirstClick) == 0 {
+						LogDebug("TWindow.HandleEvent: Consuming event (OfFirstClick not set)")
 						ClearEvent(event)
 						return true
 					}
@@ -318,23 +333,18 @@ func (w *TWindow) HandleEvent(event *TEvent) bool {
 					LogDebug("TWindow.HandleEvent: Focus() returned false")
 				}
 			} else {
-				LogDebug("TWindow.HandleEvent: Window already selected or not selectable (selected=%v, selectable=%v)",
-					w.GetState(SfSelected), (w.options&OfSelectable) != 0)
+				LogDebug("TWindow.HandleEvent: Window already selected or disabled (selected=%v, disabled=%v, selectable=%v)",
+					w.GetState(SfSelected), w.GetState(SfDisabled), (w.options&OfSelectable) != 0)
 			}
 		} else {
 			LogDebug("TWindow.HandleEvent: Click is outside window bounds")
 		}
 	}
 	
-	// THEN: Let TGroupCore handle the event (route to children)
-	// This matches the C++ pattern where TWindow::handleEvent calls TGroup::handleEvent
-	if w.TGroupCore.HandleEvent(event) {
-		return true
-	}
-	
 	// FINALLY: Handle our own keyboard events
 	// Handle keyboard events
 	if event.What == EvKeyDown {
+		LogDebug("TWindow '%s' received EvKeyDown: KeyCode=%v", w.Title, event.KeyDown.KeyCode)
 		switch event.KeyDown.KeyCode {
 		case KbTab:
 			// Forward navigation to next control
@@ -346,6 +356,8 @@ func (w *TWindow) HandleEvent(event *TEvent) bool {
 			w.SelectPrev()
 			event.Clear()
 			return true
+		// NOTE: In C++ TurboVision, only TDialog converts Enter to CmDefault
+		// TWindow does NOT handle Enter key specially - it's passed to focused control
 		}
 	}
 	
@@ -389,7 +401,7 @@ func (w *TWindow) HandleEvent(event *TEvent) bool {
 						owner.Remove(w)
 						// Force desktop redraw to clear the window area
 						if ownerView, ok := owner.(TView); ok {
-							DrawView(ownerView)
+							ownerView.DrawView()
 							// Screen will be flushed automatically in event loop
 						}
 					}
@@ -432,45 +444,48 @@ func (w *TWindow) Valid(command uint16) bool {
 }
 
 
-// Select implements TView interface for windows
+// selectHelper implements TView interface for windows
 // Windows with OfTopSelect will be brought to front
-func (w *TWindow) Select(mode SelectMode) {
-	w.selectWithHierarchy(w, mode)
+func (w *TWindow) selectGroupHelper(actual TView, mode SelectMode) {
+	w.selectWithHierarchy(actual, mode)
 }
 
-// SetState handles window state changes, including SfActive propagation
+// setStateHelper handles window state changes, including SfActive propagation
 
-func (w *TWindow) SetState(aState uint16, enable bool) {
+func (w *TWindow) setStateGroupHelper(actual TView, aState StateFlags, enable bool) {
+	LogDebug("TWindow.setStateGroupHelper: Window %d, state=0x%04X, enable=%v", w.Number, aState, enable)
 	// Call base group SetState first
-	w.TGroupCore.SetState(aState, enable)
+	w.TGroupCore.setStateGroupHelper(actual.(TGroup), aState, enable)
 
 	// Handle window-specific state logic
 	if (aState & SfSelected) != 0 {
+		LogDebug("TWindow.SetState: Handling SfSelected change, enable=%v", enable)
 		// When window becomes selected, also set SfActive
 		// Avoid recursion by only setting if not already in correct state
 		if enable != w.GetState(SfActive) {
-			w.TGroupCore.SetState(SfActive, enable)
+			w.TGroupCore.setStateGroupHelper(actual.(TGroup), SfActive, enable)
 		}
 		// Update frame's active state to match window
 		if w.Frame != nil {
+			LogDebug("TWindow.SetState: Updating frame active state to %v", enable)
 			w.Frame.SetState(SfActive, enable)
 		}
-		// When window becomes selected, move it to front
-		if enable {
-			MakeFirst(w)
-		}
+		// Note: We do NOT call MakeFirst() here because:
+		// 1. selectWithHierarchy already handles MakeFirst for OfTopSelect views
+		// 2. Calling MakeFirst here would create infinite recursion when
+		//    putInFrontOfHelper restores the selected state
 	}
 }
 
 
-func (w *TWindow) Draw() {
+func (w *TWindow) drawGroupHelper(actual TView) {
 	// Draw shadow if enabled
 	if w.GetState(SfShadow) && w.GetState(SfVisible) {
 		w.DrawShadow()
 	}
-	
+
 	// Draw child views (including frame)
-	w.TGroupCore.Draw()
+	w.TGroupCore.drawHelper(actual.(TGroup))
 }
 
 func (w *TWindow) DrawShadow() {
@@ -491,7 +506,7 @@ func (w *TWindow) StandardScrollBar(options uint16) *TScrollBar {
 	}
 	
 	sb := NewTScrollBar(r)
-	InsertView(w, sb)
+	w.Insert(sb)
 	
 	// If keyboard handling requested, add post-process option
 	if options&SbHandleKeyboard != 0 {
@@ -501,47 +516,7 @@ func (w *TWindow) StandardScrollBar(options uint16) *TScrollBar {
 	return sb
 }
 
-// Focus implements TView interface
-func (w *TWindow) Focus() bool {
-	return w.focusHelper(w)
-}
 
-// Show implements TView interface
-func (w *TWindow) Show() {
-	w.showHelper(w)
-}
 
-// Hide implements TView interface
-func (w *TWindow) Hide() {
-	w.hideHelper(w)
-}
 
-// BlockCursor implements TView interface
-func (w *TWindow) BlockCursor() {
-	w.blockCursorHelper(w)
-}
 
-// NormalCursor implements TView interface
-func (w *TWindow) NormalCursor() {
-	w.normalCursorHelper(w)
-}
-
-// ShutDown implements TView interface
-func (w *TWindow) ShutDown() {
-	w.shutDownHelper(w)
-}
-
-// Remove implements TGroup interface
-func (w *TWindow) Remove(view TView) {
-	w.removeHelper(w, view)
-}
-
-// InsertBefore implements TGroup interface
-func (w *TWindow) InsertBefore(view, before TView) {
-	w.insertBeforeHelper(w, view, before)
-}
-
-// Unlock implements TGroup interface
-func (w *TWindow) Unlock() {
-	w.unlockHelper(w)
-}

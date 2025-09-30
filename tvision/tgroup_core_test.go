@@ -23,9 +23,13 @@ func (m *MockView) HandleEvent(event *TEvent) bool {
 	return true
 }
 
+func (m *MockView) Draw() {
+	// Empty stub for testing
+}
+
 // Add all required TView methods
 func (m *MockView) Select(mode SelectMode) { m.selectBasic(m, mode) }
-func (m *MockView) SetState(flags StateFlags, enable bool) { m.setStateHelper(m, flags, enable) }
+func (m *MockView) SetState(flags StateFlags, enable bool) { m.setStateViewHelper(m, flags, enable) }
 func (m *MockView) Focus() bool { return m.focusHelper(m) }
 func (m *MockView) Locate(bounds TRect) { m.locateHelper(m, bounds) }
 func (m *MockView) DragView(event *TEvent, mode byte, limits TRect, minSize, maxSize TPoint) { m.dragViewHelper(m, event, mode, limits, minSize, maxSize) }
@@ -35,6 +39,11 @@ func (m *MockView) BlockCursor() { m.blockCursorHelper(m) }
 func (m *MockView) NormalCursor() { m.normalCursorHelper(m) }
 func (m *MockView) ResetCursor() { m.TViewCore.ResetCursor() }
 func (m *MockView) ShutDown() { m.shutDownHelper(m) }
+func (m *MockView) DrawView() { /* empty stub for testing */ }
+func (m *MockView) MakeFirst() { /* empty stub for testing */ }
+func (m *MockView) PutInFrontOf(target TView) { /* empty stub for testing */ }
+func (m *MockView) NextView() TView { return m.nextViewHelper(m) }
+func (m *MockView) PrevView() TView { return m.prevViewHelper(m) }
 
 // MockGroup implements TGroup interface for testing TGroupCore
 type MockGroup struct {
@@ -51,9 +60,17 @@ func (g *MockGroup) getGroupCore() *TGroupCore {
 	return &g.TGroupCore
 }
 
+func (g *MockGroup) HandleEvent(event *TEvent) bool {
+	return g.handleEventGroupHelper(g, event)
+}
+
+func (g *MockGroup) Draw() {
+	g.drawHelper(g)
+}
+
 // Add all required TView and TGroup methods
 func (g *MockGroup) Select(mode SelectMode) { g.selectWithHierarchy(g, mode) }
-func (g *MockGroup) SetState(flags StateFlags, enable bool) { g.setStateHelper(g, flags, enable) }
+func (g *MockGroup) SetState(flags StateFlags, enable bool) { g.setStateViewHelper(g, flags, enable) }
 func (g *MockGroup) Focus() bool { return g.focusHelper(g) }
 func (g *MockGroup) Locate(bounds TRect) { g.locateHelper(g, bounds) }
 func (g *MockGroup) DragView(event *TEvent, mode byte, limits TRect, minSize, maxSize TPoint) { g.dragViewHelper(g, event, mode, limits, minSize, maxSize) }
@@ -66,6 +83,18 @@ func (g *MockGroup) ShutDown() { g.shutDownHelper(g) }
 func (g *MockGroup) Remove(view TView) { g.removeHelper(g, view) }
 func (g *MockGroup) InsertBefore(view, before TView) { g.insertBeforeHelper(g, view, before) }
 func (g *MockGroup) Unlock() { g.unlockHelper(g) }
+func (g *MockGroup) DrawView() { /* empty stub for testing */ }
+func (g *MockGroup) MakeFirst() { /* empty stub for testing */ }
+func (g *MockGroup) PutInFrontOf(target TView) { /* empty stub for testing */ }
+
+// Add missing TGroup interface methods
+func (g *MockGroup) Insert(view TView) { g.insertHelper(g, view) }
+func (g *MockGroup) ExecView(view TView) <-chan CommandCode { return g.execViewHelper(g, view) }
+func (g *MockGroup) DrawSubViews(start, end TView) { /* empty stub for testing */ }
+func (g *MockGroup) Redraw() { /* empty stub for testing */ }
+func (g *MockGroup) ResetCurrent() { g.resetCurrentHelper(g) }
+func (g *MockGroup) NextView() TView { return g.nextViewHelper(g) }
+func (g *MockGroup) PrevView() TView { return g.prevViewHelper(g) }
 
 func TestTGroupCore_Creation(t *testing.T) {
 	bounds := TRect{A: TPoint{0, 0}, B: TPoint{80, 25}}
@@ -109,7 +138,7 @@ func TestTGroupCore_InsertRemove(t *testing.T) {
 	var view2 TView = NewMockView("view2", TRect{A: TPoint{10, 0}, B: TPoint{20, 5}})
 
 	// Test InsertView using the standalone function
-	InsertView(mockGroup, view1)
+	mockGroup.Insert(view1)
 	if group.Count() != 1 {
 		t.Errorf("Expected 1 child, got %d", group.Count())
 	}
@@ -119,7 +148,7 @@ func TestTGroupCore_InsertRemove(t *testing.T) {
 	}
 
 	// Insert second view
-	InsertView(mockGroup, view2)
+	mockGroup.Insert(view2)
 	if group.Count() != 2 {
 		t.Errorf("Expected 2 children, got %d", group.Count())
 	}
@@ -144,7 +173,7 @@ func TestTGroupCore_InsertRemove(t *testing.T) {
 func TestTGroupCore_CurrentManagement(t *testing.T) {
 	mockGroup := NewMockGroup(TRect{})
 	group := &mockGroup.TGroupCore
-	group.SetState(SfFocused, true)
+	mockGroup.SetState(SfFocused, true)
 
 	var view1 TView = NewMockView("view1", TRect{})
 	view1.(*MockView).options = OfSelectable
@@ -152,13 +181,13 @@ func TestTGroupCore_CurrentManagement(t *testing.T) {
 	view2.(*MockView).options = OfSelectable
 
 	// Insert first view - should become current if group has focus
-	InsertView(mockGroup, view1)
+	mockGroup.Insert(view1)
 	if group.GetCurrent() != view1 {
 		t.Error("First inserted view should become current")
 	}
 
 	// Insert second view - current shouldn't change
-	InsertView(mockGroup, view2)
+	mockGroup.Insert(view2)
 	if group.GetCurrent() != view1 {
 		t.Error("Current should remain view1")
 	}
@@ -183,7 +212,7 @@ func TestTGroupCore_ForEach(t *testing.T) {
 	views := make([]*MockView, 3)
 	for i := range views {
 		views[i] = NewMockView(string(rune('A'+i)), TRect{})
-		InsertView(mockGroup, views[i])
+		mockGroup.Insert(views[i])
 	}
 
 	// Test ForEach
@@ -205,8 +234,8 @@ func TestTGroupCore_IndexOf(t *testing.T) {
 	view2 := NewMockView("view2", TRect{})
 	view3 := NewMockView("view3", TRect{})
 
-	InsertView(mockGroup, view1)
-	InsertView(mockGroup, view2)
+	mockGroup.Insert(view1)
+	mockGroup.Insert(view2)
 
 	// Test IndexOf for existing views
 	if idx := group.IndexOf(view1); idx != 0 {
@@ -230,8 +259,8 @@ func TestTGroupCore_At(t *testing.T) {
 	view1 := NewMockView("view1", TRect{})
 	view2 := NewMockView("view2", TRect{})
 
-	InsertView(mockGroup, view1)
-	InsertView(mockGroup, view2)
+	mockGroup.Insert(view1)
+	mockGroup.Insert(view2)
 
 	// Test valid indices
 	if group.At(0) != view1 {
@@ -255,7 +284,7 @@ func TestTGroupCore_At(t *testing.T) {
 func TestTGroupCore_SelectNextPrev(t *testing.T) {
 	mockGroup := NewMockGroup(TRect{})
 	group := &mockGroup.TGroupCore
-	group.SetState(SfFocused|SfCursorVis|SfVisible, true)
+	mockGroup.SetState(SfFocused|SfCursorVis|SfVisible, true)
 
 	// Create selectable views
 	view1 := NewMockView("view1", TRect{})
@@ -270,9 +299,9 @@ func TestTGroupCore_SelectNextPrev(t *testing.T) {
 	view3.options = OfSelectable
 	view3.SetState(SfCursorVis|SfVisible, true)
 
-	InsertView(mockGroup, view1)
-	InsertView(mockGroup, view2)
-	InsertView(mockGroup, view3)
+	mockGroup.Insert(view1)
+	mockGroup.Insert(view2)
+	mockGroup.Insert(view3)
 
 	// Current should be view1
 	if group.GetCurrent() != view1 {
@@ -311,7 +340,7 @@ func TestTGroupCore_SelectNextPrev(t *testing.T) {
 func TestTGroupCore_HandleEvent(t *testing.T) {
 	mockGroup := NewMockGroup(TRect{A: TPoint{0, 0}, B: TPoint{80, 25}})
 	group := &mockGroup.TGroupCore
-	group.SetState(SfFocused|SfCursorVis|SfVisible, true)
+	mockGroup.SetState(SfFocused|SfCursorVis|SfVisible, true)
 
 	view1 := NewMockView("view1", TRect{A: TPoint{0, 0}, B: TPoint{10, 5}})
 	view1.options = OfSelectable
@@ -321,12 +350,12 @@ func TestTGroupCore_HandleEvent(t *testing.T) {
 	view2.options = OfSelectable
 	view2.SetState(SfCursorVis|SfVisible, true)
 
-	InsertView(mockGroup, view1)
-	InsertView(mockGroup, view2)
+	mockGroup.Insert(view1)
+	mockGroup.Insert(view2)
 
 	// Test Tab navigation
 	tabEvent := &TEvent{What: EvKeyDown, KeyDown: KeyDownEvent{KeyCode: KbTab}}
-	if !group.HandleEvent(tabEvent) {
+	if !mockGroup.HandleEvent(tabEvent) {
 		t.Error("Group should handle Tab key")
 	}
 
@@ -336,7 +365,7 @@ func TestTGroupCore_HandleEvent(t *testing.T) {
 
 	// Test Shift-Tab navigation
 	shiftTabEvent := &TEvent{What: EvKeyDown, KeyDown: KeyDownEvent{KeyCode: KbShiftTab}}
-	if !group.HandleEvent(shiftTabEvent) {
+	if !mockGroup.HandleEvent(shiftTabEvent) {
 		t.Error("Group should handle Shift-Tab key")
 	}
 
@@ -355,8 +384,8 @@ func TestTGroupCore_FindByPoint(t *testing.T) {
 	view2 := NewMockView("view2", TRect{A: TPoint{30, 5}, B: TPoint{40, 10}})
 	view2.SetState(SfVisible, true)
 
-	InsertView(mockGroup, view1)
-	InsertView(mockGroup, view2)
+	mockGroup.Insert(view1)
+	mockGroup.Insert(view2)
 
 	// Test finding view1
 	found := group.FindByPoint(TPoint{X: 15, Y: 7})
@@ -394,9 +423,9 @@ func TestTGroupCore_FirstLast(t *testing.T) {
 	view2 := NewMockView("view2", TRect{})
 	view3 := NewMockView("view3", TRect{})
 
-	InsertView(mockGroup, view1)
-	InsertView(mockGroup, view2)
-	InsertView(mockGroup, view3)
+	mockGroup.Insert(view1)
+	mockGroup.Insert(view2)
+	mockGroup.Insert(view3)
 
 	// Test First and Last
 	if group.First() != view1 {
@@ -465,7 +494,7 @@ func BenchmarkTGroupCore_Insert(b *testing.B) {
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
 		view := NewMockView("test", TRect{})
-		InsertView(mockGroup, view)
+		mockGroup.Insert(view)
 	}
 }
 
@@ -476,7 +505,7 @@ func BenchmarkTGroupCore_ForEach(b *testing.B) {
 	// Add 100 views
 	for i := 0; i < 100; i++ {
 		view := NewMockView("test", TRect{})
-		InsertView(mockGroup, view)
+		mockGroup.Insert(view)
 	}
 
 	b.ResetTimer()

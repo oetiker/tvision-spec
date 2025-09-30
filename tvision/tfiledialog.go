@@ -64,13 +64,13 @@ func NewTFileDialog(v TView, wildCard string, title string, inputLabel string,
 	// Add input label
 	labelBounds := NewTRect(3, 3, 12, 4)
 	label := NewTLabel(labelBounds, inputLabel, nil)
-	InsertView(d, label)
+	d.Insert(label)
 	
 	// Add file input line (grows horizontally with dialog)
 	inputBounds := NewTRect(3, 4, bounds.B.X-bounds.A.X-3, 5)
 	d.fileName = NewTFileInputLine(inputBounds, 79)
 	d.fileName.growMode = GfGrowHiX  // Grow horizontally
-	InsertView(d, d.fileName)
+	d.Insert(d.fileName)
 	label.Link = d.fileName
 	
 	// Add file list (grows both horizontally and vertically)
@@ -78,18 +78,18 @@ func NewTFileDialog(v TView, wildCard string, title string, inputLabel string,
 	scrollBar := NewTScrollBar(NewTRect(listBounds.B.X-1, listBounds.A.Y, 
 		listBounds.B.X, listBounds.B.Y))
 	scrollBar.growMode = GfGrowLoX | GfGrowHiX | GfGrowHiY  // Move with right edge, grow vertically
-	InsertView(d, scrollBar)
+	d.Insert(scrollBar)
 	
 	d.fileList = NewTFileList(listBounds, scrollBar)
 	d.fileList.SetPattern(wildCard)
 	d.fileList.growMode = GfGrowHiX | GfGrowHiY  // Grow in both dimensions
-	InsertView(d, d.fileList)
+	d.Insert(d.fileList)
 	
 	// Add directory label (grows horizontally, moves vertically)
 	dirLabelBounds := NewTRect(3, listBounds.B.Y, listBounds.B.X, listBounds.B.Y+1)
 	dirLabel := NewTStaticText(dirLabelBounds, d.getShortDirectory())
 	dirLabel.growMode = GfGrowLoY | GfGrowHiX | GfGrowHiY  // Move down with bottom, grow horizontally
-	InsertView(d, dirLabel)
+	d.Insert(dirLabel)
 	
 	// Add buttons
 	buttonY := bounds.B.Y - bounds.A.Y - 3
@@ -99,7 +99,7 @@ func NewTFileDialog(v TView, wildCard string, title string, inputLabel string,
 		okBounds := NewTRect(buttonX-12, buttonY, buttonX-2, buttonY+2)
 		okBtn := NewTButton(okBounds, "~O~K", CmFileOpen, BfDefault)
 		okBtn.growMode = GfGrowLoX | GfGrowHiX | GfGrowLoY | GfGrowHiY  // Move with bottom-right corner
-		InsertView(d, okBtn)
+		d.Insert(okBtn)
 		buttonX -= 14
 	}
 	
@@ -107,7 +107,7 @@ func NewTFileDialog(v TView, wildCard string, title string, inputLabel string,
 		cancelBounds := NewTRect(buttonX-12, buttonY, buttonX-2, buttonY+2)
 		cancelBtn := NewTButton(cancelBounds, "~C~ancel", CmCancel, BfNormal)
 		cancelBtn.growMode = GfGrowLoX | GfGrowHiX | GfGrowLoY | GfGrowHiY  // Move with bottom-right corner
-		InsertView(d, cancelBtn)
+		d.Insert(cancelBtn)
 		buttonX -= 14
 	}
 	
@@ -115,7 +115,7 @@ func NewTFileDialog(v TView, wildCard string, title string, inputLabel string,
 		helpBounds := NewTRect(buttonX-12, buttonY, buttonX-2, buttonY+2)
 		helpBtn := NewTButton(helpBounds, "~H~elp", CmHelp, BfNormal)
 		helpBtn.growMode = GfGrowLoX | GfGrowHiX | GfGrowLoY | GfGrowHiY  // Move with bottom-right corner
-		InsertView(d, helpBtn)
+		d.Insert(helpBtn)
 	}
 	
 	// Load initial directory
@@ -261,6 +261,16 @@ func (d *TFileDialog) HandleEvent(event *TEvent) bool {
 	return false
 }
 
+// NextView implements TView interface with proper receiver
+func (d *TFileDialog) NextView() TView {
+	return d.TDialog.NextView()
+}
+
+// PrevView implements TView interface with proper receiver
+func (d *TFileDialog) PrevView() TView {
+	return d.TDialog.PrevView()
+}
+
 // GetFileName returns the selected file name
 func (d *TFileDialog) GetFileName() string {
 	text := d.fileName.GetText()
@@ -268,12 +278,12 @@ func (d *TFileDialog) GetFileName() string {
 		// Try to get from file list
 		return d.fileList.GetSelectedFile()
 	}
-	
+
 	// Make absolute path if relative
 	if !filepath.IsAbs(text) {
 		text = filepath.Join(d.directory, text)
 	}
-	
+
 	return text
 }
 

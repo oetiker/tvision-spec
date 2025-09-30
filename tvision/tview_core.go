@@ -1,6 +1,7 @@
 package tvision
 
 import (
+	"fmt"
 	"github.com/gdamore/tcell/v2"
 )
 
@@ -23,8 +24,7 @@ type TViewCore struct {
 
 	// Hierarchy (using interfaces, not concrete types)
 	owner TGroup // Parent container
-	next  TView  // Next sibling in Z-order (linked list)
-	prev  TView  // Previous sibling in Z-order (linked list)
+	next  TView  // Next sibling in Z-order (singly linked circular list, like C++)
 
 	// Drag state (only used during drag operations)
 	dragState *DragState
@@ -34,6 +34,94 @@ type TViewCore struct {
 }
 
 // DragState is now defined in tdrag.go
+
+// Boilerplate templates for types that embed TViewCore
+// These templates are used by gen_boilerplate_auto.go to generate interface methods
+//
+// boilerplate:DrawView
+// func (receiver *Type) DrawView() {
+//     receiver.drawViewHelper(receiver)
+// }
+//
+// boilerplate:NextView
+// func (receiver *Type) NextView() TView {
+//     return receiver.nextViewHelper(receiver)
+// }
+//
+// boilerplate:PrevView
+// func (receiver *Type) PrevView() TView {
+//     return receiver.prevViewHelper(receiver)
+// }
+//
+// boilerplate:Focus
+// func (receiver *Type) Focus() bool {
+//     return receiver.focusHelper(receiver)
+// }
+//
+// boilerplate:SetState
+// func (receiver *Type) SetState(flags StateFlags, enable bool) {
+//     receiver.setStateViewHelper(receiver, flags, enable)
+// }
+//
+// boilerplate:Locate
+// func (receiver *Type) Locate(bounds TRect) {
+//     receiver.locateHelper(receiver, bounds)
+// }
+//
+// boilerplate:DragView
+// func (receiver *Type) DragView(event *TEvent, mode byte, limits TRect, minSize, maxSize TPoint) {
+//     receiver.dragViewHelper(receiver, event, mode, limits, minSize, maxSize)
+// }
+//
+// boilerplate:Show
+// func (receiver *Type) Show() {
+//     receiver.showHelper(receiver)
+// }
+//
+// boilerplate:Hide
+// func (receiver *Type) Hide() {
+//     receiver.hideHelper(receiver)
+// }
+//
+// boilerplate:BlockCursor
+// func (receiver *Type) BlockCursor() {
+//     receiver.blockCursorHelper(receiver)
+// }
+//
+// boilerplate:NormalCursor
+// func (receiver *Type) NormalCursor() {
+//     receiver.normalCursorHelper(receiver)
+// }
+//
+// boilerplate:ShutDown
+// func (receiver *Type) ShutDown() {
+//     receiver.shutDownHelper(receiver)
+// }
+//
+// boilerplate:MakeFirst
+// func (receiver *Type) MakeFirst() {
+//     receiver.makeFirstHelper(receiver)
+// }
+//
+// boilerplate:PutInFrontOf
+// func (receiver *Type) PutInFrontOf(target TView) {
+//     receiver.putInFrontOfHelper(receiver, target)
+// }
+//
+// boilerplate:Select
+// func (receiver *Type) Select(mode SelectMode) {
+//     receiver.selectBasic(receiver, mode)
+// }
+//
+// boilerplate:Draw
+// func (receiver *Type) Draw() {
+//     receiver.drawHelper(receiver)
+// }
+//
+// boilerplate:HandleEvent
+// func (receiver *Type) HandleEvent(event *TEvent) bool {
+//     return receiver.handleEventViewHelper(receiver, event)
+// }
 
 // NewTViewCore creates a new TViewCore with the given bounds
 func NewTViewCore(bounds TRect) TViewCore {
@@ -46,15 +134,36 @@ func NewTViewCore(bounds TRect) TViewCore {
 	}
 }
 
-// Draw renders the view to the screen buffer
-func (v *TViewCore) Draw() {
-	// Base implementation - derived types override
+// drawHelper renders the view to the screen buffer
+// The actual parameter should be the concrete type (TWindow, TButton, etc.)
+func (v *TViewCore) drawHelper(actual TView) {
+	// Default implementation fills view with spaces using a default color
+	// This matches the C++ TView::draw() behavior which fills with getColor(1)
+
+	size := v.bounds.Size()
+	if size.X <= 0 || size.Y <= 0 {
+		return // Nothing to draw
+	}
+
+	// Use dialog background as the default view background color
+	// This provides a reasonable default for views that don't specify their own colors
+	color := GetThemeColor(ThemeDialogBackground)
+
+	// Create a draw buffer and fill it with spaces
+	buf := NewTDrawBuffer(size.X)
+	buf.MoveChar(0, ' ', color, size.X)
+
+	// Write the buffer to fill each row of the view
+	for row := 0; row < size.Y; row++ {
+		v.WriteBuf(0, row, size.X, 1, buf)
+	}
 }
 
 // DrawView is now a helper function - see DrawView(v TView) below
 
-// HandleEvent processes an event, returns true if handled
-func (v *TViewCore) HandleEvent(event *TEvent) bool {
+// handleEventHelper processes an event, returns true if handled
+// The actual parameter should be the concrete type (TWindow, TButton, etc.)
+func (v *TViewCore) handleEventViewHelper(actual TView, event *TEvent) bool {
 	// Base implementation - derived types override
 	return false
 }
@@ -160,9 +269,11 @@ func (v *TViewCore) GetState(flags StateFlags) bool {
 }
 
 // SetState modifies state flags
-// setStateHelper is an internal helper for types implementing SetState
+// setStateViewHelper is an internal helper for single views (no children) implementing SetState
 // The actual parameter should be the concrete type (TWindow, TButton, etc.)
-func (v *TViewCore) setStateHelper(actual TView, flags StateFlags, enable bool) {
+func (v *TViewCore) setStateViewHelper(actual TView, flags StateFlags, enable bool) {
+	LogDebug("TViewCore.setStateViewHelper: Called for %T with flags=%d, enable=%v", actual, flags, enable)
+
 	if enable {
 		v.state |= flags
 	} else {
@@ -170,9 +281,13 @@ func (v *TViewCore) setStateHelper(actual TView, flags StateFlags, enable bool) 
 	}
 
 	// Handle state change side effects with the actual view
-	if flags&SfVisible != 0 {
-		DrawView(actual)
-	}
+	// Note: Do NOT automatically redraw on SfVisible changes - this should be done
+	// explicitly by the application after all state changes are complete
+	// The automatic draw was causing issues where views were drawn before child exposure
+
+	// if flags&SfVisible != 0 {
+	//	 actual.DrawView()
+	// }
 	if flags&SfFocused != 0 && enable {
 		v.ResetCursor()
 	}
@@ -338,23 +453,37 @@ func (v *TViewCore) selectBasic(actual TView, mode SelectMode) {
 // selectWithHierarchy provides selection with view hierarchy management
 // This is an internal helper used by types that need MakeFirst or SetCurrent
 func (v *TViewCore) selectWithHierarchy(actual TView, mode SelectMode) {
+	LogDebug("selectWithHierarchy: Called for %T with mode=%d, owner=%T", actual, mode, v.owner)
+
+	// Set the selection state first to prevent recursion issues
+	// when MakeFirst removes and re-inserts the view
+	v.selectBasic(actual, mode)
+
 	if mode == SelectEnable && (v.options&OfSelectable) != 0 && v.owner != nil {
 		if (v.options & OfTopSelect) != 0 {
+			LogDebug("selectWithHierarchy: View has OfTopSelect, calling MakeFirst and SetCurrent")
 			// For views with OfTopSelect, bring to front AND set as current
 			// This ensures proper window activation state management
-			MakeFirst(actual)
-			// Also call SetCurrent to properly deactivate the previous window
-			if group, ok := v.owner.(interface{ SetCurrent(TView) }); ok {
-				group.SetCurrent(actual)
+			actual.MakeFirst()
+			// After MakeFirst, re-check if we still have an owner
+			// (MakeFirst temporarily removes and re-inserts the view)
+			if v.owner != nil {
+				// Also call SetCurrent to properly deactivate the previous window
+				if group, ok := v.owner.(interface{ SetCurrent(TView) }); ok {
+					LogDebug("selectWithHierarchy: Calling SetCurrent on owner %T", v.owner)
+					group.SetCurrent(actual)
+				}
+			} else {
+				LogDebug("selectWithHierarchy: Owner became nil after MakeFirst, skipping SetCurrent")
 			}
 		} else {
 			// Use the owner's SetCurrent method with the actual view
 			if group, ok := v.owner.(interface{ SetCurrent(TView) }); ok {
+				LogDebug("selectWithHierarchy: Calling SetCurrent on owner %T", v.owner)
 				group.SetCurrent(actual)
 			}
 		}
 	}
-	v.selectBasic(actual, mode)
 }
 
 
@@ -454,10 +583,6 @@ func (v *TViewCore) WriteChar(x, y int, ch rune, attr TColorAttr) {
 			screen = app.screen
 			break
 		}
-		if prog, ok := current.(*TProgram); ok && prog.screen != nil {
-			screen = prog.screen
-			break
-		}
 		current = current.GetOwner()
 	}
 
@@ -525,9 +650,6 @@ func (v *TViewCore) ReadScreenCell(x, y int) (rune, TColorAttr) {
 		if app, ok := current.(*TApplication); ok && app.screen != nil {
 			return app.screen.GetCell(globalPos.X, globalPos.Y)
 		}
-		if prog, ok := current.(*TProgram); ok && prog.screen != nil {
-			return prog.screen.GetCell(globalPos.X, globalPos.Y)
-		}
 		current = current.GetOwner()
 	}
 	return ' ', TColorAttr{}
@@ -544,6 +666,13 @@ func (v *TViewCore) shutDownHelper(actual TView) {
 // showHelper is an internal helper for types implementing Show
 func (v *TViewCore) showHelper(actual TView) {
 	actual.SetState(SfVisible, true)
+
+	// If this view is selectable and now visible, reset current in owner
+	// This matches C++ behavior where TView::show() calls owner->resetCurrent()
+	if (v.options & OfSelectable) != 0 && v.owner != nil {
+		LogDebug("showHelper: View %T is selectable, calling ResetCurrent on owner %T", actual, v.owner)
+		v.owner.ResetCurrent()
+	}
 }
 
 // hideHelper is an internal helper for types implementing Hide
@@ -595,7 +724,7 @@ func (v *TViewCore) locateHelper(actual TView, bounds TRect) {
 
 	// Draw if visible - using actual view
 	if v.GetState(SfVisible) {
-		DrawView(actual)
+		actual.DrawView()
 	}
 }
 
@@ -604,24 +733,90 @@ func (v *TViewCore) GetOptions() uint16 {
 	return uint16(v.options)
 }
 
-// NextView returns the next view in the owner's list
-func (v *TViewCore) NextView() TView {
+// GetNext returns the raw next pointer in the circular list
+// This maintains the circular structure, unlike NextView() which breaks it for iteration
+func (v *TViewCore) GetNext() TView {
 	return v.next
 }
 
-// PrevView returns the previous view in the owner's list
-func (v *TViewCore) PrevView() TView {
-	return v.prev
+// nextViewHelper provides C++ compatible iteration for concrete types
+// This helper must be called by concrete types with the actual view as parameter
+// Matches C++ TView::nextView() from tview.cpp:656-662
+func (v *TViewCore) nextViewHelper(actual TView) TView {
+	// C++ implementation:
+	// if( this == owner->last )
+	//     return 0;
+	// else
+	//     return next;
+
+	// Debug: log each call to help diagnose infinite loops
+	var ownerLast interface{}
+	if v.owner != nil {
+		ownerLast = v.owner.Last()
+	}
+	LogDebug("nextViewHelper: called for %T (actual=%p), owner=%T, owner.Last()=%T, v.next=%T",
+		actual, actual, v.owner, ownerLast, v.next)
+
+	// Returns nil when this is the last view in the owner's list
+	// This breaks the circular list for iteration purposes
+	if v.owner != nil && actual == v.owner.Last() {
+		LogDebug("nextViewHelper: returning nil because actual == owner.Last()")
+		return nil
+	}
+
+	// Additional safety check: if next points to self, break the loop
+	// This can happen when a view is alone in its container
+	if v.next == actual {
+		LogDebug("nextViewHelper: returning nil because v.next == actual (self-reference)")
+		return nil
+	}
+
+	LogDebug("nextViewHelper: returning v.next = %T", v.next)
+	return v.next
 }
+
+// prev returns the previous view in the circular list (always returns a valid view)
+// This is an internal method that maintains the circular list structure
+// Matches C++ TView::prev() from tview.cpp:669-675
+func (v *TViewCore) prev(actual TView) TView {
+	// C++ implementation:
+	// TView* res = this;
+	// while( res->next != this )
+	//     res = res->next;
+	// return res;
+
+	// Start at actual and traverse forward until we find the node whose next points to actual
+	res := actual
+	for res.GetNext() != actual {
+		res = res.GetNext()
+		if res == nil {
+			// Safety check - broken list (GetNext should never return nil in a circular list)
+			return nil
+		}
+	}
+	return res
+}
+
+// prevViewHelper provides the PrevView logic for concrete types
+// Matches C++ TView::prevView() from tview.cpp:677-683
+func (v *TViewCore) prevViewHelper(actual TView) TView {
+	// C++ implementation:
+	// if( this == owner->first() )
+	//     return 0;
+	// else
+	//     return prev();
+
+	if v.owner != nil && actual == v.owner.First() {
+		return nil
+	}
+	// Use the internal prev() method to find predecessor in circular list
+	return v.prev(actual)
+}
+
 
 // SetNext sets the next view in the linked list
 func (v *TViewCore) SetNext(next TView) {
 	v.next = next
-}
-
-// SetPrev sets the previous view in the linked list
-func (v *TViewCore) SetPrev(prev TView) {
-	v.prev = prev
 }
 
 // DragView starts a drag operation (matches C++ TView::dragView)
@@ -683,7 +878,7 @@ func (v *TViewCore) dragViewHelper(actual TView, event *TEvent, mode byte, limit
 	deskTop := GetDeskTop(actual)
 	if prog != nil && deskTop != nil {
 		LogDebug("TViewCore.dragViewHelper: Forcing desktop redraw after setting SfDragging")
-		DrawView(deskTop)
+		deskTop.DrawView()
 	}
 }
 
@@ -704,108 +899,165 @@ func CalcBounds(v TView, bounds *TRect, delta TPoint) {
 	v.CalcBounds(bounds, delta)
 }
 
-// DrawView is a helper function that draws a view if it's exposed and connected to a program
+// drawViewHelper is a helper method that draws a view if it's exposed and connected to a program
 // This matches the C++ TView::drawView() behavior but works correctly with Go interfaces
-// IMPORTANT: Always use this function instead of calling Draw() directly on views
-func DrawView(v TView) {
-	if v == nil {
+// The actual parameter must be the concrete view type for proper Draw() behavior
+func (v *TViewCore) drawViewHelper(actual TView) {
+	if actual == nil {
 		return
 	}
 
 	// Skip if not exposed
-	if !v.GetState(SfExposed) {
-		LogDebug("DrawView: Skipping %T - not exposed (SfExposed=false)", v)
+	if !actual.GetState(SfExposed) {
+		LogDebug("DrawView: Skipping %T - not exposed (SfExposed=false)", actual)
 		return
 	}
 
 	// Skip if not connected to a program (avoids drawing during construction)
-	if !IsInsertedInProgram(v) {
-		LogDebug("DrawView: Skipping %T - not connected to program yet", v)
+	if !IsInsertedInProgram(actual) {
+		LogDebug("DrawView: Skipping %T - not connected to program yet", actual)
 		return
 	}
 
-	LogDebug("DrawView: Drawing %T (SfExposed=true)", v)
-	v.Draw()  // Interface dispatch ensures correct Draw() is called
+	LogDebug("DrawView: Drawing %T (SfExposed=true)", actual)
+	actual.Draw()  // Interface dispatch ensures correct Draw() is called
 	// TODO: Add drawCursor equivalent if needed
 }
 
-// MakeFirst moves a view to be first in the owner's view list
+
+// makeFirstHelper moves a view to be first in the owner's view list
 // Equivalent to C++ TView::makeFirst()
 //
 // IMPORTANT WINDOW STACKING SEMANTICS (DOS/TurboVision):
 // Despite its confusing name, MakeFirst brings the window to the TOP of the window stack!
-// - In C++ TurboVision's circular list, makeFirst() makes a window the topmost
+// - In C++ TurboVision, makeFirst() calls putInFrontOf(owner->first())
+// - Due to how insertView works (Target = Target->prev()), this actually makes it the new last (top)
 // - This is used when windows with ofTopSelect are clicked - they come to the front
 // - The name is misleading but the behavior is: bring window to front/top
 //
 // Example: If you have windows A, B, C stacked (C on top), calling MakeFirst(A)
-//          results in A coming to the top: B, C (bottom), A (top)
-func MakeFirst(v TView) {
-	if v == nil || v.GetOwner() == nil {
+//          results in A coming to the top: B, C, A (top)
+func (v *TViewCore) makeFirstHelper(actual TView) {
+	// Try to get window number for better debugging
+	windowInfo := ""
+	if w, ok := actual.(*TWindow); ok {
+		windowInfo = fmt.Sprintf(" (Window %d '%s')", w.Number, w.Title)
+	}
+	LogDebug("makeFirstHelper: Called for %T%s", actual, windowInfo)
+	if actual == nil || actual.GetOwner() == nil {
+		LogDebug("makeFirstHelper: View or owner is nil, returning")
 		return
 	}
 
-	// Bring to TOP by using PutInFrontOf with nil (end of list)
-	PutInFrontOf(v, nil)
+	// Match C++ behavior: putInFrontOf(owner->first())
+	// This will make the window the new last (topmost) due to how insertBefore works
+	if group, ok := actual.GetOwner().(TGroup); ok {
+		first := group.First()
+		LogDebug("makeFirstHelper: Calling PutInFrontOf with first=%T", first)
+		actual.PutInFrontOf(first)
+	} else {
+		LogDebug("makeFirstHelper: Owner is not a TGroup")
+	}
 }
 
-// PutInFrontOf moves a view in front of the target view in the drawing order
+
+// putInFrontOfHelper moves a view in front of the target view in the drawing order
 // Equivalent to C++ TView::putInFrontOf()
 //
 // IMPORTANT WINDOW STACKING SEMANTICS (DOS/TurboVision):
-// This function positions a view "in front of" another in the DRAWING ORDER, not Z-order!
+// This function matches the C++ behavior where:
 // - If target == nil: Move view to END of list (become "last" = topmost window)
-// - If target == First(): Move view to beginning (become "first" = bottom window)
+// - If target == First(): Due to C++ insertView doing Target=Target->prev(),
+//   this actually makes the view the new last (topmost)!
 // - Otherwise: Position view before target in the drawing order
 //
 // Drawing order goes: first → last (bottom to top of window stack)
-// So "in front of" in drawing order means "drawn before" = "behind in Z-order"
 //
 // Examples:
 // - PutInFrontOf(window, nil) → window becomes topmost (last in list, drawn last, covers all)
-// - PutInFrontOf(window, group.First()) → window goes to bottom (first in list, drawn first)
+// - PutInFrontOf(window, group.First()) → window becomes topmost (due to circular list mechanics)
 // - PutInFrontOf(A, B) → A is positioned to be drawn just before B
-func PutInFrontOf(v TView, target TView) {
-	if v == nil || v.GetOwner() == nil || target == v || target == v.NextView() {
+func (v *TViewCore) putInFrontOfHelper(actual TView, target TView) {
+	LogDebug("putInFrontOfHelper: Called with actual=%T, target=%T", actual, target)
+	if actual == nil || actual.GetOwner() == nil || target == actual {
+		LogDebug("putInFrontOfHelper: Early return - invalid parameters")
+		return
+	}
+
+	// Skip if we're already in front of target (no change needed)
+	// "In front of" means we come before target in the list (actual.next == target)
+	if target != nil && actual.NextView() == target {
+		LogDebug("putInFrontOfHelper: View %T is already in front of target %T (actual.next=%T), no change needed",
+			actual, target, actual.NextView())
 		return
 	}
 
 	// Check if target is nil (move to end) or has same owner
-	if target != nil && target.GetOwner() != v.GetOwner() {
+	if target != nil && target.GetOwner() != actual.GetOwner() {
+		LogDebug("putInFrontOfHelper: Target has different owner, returning")
 		return
 	}
 
 	// Get the group for manipulation
-	group, ok := v.GetOwner().(TGroup)
+	group, ok := actual.GetOwner().(TGroup)
 	if !ok {
+		LogDebug("putInFrontOfHelper: Owner is not a TGroup")
 		return
 	}
 
+	// Special handling to match C++ behavior:
+	// In C++ insertView, when target != nil, it does Target = Target->prev()
+	// So putInFrontOf(first()) actually puts it after last (becomes new last/top)
+	first := group.First()
+	LogDebug("putInFrontOfHelper: group.First() = %T, actual=%T", first, actual)
+	if target != nil && target == first {
+		LogDebug("putInFrontOfHelper: Target is first, changing to nil to put at end (top)")
+		// Match C++ behavior: putting in front of first makes it the new last (top)
+		target = nil  // This will make it go to the end (top)
+	}
+
 	// Following C++ logic: handle visible vs non-visible differently
-	if v.GetState(SfVisible) {
+	if actual.GetState(SfVisible) {
 		// For visible views, need to handle redraw carefully
 		// The C++ code does complex redraw optimization here
 		// For now, simplified approach: move without hiding
-		LogDebug("PutInFrontOf: Moving visible view %T in front of %T", v, target)
+		LogDebug("PutInFrontOf: Moving visible view %T in front of %T", actual, target)
 
-		group.Remove(v)
-		group.InsertBefore(v, target)
+		// Check if this view is current before removing
+		// We'll need to restore it as current after re-insertion
+		wasCurrent := group.GetCurrent() == actual
+		wasSelected := actual.GetState(SfSelected)
+
+		group.Remove(actual)
+		group.InsertBefore(actual, target)
 
 		// Make sure it remains visible
-		v.SetState(SfVisible, true)
+		actual.SetState(SfVisible, true)
+
+		// Restore current and selected state if it had them
+		// This prevents losing selection during window reordering
+		if wasCurrent {
+			group.SetCurrent(actual)
+		}
+		// Only restore selected state if it's not already set
+		// (it may have been set by SetCurrent above)
+		if wasSelected && !actual.GetState(SfSelected) {
+			actual.SetState(SfSelected, true)
+		}
 
 		// If selectable, might need to reset cursor
-		if v.GetOptions()&OfSelectable != 0 {
+		if actual.GetOptions()&OfSelectable != 0 {
 			group.ResetCursor()
 		}
 
 		// Redraw the group
 		if group.GetState(SfVisible) {
-			DrawView(group)
+			group.DrawView()
 		}
 	} else {
 		// For non-visible views, just reorder
-		group.Remove(v)
-		group.InsertBefore(v, target)
+		group.Remove(actual)
+		group.InsertBefore(actual, target)
 	}
 }
+

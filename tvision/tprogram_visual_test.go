@@ -66,11 +66,11 @@ func TestTProgramVisual(t *testing.T) {
 		"- No more Self pointers\n"+
 		"- Single event loop with capture stack\n"+
 		"- Value embedding for core structures")
-	InsertView(window, content)
-	InsertView(desktop, window)
+	window.Insert(content)
+	desktop.Insert(window)
 
 	// Redraw the app after adding window
-	DrawView(app)
+	app.DrawView()
 	
 
 	vt.AssertSnapshot("tprogram/01_basic_app", "Complete TProgram with menu, desktop, window and status line")
@@ -80,10 +80,10 @@ func TestTProgramVisual(t *testing.T) {
 	content2 := NewTStaticText(NewTRect(2, 2, 35, 4),
 		"This is the second window\n"+
 		"It overlaps the first one")
-	InsertView(window2, content2)
-	InsertView(desktop, window2)
+	window2.Insert(content2)
+	desktop.Insert(window2)
 
-	DrawView(app)
+	app.DrawView()
 	
 
 	vt.AssertSnapshot("tprogram/02_multiple_windows", "TProgram with multiple overlapping windows")
@@ -92,15 +92,15 @@ func TestTProgramVisual(t *testing.T) {
 	dialog := NewTDialog(desktop, NewTRect(25, 10, 55, 16), "Modal Dialog")
 	dialogText := NewTStaticText(NewTRect(2, 2, 25, 3), "This is a modal dialog")
 	okButton := NewTButton(NewTRect(10, 4, 20, 6), "~O~K", CmOK, BfDefault)
-	InsertView(dialog, dialogText)
-	InsertView(dialog, okButton)
-	InsertView(desktop, dialog)
+	dialog.Insert(dialogText)
+	dialog.Insert(okButton)
+	desktop.Insert(dialog)
 
 	// Simulate modal state
 	dialog.SetState(SfModal, true)
 	app.PushCapture(dialog)
 
-	DrawView(app)
+	app.DrawView()
 	
 
 	vt.AssertSnapshot("tprogram/03_modal_dialog", "TProgram with modal dialog on capture stack")
@@ -138,10 +138,10 @@ func TestTProgramCaptureStackVisual(t *testing.T) {
 	// Add base window
 	window := NewTWindow(NewTRect(5, 2, 75, 22), "Base Window", 1)
 	windowText := NewTStaticText(NewTRect(2, 2, 65, 4), "Base window - should be inactive when dialog is modal")
-	InsertView(window, windowText)
-	InsertView(desktop, window)
+	window.Insert(windowText)
+	desktop.Insert(window)
 
-	DrawView(app)
+	app.DrawView()
 	
 
 	vt.AssertSnapshot("tprogram_capture/01_base_state", "Base state before capture")
@@ -150,13 +150,13 @@ func TestTProgramCaptureStackVisual(t *testing.T) {
 	dialog1 := NewTDialog(desktop, NewTRect(15, 5, 65, 15), "First Modal")
 	dialog1Text := NewTStaticText(NewTRect(2, 2, 45, 3), "First modal dialog on capture stack")
 	dialog1Button := NewTButton(NewTRect(20, 7, 30, 9), "~O~K", CmOK, BfDefault)
-	InsertView(dialog1, dialog1Text)
-	InsertView(dialog1, dialog1Button)
-	InsertView(desktop, dialog1)
+	dialog1.Insert(dialog1Text)
+	dialog1.Insert(dialog1Button)
+	desktop.Insert(dialog1)
 	dialog1.SetState(SfModal, true)
 	app.PushCapture(dialog1)
 
-	DrawView(app)
+	app.DrawView()
 	
 
 	vt.AssertSnapshot("tprogram_capture/02_first_modal", "First modal dialog captured")
@@ -165,13 +165,13 @@ func TestTProgramCaptureStackVisual(t *testing.T) {
 	dialog2 := NewTDialog(desktop, NewTRect(25, 8, 55, 14), "Nested Modal")
 	dialog2Text := NewTStaticText(NewTRect(2, 2, 25, 3), "Nested modal")
 	dialog2Button := NewTButton(NewTRect(10, 4, 20, 6), "~O~K", CmOK, BfDefault)
-	InsertView(dialog2, dialog2Text)
-	InsertView(dialog2, dialog2Button)
-	InsertView(desktop, dialog2)
+	dialog2.Insert(dialog2Text)
+	dialog2.Insert(dialog2Button)
+	desktop.Insert(dialog2)
 	dialog2.SetState(SfModal, true)
 	app.PushCapture(dialog2)
 
-	DrawView(app)
+	app.DrawView()
 	
 
 	vt.AssertSnapshot("tprogram_capture/03_nested_modal", "Nested modal dialogs on capture stack")

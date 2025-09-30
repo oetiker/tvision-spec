@@ -275,7 +275,11 @@ func MapTcellKeyEvent(ev *tcell.EventKey) KeyDownEvent {
 	rune := ev.Rune()
 	mods := ev.Modifiers()
 
-	LogDebug("MapTcellKeyEvent: key=%d, rune='%c' (%d), mods=%d", key, rune, rune, mods)
+	if rune != 0 && rune >= 32 && rune < 127 {
+		LogDebug("MapTcellKeyEvent: key=%d, rune='%c' (%d), mods=%d", key, rune, rune, mods)
+	} else {
+		LogDebug("MapTcellKeyEvent: key=%d, rune=0x%x, mods=%d", key, rune, mods)
+	}
 	
 	// Debug logging for F10
 	if key == tcell.KeyF10 {
@@ -919,6 +923,16 @@ func GetAltChar(keyCode uint32) byte {
 	case KbAltX: return 'X'
 	case KbAltY: return 'Y'
 	case KbAltZ: return 'Z'
+	}
+	return 0
+}
+
+// GetCtrlChar extracts the Ctrl+letter character from a keyboard code
+// Returns the uppercase letter if the low byte is 1-26 (Ctrl+A to Ctrl+Z), or 0 otherwise
+func GetCtrlChar(keyCode uint32) byte {
+	lo := byte(keyCode & 0xFF)
+	if lo >= 1 && lo <= 26 {
+		return lo + 'A' - 1
 	}
 	return 0
 }

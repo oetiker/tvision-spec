@@ -62,12 +62,12 @@ func TestESCPropagationVisual(t *testing.T) {
 	// Create main window with some content
 	mainWindow := NewTWindow(NewTRect(5, 2, 55, 18), "Main Window", WnNoNumber)
 	staticText := NewTStaticText(NewTRect(2, 2, 48, 3), "Main window content")
-	InsertView(mainWindow, staticText)
+	mainWindow.Insert(staticText)
 
 	desktop = GetDeskTop(app)
-	InsertView(desktop, mainWindow)
+	desktop.Insert(mainWindow)
 
-	DrawView(app)
+	app.DrawView()
 	
 
 	vt.AssertSnapshot("esc_main_window", "Main window only")
@@ -77,8 +77,8 @@ func TestESCPropagationVisual(t *testing.T) {
 
 	okButton := NewTButton(NewTRect(5, 2, 15, 4), "~O~K", CmOK, BfDefault)
 	cancelButton := NewTButton(NewTRect(15, 2, 25, 4), "~C~ancel", CmCancel, BfNormal)
-	InsertView(dialog, okButton)
-	InsertView(dialog, cancelButton)
+	dialog.Insert(okButton)
+	dialog.Insert(cancelButton)
 
 	// Add menu bar to dialog
 	dialogFileItems := NewTMenuItem("~S~ave", CmSave, 0, HcNoContext, "",
@@ -88,17 +88,17 @@ func TestESCPropagationVisual(t *testing.T) {
 	dialogFileMenuItem.SubMenu = NewTMenu(dialogFileItems)
 
 	dialogMenuBar := NewTMenuBar(NewTRect(0, 0, 30, 1), NewTMenu(dialogFileMenuItem))
-	InsertView(dialog, dialogMenuBar)
+	dialog.Insert(dialogMenuBar)
 
-	InsertView(desktop, dialog)
+	desktop.Insert(dialog)
 
-	DrawView(app)
+	app.DrawView()
 	
 
 	vt.AssertSnapshot("esc_dialog_open", "Modal dialog over main window")
 
 	// Open menu in dialog with Alt+F
-	vt.SendKeyWithModifiers('f', true, false)  // Alt+F
+	vt.SendKey(KbAltF)  // Alt+F
 
 	vt.AssertSnapshot("esc_menu_in_dialog", "Menu open inside dialog")
 
@@ -163,12 +163,12 @@ func TestESCInNestedDialogsVisual(t *testing.T) {
 	dialog1 := NewTDialog(desktop, NewTRect(10, 3, 50, 17), "First Dialog")
 	openButton := NewTButton(NewTRect(5, 2, 20, 4), "~O~pen Second", CmUser, BfNormal)
 	closeButton := NewTButton(NewTRect(5, 5, 15, 7), "~C~lose", CmCancel, BfNormal)
-	InsertView(dialog1, openButton)
-	InsertView(dialog1, closeButton)
+	dialog1.Insert(openButton)
+	dialog1.Insert(closeButton)
 
-	InsertView(desktop, dialog1)
+	desktop.Insert(dialog1)
 
-	DrawView(app)
+	app.DrawView()
 	
 
 	vt.AssertSnapshot("esc_first_dialog", "First modal dialog")
@@ -176,11 +176,11 @@ func TestESCInNestedDialogsVisual(t *testing.T) {
 	// Open second dialog
 	dialog2 := NewTDialog(desktop, NewTRect(20, 7, 40, 13), "Second Dialog")
 	okButton := NewTButton(NewTRect(2, 2, 12, 4), "~O~K", CmOK, BfDefault)
-	InsertView(dialog2, okButton)
+	dialog2.Insert(okButton)
 
-	InsertView(desktop, dialog2)
+	desktop.Insert(dialog2)
 
-	DrawView(app)
+	app.DrawView()
 	
 
 	vt.AssertSnapshot("esc_nested_dialogs", "Second dialog over first")
@@ -238,9 +238,9 @@ func TestESCDuringDragVisual(t *testing.T) {
 
 	// Create draggable window
 	window := NewTWindow(NewTRect(10, 5, 30, 15), "Draggable", WnNoNumber)
-	InsertView(desktop, window)
+	desktop.Insert(window)
 
-	DrawView(app)
+	app.DrawView()
 	
 
 	vt.AssertSnapshot("esc_drag_initial", "Window in initial position")
@@ -321,11 +321,11 @@ func TestESCInMenuSubmenuVisual(t *testing.T) {
 	// 5. Second ESC closes submenu
 	// 6. Third ESC closes main menu
 
-	DrawView(app)
+	app.DrawView()
 	
 
 	// Open File menu
-	vt.SendKeyWithModifiers('f', true, false)  // Alt+F
+	vt.SendKey(KbAltF)  // Alt+F
 
 	vt.AssertSnapshot("esc_menu_open", "File menu open")
 
@@ -403,9 +403,9 @@ func TestESCBlockedByModalVisual(t *testing.T) {
 
 	// Open non-modal window
 	window := NewTWindow(NewTRect(5, 2, 35, 12), "Non-Modal Window", WnNoNumber)
-	InsertView(desktop, window)
+	desktop.Insert(window)
 
-	DrawView(app)
+	app.DrawView()
 	
 
 	vt.AssertSnapshot("esc_nonmodal_window", "Non-modal window open")
@@ -413,11 +413,11 @@ func TestESCBlockedByModalVisual(t *testing.T) {
 	// Open modal dialog
 	dialog := NewTDialog(desktop, NewTRect(20, 6, 50, 16), "Modal Dialog")
 	okButton := NewTButton(NewTRect(5, 2, 15, 4), "~O~K", CmOK, BfDefault)
-	InsertView(dialog, okButton)
+	dialog.Insert(okButton)
 
-	InsertView(desktop, dialog)
+	desktop.Insert(dialog)
 
-	DrawView(app)
+	app.DrawView()
 	
 
 	vt.AssertSnapshot("esc_modal_over_nonmodal", "Modal dialog over non-modal window")

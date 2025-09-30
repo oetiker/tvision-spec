@@ -20,7 +20,7 @@ func TestTCheckBoxVisual(t *testing.T) {
 	// Create checkbox
 	checkboxBounds := TRect{A: TPoint{X: 10, Y: 5}, B: TPoint{X: 30, Y: 6}}
 	checkbox := NewTCheckBox(checkboxBounds, "Enable ~F~eature")
-	InsertView(desktop, checkbox)
+	desktop.Insert(checkbox)
 	
 	// Test initial unchecked state
 	vt.AssertSnapshot("initial_unchecked", "Checkbox initially unchecked")
@@ -84,7 +84,7 @@ func TestTCheckBoxTriStateVisual(t *testing.T) {
 	// Create tri-state checkbox
 	checkboxBounds := TRect{A: TPoint{X: 10, Y: 8}, B: TPoint{X: 35, Y: 9}}
 	triCheckbox := NewTCheckBoxTriState(checkboxBounds, "Tri-state Option")
-	InsertView(desktop, triCheckbox)
+	desktop.Insert(triCheckbox)
 	
 	// Test initial state
 	vt.AssertSnapshot("tristate_initial", "Tri-state checkbox initial state")
@@ -141,7 +141,7 @@ func TestTCheckBoxProgrammaticVisual(t *testing.T) {
 	// Create checkbox
 	checkboxBounds := TRect{A: TPoint{X: 10, Y: 10}, B: TPoint{X: 40, Y: 11}}
 	checkbox := NewTCheckBox(checkboxBounds, "Programmatic Test")
-	InsertView(desktop, checkbox)
+	desktop.Insert(checkbox)
 	
 	// Test programmatic methods
 	vt.AssertSnapshot("programmatic_initial", "Before programmatic changes")
@@ -190,7 +190,7 @@ func TestTCheckBoxDisabledVisual(t *testing.T) {
 	// Create checkbox
 	checkboxBounds := TRect{A: TPoint{X: 10, Y: 12}, B: TPoint{X: 35, Y: 13}}
 	checkbox := NewTCheckBox(checkboxBounds, "Disabled Test")
-	InsertView(desktop, checkbox)
+	desktop.Insert(checkbox)
 	
 	// Test normal state first
 	vt.AssertSnapshot("disabled_normal", "Checkbox in normal state")

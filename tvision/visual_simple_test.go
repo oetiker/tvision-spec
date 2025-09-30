@@ -30,7 +30,7 @@ func TestVisualSimple(t *testing.T) {
 	// Get desktop from app and insert window
 	desktop := GetDeskTop(app)
 	if desktop != nil {
-		InsertView(desktop, window)
+		desktop.Insert(window)
 	}
 	vt.AssertSnapshot("window_inserted_active_state", "Window with active double-line border")
 	
@@ -39,7 +39,7 @@ func TestVisualSimple(t *testing.T) {
 		NewTRect(2, 1, 28, 2),
 		"Hello from TWindow!",
 	)
-	InsertView(window, staticText)
+	window.Insert(staticText)
 	vt.AssertSnapshot("window_with_static_text_content", "Window containing static text 'Hello from TWindow!'")
 	
 	t.Log("✓ Visual test completed successfully")

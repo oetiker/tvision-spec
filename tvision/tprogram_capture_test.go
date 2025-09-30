@@ -28,9 +28,13 @@ func (m *MockCaptureView) HandleEvent(event *TEvent) bool {
 	return m.handleResult
 }
 
+func (m *MockCaptureView) Draw() {
+	// Empty stub for testing
+}
+
 // Add all required TView methods
 func (m *MockCaptureView) Select(mode SelectMode) { m.selectBasic(m, mode) }
-func (m *MockCaptureView) SetState(flags StateFlags, enable bool) { m.setStateHelper(m, flags, enable) }
+func (m *MockCaptureView) SetState(flags StateFlags, enable bool) { m.setStateViewHelper(m, flags, enable) }
 func (m *MockCaptureView) Focus() bool { return m.focusHelper(m) }
 func (m *MockCaptureView) Locate(bounds TRect) { m.locateHelper(m, bounds) }
 func (m *MockCaptureView) DragView(event *TEvent, mode byte, limits TRect, minSize, maxSize TPoint) { m.dragViewHelper(m, event, mode, limits, minSize, maxSize) }
@@ -40,93 +44,99 @@ func (m *MockCaptureView) BlockCursor() { m.blockCursorHelper(m) }
 func (m *MockCaptureView) NormalCursor() { m.normalCursorHelper(m) }
 func (m *MockCaptureView) ResetCursor() { m.TViewCore.ResetCursor() }
 func (m *MockCaptureView) ShutDown() { m.shutDownHelper(m) }
+func (m *MockCaptureView) DrawView() { /* empty stub for testing */ }
+func (m *MockCaptureView) MakeFirst() { /* empty stub for testing */ }
+func (m *MockCaptureView) PutInFrontOf(target TView) { /* empty stub for testing */ }
+func (m *MockCaptureView) NextView() TView { return m.nextViewHelper(m) }
+func (m *MockCaptureView) PrevView() TView { return m.prevViewHelper(m) }
 
 func TestTProgram_CaptureStackBasics(t *testing.T) {
-	// Create a minimal TProgram for testing
-	progCore := &TProgramCore{
-		captureStack: NewTCaptureStack(nil),
-	}
-	prog := &TProgram{TProgramCore: progCore}
+	// Create a minimal TApplication for testing
+	app := NewTApplication(
+		nil, // screen
+		nil, // status line
+		nil, // menu bar
+		func(bounds TRect) *TDeskTop { return NewTDeskTop(bounds) },
+	)
 	
 	// Test empty stack
-	if prog.PeekCapture() != nil {
+	if app.PeekCapture() != nil {
 		t.Error("PeekCapture should return nil for empty stack")
 	}
 	
-	if prog.PopCapture() != nil {
+	if app.PopCapture() != nil {
 		t.Error("PopCapture should return nil for empty stack")
 	}
 	
 	// Test push
 	view1 := NewMockCaptureView("view1", true)
-	prog.PushCapture(view1)
+	app.PushCapture(view1)
 
-	if prog.PeekCapture() != view1 {
+	if app.PeekCapture() != view1 {
 		t.Error("PeekCapture should return view1")
 	}
 	
 	// Push another
 	view2 := NewMockCaptureView("view2", true)
-	prog.PushCapture(view2)
+	app.PushCapture(view2)
 	
-	if prog.PeekCapture() != view2 {
+	if app.PeekCapture() != view2 {
 		t.Error("PeekCapture should return view2 (top of stack)")
 	}
 	
 	// Test pop
-	popped := prog.PopCapture()
+	popped := app.PopCapture()
 	if popped != view2 {
 		t.Error("PopCapture should return view2")
 	}
 	
-	if prog.PeekCapture() != view1 {
+	if app.PeekCapture() != view1 {
 		t.Error("After pop, PeekCapture should return view1")
 	}
 	
 	// Pop last item
-	popped = prog.PopCapture()
+	popped = app.PopCapture()
 	if popped != view1 {
 		t.Error("PopCapture should return view1")
 	}
 	
-	if prog.PeekCapture() != nil {
+	if app.PeekCapture() != nil {
 		t.Error("Stack should be empty after popping all items")
 	}
 }
 
 func TestTProgram_PushCaptureNil(t *testing.T) {
-	progCore := &TProgramCore{
-		captureStack: NewTCaptureStack(nil),
-	}
-	prog := &TProgram{TProgramCore: progCore}
+	app := NewTApplication(
+		nil, // screen
+		nil, // status line
+		nil, // menu bar
+		func(bounds TRect) *TDeskTop { return NewTDeskTop(bounds) },
+	)
 	
 	// Pushing nil should be safe (no-op)
-	prog.PushCapture(nil)
-	
-	if prog.captureStack.Depth() != 0 {
+	app.PushCapture(nil)
+
+	if app.GetCaptureStack().Depth() != 0 {
 		t.Error("Pushing nil should not add to stack")
 	}
 }
 
 func TestTProgram_RouteToCapture(t *testing.T) {
-	progCore := &TProgramCore{
-		captureStack: NewTCaptureStack(nil),
-	}
-	prog := &TProgram{TProgramCore: progCore}
+		app := NewTApplication(nil, nil, nil, func(bounds TRect) *TDeskTop { return NewTDeskTop(bounds) })
 	
 	// Create test event
 	event := &TEvent{What: EvKeyDown}
 	
 	// Empty stack should not handle
-	if prog.RouteToCapture(event) {
+	if app.RouteToCapture(event) {
 		t.Error("Empty capture stack should not handle events")
 	}
 	
 	// Add view that doesn't handle events
 	view1 := NewMockCaptureView("view1", false)
-	prog.PushCapture(view1)
+	app.PushCapture(view1)
 
-	if prog.RouteToCapture(event) {
+	if app.RouteToCapture(event) {
 		t.Error("Should return false when view doesn't handle event")
 	}
 
@@ -136,12 +146,12 @@ func TestTProgram_RouteToCapture(t *testing.T) {
 
 	// Add view that handles events
 	view2 := NewMockCaptureView("view2", true)
-	prog.PushCapture(view2)
+	app.PushCapture(view2)
 
 	// Reset view1
 	view1.eventHandled = false
 
-	if !prog.RouteToCapture(event) {
+	if !app.RouteToCapture(event) {
 		t.Error("Should return true when view handles event")
 	}
 
@@ -155,23 +165,20 @@ func TestTProgram_RouteToCapture(t *testing.T) {
 }
 
 func TestTProgram_RouteToCapture_Order(t *testing.T) {
-	progCore := &TProgramCore{
-		captureStack: NewTCaptureStack(nil),
-	}
-	prog := &TProgram{TProgramCore: progCore}
+		app := NewTApplication(nil, nil, nil, func(bounds TRect) *TDeskTop { return NewTDeskTop(bounds) })
 	
 	// Push three views
 	view1 := NewMockCaptureView("view1", false) // doesn't handle
 	view2 := NewMockCaptureView("view2", true)  // handles
 	view3 := NewMockCaptureView("view3", true)  // handles
 
-	prog.PushCapture(view1)
-	prog.PushCapture(view2)
-	prog.PushCapture(view3)
+	app.PushCapture(view1)
+	app.PushCapture(view2)
+	app.PushCapture(view3)
 
 	event := &TEvent{What: EvKeyDown}
 
-	if !prog.RouteToCapture(event) {
+	if !app.RouteToCapture(event) {
 		t.Error("Should return true when top view handles event")
 	}
 
@@ -190,63 +197,54 @@ func TestTProgram_RouteToCapture_Order(t *testing.T) {
 }
 
 func TestTProgram_ClearCapture(t *testing.T) {
-	progCore := &TProgramCore{
-		captureStack: NewTCaptureStack(nil),
-	}
-	prog := &TProgram{TProgramCore: progCore}
+		app := NewTApplication(nil, nil, nil, func(bounds TRect) *TDeskTop { return NewTDeskTop(bounds) })
 	
 	// Add some views
-	prog.PushCapture(NewMockCaptureView("view1", true))
-	prog.PushCapture(NewMockCaptureView("view2", true))
-	prog.PushCapture(NewMockCaptureView("view3", true))
+	app.PushCapture(NewMockCaptureView("view1", true))
+	app.PushCapture(NewMockCaptureView("view2", true))
+	app.PushCapture(NewMockCaptureView("view3", true))
 	
-	if prog.captureStack.Depth() != 3 {
+	if app.captureStack.Depth() != 3 {
 		t.Error("Should have 3 views on stack")
 	}
 	
 	// Clear the stack
-	prog.ClearCapture()
+	app.ClearCapture()
 	
-	if prog.captureStack != nil {
+	if app.captureStack != nil {
 		t.Error("Stack should be nil after clear")
 	}
 	
-	if prog.PeekCapture() != nil {
+	if app.PeekCapture() != nil {
 		t.Error("PeekCapture should return nil after clear")
 	}
 }
 
 // Benchmark capture stack operations
 func BenchmarkTProgram_PushPopCapture(b *testing.B) {
-	progCore := &TProgramCore{
-		captureStack: NewTCaptureStack(nil),
-	}
-	prog := &TProgram{TProgramCore: progCore}
+		app := NewTApplication(nil, nil, nil, func(bounds TRect) *TDeskTop { return NewTDeskTop(bounds) })
 	
 	view := NewMockCaptureView("bench", true)
 	
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
-		prog.PushCapture(view)
-		prog.PopCapture()
+		app.PushCapture(view)
+		app.PopCapture()
 	}
 }
 
 func BenchmarkTProgram_RouteToCapture(b *testing.B) {
-	progCore := &TProgramCore{
-		captureStack: NewTCaptureStack(nil),
-	}
-	prog := &TProgram{TProgramCore: progCore}
+		app := NewTApplication(nil, nil, nil, func(bounds TRect) *TDeskTop { return NewTDeskTop(bounds) })
 	
 	// Create a stack with 5 views
 	for i := 0; i < 5; i++ {
-		prog.PushCapture(NewMockCaptureView("view", false))
+		app.PushCapture(NewMockCaptureView("view", false))
 	}
 	
 	event := &TEvent{What: EvKeyDown}
 	
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
-		prog.RouteToCapture(event)
+		app.RouteToCapture(event)
 	}
 }

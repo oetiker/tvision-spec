@@ -15,8 +15,8 @@ func TestWindowMinimumSize(t *testing.T) {
 
 	// Create a window
 	window := NewTWindow(NewTRect(10, 5, 40, 15), "Test Window", 1)
-	InsertView(desktop, window)
-	DrawView(app)
+	desktop.Insert(window)
+	app.DrawView()
 
 	t.Logf("Initial window size: %dx%d", window.size.X, window.size.Y)
 
@@ -41,7 +41,7 @@ func TestWindowMinimumSize(t *testing.T) {
 
 	// Test 2: Apply the bounds and verify
 	window.ChangeBounds(bounds)
-	DrawView(app)
+	app.DrawView()
 
 	if window.size.X < MinWinSize.X {
 		t.Errorf("Applied window width %d is less than minimum %d", window.size.X, MinWinSize.X)

@@ -128,12 +128,12 @@ func TestMenuSystemVisual(t *testing.T) {
 			"Status line should be at the bottom.\n"+
 			"Desktop background should be visible.")
 
-	InsertView(sampleWindow, staticText)
+	sampleWindow.Insert(staticText)
 
 	// Get desktop from app and insert window
 	desktop = GetDeskTop(app)
 	LogDebug("TestMenuSystemVisual: Inserting window into desktop")
-	InsertView(desktop, sampleWindow)
+	desktop.Insert(sampleWindow)
 
 	// Check if window was actually inserted
 	childCount := 0
@@ -142,18 +142,17 @@ func TestMenuSystemVisual(t *testing.T) {
 		LogDebug("TestMenuSystemVisual: Desktop child %d: %T", childCount, child)
 	})
 	LogDebug("TestMenuSystemVisual: Desktop has %d children after insert", childCount)
-	
-	// Initial draw to see the state
-	DrawView(app)
-	
-	
+
+	// The background event loop handles drawing automatically
+	// No need for manual DrawView call
+
 	// Test 1: Initial state with menu bar and window
 	vt.AssertSnapshot("menu_system/01_initial", "Initial state with menu bar, window, and status line")
-	
+
 	// Test 2: Press F10 to activate menu
 	vt.SendKey(KbF10)
 	vt.AssertSnapshot("menu_system/02_f10_activated", "Menu bar activated with F10, File menu highlighted")
-	
+
 	// Test 3: Press Down arrow to open File menu
 	vt.SendKey(KbDown)
 	vt.AssertSnapshot("menu_system/03_file_menu_open", "File menu dropdown is open")
@@ -186,18 +185,27 @@ func TestMenuSystemVisual(t *testing.T) {
 	vt.SendKey(KbUp)
 	vt.SendKey(KbRight)  // Go to Edit menu
 	vt.AssertSnapshot("menu_system/09_edit_menu_open", "Edit menu is now open")
-	
+
 	// Test 10: Navigate left back to File menu
+	LogDebug("TEST: About to send KbLeft for Test 10")
 	vt.SendKey(KbLeft)
+	LogDebug("TEST: KbLeft sent, about to assert snapshot")
 	vt.AssertSnapshot("menu_system/10_back_to_file", "Back to File menu")
+	LogDebug("TEST: Test 10 completed")
 	
 	// Test 11: Press Escape to close menu
+	LogDebug("TEST: About to send KbEsc for Test 11")
 	vt.SendKey(KbEsc)
+	LogDebug("TEST: KbEsc sent, about to assert snapshot")
 	vt.AssertSnapshot("menu_system/11_menu_closed", "Menu closed, back to normal state")
-	
+	LogDebug("TEST: Test 11 completed")
+
 	// Test 12: Test mouse click on menu
+	LogDebug("TEST: About to click for Test 12")
 	vt.Click(5, 0)  // Click on File menu
+	LogDebug("TEST: Click done, about to assert snapshot")
 	vt.AssertSnapshot("menu_system/12_mouse_click_file", "File menu opened with mouse click")
+	LogDebug("TEST: Test 12 completed")
 	
 	// Test 13: Click on Edit menu while File is open
 	vt.Click(15, 0)  // Click on Edit menu
@@ -208,13 +216,13 @@ func TestMenuSystemVisual(t *testing.T) {
 	vt.AssertSnapshot("menu_system/14_click_outside_closed", "Menu closed by clicking outside")
 	
 	// Test 15: Test Alt+F shortcut
-	vt.SendKeyWithModifiers('f', true, false)  // Alt+F
+	vt.SendKey(KbAltF)  // Alt+F
 	vt.AssertSnapshot("menu_system/15_alt_f_file_menu", "File menu opened with Alt+F")
-	
+
 	// Close menu
 	vt.SendKey(KbEsc)
-	
+
 	// Test 16: Test Alt+E shortcut
-	vt.SendKeyWithModifiers('e', true, false)  // Alt+E
+	vt.SendKey(KbAltE)  // Alt+E
 	vt.AssertSnapshot("menu_system/16_alt_e_edit_menu", "Edit menu opened with Alt+E")
 }

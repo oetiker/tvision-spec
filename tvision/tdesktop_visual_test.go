@@ -17,35 +17,35 @@ func TestTDeskTopVisual(t *testing.T) {
 	app := vt.NewTApplication(nil, nil, initDeskTop)
 
 	// Test 1: Empty desktop
-	DrawView(app)
+	app.DrawView()
 	
 	vt.AssertSnapshot("tdesktop/01_empty_desktop", "Empty desktop showing background pattern")
 
 	// Test 2: Desktop with single window
 	window1 := NewTWindow(NewTRect(10, 5, 40, 15), "First Window", 1)
 	content1 := NewTStaticText(NewTRect(2, 2, 25, 4), "Content of the\nfirst window")
-	InsertView(window1, content1)
+	window1.Insert(content1)
 	desktop := GetDeskTop(app)
-	InsertView(desktop, window1)
-	DrawView(app)
+	desktop.Insert(window1)
+	app.DrawView()
 	
 	vt.AssertSnapshot("tdesktop/02_single_window", "Desktop with one window showing background pattern around it")
 
 	// Test 3: Desktop with multiple windows
 	window2 := NewTWindow(NewTRect(35, 8, 65, 18), "Second Window", 2)
 	content2 := NewTStaticText(NewTRect(2, 2, 25, 4), "Second window\ncontent here")
-	InsertView(window2, content2)
-	InsertView(desktop, window2)
-	DrawView(app)
+	window2.Insert(content2)
+	desktop.Insert(window2)
+	app.DrawView()
 	
 	vt.AssertSnapshot("tdesktop/03_multiple_windows", "Desktop with two windows showing window management")
 
 	// Test 4: Overlapping windows
 	window3 := NewTWindow(NewTRect(20, 10, 55, 20), "Overlapping", 3)
 	content3 := NewTStaticText(NewTRect(2, 2, 30, 4), "This window overlaps\nthe others")
-	InsertView(window3, content3)
-	InsertView(desktop, window3)
-	DrawView(app)
+	window3.Insert(content3)
+	desktop.Insert(window3)
+	app.DrawView()
 	
 	vt.AssertSnapshot("tdesktop/04_overlapping_windows", "Three overlapping windows showing Z-order management")
 }
@@ -60,7 +60,7 @@ func TestTDeskTopBackgroundVisual(t *testing.T) {
 	}
 
 	app := vt.NewTApplication(nil, nil, initDeskTop)
-	DrawView(app)
+	app.DrawView()
 	
 	vt.AssertSnapshot("tdesktop_background/01_default_pattern", "Desktop with default background pattern (light shade)")
 
@@ -73,15 +73,15 @@ func TestTDeskTopBackgroundVisual(t *testing.T) {
 
 	app2 := vt.NewTApplication(nil, nil, initDeskTop2)
 	desktop2 := GetDeskTop(app2)
-	DrawView(app2)
+	app2.DrawView()
 	app2.screen.Flush()
 	vt.AssertSnapshot("tdesktop_background/02_custom_pattern", "Desktop with custom background pattern (medium shade)")
 
 	// Test 3: Background with window showing contrast
 	window := NewTWindow(NewTRect(15, 4, 45, 10), "Contrast Test", 1)
-	InsertView(window, NewTStaticText(NewTRect(2, 1, 25, 3), "Window content\nagainst background"))
-	InsertView(desktop2, window)
-	DrawView(app2)
+	window.Insert(NewTStaticText(NewTRect(2, 1, 25, 3), "Window content\nagainst background"))
+	desktop2.Insert(window)
+	app2.DrawView()
 	app2.screen.Flush()
 	vt.AssertSnapshot("tdesktop_background/03_window_contrast", "Window showing contrast against custom background pattern")
 }
@@ -103,14 +103,14 @@ func TestTDeskTopWindowManagementVisual(t *testing.T) {
 	window3 := NewTWindow(NewTRect(35, 8, 55, 14), "Window 3", 3)
 
 	// Add simple content to distinguish windows
-	InsertView(window1, NewTStaticText(NewTRect(2, 1, 15, 2), "First"))
-	InsertView(window2, NewTStaticText(NewTRect(2, 1, 15, 2), "Second"))
-	InsertView(window3, NewTStaticText(NewTRect(2, 1, 15, 2), "Third"))
+	window1.Insert(NewTStaticText(NewTRect(2, 1, 15, 2), "First"))
+	window2.Insert(NewTStaticText(NewTRect(2, 1, 15, 2), "Second"))
+	window3.Insert(NewTStaticText(NewTRect(2, 1, 15, 2), "Third"))
 
-	InsertView(desktop, window1)
-	InsertView(desktop, window2)
-	InsertView(desktop, window3)
-	DrawView(app)
+	desktop.Insert(window1)
+	desktop.Insert(window2)
+	desktop.Insert(window3)
+	app.DrawView()
 	
 	vt.AssertSnapshot("tdesktop_management/01_three_windows", "Three windows inserted in sequence")
 
@@ -137,9 +137,9 @@ func TestTDeskTopResizeVisual(t *testing.T) {
 	desktop := GetDeskTop(app)
 
 	window := NewTWindow(NewTRect(5, 2, 35, 8), "Resizable", 1)
-	InsertView(window, NewTStaticText(NewTRect(2, 1, 25, 3), "Window on small\ndesktop"))
-	InsertView(desktop, window)
-	DrawView(app)
+	window.Insert(NewTStaticText(NewTRect(2, 1, 25, 3), "Window on small\ndesktop"))
+	desktop.Insert(window)
+	app.DrawView()
 	
 	vt.AssertSnapshot("tdesktop_resize/01_small_desktop", "Window on small desktop (50x12)")
 
@@ -148,9 +148,9 @@ func TestTDeskTopResizeVisual(t *testing.T) {
 
 	// Add another window to show the increased space
 	window2 := NewTWindow(NewTRect(40, 5, 70, 15), "New Space", 2)
-	InsertView(window2, NewTStaticText(NewTRect(2, 1, 25, 3), "Using expanded\ndesktop area"))
-	InsertView(desktop, window2)
-	DrawView(app)
+	window2.Insert(NewTStaticText(NewTRect(2, 1, 25, 3), "Using expanded\ndesktop area"))
+	desktop.Insert(window2)
+	app.DrawView()
 	
 	vt.AssertSnapshot("tdesktop_resize/02_large_desktop", "Same window plus new window after resize to 80x20")
 }
@@ -168,14 +168,14 @@ func TestTDeskTopEventHandlingVisual(t *testing.T) {
 
 	// Create windows for event testing
 	window1 := NewTWindow(NewTRect(5, 2, 30, 8), "Event Test 1", 1)
-	InsertView(window1, NewTStaticText(NewTRect(2, 1, 20, 3), "First window\nfor events"))
+	window1.Insert(NewTStaticText(NewTRect(2, 1, 20, 3), "First window\nfor events"))
 
 	window2 := NewTWindow(NewTRect(25, 6, 50, 12), "Event Test 2", 2)
-	InsertView(window2, NewTStaticText(NewTRect(2, 1, 20, 3), "Second window\nfor events"))
+	window2.Insert(NewTStaticText(NewTRect(2, 1, 20, 3), "Second window\nfor events"))
 
-	InsertView(desktop, window1)
-	InsertView(desktop, window2)
-	DrawView(app)
+	desktop.Insert(window1)
+	desktop.Insert(window2)
+	app.DrawView()
 	
 	vt.AssertSnapshot("tdesktop_events/01_initial_state", "Two windows ready for event testing")
 
@@ -216,11 +216,11 @@ func TestTDeskTopMultipleVisual(t *testing.T) {
 	for _, w := range windows {
 		window := NewTWindow(w.bounds, w.title, w.number)
 		content := NewTStaticText(NewTRect(2, 1, 15, 2), w.title)
-		InsertView(window, content)
-		InsertView(desktop, window)
+		window.Insert(content)
+		desktop.Insert(window)
 	}
 
-	DrawView(app)
+	app.DrawView()
 	
 	vt.AssertSnapshot("tdesktop_multiple/01_many_windows", "Desktop with six windows showing complex window management")
 
@@ -244,23 +244,23 @@ func TestTDeskTopEdgeCasesVisual(t *testing.T) {
 	desktop := GetDeskTop(app)
 
 	// Test 1: Very small desktop
-	DrawView(app)
+	app.DrawView()
 	
 	vt.AssertSnapshot("tdesktop_edge/01_tiny_desktop", "Very small desktop showing background pattern")
 
 	// Test 2: Window at desktop edge
 	edgeWindow := NewTWindow(NewTRect(0, 0, 20, 5), "Edge Window", 1)
-	InsertView(edgeWindow, NewTStaticText(NewTRect(1, 1, 15, 2), "At edge"))
-	InsertView(desktop, edgeWindow)
-	DrawView(app)
+	edgeWindow.Insert(NewTStaticText(NewTRect(1, 1, 15, 2), "At edge"))
+	desktop.Insert(edgeWindow)
+	app.DrawView()
 	
 	vt.AssertSnapshot("tdesktop_edge/02_edge_window", "Window positioned at desktop edge")
 
 	// Test 3: Window extending to desktop boundary
 	fullWindow := NewTWindow(NewTRect(20, 4, 40, 9), "Full Edge", 2)
-	InsertView(fullWindow, NewTStaticText(NewTRect(1, 1, 15, 2), "To boundary"))
-	InsertView(desktop, fullWindow)
-	DrawView(app)
+	fullWindow.Insert(NewTStaticText(NewTRect(1, 1, 15, 2), "To boundary"))
+	desktop.Insert(fullWindow)
+	app.DrawView()
 	
 	vt.AssertSnapshot("tdesktop_edge/03_boundary_window", "Window extending to desktop boundary")
 }

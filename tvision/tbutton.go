@@ -1,6 +1,7 @@
 package tvision
 
 import (
+	"fmt"
 	"time"
 )
 
@@ -16,7 +17,13 @@ type TButton struct {
 	Command    uint16
 	Flags      uint16
 	AmDefault  bool
-	animationTimer TTimerId
+
+	// Animation state using visual update registry
+	// WHY: Non-blocking animation allows event loop to remain responsive
+	// Previously used time.Sleep which blocked entire event processing
+	releaseTime     time.Time           // When button should visually release
+	animationHandle VisualUpdateHandle  // Handle to cancel if button destroyed
+
 	isTracking bool  // Track mouse down state
 	UseScreenSampling bool  // EXPERIMENTAL: If true, use screen-sampling for shadows; if false, use parent query method
 	                        // NOTE: Screen sampling has drawing order issues - background may not be ready when sampled
@@ -31,12 +38,14 @@ func NewTButton(bounds TRect, title string, command uint16, flags uint16) *TButt
 		Command:   command,
 		Flags:     flags,
 		AmDefault: (flags & BfDefault) != 0,
-		animationTimer: -1,
+		// Animation fields initialized to zero values
 	}
 	// No Self pointer needed!
 	
 	// Button options
-	b.options |= OfSelectable | OfFirstClick | OfPreProcess | OfPostProcess
+	// Only use OfPostProcess for broadcast handling (not OfPreProcess)
+	// This prevents receiving broadcasts twice
+	b.options |= OfSelectable | OfFirstClick | OfPostProcess
 	
 	// If default button, set focus
 	if b.AmDefault {
@@ -48,18 +57,22 @@ func NewTButton(bounds TRect, title string, command uint16, flags uint16) *TButt
 
 // Draw renders the button
 func (b *TButton) Draw() {
-	// Draw in pressed state if currently tracking mouse
-	b.DrawState(b.isTracking)
+	// Draw in pressed state if currently tracking mouse or animating
+	// WHY: releaseTime indicates animation is active until time.AfterFunc clears it
+	pressed := b.isTracking || (!b.releaseTime.IsZero() && time.Now().Before(b.releaseTime))
+	LogDebug("Button '%s' Draw: isTracking=%v, releaseTime=%v, now=%v, pressed=%v",
+		b.Title, b.isTracking, b.releaseTime, time.Now(), pressed)
+	b.DrawState(pressed)
 }
 
 // DrawState draws the button in pressed or normal state
 func (b *TButton) DrawState(down bool) {
-	
+
 	// Calculate button dimensions
 	size := b.bounds.Size()
 	s := size.X - 1
 	T := size.Y/2 - 1
-	
+
 	// Get colors from theme following C++ logic with proper SfActive handling
 	var cButton, cShadow TColorAttr
 	if b.GetState(SfDisabled) {
@@ -69,10 +82,15 @@ func (b *TButton) DrawState(down bool) {
 		// Only show focus/selection colors if in active window (SfActive set)
 		if b.GetState(SfActive) {
 			if down || b.GetState(SfSelected) {
+				LogDebug("Button '%s' drawing in PRESSED state (down=%v, selected=%v)",
+					b.Title, down, b.GetState(SfSelected))
 				cButton = GetThemeColor(ThemeButtonSelected)
 			} else if b.AmDefault {
 				cButton = GetThemeColor(ThemeButtonFocused)
 			}
+		} else {
+			LogDebug("Button '%s' not active, drawing normal (down=%v, active=%v)",
+				b.Title, down, b.GetState(SfActive))
 		}
 	}
 	// Get shadow color using the selected method
@@ -327,7 +345,7 @@ func (b *TButton) SetShadowDrawingMethod(screenSampling bool) {
 	b.UseScreenSampling = screenSampling
 	// Redraw if the button is visible
 	if b.GetState(SfVisible) {
-		DrawView(b)
+		b.DrawView()
 	}
 }
 
@@ -362,54 +380,17 @@ func (b *TButton) drawTitle(buf *TDrawBuffer, s, i int, cButton TColorAttr, down
 }
 
 
-// Select implements TView interface
-func (b *TButton) Select(mode SelectMode) {
-	b.selectBasic(b, mode)
-}
-
-// Focus implements TView interface
-func (b *TButton) Focus() bool {
-	return b.focusHelper(b)
-}
-
-// Locate implements TView interface
-func (b *TButton) Locate(bounds TRect) {
-	b.locateHelper(b, bounds)
-}
-
-// DragView implements TView interface
-func (b *TButton) DragView(event *TEvent, mode byte, limits TRect, minSize, maxSize TPoint) {
-	b.dragViewHelper(b, event, mode, limits, minSize, maxSize)
-}
-
-// Show implements TView interface
-func (b *TButton) Show() {
-	b.showHelper(b)
-}
-
-// Hide implements TView interface
-func (b *TButton) Hide() {
-	b.hideHelper(b)
-}
-
-// BlockCursor implements TView interface
-func (b *TButton) BlockCursor() {
-	b.blockCursorHelper(b)
-}
-
-// NormalCursor implements TView interface
-func (b *TButton) NormalCursor() {
-	b.normalCursorHelper(b)
-}
 
 // ShutDown implements TView interface
 func (b *TButton) ShutDown() {
-	// Clean up animation timer
-	if b.animationTimer != -1 {
+	// Clean up any pending animation
+	// WHY: Button may be destroyed while animation is pending
+	// GOTCHA: Must cancel to prevent registry from accumulating stale entries
+	if b.animationHandle.IsValid() {
 		if prog := GetProgram(b); prog != nil {
-			prog.KillTimer(b.animationTimer)
+			prog.CancelVisualUpdate(b.animationHandle)
 		}
-		b.animationTimer = -1
+		b.animationHandle = VisualUpdateHandle{}
 	}
 
 	// Call base shutdown
@@ -417,11 +398,12 @@ func (b *TButton) ShutDown() {
 }
 
 // HandleEvent handles button events
-
 func (b *TButton) HandleEvent(event *TEvent) bool {
+	LogDebug("TButton.HandleEvent: ENTER - button='%s' (ptr=%p), event.What=%v (0x%x)", b.Title, b, event.What, event.What)
+
 	// Get active rectangle for mouse handling
 	rect := b.getActiveRect()
-	
+
 	// Debug: log all meaningful events
 	if event.What != EvNothing {
 		LogDebug("TButton '%s': HandleEvent %v", b.Title, event.What)
@@ -453,8 +435,8 @@ func (b *TButton) HandleEvent(event *TEvent) bool {
 			b.DrawState(true) // Show button as pressed
 
 			// Push to capture stack
-			if prog := GetProgram(b); prog != nil && prog.captureStack != nil {
-				prog.captureStack.Push(handler)
+			if prog := GetProgram(b); prog != nil {
+				prog.PushCaptureHandler(handler)
 			}
 
 			ClearEvent(event)
@@ -475,13 +457,18 @@ func (b *TButton) HandleEvent(event *TEvent) bool {
 		}
 		
 	case EvKeyDown:
+		// Log all key events to debug Enter handling
+		LogDebug("TButton '%s': EvKeyDown received, KeyCode=%d (KbEnter=%d), focused=%v, disabled=%v",
+			b.Title, event.KeyDown.KeyCode, KbEnter, b.GetState(SfFocused), b.GetState(SfDisabled))
+
 		// Check for hotkey
 		c := HotKey(b.Title)
 		if !b.GetState(SfDisabled) {
 			shouldActivate := false
-			
+
 			// Check for Enter key when focused
 			if b.GetState(SfFocused) && event.KeyDown.KeyCode == KbEnter {
+				LogDebug("TButton '%s': Enter key matched with focus - will activate", b.Title)
 				shouldActivate = true
 			}
 			// Check for space bar when focused
@@ -502,17 +489,41 @@ func (b *TButton) HandleEvent(event *TEvent) bool {
 			}
 			
 			if shouldActivate {
-				// Show pressed state animation with visual feedback
-				b.DrawState(true)
-				// Screen will be flushed automatically in event loop
-				
-				// Brief delay to show the pressed state (simulates animation timer)
-				// This matches the C++ AnimationDurationMs constant
-				time.Sleep(time.Duration(AnimationDurationMs) * time.Millisecond)
-				
-				// Return to normal state and execute command
-				b.DrawState(false)
-				// Screen will be flushed automatically in event loop
+				LogDebug("Button '%s' activated! Starting animation", b.Title)
+				// Show pressed state animation with NON-BLOCKING visual feedback
+				// WHY: Previous time.Sleep() blocked event loop, preventing other
+				// components from responding and making testing unpredictable.
+				// NOW: Use timer to trigger redraw when animation completes.
+
+				// Set pressed state for immediate visual feedback
+				animDuration := time.Duration(AnimationDurationMs) * time.Millisecond
+				b.releaseTime = time.Now().Add(animDuration)
+				LogDebug("Button '%s' set releaseTime to %v", b.Title, b.releaseTime)
+
+				// Register with visual update system so tests know animation is pending
+				if prog := GetProgram(b); prog != nil {
+					b.animationHandle = prog.RegisterPendingVisualUpdate(
+						animDuration,
+						fmt.Sprintf("Button '%s' release animation", b.Title),
+					)
+				}
+
+				// Show pressed state immediately
+				b.DrawView()
+
+				// Schedule the release animation
+				// WHY: Use time.AfterFunc to trigger redraw after animation duration
+				// This is self-contained and doesn't require complex event routing
+				time.AfterFunc(animDuration, func() {
+					// Clear animation state and trigger redraw
+					b.releaseTime = time.Time{}
+					b.animationHandle = VisualUpdateHandle{}
+					b.DrawView() // Redraw in normal state
+					LogDebug("Button '%s' animation completed", b.Title)
+				})
+
+				// Fire command immediately (not waiting for animation)
+				// WHY: User expects immediate response, visual feedback is secondary
 				b.Press()
 				ClearEvent(event)
 				return true
@@ -521,30 +532,53 @@ func (b *TButton) HandleEvent(event *TEvent) bool {
 		// Let other keys pass through to base handler for focus management, etc.
 		
 	case EvBroadcast:
+		LogDebug("TButton '%s': EvBroadcast received, Command=%v", b.Title, event.Message.Command)
 		switch event.Message.Command {
 		case CmDefault:
 			// Handle default button (Enter key on dialog/window)
+			LogDebug("TButton '%s': CmDefault broadcast, AmDefault=%v, disabled=%v", b.Title, b.AmDefault, b.GetState(SfDisabled))
 			if b.AmDefault && !b.GetState(SfDisabled) {
-				// Show pressed state animation with visual feedback
-				b.DrawState(true)
-				// Screen will be flushed automatically in event loop
-				
-				// Brief delay to show the pressed state
-				time.Sleep(time.Duration(AnimationDurationMs) * time.Millisecond)
-				
-				// Return to normal state and execute command
-				b.DrawState(false)
-				// Screen will be flushed automatically in event loop
+				LogDebug("TButton '%s': Starting CmDefault animation", b.Title)
+				// Use same NON-BLOCKING animation as keyboard activation
+				// WHY: Consistency and non-blocking behavior for all activations
+
+				// Set pressed state
+				animDuration := time.Duration(AnimationDurationMs) * time.Millisecond
+				b.releaseTime = time.Now().Add(animDuration)
+
+				// Register with visual update system for testing
+				if prog := GetProgram(b); prog != nil {
+					b.animationHandle = prog.RegisterPendingVisualUpdate(
+						animDuration,
+						fmt.Sprintf("Button '%s' default activation", b.Title),
+					)
+				}
+
+				// Show pressed state immediately
+				b.DrawView()
+
+				// Schedule the release animation
+				time.AfterFunc(animDuration, func() {
+					b.releaseTime = time.Time{}
+					b.animationHandle = VisualUpdateHandle{}
+					b.DrawView() // Redraw in normal state
+					LogDebug("Button '%s' default animation completed", b.Title)
+				})
+
+				// Fire command immediately
 				b.Press()
 				ClearEvent(event)
-				return true
+
+				// Return false for broadcasts - they go to all children
+				// But clear the event so it doesn't trigger again
+				return false
 			}
 			
 		case CmGrabDefault, CmReleaseDefault:
 			// Handle default button changes
 			if b.Flags&BfDefault != 0 {
 				b.AmDefault = event.Message.Command == CmGrabDefault
-				DrawView(b)
+				b.DrawView()
 			}
 			
 		case CmTimerExpired:
@@ -603,10 +637,10 @@ func (b *TButton) Press() {
 
 // SetState handles state changes
 func (b *TButton) SetState(state StateFlags, enable bool) {
-	b.setStateHelper(b, state, enable)
+	b.setStateViewHelper(b, state, enable)
 	
 	if state == SfSelected || state == SfActive || state == SfFocused {
-		DrawView(b)
+		b.DrawView()
 	}
 	
 	// Handle default button state
@@ -665,7 +699,7 @@ func (b *TButton) Valid(command uint16) bool {
 // TButtonCaptureHandler handles mouse tracking for button press/release
 // This replaces the C++ blocking mouse tracking pattern with Go's event-driven approach
 type TButtonCaptureHandler struct {
-	*TBaseCaptureHandler
+	TCaptureHandlerCore
 	button       *TButton
 	isPressed    bool    // Whether button is currently shown as pressed
 	clickRect    TRect   // Area where mouse up will trigger button
@@ -674,7 +708,7 @@ type TButtonCaptureHandler struct {
 // NewTButtonCaptureHandler creates a capture handler for button mouse tracking
 func NewTButtonCaptureHandler(button *TButton) *TButtonCaptureHandler {
 	return &TButtonCaptureHandler{
-		TBaseCaptureHandler: NewTBaseCaptureHandler(button),
+		TCaptureHandlerCore: NewTCaptureHandlerCore(button),
 		button:              button,
 		isPressed:           false,
 	}
@@ -704,8 +738,8 @@ func (h *TButtonCaptureHandler) HandleEvent(event *TEvent) bool {
 		}
 
 		// Remove from capture stack
-		if prog := GetProgram(h.button); prog != nil && prog.captureStack != nil {
-			prog.captureStack.Pop()
+		if prog := GetProgram(h.button); prog != nil {
+			prog.PopCaptureHandler()
 		}
 		return true
 
@@ -714,8 +748,8 @@ func (h *TButtonCaptureHandler) HandleEvent(event *TEvent) bool {
 		if event.KeyDown.KeyCode == KbEsc {
 			h.button.DrawState(false) // Return to normal state
 			// Remove from capture stack
-			if prog := GetProgram(h.button); prog != nil && prog.captureStack != nil {
-				prog.captureStack.Pop()
+			if prog := GetProgram(h.button); prog != nil {
+				prog.PopCaptureHandler()
 			}
 			return true
 		}

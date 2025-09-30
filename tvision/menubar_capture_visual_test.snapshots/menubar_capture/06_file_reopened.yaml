@@ -3,7 +3,7 @@ metadata:
   test_name: TestMenuBarCaptureVisual
   step_name: menubar_capture/06_file_reopened
   snapshot_type: rgb_layered
-  created_at: 2025-09-18T16:00:34.541905178Z
+  created_at: 2025-09-23T21:52:08.326060701Z
   dimensions:
     width: 60
     height: 20

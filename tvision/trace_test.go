@@ -6,20 +6,17 @@ import (
 )
 
 func TestTrace(t *testing.T) {
-    progCore := &TProgramCore{
-        captureStack: NewTCaptureStack(nil),
-    }
-    prog := &TProgram{TProgramCore: progCore}
-    
+    prog := NewTApplication(nil, nil, nil, nil)
+
     view1 := NewMockCaptureView("view1", true)
     view2 := NewMockCaptureView("view2", true)
-    
+
     fmt.Printf("Before push:\n")
-    fmt.Printf("  Stack depth: %d\n", prog.captureStack.Depth())
+    fmt.Printf("  Stack depth: %d\n", prog.GetCaptureStack().Depth())
     
     prog.PushCapture(view1)
     fmt.Printf("After push view1:\n")
-    fmt.Printf("  Stack depth: %d\n", prog.captureStack.Depth())
+    fmt.Printf("  Stack depth: %d\n", prog.GetCaptureStack().Depth())
     fmt.Printf("  Peek: %p\n", prog.PeekCapture())
     fmt.Printf("  view1: %p\n", view1)
     

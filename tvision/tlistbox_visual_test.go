@@ -27,12 +27,12 @@ func TestTListBoxBasicVisual(t *testing.T) {
 	// Create a window to hold our listbox tests
 	window := NewTWindow(NewTRect(10, 3, 70, 20), "TListBox Tests", WnNoNumber)
 	desktop := GetDeskTop(app)
-	InsertView(desktop, window)
+	desktop.Insert(window)
 
 	// Test 1: Empty listbox
 	listbox := NewTListBox(NewTRect(2, 2, 40, 12), 1, nil)
-	InsertView(window, listbox)
-	DrawView(app)
+	window.Insert(listbox)
+	app.DrawView()
 	
 	vt.AssertSnapshot("tlistbox/01_empty_list", "Empty TListBox with no items")
 
@@ -50,13 +50,13 @@ func TestTListBoxBasicVisual(t *testing.T) {
 		"Jackfruit",
 	}
 	listbox.SetItems(items)
-	DrawView(app)
+	app.DrawView()
 	
 	vt.AssertSnapshot("tlistbox/02_with_items", "TListBox with 10 fruit items, first item focused")
 
 	// Test 3: Focus the listbox and verify highlighting
 	listbox.Select(SelectEnable)
-	DrawView(app)
+	app.DrawView()
 	
 	vt.AssertSnapshot("tlistbox/03_focused", "TListBox focused, first item highlighted")
 }
@@ -83,15 +83,15 @@ func TestTListBoxSelectionVisual(t *testing.T) {
 
 	window := NewTWindow(NewTRect(10, 3, 70, 20), "Selection Tests", WnNoNumber)
 	desktop := GetDeskTop(app)
-	InsertView(desktop, window)
+	desktop.Insert(window)
 
 	listbox := NewTListBox(NewTRect(2, 2, 30, 12), 1, nil)
 	items := []string{"Item 1", "Item 2", "Item 3", "Item 4", "Item 5", "Item 6", "Item 7"}
 	listbox.SetItems(items)
-	InsertView(window, listbox)
+	window.Insert(listbox)
 	listbox.Select(SelectEnable)
 
-	DrawView(app)
+	app.DrawView()
 	
 	vt.AssertSnapshot("tlistbox_selection/01_initial", "Initial state with first item focused")
 
@@ -141,11 +141,11 @@ func TestTListBoxScrollingVisual(t *testing.T) {
 
 	window := NewTWindow(NewTRect(10, 3, 70, 20), "Scrolling Tests", WnNoNumber)
 	desktop := GetDeskTop(app)
-	InsertView(desktop, window)
+	desktop.Insert(window)
 
 	// Create a vertical scrollbar
 	vScrollBar := NewTScrollBar(NewTRect(30, 2, 31, 12))
-	InsertView(window, vScrollBar)
+	window.Insert(vScrollBar)
 
 	// Create listbox with scrollbar and many items
 	listbox := NewTListBox(NewTRect(2, 2, 30, 12), 1, vScrollBar)
@@ -156,10 +156,10 @@ func TestTListBoxScrollingVisual(t *testing.T) {
 		items[i] = "Long Item Name " + formatInt(i+1)
 	}
 	listbox.SetItems(items)
-	InsertView(window, listbox)
+	window.Insert(listbox)
 	listbox.Select(SelectEnable)
 
-	DrawView(app)
+	app.DrawView()
 	
 	vt.AssertSnapshot("tlistbox_scroll/01_many_items", "TListBox with 20 items and scrollbar")
 
@@ -206,52 +206,52 @@ func TestTListBoxProgrammaticVisual(t *testing.T) {
 
 	window := NewTWindow(NewTRect(10, 3, 70, 20), "Programmatic Tests", WnNoNumber)
 	desktop := GetDeskTop(app)
-	InsertView(desktop, window)
+	desktop.Insert(window)
 
 	listbox := NewTListBox(NewTRect(2, 2, 35, 12), 1, nil)
-	InsertView(window, listbox)
+	window.Insert(listbox)
 
 	// Test setting initial items programmatically
 	listbox.SetItems([]string{"Alpha", "Beta", "Gamma"})
 	listbox.Select(SelectEnable)
-	DrawView(app)
+	app.DrawView()
 	
 	vt.AssertSnapshot("tlistbox_prog/01_set_items", "After SetItems with Alpha, Beta, Gamma")
 
 	// Test setting focus to specific item
 	listbox.SetFocusedIndex(1) // Focus Beta
-	DrawView(app)
+	app.DrawView()
 	
 	vt.AssertSnapshot("tlistbox_prog/02_set_focus", "After SetFocusedIndex(1) - Beta focused")
 
 	// Test adding items
 	listbox.InsertItem("Delta")
-	DrawView(app)
+	app.DrawView()
 	
 	vt.AssertSnapshot("tlistbox_prog/03_insert_item", "After InsertItem('Delta') - added at end")
 
 	// Test inserting at specific position
 	listbox.InsertItemAt(2, "Inserted")
-	DrawView(app)
+	app.DrawView()
 	
 	vt.AssertSnapshot("tlistbox_prog/04_insert_at", "After InsertItemAt(2, 'Inserted')")
 
 	// Test removing item
 	listbox.RemoveItemAt(0) // Remove Alpha
-	DrawView(app)
+	app.DrawView()
 	
 	vt.AssertSnapshot("tlistbox_prog/05_remove_item", "After RemoveItemAt(0) - Alpha removed")
 
 	// Test clearing all items
 	listbox.ClearItems()
-	DrawView(app)
+	app.DrawView()
 	
 	vt.AssertSnapshot("tlistbox_prog/06_clear_items", "After ClearItems - empty list")
 
 	// Test repopulating
 	listbox.SetItems([]string{"One", "Two", "Three", "Four", "Five"})
 	listbox.SetFocusedIndex(2) // Focus "Three"
-	DrawView(app)
+	app.DrawView()
 	
 	vt.AssertSnapshot("tlistbox_prog/07_repopulate", "After repopulating and focusing item 2")
 }
@@ -278,10 +278,10 @@ func TestTListBoxDataManipulationVisual(t *testing.T) {
 
 	window := NewTWindow(NewTRect(5, 2, 75, 22), "Data Manipulation", WnNoNumber)
 	desktop := GetDeskTop(app)
-	InsertView(desktop, window)
+	desktop.Insert(window)
 
 	listbox := NewTListBox(NewTRect(2, 2, 40, 15), 1, nil)
-	InsertView(window, listbox)
+	window.Insert(listbox)
 
 	// Start with some test data
 	initialItems := []string{"First", "Second", "Third", "Fourth", "Fifth"}
@@ -289,7 +289,7 @@ func TestTListBoxDataManipulationVisual(t *testing.T) {
 	listbox.Select(SelectEnable)
 	listbox.SetFocusedIndex(2) // Focus "Third"
 
-	DrawView(app)
+	app.DrawView()
 	
 	vt.AssertSnapshot("tlistbox_data/01_initial_data", "Initial data with 'Third' focused")
 
@@ -300,7 +300,7 @@ func TestTListBoxDataManipulationVisual(t *testing.T) {
 	// Verify we can get the right values (we'll test this by manipulating based on them)
 	if focusedIndex == 2 {
 		listbox.RemoveItemAt(focusedIndex) // Remove "Third"
-		DrawView(app)
+		app.DrawView()
 		
 		vt.AssertSnapshot("tlistbox_data/02_remove_focused", "After removing focused item ('Third')")
 	}
@@ -310,14 +310,14 @@ func TestTListBoxDataManipulationVisual(t *testing.T) {
 	if itemCount == 4 {
 		// Add item at the end
 		listbox.InsertItem("New Last")
-		DrawView(app)
+		app.DrawView()
 		
 		vt.AssertSnapshot("tlistbox_data/03_add_at_end", "After adding item at end")
 	}
 
 	// Test RemoveItem (by value)
 	listbox.RemoveItem("Second")
-	DrawView(app)
+	app.DrawView()
 	
 	vt.AssertSnapshot("tlistbox_data/04_remove_by_value", "After removing 'Second' by value")
 
@@ -328,7 +328,7 @@ func TestTListBoxDataManipulationVisual(t *testing.T) {
 		allItems[i] = item + "_modified"
 	}
 	listbox.SetItems(allItems)
-	DrawView(app)
+	app.DrawView()
 	
 	vt.AssertSnapshot("tlistbox_data/05_modify_all", "After modifying all items with '_modified' suffix")
 }
@@ -355,7 +355,7 @@ func TestTListBoxStatesVisual(t *testing.T) {
 
 	window := NewTWindow(NewTRect(10, 3, 70, 20), "State Tests", WnNoNumber)
 	desktop := GetDeskTop(app)
-	InsertView(desktop, window)
+	desktop.Insert(window)
 
 	// Create two listboxes to test focus behavior
 	listbox1 := NewTListBox(NewTRect(2, 2, 25, 10), 1, nil)
@@ -364,42 +364,42 @@ func TestTListBoxStatesVisual(t *testing.T) {
 	listbox1.SetItems([]string{"List1-A", "List1-B", "List1-C"})
 	listbox2.SetItems([]string{"List2-X", "List2-Y", "List2-Z"})
 
-	InsertView(window, listbox1)
-	InsertView(window, listbox2)
+	window.Insert(listbox1)
+	window.Insert(listbox2)
 
 	// Initially neither should be focused
-	DrawView(app)
+	app.DrawView()
 	
 	vt.AssertSnapshot("tlistbox_states/01_no_focus", "Two listboxes, neither focused")
 
 	// Focus the first listbox
 	listbox1.Select(SelectEnable)
-	DrawView(app)
+	app.DrawView()
 	
 	vt.AssertSnapshot("tlistbox_states/02_first_focused", "First listbox focused")
 
 	// Focus the second listbox
 	listbox2.Select(SelectEnable)
-	DrawView(app)
+	app.DrawView()
 	
 	vt.AssertSnapshot("tlistbox_states/03_second_focused", "Second listbox focused, first unfocused")
 
 	// Test disabled state
 	listbox1.SetState(SfDisabled, true)
-	DrawView(app)
+	app.DrawView()
 	
 	vt.AssertSnapshot("tlistbox_states/04_first_disabled", "First listbox disabled")
 
 	// Try to focus disabled listbox (should not work)
 	listbox1.Select(SelectEnable)
-	DrawView(app)
+	app.DrawView()
 	
 	vt.AssertSnapshot("tlistbox_states/05_disabled_no_focus", "Disabled listbox cannot be focused")
 
 	// Re-enable and focus
 	listbox1.SetState(SfDisabled, false)
 	listbox1.Select(SelectEnable)
-	DrawView(app)
+	app.DrawView()
 	
 	vt.AssertSnapshot("tlistbox_states/06_reenabled_focused", "Re-enabled listbox can be focused")
 }
@@ -426,7 +426,7 @@ func TestTListBoxCharSearchVisual(t *testing.T) {
 
 	window := NewTWindow(NewTRect(10, 3, 70, 20), "Character Search", WnNoNumber)
 	desktop := GetDeskTop(app)
-	InsertView(desktop, window)
+	desktop.Insert(window)
 
 	listbox := NewTListBox(NewTRect(2, 2, 35, 12), 1, nil)
 	items := []string{
@@ -434,10 +434,10 @@ func TestTListBoxCharSearchVisual(t *testing.T) {
 		"Elderberry", "Fig", "Grape", "Kiwi", "Lemon",
 	}
 	listbox.SetItems(items)
-	InsertView(window, listbox)
+	window.Insert(listbox)
 	listbox.Select(SelectEnable)
 
-	DrawView(app)
+	app.DrawView()
 	
 	vt.AssertSnapshot("tlistbox_search/01_initial", "Listbox ready for character search")
 
@@ -484,11 +484,11 @@ func TestTListBoxWithScrollbarVisual(t *testing.T) {
 
 	window := NewTWindow(NewTRect(10, 3, 70, 20), "Scrollbar Integration", WnNoNumber)
 	desktop := GetDeskTop(app)
-	InsertView(desktop, window)
+	desktop.Insert(window)
 
 	// Create vertical scrollbar
 	vScrollBar := NewTScrollBar(NewTRect(35, 2, 36, 14))
-	InsertView(window, vScrollBar)
+	window.Insert(vScrollBar)
 
 	// Create listbox with scrollbar
 	listbox := NewTListBox(NewTRect(2, 2, 35, 14), 1, vScrollBar)
@@ -499,10 +499,10 @@ func TestTListBoxWithScrollbarVisual(t *testing.T) {
 		items[i] = "Item " + formatInt(i+1) + " of 25"
 	}
 	listbox.SetItems(items)
-	InsertView(window, listbox)
+	window.Insert(listbox)
 	listbox.Select(SelectEnable)
 
-	DrawView(app)
+	app.DrawView()
 	
 	vt.AssertSnapshot("tlistbox_scrollbar/01_with_scrollbar", "TListBox with vertical scrollbar, 25 items")
 
@@ -554,24 +554,24 @@ func TestTListBoxEdgeCasesVisual(t *testing.T) {
 
 	window := NewTWindow(NewTRect(10, 3, 70, 20), "Edge Cases", WnNoNumber)
 	desktop := GetDeskTop(app)
-	InsertView(desktop, window)
+	desktop.Insert(window)
 
 	// Test 1: Very small listbox
 	smallListbox := NewTListBox(NewTRect(2, 2, 12, 4), 1, nil)
 	smallListbox.SetItems([]string{"A", "B", "C"})
-	InsertView(window, smallListbox)
+	window.Insert(smallListbox)
 
-	DrawView(app)
+	app.DrawView()
 	
 	vt.AssertSnapshot("tlistbox_edge/01_very_small", "Very small listbox (10x2)")
 
 	// Test 2: Single item
 	singleListbox := NewTListBox(NewTRect(2, 5, 25, 12), 1, nil)
 	singleListbox.SetItems([]string{"Only Item"})
-	InsertView(window, singleListbox)
+	window.Insert(singleListbox)
 	singleListbox.Select(SelectEnable)
 
-	DrawView(app)
+	app.DrawView()
 	
 	vt.AssertSnapshot("tlistbox_edge/02_single_item", "Listbox with single item")
 
@@ -592,9 +592,9 @@ func TestTListBoxEdgeCasesVisual(t *testing.T) {
 		"Yet another very very very long item name",
 	}
 	longListbox.SetItems(longItems)
-	InsertView(window, longListbox)
+	window.Insert(longListbox)
 
-	DrawView(app)
+	app.DrawView()
 	
 	vt.AssertSnapshot("tlistbox_edge/04_long_items", "Listbox with long item names")
 
@@ -608,9 +608,9 @@ func TestTListBoxEdgeCasesVisual(t *testing.T) {
 		"Special: !@#$%^&*()",
 	}
 	specialListbox.SetItems(specialItems)
-	InsertView(window, specialListbox)
+	window.Insert(specialListbox)
 
-	DrawView(app)
+	app.DrawView()
 	
 	vt.AssertSnapshot("tlistbox_edge/05_special_chars", "Listbox with empty strings and special characters")
 }

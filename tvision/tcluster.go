@@ -46,50 +46,6 @@ func NewTCluster(bounds TRect, strings *TSItem) *TCluster {
 	return c
 }
 
-// Select implements TView interface
-func (c *TCluster) Select(mode SelectMode) {
-	c.selectBasic(c, mode)
-}
-
-// Focus implements TView interface
-func (c *TCluster) Focus() bool {
-	return c.focusHelper(c)
-}
-
-// Locate implements TView interface
-func (c *TCluster) Locate(bounds TRect) {
-	c.locateHelper(c, bounds)
-}
-
-// DragView implements TView interface
-func (c *TCluster) DragView(event *TEvent, mode byte, limits TRect, minSize, maxSize TPoint) {
-	c.dragViewHelper(c, event, mode, limits, minSize, maxSize)
-}
-
-// Show implements TView interface
-func (c *TCluster) Show() {
-	c.showHelper(c)
-}
-
-// Hide implements TView interface
-func (c *TCluster) Hide() {
-	c.hideHelper(c)
-}
-
-// BlockCursor implements TView interface
-func (c *TCluster) BlockCursor() {
-	c.blockCursorHelper(c)
-}
-
-// NormalCursor implements TView interface
-func (c *TCluster) NormalCursor() {
-	c.normalCursorHelper(c)
-}
-
-// ShutDown implements TView interface
-func (c *TCluster) ShutDown() {
-	c.shutDownHelper(c)
-}
 
 // DataSize returns the size of the cluster's data
 func (c *TCluster) DataSize() uint16 {
@@ -136,8 +92,8 @@ func (c *TCluster) GetHelpCtx() uint16 {
 }
 
 
-// HandleEvent processes cluster events
-func (c *TCluster) HandleEvent(event *TEvent) bool {
+// handleEventViewHelper processes cluster events
+func (c *TCluster) handleEventViewHelper(actual TView, event *TEvent) bool {
 	// TViewCore doesn't need base handler
 	if event.What == EvNothing {
 		return false
@@ -149,7 +105,7 @@ func (c *TCluster) HandleEvent(event *TEvent) bool {
 		i := c.FindSel(local)
 		if i != -1 && c.ButtonState(i) {
 			c.Sel = i
-			DrawView(c)
+			c.DrawView()
 			c.Press(i)
 			ClearEvent(event)
 			return true
@@ -261,14 +217,14 @@ func (c *TCluster) MultiMark(item int) byte {
 func (c *TCluster) MoveSel(i, s int) {
 	if i != s {
 		c.Sel = i
-		DrawView(c)
+		c.DrawView()
 	}
 }
 
 // Press handles pressing an item (override in derived classes)
 func (c *TCluster) Press(item int) {
 	c.Value = c.Value ^ (1 << uint(item))
-	DrawView(c)
+	c.DrawView()
 }
 
 // SetData sets the cluster's value
@@ -281,19 +237,17 @@ func (c *TCluster) SetData(rec interface{}) {
 	case *uint8:
 		c.Value = uint32(*v)
 	}
-	DrawView(c)
+	c.DrawView()
 }
 
-// SetState handles state changes
-func (c *TCluster) SetState(aState uint16, enable bool) {
-	// Update state in TViewCore
-	if enable {
-		c.state |= aState
-	} else {
-		c.state &^= aState
-	}
+// setStateViewHelper handles state changes
+func (c *TCluster) setStateViewHelper(actual TView, aState StateFlags, enable bool) {
+	// Call parent helper to update state
+	c.TViewCore.setStateViewHelper(actual, aState, enable)
+
+	// TCluster-specific behavior
 	if aState == SfFocused {
-		DrawView(c)
+		c.DrawView()
 	}
 }
 

@@ -44,55 +44,6 @@ func NewTMemo(bounds TRect, hScrollBar, vScrollBar *TScrollBar, indicator *TIndi
 	return m
 }
 
-// Select implements TView interface
-func (m *TMemo) Select(mode SelectMode) {
-	m.selectBasic(m, mode)
-}
-
-// SetState implements TView interface
-func (m *TMemo) SetState(flags StateFlags, enable bool) {
-	m.setStateHelper(m, flags, enable)
-}
-
-// Focus implements TView interface
-func (m *TMemo) Focus() bool {
-	return m.focusHelper(m)
-}
-
-// Locate implements TView interface
-func (m *TMemo) Locate(bounds TRect) {
-	m.locateHelper(m, bounds)
-}
-
-// DragView implements TView interface
-func (m *TMemo) DragView(event *TEvent, mode byte, limits TRect, minSize, maxSize TPoint) {
-	m.dragViewHelper(m, event, mode, limits, minSize, maxSize)
-}
-
-// Show implements TView interface
-func (m *TMemo) Show() {
-	m.showHelper(m)
-}
-
-// Hide implements TView interface
-func (m *TMemo) Hide() {
-	m.hideHelper(m)
-}
-
-// BlockCursor implements TView interface
-func (m *TMemo) BlockCursor() {
-	m.blockCursorHelper(m)
-}
-
-// NormalCursor implements TView interface
-func (m *TMemo) NormalCursor() {
-	m.normalCursorHelper(m)
-}
-
-// ShutDown implements TView interface
-func (m *TMemo) ShutDown() {
-	m.shutDownHelper(m)
-}
 
 // Draw renders the memo contents
 func (m *TMemo) Draw() {
@@ -232,7 +183,7 @@ func (m *TMemo) handleKey(event *TEvent) bool {
 	
 	if handled {
 		ClearEvent(event)
-		DrawView(m)
+		m.DrawView()
 		return true
 	}
 	return false
@@ -266,7 +217,7 @@ func (m *TMemo) handleMouse(event *TEvent) bool {
 			
 			m.cursorY = newY
 			m.cursorX = newX
-			DrawView(m)
+			m.DrawView()
 			ClearEvent(event)
 			return true
 		}
@@ -468,7 +419,7 @@ func (m *TMemo) clear() {
 	m.cursorY = 0
 	m.modified = true
 	m.SetLimit(0, 1)
-	DrawView(m)
+	m.DrawView()
 }
 
 // cut cuts selected text to clipboard (simplified - just deletes for now)
@@ -540,7 +491,7 @@ func (m *TMemo) SetText(text string) {
 	
 	// Update scroll limits
 	m.SetLimit(m.getMaxLineLength(), len(m.lines))
-	DrawView(m)
+	m.DrawView()
 }
 
 // IsModified returns true if the text has been modified
@@ -552,3 +503,4 @@ func (m *TMemo) IsModified() bool {
 func (m *TMemo) SetModified(modified bool) {
 	m.modified = modified
 }
+

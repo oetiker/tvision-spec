@@ -18,8 +18,8 @@ func NewTSubsystemsInit() *TSubsystemsInit {
 
 // TApplication is the main application class
 type TApplication struct {
-	*TSubsystemsInit // Pointer embedding
-	*TProgramCore    // Embed the core directly
+	TProgramCore     // Value embedding for consistency with TViewCore pattern (MUST be first for inheritance)
+	*TSubsystemsInit // Pointer embedding for subsystems (can stay as pointer)
 }
 
 // NewTApplication creates a new application instance with init functions
@@ -33,17 +33,14 @@ func NewTApplication(
 	// Initialize subsystems first (matches C++ order)
 	subsystems := NewTSubsystemsInit()
 
-	// Create program core with init functions
-	progCore := NewTProgramCore(screen, initStatusLine, initMenuBar, initDeskTop)
-
-	// Create application with pointer embedding
+	// Create application with value embedding
 	app := &TApplication{
+		TProgramCore:    *NewTProgramCore(screen, initStatusLine, initMenuBar, initDeskTop),
 		TSubsystemsInit: subsystems,
-		TProgramCore:    progCore,
 	}
 
 	// Now initialize the program with the actual TApplication
-	initializeProgram(app, progCore)
+	initializeProgram(app, &app.TProgramCore)
 
 	return app
 }
@@ -70,7 +67,7 @@ func (app *TApplication) Resume() {
 	
 	// Redraw everything
 	if app.deskTop != nil {
-		DrawView(app.deskTop)
+		app.deskTop.DrawView()
 	}
 }
 
@@ -111,25 +108,33 @@ func (app *TApplication) GetTileRect() TRect {
 	return r
 }
 
+
 // HandleEvent handles application-level events
 func (app *TApplication) HandleEvent(event *TEvent) bool {
+	LogDebug("TApplication.HandleEvent: Got event What=%d", event.What)
+	if event.What == EvKeyDown {
+		LogDebug("TApplication.HandleEvent: EvKeyDown, KeyCode=%d, about to call handleEventHelper",
+			event.KeyDown.KeyCode)
+	}
+
+	// First handle application-specific commands
 	if event.What == EvCommand {
 		switch event.Message.Command {
 		case HcTile:
 			app.Tile()
 			event.Clear()
 			return true
-			
+
 		case HcCascade:
 			app.Cascade()
 			event.Clear()
 			return true
-			
+
 		case HcDosShell:
 			app.DosShell()
 			event.Clear()
 			return true
-			
+
 		case HcCloseAll:
 			if app.deskTop != nil {
 				// Close all windows
@@ -145,8 +150,8 @@ func (app *TApplication) HandleEvent(event *TEvent) bool {
 		}
 	}
 	
-	// Pass to base program
-	return app.TProgramCore.HandleEvent(event)
+	// Delegate to TProgramCore for remaining events
+	return app.TProgramCore.handleEventHelper(app, event)
 }
 
 // Tile arranges windows in tile layout
@@ -164,6 +169,32 @@ func (app *TApplication) WriteShellMsg() {
 	// For example: "Type EXIT to return to application..."
 }
 
+// ============ TApplication Helper Functions ============
+// These functions help access TApplication-specific components
+
+// GetApplication traverses the owner chain to find the TApplication instance
+func GetApplication(v TView) *TApplication {
+	current := v
+	for current != nil {
+		if app, ok := current.(*TApplication); ok {
+			return app
+		}
+		current = current.GetOwner()
+	}
+	return nil
+}
+
+// GetScreen traverses the owner chain to find the screen
+// This is TApplication-specific
+func GetScreen(v TView) *TScreen {
+	app := GetApplication(v)
+	if app != nil {
+		return app.screen
+	}
+	return nil
+}
+
+
 // Helper function to create a message event
 func NewMessage(command uint16, infoPtr interface{}) TEvent {
 	event := TEvent{
@@ -180,7 +211,7 @@ func NewMessage(command uint16, infoPtr interface{}) TEvent {
 
 // SetState implements TView interface
 func (app *TApplication) SetState(flags StateFlags, enable bool) {
-	app.setStateHelper(app, flags, enable)
+	app.setStateGroupHelper(app, flags, enable)
 }
 
 // Focus implements TView interface
@@ -251,4 +282,50 @@ func (app *TApplication) InsertBefore(view, before TView) {
 // Unlock implements TGroup interface
 func (app *TApplication) Unlock() {
 	app.unlockHelper(app)
+}
+
+
+// MakeFirst implements TView interface
+func (app *TApplication) MakeFirst() {
+	app.makeFirstHelper(app)
+}
+
+// PutInFrontOf implements TView interface
+func (app *TApplication) PutInFrontOf(target TView) {
+	app.putInFrontOfHelper(app, target)
+}
+
+// Insert implements TGroup interface
+func (app *TApplication) Insert(view TView) {
+	app.insertHelper(app, view)
+}
+
+// Select implements TView interface
+func (app *TApplication) Select(mode SelectMode) {
+	app.selectWithHierarchy(app, mode)
+}
+
+// Draw implements TView interface
+func (app *TApplication) Draw() {
+	app.drawHelper(app)
+}
+
+// DrawSubViews implements TGroup interface
+func (app *TApplication) DrawSubViews(start, end TView) {
+	app.drawSubViewsHelper(app, start, end)
+}
+
+// Redraw implements TGroup interface
+func (app *TApplication) Redraw() {
+	app.redrawHelper(app)
+}
+
+// ResetCurrent implements TGroup interface
+func (app *TApplication) ResetCurrent() {
+	app.resetCurrentHelper(app)
+}
+
+// PrevView implements TView interface
+func (app *TApplication) PrevView() TView {
+	return app.prevViewHelper(app)
 }

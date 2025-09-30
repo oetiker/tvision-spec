@@ -17,20 +17,20 @@ func TestWindowBroadcastMechanism(t *testing.T) {
 	programCore.deskTop = desktop
 
 	app := &TApplication{
-		TProgramCore: programCore,
+		TProgramCore: *programCore,
 	}
 
 	// Insert desktop into app
-	InsertView(app, desktop)
+	app.Insert(desktop)
 
 	// Create numbered windows
 	window1 := NewTWindow(NewTRect(5, 2, 35, 10), "Window 1", 1)
 	window2 := NewTWindow(NewTRect(15, 5, 45, 13), "Window 2", 2)
 	window3 := NewTWindow(NewTRect(25, 8, 55, 16), "Window 3", 3)
 
-	InsertView(desktop, window1)
-	InsertView(desktop, window2)
-	InsertView(desktop, window3)
+	desktop.Insert(window1)
+	desktop.Insert(window2)
+	desktop.Insert(window3)
 
 	// Initially select window 3
 	window3.Select(SelectEnable)

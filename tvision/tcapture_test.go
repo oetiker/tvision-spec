@@ -54,7 +54,7 @@ func TestCaptureHandlerLifecycle(t *testing.T) {
 // TestCaptureHandlerGetters verifies all getter methods work correctly
 func TestCaptureHandlerGetters(t *testing.T) {
 	view := &TButton{} // Mock view
-	handler := NewTBaseCaptureHandler(view)
+	handler := NewTSimpleCaptureHandler(view, nil)
 	
 	// Test GetView
 	if handler.GetView() != view {
@@ -76,7 +76,7 @@ func TestCaptureHandlerGetters(t *testing.T) {
 
 // TestCaptureHandlerSetters verifies setter methods work correctly
 func TestCaptureHandlerSetters(t *testing.T) {
-	handler := NewTBaseCaptureHandler(nil)
+	handler := NewTSimpleCaptureHandler(nil, nil)
 	
 	// Priority and modal setters removed from simplified capture stack
 	
@@ -111,7 +111,7 @@ func TestSimpleCaptureHandler(t *testing.T) {
 
 // TestBaseCaptureHandlerDefaults verifies default behavior
 func TestBaseCaptureHandlerDefaults(t *testing.T) {
-	handler := NewTBaseCaptureHandler(nil)
+	handler := NewTSimpleCaptureHandler(nil, nil)
 	
 	// Default HandleEvent should return false
 	event := &TEvent{What: EvMouseDown}
@@ -131,7 +131,7 @@ func TestCaptureHandlerPopSelf(t *testing.T) {
 	stack := NewTCaptureStack(program)
 	
 	view := &TButton{}
-	handler := NewTBaseCaptureHandler(view)
+	handler := NewTSimpleCaptureHandler(view, nil)
 	
 	// Push handler
 	stack.Push(handler)

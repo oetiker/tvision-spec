@@ -41,51 +41,11 @@ func NewTScroller(bounds TRect, aHScrollBar, aVScrollBar *TScrollBar) *TScroller
 	return s
 }
 
-// Select implements TView interface
-func (s *TScroller) Select(mode SelectMode) {
-	s.selectBasic(s, mode)
-}
-
-// Focus implements TView interface
-func (s *TScroller) Focus() bool {
-	return s.focusHelper(s)
-}
-
-// Locate implements TView interface
-func (s *TScroller) Locate(bounds TRect) {
-	s.locateHelper(s, bounds)
-}
-
-// DragView implements TView interface
-func (s *TScroller) DragView(event *TEvent, mode byte, limits TRect, minSize, maxSize TPoint) {
-	s.dragViewHelper(s, event, mode, limits, minSize, maxSize)
-}
-
-// Show implements TView interface
-func (s *TScroller) Show() {
-	s.showHelper(s)
-}
-
-// Hide implements TView interface
-func (s *TScroller) Hide() {
-	s.hideHelper(s)
-}
-
-// BlockCursor implements TView interface
-func (s *TScroller) BlockCursor() {
-	s.blockCursorHelper(s)
-}
-
-// NormalCursor implements TView interface
-func (s *TScroller) NormalCursor() {
-	s.normalCursorHelper(s)
-}
-
-// ShutDown implements TView interface
-func (s *TScroller) ShutDown() {
+// shutDownHelper implements TView interface
+func (s *TScroller) shutDownViewHelper(actual TView) {
 	s.HScrollBar = nil
 	s.VScrollBar = nil
-	s.shutDownHelper(s)
+	s.TViewCore.shutDownHelper(actual)
 }
 
 // ScrollTo scrolls to the specified position
@@ -133,7 +93,7 @@ func (s *TScroller) ScrollTo(x, y int) {
 		if s.DrawLock != 0 {
 			s.DrawFlag = true
 		} else {
-			DrawView(s)
+			s.DrawView()
 		}
 	}
 }
@@ -174,8 +134,8 @@ func (s *TScroller) SetLimit(x, y int) {
 	s.ScrollTo(deltaX, deltaY)
 }
 
-// HandleEvent processes scroller events
-func (s *TScroller) HandleEvent(event *TEvent) bool {
+// handleEventViewHelper processes scroller events
+func (s *TScroller) handleEventViewHelper(actual TView, event *TEvent) bool {
 	// Base handler not needed for view core
 	
 	switch event.What {
@@ -276,7 +236,7 @@ func ScrollDraw(s *TScroller) {
 		if s.DrawLock != 0 {
 			s.DrawFlag = true
 		} else {
-			DrawView(s)
+			s.DrawView()
 		}
 	}
 }
@@ -286,7 +246,7 @@ func ScrollDraw(s *TScroller) {
 func CheckDraw(s *TScroller) {
 	if s.DrawLock == 0 && s.DrawFlag {
 		s.DrawFlag = false
-		DrawView(s)
+		s.DrawView()
 	}
 }
 
@@ -296,8 +256,8 @@ func (s *TScroller) ScrollDraw() {
 	// Derived classes should override to draw their content
 }
 
-// Draw renders the scroller
-func (s *TScroller) Draw() {
+// drawHelper renders the scroller
+func (s *TScroller) drawHelper(actual TView) {
 	s.ScrollDraw()
 }
 
@@ -322,14 +282,14 @@ func (s *TScroller) ChangeBounds(bounds TRect) {
 func (s *TScroller) CheckDraw() {
 	if s.DrawLock == 0 && s.DrawFlag {
 		s.DrawFlag = false
-		DrawView(s)
+		s.DrawView()
 	}
 }
 
-// SetState handles state changes
-// SetState implements TView interface
-func (s *TScroller) SetState(flags StateFlags, enable bool) {
-	s.setStateHelper(s, flags, enable)
+// setStateHelper handles state changes
+// setStateHelper implements TView interface
+func (s *TScroller) setStateViewHelper(actual TView, flags StateFlags, enable bool) {
+	s.TViewCore.setStateViewHelper(actual, flags, enable)
 
 	if flags == SfActive || flags == SfSelected {
 		if s.HScrollBar != nil {

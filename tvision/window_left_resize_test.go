@@ -26,9 +26,9 @@ func TestWindowLeftResize(t *testing.T) {
 	// Ensure window has grow flag
 	window.Flags |= WfGrow
 
-	InsertView(desktop, window)
+	desktop.Insert(window)
 
-	DrawView(app)
+	app.DrawView()
 	vt.AssertSnapshot("initial_window", "Window before left resize")
 
 	// Test bottom-left corner resize

@@ -27,6 +27,8 @@ func NewTRadioButton(bounds TRect, text string, group int) *TRadioButton {
 	return rb
 }
 
+// Interface methods that delegate to helpers but are required for TView compliance
+
 // Select implements TView interface
 func (rb *TRadioButton) Select(mode SelectMode) {
 	rb.selectBasic(rb, mode)
@@ -34,7 +36,7 @@ func (rb *TRadioButton) Select(mode SelectMode) {
 
 // SetState implements TView interface
 func (rb *TRadioButton) SetState(flags StateFlags, enable bool) {
-	rb.setStateHelper(rb, flags, enable)
+	rb.setStateViewHelper(rb, flags, enable)
 }
 
 // Focus implements TView interface
@@ -75,6 +77,17 @@ func (rb *TRadioButton) NormalCursor() {
 // ShutDown implements TView interface
 func (rb *TRadioButton) ShutDown() {
 	rb.shutDownHelper(rb)
+}
+
+
+// MakeFirst implements TView interface
+func (rb *TRadioButton) MakeFirst() {
+	rb.makeFirstHelper(rb)
+}
+
+// PutInFrontOf implements TView interface
+func (rb *TRadioButton) PutInFrontOf(target TView) {
+	rb.putInFrontOfHelper(rb, target)
 }
 
 // Draw renders the radio button
@@ -130,7 +143,7 @@ func (rb *TRadioButton) HandleEvent(event *TEvent) bool {
 		mouse := MakeLocal(event.Mouse.Where, rb.origin)
 		size := rb.bounds.Size()
 		bounds := NewTRect(0, 0, size.X, size.Y)
-		if bounds.Contains(mouse) && !rb.Value {
+		if bounds.Contains(mouse) && !rb.Value && !rb.GetState(SfDisabled) {
 			rb.SelectRadio()
 			ClearEvent(event)
 			return true
@@ -138,7 +151,7 @@ func (rb *TRadioButton) HandleEvent(event *TEvent) bool {
 		
 	case EvKeyDown:
 		// Handle space key to select
-		if event.KeyDown.CharCode == ' ' && !rb.Value {
+		if event.KeyDown.CharCode == ' ' && !rb.Value && !rb.GetState(SfDisabled) {
 			rb.SelectRadio()
 			ClearEvent(event)
 			return true
@@ -152,7 +165,7 @@ func (rb *TRadioButton) HandleEvent(event *TEvent) bool {
 				if other != rb && other.Group == rb.Group && rb.Value {
 					// Deselect this button if another in the group was selected
 					rb.Value = false
-					DrawView(rb)
+					rb.DrawView()
 					return true
 				}
 			}
@@ -165,7 +178,7 @@ func (rb *TRadioButton) HandleEvent(event *TEvent) bool {
 func (rb *TRadioButton) SelectRadio() {
 	if !rb.Value {
 		rb.Value = true
-		DrawView(rb)
+		rb.DrawView()
 		
 		// Notify other radio buttons in the group
 		rb.notifySelection()
@@ -177,7 +190,7 @@ func (rb *TRadioButton) SelectRadio() {
 func (rb *TRadioButton) Deselect() {
 	if rb.Value {
 		rb.Value = false
-		DrawView(rb)
+		rb.DrawView()
 	}
 }
 
@@ -268,7 +281,7 @@ func NewTRadioButtons(bounds TRect, items []string) *TRadioButtons {
 		rbBounds := NewTRect(0, i, bounds.B.X-bounds.A.X, i+1)
 		rb := NewTRadioButton(rbBounds, text, groupID)
 		rg.Buttons = append(rg.Buttons, rb)
-		InsertView(rg, rb)
+		rg.Insert(rb)
 		
 		// Select first item by default
 		if i == 0 {
@@ -284,14 +297,16 @@ func NewTRadioButtons(bounds TRect, items []string) *TRadioButtons {
 	return rg
 }
 
-// Select implements TView interface for radio button group
+// Interface methods that delegate to helpers but are required for TView/TGroup compliance
+
+// Select implements TView interface
 func (rg *TRadioButtons) Select(mode SelectMode) {
 	rg.selectWithHierarchy(rg, mode)
 }
 
 // SetState implements TView interface
 func (rg *TRadioButtons) SetState(flags StateFlags, enable bool) {
-	rg.setStateHelper(rg, flags, enable)
+	rg.setStateGroupHelper(rg, flags, enable)
 }
 
 // Focus implements TView interface
@@ -339,6 +354,22 @@ func (rg *TRadioButtons) ShutDown() {
 	rg.shutDownHelper(rg)
 }
 
+
+// MakeFirst implements TView interface
+func (rg *TRadioButtons) MakeFirst() {
+	rg.makeFirstHelper(rg)
+}
+
+// PutInFrontOf implements TView interface
+func (rg *TRadioButtons) PutInFrontOf(target TView) {
+	rg.putInFrontOfHelper(rg, target)
+}
+
+// Insert implements TGroup interface
+func (rg *TRadioButtons) Insert(view TView) {
+	rg.insertHelper(rg, view)
+}
+
 // Remove implements TGroup interface
 func (rg *TRadioButtons) Remove(view TView) {
 	rg.removeHelper(rg, view)
@@ -354,8 +385,28 @@ func (rg *TRadioButtons) Unlock() {
 	rg.unlockHelper(rg)
 }
 
+// Draw implements TView interface
+func (rg *TRadioButtons) Draw() {
+	rg.drawHelper(rg)
+}
+
+// DrawSubViews implements TGroup interface
+func (rg *TRadioButtons) DrawSubViews(start, end TView) {
+	rg.drawSubViewsHelper(rg, start, end)
+}
+
+// Redraw implements TGroup interface
+func (rg *TRadioButtons) Redraw() {
+	rg.redrawHelper(rg)
+}
+
+// ResetCurrent implements TGroup interface
+func (rg *TRadioButtons) ResetCurrent() {
+	rg.resetCurrentHelper(rg)
+}
+
 // HandleEvent processes radio button group events
-func (rg *TRadioButtons) HandleEvent(event *TEvent) bool {
+func (rg *TRadioButtons) handleEventGroupHelper(actual TView, event *TEvent) bool {
 	// Handle keyboard navigation
 	if event.What == EvKeyDown && rg.GetState(SfFocused) {
 		handled := false
@@ -406,7 +457,7 @@ func (rg *TRadioButtons) HandleEvent(event *TEvent) bool {
 	}
 	
 	// Pass to group core handler
-	return rg.TGroupCore.HandleEvent(event)
+	return rg.TGroupCore.handleEventGroupHelper(actual.(TGroup), event)
 }
 
 // SelectButton selects a button by index

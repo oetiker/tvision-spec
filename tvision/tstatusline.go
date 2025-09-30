@@ -65,7 +65,7 @@ func (s *TStatusLine) Select(mode SelectMode) {
 
 // SetState implements TView interface
 func (s *TStatusLine) SetState(flags StateFlags, enable bool) {
-	s.setStateHelper(s, flags, enable)
+	s.setStateViewHelper(s, flags, enable)
 }
 
 // Focus implements TView interface
@@ -106,6 +106,17 @@ func (s *TStatusLine) NormalCursor() {
 // ShutDown implements TView interface
 func (s *TStatusLine) ShutDown() {
 	s.shutDownHelper(s)
+}
+
+
+// MakeFirst implements TView interface
+func (s *TStatusLine) MakeFirst() {
+	s.makeFirstHelper(s)
+}
+
+// PutInFrontOf implements TView interface
+func (s *TStatusLine) PutInFrontOf(target TView) {
+	s.putInFrontOfHelper(s, target)
 }
 
 // findItems finds the appropriate status items for the current help context
@@ -339,7 +350,7 @@ func (s *TStatusLine) HandleEvent(event *TEvent) bool {
 		// Handle broadcast events (like help context changes)
 		if event.Message.Command == CmHelp {
 			s.findItems()
-			DrawView(s)
+			s.DrawView()
 			return true
 		}
 	}
@@ -350,7 +361,7 @@ func (s *TStatusLine) HandleEvent(event *TEvent) bool {
 // Update updates the status line display
 func (s *TStatusLine) Update() {
 	s.findItems()
-	DrawView(s)
+	s.DrawView()
 }
 
 // itemMouseIsIn finds which status item the mouse is over

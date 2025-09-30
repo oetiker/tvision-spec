@@ -1,0 +1,64 @@
+# Claude Context - TVision Go Port
+
+## Project Overview
+
+You are working on the Go port of TurboVision (a classic C++ TUI framework). 
+The Go port lives in `/tvision/` and the original C++ source is in
+`/cpp-source/`.
+
+### Key Porting Principles
+* C++ patterns → Go idioms (interfaces, embedding, channels)
+* Helper pattern for polymorphism (see CLAUDE-patterns.md)
+* Boilerplate generation via `go generate` (templates in core type comments)
+* Modernizations: Unicode, theme system, async I/O, visual testing
+
+## Core Principles
+
+* **Stay close to C++ logic** - Use code-searcher agent to investigate original implementation
+* **Visual testing** - Tests compare screen snapshots in `.snapshots` folders
+* **Debug with**: `env TVISION_DEBUG=1 go test ./tvision -v -run TestName`
+
+### Critical Implementation Details
+
+* **Circular singly-linked list** - Only `next` pointers, PrevView() is O(n)
+* **Z-order**: first=bottom (behind), last=top (front)
+* **Mouse events**: Iterate FORWARD (first to last) per C++ `firstThat`
+* **GetNext() vs NextView()**: GetNext() returns raw circular pointer, NextView() returns nil at end for safe iteration
+* **Embedding pitfall**: Types that embed other views (e.g., TMenuBar embeds *TMenuView) must override NextView/PrevView to pass correct receiver
+* See **CLAUDE-patterns.md** for complete circular list and boilerplate patterns
+
+## AI Guidance
+
+* To save main context space, for code searches, inspections, troubleshooting or analysis, use code-searcher subagent where appropriate - giving the subagent full context background for the task(s) you assign it.
+* After receiving tool results, carefully reflect on their quality and determine optimal next steps before proceeding. Use your thinking to plan and iterate based on this new information, and then take the best next action.
+* For maximum efficiency, whenever you need to perform multiple independent operations, invoke all relevant tools simultaneously rather than sequentially.
+* Before you finish, please verify your solution
+* Do what has been asked; nothing more, nothing less.
+* NEVER create files unless they're absolutely necessary for achieving your goal.
+* ALWAYS prefer editing an existing file to creating a new one.
+* NEVER proactively create documentation files (*.md) or README files. Only create documentation files if explicitly requested by the User.
+* When you update or modify core context files, also update markdown documentation and memory bank
+* When asked to commit changes, exclude CLAUDE.md and CLAUDE-*.md referenced memory bank system files from any commits. Never delete these files.
+
+## Memory Bank System
+
+This project uses a structured memory bank system with specialized context files. Always check these files for relevant information before starting work:
+
+### Core Context Files
+
+* **CLAUDE-activeContext.md** - Current session state, goals, and progress (if exists)
+* **CLAUDE-patterns.md** - Established code patterns and conventions (if exists)
+* **CLAUDE-decisions.md** - Architecture decisions and rationale (if exists)
+* **CLAUDE-troubleshooting.md** - Common issues and proven solutions (if exists)
+* **CLAUDE-config-variables.md** - Configuration variables reference (if exists)
+* **CLAUDE-temp.md** - Temporary scratch pad (only read when referenced)
+
+**Important:** Always reference the active context file first to understand
+what's currently being worked on and maintain session continuity.
+
+## Tool Preferences
+
+* **Search files**: `rg "pattern"` (NOT grep)
+* **Find files**: `fdfind "name"` (NOT find)
+* **List files**: `rg --files` or `fdfind . -t f`
+* **Never use**: tree, find, grep, ls -R

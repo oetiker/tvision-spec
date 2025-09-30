@@ -41,28 +41,28 @@ func TestBasicButtonVisual(t *testing.T) {
 
 	// Create a simple window with buttons
 	window := NewTWindow(NewTRect(5, 2, 55, 12), "Button Test", WnNoNumber)
-	InsertView(desktop, window)
+	desktop.Insert(window)
 
 	// Start with just window
-	DrawView(app)
+	app.DrawView()
 	vt.AssertSnapshot("basic_buttons/01_window", "Empty window before buttons added")
 
 	// Test button with single-character hotkey
 	button1 := NewTButton(NewTRect(2, 2, 15, 4), "~O~K", CmOK, BfDefault)
-	InsertView(window, button1)
-	DrawView(app)
+	window.Insert(button1)
+	app.DrawView()
 	vt.AssertSnapshot("basic_buttons/02_ok_button", "Window with OK button showing hotkey O")
 
 	// Test button with hotkey in middle
 	button2 := NewTButton(NewTRect(17, 2, 32, 4), "~C~ancel", CmCancel, BfNormal)
-	InsertView(window, button2)
-	DrawView(app)
+	window.Insert(button2)
+	app.DrawView()
 	vt.AssertSnapshot("basic_buttons/03_two_buttons", "Window with OK and Cancel buttons")
 
 	// Test button without hotkey
 	button3 := NewTButton(NewTRect(34, 2, 47, 4), "Help", CmHelp, BfNormal)
-	InsertView(window, button3)
-	DrawView(app)
+	window.Insert(button3)
+	app.DrawView()
 	vt.AssertSnapshot("basic_buttons/04_three_buttons", "Window with OK, Cancel and Help buttons")
 
 	t.Log("✓ Basic button visual test completed")
@@ -103,20 +103,20 @@ func TestStaticTextVisual(t *testing.T) {
 	desktop = GetDeskTop(app)
 
 	window := NewTWindow(NewTRect(5, 2, 55, 12), "Text Display", WnNoNumber)
-	InsertView(desktop, window)
+	desktop.Insert(window)
 
 	// TStaticText does NOT process hotkey markers - they appear literally
 	// Only TLabel processes ~ markers for hotkeys
 	text1 := NewTStaticText(NewTRect(2, 2, 48, 3), "This is static text")
-	InsertView(window, text1)
+	window.Insert(text1)
 
 	text2 := NewTStaticText(NewTRect(2, 4, 48, 5), "Tildes ~appear~ literally")
-	InsertView(window, text2)
+	window.Insert(text2)
 
 	text3 := NewTStaticText(NewTRect(2, 6, 48, 7), "Use TLabel for hotkeys")
-	InsertView(window, text3)
+	window.Insert(text3)
 
-	DrawView(app)
+	app.DrawView()
 	vt.AssertSnapshot("static_text_display", "Window with static text showing tildes literally")
 }
 
@@ -159,20 +159,20 @@ func TestSimpleDialogVisual(t *testing.T) {
 
 	// Add message text at row 1 (client area row)
 	msg := NewTStaticText(NewTRect(2, 1, 28, 2), "Are you sure?")
-	InsertView(dialog, msg)
+	dialog.Insert(msg)
 
 	// Add Yes button (default) at row 3 (last row of 4-row client area: 0,1,2,3)
 	// Button is 2 rows tall, so it occupies rows 2-3
 	yesBtn := NewTButton(NewTRect(4, 2, 14, 4), "~Y~es", CmYes, BfDefault)
-	InsertView(dialog, yesBtn)
+	dialog.Insert(yesBtn)
 
 	// Add No button at same row
 	noBtn := NewTButton(NewTRect(16, 2, 26, 4), "~N~o", CmNo, BfNormal)
-	InsertView(dialog, noBtn)
+	dialog.Insert(noBtn)
 
-	InsertView(desktop, dialog)
+	desktop.Insert(dialog)
 
-	DrawView(app)
+	app.DrawView()
 	vt.AssertSnapshot("simple_dialog", "Dialog with message and Yes/No buttons")
 
 	// Tab to No button
@@ -216,13 +216,13 @@ func TestWindowFrameVisual(t *testing.T) {
 
 	// Create windows with different frame styles
 	window1 := NewTWindow(NewTRect(5, 2, 35, 10), "Normal Window", WnNoNumber)
-	InsertView(desktop, window1)
+	desktop.Insert(window1)
 
 	// Create a second window to test overlapping
 	window2 := NewTWindow(NewTRect(25, 6, 55, 14), "Active Window", WnNoNumber)
-	InsertView(desktop, window2)
+	desktop.Insert(window2)
 
-	DrawView(app)
+	app.DrawView()
 	vt.AssertSnapshot("window_frames", "Two overlapping windows with window2 active")
 
 	// Click on first window to change focus

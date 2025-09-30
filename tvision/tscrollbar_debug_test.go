@@ -25,14 +25,14 @@ func TestScrollBarValueDebug(t *testing.T) {
 
 	// Create window
 	window := NewTWindow(TRect{A: TPoint{X: 5, Y: 2}, B: TPoint{X: 75, Y: 22}}, "Debug Test", WnNoNumber)
-	InsertView(desktop, window)
+	desktop.Insert(window)
 
 	// Create a vertical scrollbar
 	vScroll := NewTScrollBar(TRect{A: TPoint{X: 20, Y: 3}, B: TPoint{X: 21, Y: 15}})
 	vScroll.SetParams(25, 0, 100, 10, 5) // Start at 25
-	InsertView(window, vScroll)
+	window.Insert(vScroll)
 
-	DrawView(app)
+	app.DrawView()
 	
 
 	// Debug: Print initial state
@@ -42,7 +42,7 @@ func TestScrollBarValueDebug(t *testing.T) {
 	// Test clicking up arrow
 	// Scrollbar is at window position (20,3), window is at (5,2), so screen position is (25,5)
 	vt.Click(25, 5) // Click up arrow at top of scrollbar
-	DrawView(app)
+	app.DrawView()
 	
 
 	fmt.Printf("After up arrow click value: %d (expected 20)\n", vScroll.Value)
@@ -51,7 +51,7 @@ func TestScrollBarValueDebug(t *testing.T) {
 	// Test clicking down arrow
 	// Bottom of scrollbar is at Y position 3+11=14 relative to window, so screen Y is 2+14=16
 	vt.Click(25, 16) // Click down arrow
-	DrawView(app)
+	app.DrawView()
 	
 
 	fmt.Printf("After down arrow click value: %d (expected 25)\n", vScroll.Value)
@@ -73,18 +73,18 @@ func TestScrollBarDrawDebug(t *testing.T) {
 
 	// Create window
 	window := NewTWindow(TRect{A: TPoint{X: 2, Y: 1}, B: TPoint{X: 28, Y: 13}}, "Draw Test", WnNoNumber)
-	InsertView(desktop, window)
+	desktop.Insert(window)
 
 	// Create scrollbar
 	sb := NewTScrollBar(TRect{A: TPoint{X: 10, Y: 2}, B: TPoint{X: 11, Y: 10}})
 	sb.SetParams(0, 0, 100, 10, 5)
-	InsertView(window, sb)
+	window.Insert(sb)
 
 	// Test different values
 	values := []int{0, 25, 50, 75, 100}
 	for _, val := range values {
 		sb.SetValue(val)
-		DrawView(app)
+		app.DrawView()
 		
 
 		pos := sb.getPos()

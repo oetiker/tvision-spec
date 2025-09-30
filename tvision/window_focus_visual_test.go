@@ -22,7 +22,7 @@ func TestWindowFocusVisual(t *testing.T) {
 		TRect{A: TPoint{X: 10, Y: 3}, B: TPoint{X: 40, Y: 12}},
 		"Test Window",
 		WnNoNumber)
-	InsertView(desktop, window)
+	desktop.Insert(window)
 
 	// Add a button to the window
 	button := NewTButton(
@@ -30,9 +30,9 @@ func TestWindowFocusVisual(t *testing.T) {
 		"OK",
 		CmOK,
 		BfDefault)
-	InsertView(window, button)
+	window.Insert(button)
 
-	DrawView(app)
+	app.DrawView()
 	vt.AssertSnapshot("window_focused", "Window with content while focused")
 
 	// Click on the desktop background to unfocus the window

@@ -17,7 +17,7 @@ func NewMockCoreView(bounds TRect) *MockCoreView {
 
 // Implement TView interface methods using helpers
 func (m *MockCoreView) Select(mode SelectMode) { m.selectBasic(m, mode) }
-func (m *MockCoreView) SetState(flags StateFlags, enable bool) { m.setStateHelper(m, flags, enable) }
+func (m *MockCoreView) SetState(flags StateFlags, enable bool) { m.setStateViewHelper(m, flags, enable) }
 func (m *MockCoreView) Focus() bool { return m.focusHelper(m) }
 func (m *MockCoreView) Locate(bounds TRect) { m.locateHelper(m, bounds) }
 func (m *MockCoreView) DragView(event *TEvent, mode byte, limits TRect, minSize, maxSize TPoint) { m.dragViewHelper(m, event, mode, limits, minSize, maxSize) }
@@ -29,6 +29,11 @@ func (m *MockCoreView) ResetCursor() { m.TViewCore.ResetCursor() }
 func (m *MockCoreView) ShutDown() { m.shutDownHelper(m) }
 func (m *MockCoreView) HandleEvent(event *TEvent) bool { return false }
 func (m *MockCoreView) Draw() {}
+func (m *MockCoreView) DrawView() { /* empty stub for testing */ }
+func (m *MockCoreView) MakeFirst() { /* empty stub for testing */ }
+func (m *MockCoreView) PutInFrontOf(target TView) { /* empty stub for testing */ }
+func (m *MockCoreView) NextView() TView { return m.nextViewHelper(m) }
+func (m *MockCoreView) PrevView() TView { return m.prevViewHelper(m) }
 
 func TestTViewCore_Creation(t *testing.T) {
 	bounds := TRect{A: TPoint{X: 10, Y: 5}, B: TPoint{X: 30, Y: 15}}

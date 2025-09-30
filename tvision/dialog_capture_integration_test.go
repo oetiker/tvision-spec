@@ -12,14 +12,13 @@ func TestDialogCaptureIntegration(t *testing.T) {
 
 	// Create a minimal application for testing
 	app := vt.NewTApplication(nil, nil, nil)
-	program := app.TProgramCore
-	stack := NewTCaptureStack(program)
+	stack := NewTCaptureStack(&app.TProgramCore)
 
 	// Create dialog with program as context
-	dialog := NewTDialog(program, NewTRect(10, 5, 50, 15), "Test Dialog")
+	dialog := NewTDialog(app, NewTRect(10, 5, 50, 15), "Test Dialog")
 	
 	// Create dialog capture handler (to be implemented)
-	dialogHandler := NewTDialogCaptureHandler(dialog)
+	dialogHandler := NewTDialogCaptureHandler(app.deskTop, dialog)
 	stack.Push(dialogHandler)
 	
 	// Dialog handlers now handle modality internally
@@ -56,14 +55,13 @@ func TestDialogESCHandling(t *testing.T) {
 
 	// Create a minimal application for testing
 	app := vt.NewTApplication(nil, nil, nil)
-	program := app.TProgramCore
-	stack := NewTCaptureStack(program)
+	stack := NewTCaptureStack(&app.TProgramCore)
 
 	// Create dialog with program as context
-	dialog := NewTDialog(program, NewTRect(10, 5, 50, 15), "Test Dialog")
+	dialog := NewTDialog(app, NewTRect(10, 5, 50, 15), "Test Dialog")
 	
 	// Create dialog capture handler
-	dialogHandler := NewTDialogCaptureHandler(dialog)
+	dialogHandler := NewTDialogCaptureHandler(app.deskTop, dialog)
 	stack.Push(dialogHandler)
 	
 	// Test ESC key triggers CmCancel
@@ -102,12 +100,11 @@ func TestDialogCommandValidation(t *testing.T) {
 
 	// Create a minimal application for testing
 	app := vt.NewTApplication(nil, nil, nil)
-	program := app.TProgramCore
-	stack := NewTCaptureStack(program)
+	stack := NewTCaptureStack(&app.TProgramCore)
 
 	// Create dialog with program as context
-	dialog := NewTDialog(program, NewTRect(10, 5, 50, 15), "Test Dialog")
-	dialogHandler := NewTDialogCaptureHandler(dialog)
+	dialog := NewTDialog(app, NewTRect(10, 5, 50, 15), "Test Dialog")
+	dialogHandler := NewTDialogCaptureHandler(app.deskTop, dialog)
 	stack.Push(dialogHandler)
 	
 	// Test valid command closes dialog
@@ -139,8 +136,7 @@ func TestDialogModalBlocking(t *testing.T) {
 
 	// Create a minimal application for testing
 	app := vt.NewTApplication(nil, nil, nil)
-	program := app.TProgramCore
-	stack := NewTCaptureStack(program)
+	stack := NewTCaptureStack(&app.TProgramCore)
 
 	var baseHandled bool
 	baseHandler := NewTSimpleCaptureHandler(nil, func(e *TEvent) bool {
@@ -150,8 +146,8 @@ func TestDialogModalBlocking(t *testing.T) {
 	stack.Push(baseHandler)
 
 	// Add modal dialog with program as context
-	dialog := NewTDialog(program, NewTRect(10, 5, 50, 15), "Test Dialog")
-	dialogHandler := NewTDialogCaptureHandler(dialog)
+	dialog := NewTDialog(app, NewTRect(10, 5, 50, 15), "Test Dialog")
+	dialogHandler := NewTDialogCaptureHandler(app.deskTop, dialog)
 	stack.Push(dialogHandler)
 	
 	// Send event that dialog doesn't handle
@@ -175,11 +171,10 @@ func TestDialogResultChannel(t *testing.T) {
 
 	// Create a minimal application for testing
 	app := vt.NewTApplication(nil, nil, nil)
-	program := app.TProgramCore
 
-	// Create dialog with program as context
-	dialog := NewTDialog(program, NewTRect(10, 5, 50, 15), "Test Dialog")
-	dialogHandler := NewTDialogCaptureHandler(dialog)
+	// Create dialog with app as context
+	dialog := NewTDialog(app, NewTRect(10, 5, 50, 15), "Test Dialog")
+	dialogHandler := NewTDialogCaptureHandler(app.deskTop, dialog)
 	
 	// Channel should be created
 	resultChan := dialogHandler.GetResult()

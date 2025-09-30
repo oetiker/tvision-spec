@@ -31,36 +31,36 @@ func TestWindowDecorationsVisual(t *testing.T) {
 		1,
 	)
 	// Default flags: WfMove | WfGrow | WfClose | WfZoom
-	InsertView(desktop, window1)
+	desktop.Insert(window1)
 	window1.Select(SelectEnable)  // Make window selected
 	window1.SetState(SfActive, true)  // Make window active to show decorations
-	DrawView(app)
+	app.DrawView()
 	
 	vt.AssertSnapshot("01_all_decorations", "Window with all decorations enabled")
 
 	// Test 2: No close button
 	window1.Flags &= ^WfClose  // Clear close flag
-	DrawView(window1.Frame)
+	window1.Frame.DrawView()
 	
 	vt.AssertSnapshot("02_no_close", "Window without close button")
 
 	// Test 3: No zoom button
 	window1.Flags |= WfClose    // Restore close
 	window1.Flags &= ^WfZoom    // Clear zoom flag
-	DrawView(window1.Frame)
+	window1.Frame.DrawView()
 	
 	vt.AssertSnapshot("03_no_zoom", "Window without zoom button")
 
 	// Test 4: No resize (no grow flag means no resize corners)
 	window1.Flags |= WfZoom     // Restore zoom
 	window1.Flags &= ^WfGrow    // Clear grow flag
-	DrawView(window1.Frame)
+	window1.Frame.DrawView()
 	
 	vt.AssertSnapshot("04_no_resize", "Window without resize corners")
 
 	// Test 5: Only move enabled (minimal decorations)
 	window1.Flags = WfMove
-	DrawView(window1.Frame)
+	window1.Frame.DrawView()
 	
 	vt.AssertSnapshot("05_move_only", "Window with only move capability")
 
@@ -71,33 +71,33 @@ func TestWindowDecorationsVisual(t *testing.T) {
 		2,
 	)
 	window2.Flags = WfMove | WfClose | WfZoom | WfGrow  // All decorations
-	InsertView(desktop, window2)
-	DrawView(app)
+	desktop.Insert(window2)
+	app.DrawView()
 	
 	vt.AssertSnapshot("06_inactive_window", "First window inactive, second active")
 
 	// Test 7: Make window1 active again to see decorations reappear
 	window1.Flags = WfMove | WfClose | WfZoom | WfGrow  // Restore all decorations
 	window1.Select(SelectEnable)
-	DrawView(app)
+	app.DrawView()
 	
 	vt.AssertSnapshot("07_window1_active_again", "First window active again with all decorations")
 
 	// Test 8: Test dynamic flag changes on active window
 	window1.Flags = WfMove | WfClose  // Only move and close
-	DrawView(window1.Frame)
+	window1.Frame.DrawView()
 	
 	vt.AssertSnapshot("08_dynamic_change_move_close", "Active window with only move and close")
 
 	// Test 9: Add grow flag dynamically
 	window1.Flags |= WfGrow
-	DrawView(window1.Frame)
+	window1.Frame.DrawView()
 	
 	vt.AssertSnapshot("09_dynamic_add_grow", "Dynamically added grow capability")
 
 	// Test 10: Add zoom flag dynamically
 	window1.Flags |= WfZoom
-	DrawView(window1.Frame)
+	window1.Frame.DrawView()
 	
 	vt.AssertSnapshot("10_dynamic_add_zoom", "Dynamically added zoom capability")
 
@@ -108,14 +108,14 @@ func TestWindowDecorationsVisual(t *testing.T) {
 		3,
 	)
 	window3.Flags = WfMove | WfClose | WfZoom | WfGrow
-	InsertView(desktop, window3)
-	DrawView(app)
+	desktop.Insert(window3)
+	app.DrawView()
 	
 	vt.AssertSnapshot("11_small_window_decorations", "Small window with all decorations")
 
 	// Test 12: Inactive window should not show resize corners even with WfGrow
 	window2.Select(SelectEnable)  // Make window2 active
-	DrawView(app)
+	app.DrawView()
 	
 	vt.AssertSnapshot("12_inactive_no_resize_corners", "Inactive windows don't show resize corners")
 
@@ -126,14 +126,14 @@ func TestWindowDecorationsVisual(t *testing.T) {
 		4,
 	)
 	window4.Flags = 0  // No flags at all
-	InsertView(desktop, window4)
-	DrawView(app)
+	desktop.Insert(window4)
+	app.DrawView()
 	
 	vt.AssertSnapshot("13_no_flags", "Window with no flags at all")
 
 	// Test 14: Only close and zoom (no move, no grow)
 	window4.Flags = WfClose | WfZoom
-	DrawView(window4.Frame)
+	window4.Frame.DrawView()
 	
 	vt.AssertSnapshot("14_close_zoom_only", "Window with only close and zoom")
 }

@@ -50,7 +50,7 @@ func (sb *TScrollBar) Select(mode SelectMode) {
 
 // SetState implements TView interface
 func (sb *TScrollBar) SetState(flags StateFlags, enable bool) {
-	sb.setStateHelper(sb, flags, enable)
+	sb.setStateViewHelper(sb, flags, enable)
 }
 
 // Focus implements TView interface
@@ -93,6 +93,17 @@ func (sb *TScrollBar) ShutDown() {
 	sb.shutDownHelper(sb)
 }
 
+
+// MakeFirst implements TView interface
+func (sb *TScrollBar) MakeFirst() {
+	sb.makeFirstHelper(sb)
+}
+
+// PutInFrontOf implements TView interface
+func (sb *TScrollBar) PutInFrontOf(target TView) {
+	sb.putInFrontOfHelper(sb, target)
+}
+
 // SetParams sets all scroll bar parameters
 func (sb *TScrollBar) SetParams(value, min, max, pgStep, arStep int) {
 	// Ensure max is at least min
@@ -116,7 +127,7 @@ func (sb *TScrollBar) SetParams(value, min, max, pgStep, arStep int) {
 		sb.Value = value
 		sb.Min = min
 		sb.Max = max
-		DrawView(sb)
+		sb.DrawView()
 		
 		// Notify owner if value changed
 		if oldValue != value && sb.GetOwner() != nil {
@@ -318,7 +329,7 @@ func (sb *TScrollBar) HandleEvent(event *TEvent) bool {
 		
 	case EvMouseUp:
 		sb.pressed = -1
-		DrawView(sb)
+		sb.DrawView()
 		ClearEvent(event)
 		return true
 		

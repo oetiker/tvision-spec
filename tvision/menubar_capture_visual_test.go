@@ -60,11 +60,9 @@ func TestMenuBarCaptureVisual(t *testing.T) {
 	}
 
 	// Setup the application with our custom init functions
-	app := vt.NewTApplication(initStatusLine, initMenuBar, initDeskTop)
+	vt.NewTApplication(initStatusLine, initMenuBar, initDeskTop)
 
-	// Initial draw
-	DrawView(app)
-	
+	// The background event loop handles drawing automatically
 
 	// This test will verify visual behavior once implemented:
 	// 1. Create app with menu bar containing multiple menus
@@ -79,14 +77,24 @@ func TestMenuBarCaptureVisual(t *testing.T) {
 	vt.AssertSnapshot("menubar_capture/01_initial", "Menu bar in initial state")
 
 	// Open File menu with Alt+F
-	vt.SendKeyWithModifiers('f', true, false)  // Alt+F
+	vt.SendKey(KbAltF)  // Alt+F
 	vt.AssertSnapshot("menubar_capture/02_file_open", "File menu opened via Alt+F")
 
-	// NOTE: Mouse move without click is not available in current API
-	// These tests would verify auto-select behavior when implemented
+	// Test mouse hover selection within the open File menu
+	// Moving mouse over menu items should highlight them
+	// Note: If hover selection isn't implemented, this will just show the menu unchanged
+	vt.MouseMove(5, 3)  // Hover over "Open" item text (second item in File menu at row 3)
+	vt.AssertSnapshot("menubar_capture/02a_file_open_hover", "Mouse hover over Open item")
 
-	// For now, test basic menu interaction
-	// Move to Edit menu by clicking
+	// Test auto-select behavior - when a menu is open, moving mouse
+	// over another menu header should automatically open that menu
+	// (This tests auto-select if it's implemented in the menu system)
+
+	// Move mouse to Edit menu header without clicking
+	vt.MouseMove(10, 0)  // Hover over Edit menu
+	vt.AssertSnapshot("menubar_capture/02b_edit_auto_open", "Edit menu auto-opened on hover")
+
+	// Now click to verify clicking still works too
 	vt.Click(10, 0) // Click on Edit menu header
 	vt.AssertSnapshot("menubar_capture/03_edit_clicked", "Edit menu clicked")
 
@@ -162,11 +170,9 @@ func TestMenuBarMouseDragVisual(t *testing.T) {
 	}
 
 	// Setup the application with our custom init functions
-	app := vt.NewTApplication(initStatusLine, initMenuBar, initDeskTop)
+	vt.NewTApplication(initStatusLine, initMenuBar, initDeskTop)
 
-	// Initial draw
-	DrawView(app)
-	
+	// The background event loop handles drawing automatically
 
 	// This test will verify:
 	// 1. Mouse down on File menu opens it
@@ -245,11 +251,9 @@ func TestMenuBarKeyboardNavigationVisual(t *testing.T) {
 	}
 
 	// Setup the application with our custom init functions
-	app := vt.NewTApplication(initStatusLine, initMenuBar, initDeskTop)
+	vt.NewTApplication(initStatusLine, initMenuBar, initDeskTop)
 
-	// Initial draw
-	DrawView(app)
-	
+	// The background event loop handles drawing automatically
 
 	// This test will verify:
 	// 1. F10 activates menu bar

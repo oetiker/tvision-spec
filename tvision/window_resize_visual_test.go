@@ -34,9 +34,9 @@ func TestWindowResizeVisual(t *testing.T) {
 	// Ensure window has grow flag
 	window.Flags |= WfGrow
 
-	InsertView(desktop, window)
+	desktop.Insert(window)
 
-	DrawView(app)
+	app.DrawView()
 	
 	vt.AssertSnapshot("before_resize", "Window at original size before resize")
 
@@ -91,8 +91,8 @@ func TestWindowResizeDebug(t *testing.T) {
 		windowBounds.A.X, windowBounds.A.Y, windowBounds.B.X, windowBounds.B.Y)
 	LogDebug("TestWindowResizeDebug: Window flags = %d (WfGrow=%d)", window.Flags, WfGrow)
 
-	InsertView(desktop, window)
-	DrawView(app)
+	desktop.Insert(window)
+	app.DrawView()
 	
 
 	vt.AssertSnapshot("resize_test_initial", "Initial window for resize test")

@@ -6,10 +6,7 @@ import (
 )
 
 func TestCompareIssue(t *testing.T) {
-    progCore := &TProgramCore{
-        captureStack: NewTCaptureStack(nil),
-    }
-    prog := &TProgram{TProgramCore: progCore}
+    prog := NewTApplication(nil, nil, nil, nil)
     
     view1 := NewMockCaptureView("view1", true)
     var view2 TView = NewMockCaptureView("view2", true)

@@ -95,7 +95,7 @@ func (m *TMultiCheckBoxes) HandleEvent(event *TEvent) bool {
 			// Toggle the current checkbox
 			if m.Sel >= 0 && m.Sel < len(m.states) {
 				m.states[m.Sel] = !m.states[m.Sel]
-				DrawView(m)
+				m.DrawView()
 				ClearEvent(event)
 				return true
 			}
@@ -107,7 +107,7 @@ func (m *TMultiCheckBoxes) HandleEvent(event *TEvent) bool {
 			// Click on a checkbox
 			m.Sel = mouse.Y
 			m.states[mouse.Y] = !m.states[mouse.Y]
-			DrawView(m)
+			m.DrawView()
 			ClearEvent(event)
 			return true
 		}
@@ -137,7 +137,7 @@ func (m *TMultiCheckBoxes) SetData(rec interface{}) {
 		for i := 0; i < len(states) && i < len(m.states); i++ {
 			m.states[i] = states[i]
 		}
-		DrawView(m)
+		m.DrawView()
 	}
 }
 
@@ -150,7 +150,7 @@ func (m *TMultiCheckBoxes) DataSize() uint16 {
 func (m *TMultiCheckBoxes) SetCheckState(index int, state bool) {
 	if index >= 0 && index < len(m.states) {
 		m.states[index] = state
-		DrawView(m)
+		m.DrawView()
 	}
 }
 
@@ -178,7 +178,7 @@ func (m *TMultiCheckBoxes) SelectAll() {
 	for i := range m.states {
 		m.states[i] = true
 	}
-	DrawView(m)
+	m.DrawView()
 }
 
 // DeselectAll unchecks all checkboxes
@@ -186,5 +186,5 @@ func (m *TMultiCheckBoxes) DeselectAll() {
 	for i := range m.states {
 		m.states[i] = false
 	}
-	DrawView(m)
+	m.DrawView()
 }

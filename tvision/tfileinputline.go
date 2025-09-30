@@ -27,7 +27,7 @@ func (f *TFileInputLine) HandleEvent(event *TEvent) bool {
 	if event.What == EvKeyDown && event.KeyDown.KeyCode == KbTab {
 		f.autoComplete()
 		ClearEvent(event)
-		DrawView(f)
+		f.DrawView()
 		return true
 	}
 	

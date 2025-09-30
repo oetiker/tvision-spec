@@ -111,12 +111,12 @@ func (l *TLabel) HandleEvent(event *TEvent) bool {
 		if event.Message.Command == CmOK && l.Link != nil { // Placeholder for proper focus command
 			if event.Message.InfoPtr == l.Link {
 				l.Light = true
-				DrawView(l)
+				l.DrawView()
 			}
 		} else if event.Message.Command == CmCancel && l.Link != nil { // Placeholder for proper release focus command
 			if event.Message.InfoPtr == l.Link {
 				l.Light = false
-				DrawView(l)
+				l.DrawView()
 			}
 		}
 	}

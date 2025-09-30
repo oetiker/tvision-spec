@@ -26,15 +26,15 @@ func TestTWindowVisual(t *testing.T) {
 
 	// Test 1: Basic window with title
 	window1 := NewTWindow(NewTRect(10, 3, 50, 12), "Basic Window", 1)
-	InsertView(desktop, window1)
-	DrawView(app)
+	desktop.Insert(window1)
+	app.DrawView()
 	
 	vt.AssertSnapshot("twindow/01_basic_window", "Single window with title 'Basic Window' and number 1")
 
 	// Test 2: Window without number
 	window2 := NewTWindow(NewTRect(25, 8, 70, 18), "No Number Window", WnNoNumber)
-	InsertView(desktop, window2)
-	DrawView(app)
+	desktop.Insert(window2)
+	app.DrawView()
 	
 	vt.AssertSnapshot("twindow/02_no_number_window", "Two windows, second one without window number")
 
@@ -69,24 +69,24 @@ func TestTWindowFlagsVisual(t *testing.T) {
 
 	// Test 1: Window with all flags (default)
 	allFlags := NewTWindow(NewTRect(5, 2, 35, 10), "All Flags", 1)
-	InsertView(desktop, allFlags)
-	DrawView(app)
+	desktop.Insert(allFlags)
+	app.DrawView()
 	
 	vt.AssertSnapshot("twindow_flags/01_all_flags", "Window with all flags: move, grow, close, zoom")
 
 	// Test 2: Window with only move and close flags
 	moveClose := NewTWindow(NewTRect(40, 2, 70, 8), "Move+Close", 2)
 	moveClose.Flags = WfMove | WfClose
-	InsertView(desktop, moveClose)
-	DrawView(app)
+	desktop.Insert(moveClose)
+	app.DrawView()
 	
 	vt.AssertSnapshot("twindow_flags/02_move_close_only", "Window with only move and close flags")
 
 	// Test 3: Window with only move flag
 	moveOnly := NewTWindow(NewTRect(10, 12, 40, 18), "Move Only", 3)
 	moveOnly.Flags = WfMove
-	InsertView(desktop, moveOnly)
-	DrawView(app)
+	desktop.Insert(moveOnly)
+	app.DrawView()
 	
 	vt.AssertSnapshot("twindow_flags/03_move_only", "Window with only move flag (no close or zoom buttons)")
 }
@@ -114,19 +114,19 @@ func TestTWindowPalettesVisual(t *testing.T) {
 	// Test 1: Blue window (default)
 	blueWindow := NewTWindow(NewTRect(5, 2, 35, 10), "Blue Window", 1)
 	blueWindow.Palette = WpBlueWindow
-	InsertView(desktop, blueWindow)
+	desktop.Insert(blueWindow)
 
 	// Test 2: Cyan window
 	cyanWindow := NewTWindow(NewTRect(30, 6, 60, 14), "Cyan Window", 2)
 	cyanWindow.Palette = WpCyanWindow
-	InsertView(desktop, cyanWindow)
+	desktop.Insert(cyanWindow)
 
 	// Test 3: Gray window
 	grayWindow := NewTWindow(NewTRect(55, 10, 85, 18), "Gray Window", 3)
 	grayWindow.Palette = WpGrayWindow
-	InsertView(desktop, grayWindow)
+	desktop.Insert(grayWindow)
 
-	DrawView(app)
+	app.DrawView()
 	
 	vt.AssertSnapshot("twindow_palettes/01_all_palettes", "Three windows showing blue, cyan, and gray color palettes")
 }
@@ -154,25 +154,25 @@ func TestTWindowContentVisual(t *testing.T) {
 	// Test 1: Window with text content
 	textWindow := NewTWindow(NewTRect(5, 2, 35, 12), "Text Window", 1)
 	text := NewTStaticText(NewTRect(2, 1, 28, 4), "This window contains\nstatic text content\nspanning multiple lines")
-	InsertView(textWindow, text)
-	InsertView(desktop, textWindow)
+	textWindow.Insert(text)
+	desktop.Insert(textWindow)
 
 	// Test 2: Window with buttons
 	buttonWindow := NewTWindow(NewTRect(35, 2, 65, 10), "Button Window", 2)
 	btn1 := NewTButton(NewTRect(2, 1, 12, 3), "Button 1", CmOK, BfDefault)
 	btn2 := NewTButton(NewTRect(2, 4, 12, 6), "Button 2", CmCancel, BfNormal)
-	InsertView(buttonWindow, btn1)
-	InsertView(buttonWindow, btn2)
-	InsertView(desktop, buttonWindow)
+	buttonWindow.Insert(btn1)
+	buttonWindow.Insert(btn2)
+	desktop.Insert(buttonWindow)
 
-	DrawView(app)
+	app.DrawView()
 	
 	vt.AssertSnapshot("twindow_content/01_windows_with_content", "Two windows with different content types")
 
 	// Test 3: Empty window
 	emptyWindow := NewTWindow(NewTRect(10, 10, 50, 15), "Empty Window", 3)
-	InsertView(desktop, emptyWindow)
-	DrawView(app)
+	desktop.Insert(emptyWindow)
+	app.DrawView()
 	
 	vt.AssertSnapshot("twindow_content/02_empty_window_added", "Empty window added showing just the frame")
 }
@@ -199,17 +199,17 @@ func TestTWindowSizesVisual(t *testing.T) {
 
 	// Test 1: Minimum size window
 	minWindow := NewTWindow(NewTRect(5, 2, 21, 8), "Min Size", 1)
-	InsertView(desktop, minWindow)
+	desktop.Insert(minWindow)
 
 	// Test 2: Medium size window
 	medWindow := NewTWindow(NewTRect(25, 4, 55, 14), "Medium Window", 2)
-	InsertView(desktop, medWindow)
+	desktop.Insert(medWindow)
 
 	// Test 3: Large window
 	largeWindow := NewTWindow(NewTRect(35, 8, 75, 20), "Large Window", 3)
-	InsertView(desktop, largeWindow)
+	desktop.Insert(largeWindow)
 
-	DrawView(app)
+	app.DrawView()
 	
 	vt.AssertSnapshot("twindow_sizes/01_various_sizes", "Windows of different sizes: minimum, medium, and large")
 
@@ -219,8 +219,8 @@ func TestTWindowSizesVisual(t *testing.T) {
 	desktop.Remove(largeWindow)
 
 	tinyWindow := NewTWindow(NewTRect(20, 5, 36, 11), "Tiny", WnNoNumber)
-	InsertView(desktop, tinyWindow)
-	DrawView(app)
+	desktop.Insert(tinyWindow)
+	app.DrawView()
 	
 	vt.AssertSnapshot("twindow_sizes/02_tiny_window", "Very small window showing minimum viable size")
 }
@@ -248,15 +248,15 @@ func TestTWindowInteractionVisual(t *testing.T) {
 	// Create two windows for interaction testing
 	window1 := NewTWindow(NewTRect(5, 2, 35, 10), "First Window", 1)
 	content1 := NewTStaticText(NewTRect(2, 2, 25, 4), "Content of first\nwindow for testing")
-	InsertView(window1, content1)
-	InsertView(desktop, window1)
+	window1.Insert(content1)
+	desktop.Insert(window1)
 
 	window2 := NewTWindow(NewTRect(25, 6, 55, 13), "Second Window", 2)
 	content2 := NewTStaticText(NewTRect(2, 1, 25, 3), "Second window\ncontent here")
-	InsertView(window2, content2)
-	InsertView(desktop, window2)
+	window2.Insert(content2)
+	desktop.Insert(window2)
 
-	DrawView(app)
+	app.DrawView()
 	
 	vt.AssertSnapshot("twindow_interaction/01_two_windows", "Two overlapping windows before interaction")
 
@@ -291,29 +291,29 @@ func TestTWindowTitleVisual(t *testing.T) {
 
 	// Test 1: Window with normal title
 	normalTitle := NewTWindow(NewTRect(5, 2, 35, 8), "Normal Title", 1)
-	InsertView(desktop, normalTitle)
-	DrawView(app)
+	desktop.Insert(normalTitle)
+	app.DrawView()
 	
 	vt.AssertSnapshot("twindow_title/01_normal_title", "Window with standard title text")
 
 	// Test 2: Window with long title
 	longTitle := NewTWindow(NewTRect(35, 2, 65, 6), "Very Long Window Title That May Truncate", 2)
-	InsertView(desktop, longTitle)
-	DrawView(app)
+	desktop.Insert(longTitle)
+	app.DrawView()
 	
 	vt.AssertSnapshot("twindow_title/02_long_title", "Window with long title text that may be truncated")
 
 	// Test 3: Window with short title
 	desktop.Remove(normalTitle)
 	shortTitle := NewTWindow(NewTRect(10, 6, 50, 10), "Hi", WnNoNumber)
-	InsertView(desktop, shortTitle)
-	DrawView(app)
+	desktop.Insert(shortTitle)
+	app.DrawView()
 	
 	vt.AssertSnapshot("twindow_title/03_short_title", "Window with very short title")
 
 	// Test 4: Dynamic title update
 	shortTitle.SetTitle("Updated Title")
-	DrawView(app)
+	app.DrawView()
 	
 	vt.AssertSnapshot("twindow_title/04_title_updated", "Window title updated dynamically")
 }
@@ -340,18 +340,18 @@ func TestTWindowZOrderVisual(t *testing.T) {
 
 	// Create multiple overlapping windows
 	window1 := NewTWindow(NewTRect(5, 2, 25, 8), "Window 1", 1)
-	InsertView(window1, NewTStaticText(NewTRect(2, 2, 15, 3), "First"))
-	InsertView(desktop, window1)
+	window1.Insert(NewTStaticText(NewTRect(2, 2, 15, 3), "First"))
+	desktop.Insert(window1)
 
 	window2 := NewTWindow(NewTRect(15, 5, 35, 11), "Window 2", 2)
-	InsertView(window2, NewTStaticText(NewTRect(2, 2, 15, 3), "Second"))
-	InsertView(desktop, window2)
+	window2.Insert(NewTStaticText(NewTRect(2, 2, 15, 3), "Second"))
+	desktop.Insert(window2)
 
 	window3 := NewTWindow(NewTRect(25, 8, 45, 14), "Window 3", 3)
-	InsertView(window3, NewTStaticText(NewTRect(2, 2, 15, 3), "Third"))
-	InsertView(desktop, window3)
+	window3.Insert(NewTStaticText(NewTRect(2, 2, 15, 3), "Third"))
+	desktop.Insert(window3)
 
-	DrawView(app)
+	app.DrawView()
 	
 	vt.AssertSnapshot("twindow_zorder/01_three_windows", "Three overlapping windows in insertion order")
 

@@ -29,10 +29,10 @@ func TestTRadioButtonBasicVisual(t *testing.T) {
 
 	// Get desktop and insert radio button
 	desktop := GetDeskTop(app)
-	InsertView(desktop, radio)
+	desktop.Insert(radio)
 
 	// Initial draw
-	DrawView(app)
+	app.DrawView()
 	
 
 	// Test initial unselected state
@@ -76,7 +76,7 @@ func TestTRadioButtonBasicVisual(t *testing.T) {
 	// Test keyboard input - space key should select if not already selected
 	// First deselect programmatically
 	radio.Deselect()
-	DrawView(app)
+	app.DrawView()
 	
 	vt.AssertSnapshot("after_deselect", "Radio button after programmatic deselection")
 
@@ -132,12 +132,12 @@ func TestTRadioButtonGroupMutualExclusionVisual(t *testing.T) {
 
 	// Get desktop and insert radio buttons
 	desktop := GetDeskTop(app)
-	InsertView(desktop, radio1)
-	InsertView(desktop, radio2)
-	InsertView(desktop, radio3)
+	desktop.Insert(radio1)
+	desktop.Insert(radio2)
+	desktop.Insert(radio3)
 
 	// Initial draw
-	DrawView(app)
+	app.DrawView()
 	
 
 	// Test initial state - all unselected
@@ -182,7 +182,7 @@ func TestTRadioButtonGroupMutualExclusionVisual(t *testing.T) {
 
 	// Test programmatic selection
 	radio1.SelectRadio()
-	DrawView(app)
+	app.DrawView()
 	
 	vt.AssertSnapshot("group_programmatic_select", "First radio selected programmatically")
 
@@ -224,13 +224,13 @@ func TestTRadioButtonDifferentGroupsVisual(t *testing.T) {
 
 	// Get desktop and insert radio buttons
 	desktop := GetDeskTop(app)
-	InsertView(desktop, radioA1)
-	InsertView(desktop, radioA2)
-	InsertView(desktop, radioB1)
-	InsertView(desktop, radioB2)
+	desktop.Insert(radioA1)
+	desktop.Insert(radioA2)
+	desktop.Insert(radioB1)
+	desktop.Insert(radioB2)
 
 	// Initial draw
-	DrawView(app)
+	app.DrawView()
 	
 
 	// Test initial state
@@ -285,16 +285,16 @@ func TestTRadioButtonProgrammaticMethodsVisual(t *testing.T) {
 
 	// Get desktop and insert radio buttons
 	desktop := GetDeskTop(app)
-	InsertView(desktop, radio1)
-	InsertView(desktop, radio2)
+	desktop.Insert(radio1)
+	desktop.Insert(radio2)
 
 	// Initial draw
-	DrawView(app)
+	app.DrawView()
 	
 
 	// Test SetValue method
 	radio1.SetValue(true)
-	DrawView(app)
+	app.DrawView()
 	
 	vt.AssertSnapshot("set_value_true", "Radio button selected using SetValue(true)")
 
@@ -307,7 +307,7 @@ func TestTRadioButtonProgrammaticMethodsVisual(t *testing.T) {
 	// Test SetData method with boolean pointer
 	var testValue bool = true
 	radio2.SetData(&testValue)
-	DrawView(app)
+	app.DrawView()
 	
 	vt.AssertSnapshot("set_data_true", "Second radio selected using SetData, first deselected")
 
@@ -326,7 +326,7 @@ func TestTRadioButtonProgrammaticMethodsVisual(t *testing.T) {
 
 	// Test SetValue(false) - should deselect
 	radio2.SetValue(false)
-	DrawView(app)
+	app.DrawView()
 	
 	vt.AssertSnapshot("set_value_false", "Radio button deselected using SetValue(false)")
 
@@ -338,7 +338,7 @@ func TestTRadioButtonProgrammaticMethodsVisual(t *testing.T) {
 
 	// Test direct Value field manipulation (should work but not recommended)
 	radio1.Value = true
-	DrawView(radio1) // Need to redraw manually since we bypassed proper methods
+	radio1.DrawView() // Need to redraw manually since we bypassed proper methods
 	
 	vt.AssertSnapshot("direct_value_field", "Radio button selected by direct Value field access")
 
@@ -374,10 +374,10 @@ func TestTRadioButtonDisabledStateVisual(t *testing.T) {
 
 	// Get desktop and insert radio button
 	desktop := GetDeskTop(app)
-	InsertView(desktop, radio)
+	desktop.Insert(radio)
 
 	// Initial draw
-	DrawView(app)
+	app.DrawView()
 	
 
 	// Test disabled appearance
@@ -403,7 +403,7 @@ func TestTRadioButtonDisabledStateVisual(t *testing.T) {
 
 	// Programmatic methods should still work on disabled radio buttons
 	radio.SelectRadio()
-	DrawView(app)
+	app.DrawView()
 	
 	vt.AssertSnapshot("disabled_programmatic_select", "Disabled radio button selected programmatically")
 
@@ -439,10 +439,10 @@ func TestTRadioButtonsGroupContainerVisual(t *testing.T) {
 
 	// Get desktop and insert radio group
 	desktop := GetDeskTop(app)
-	InsertView(desktop, radioGroup)
+	desktop.Insert(radioGroup)
 
 	// Initial draw
-	DrawView(app)
+	app.DrawView()
 	
 
 	// Test initial state - first item should be selected by default
@@ -461,7 +461,7 @@ func TestTRadioButtonsGroupContainerVisual(t *testing.T) {
 
 	// Test programmatic selection methods - these should work reliably
 	radioGroup.SetSelection(1)
-	DrawView(app)
+	app.DrawView()
 	
 	vt.AssertSnapshot("group_container_set_selection", "Second option selected programmatically")
 
@@ -477,7 +477,7 @@ func TestTRadioButtonsGroupContainerVisual(t *testing.T) {
 	// Test SetData/GetData methods
 	var selectionIndex int = 2
 	radioGroup.SetData(&selectionIndex)
-	DrawView(app)
+	app.DrawView()
 	
 	vt.AssertSnapshot("group_container_set_data", "Third option selected via SetData")
 
@@ -497,7 +497,7 @@ func TestTRadioButtonsGroupContainerVisual(t *testing.T) {
 
 	// Test SelectButton method
 	radioGroup.SelectButton(3)
-	DrawView(app)
+	app.DrawView()
 	
 	vt.AssertSnapshot("group_container_select_button", "Fourth option selected via SelectButton")
 
@@ -536,10 +536,10 @@ func TestTRadioButtonKeyboardNavigationVisual(t *testing.T) {
 
 	// Get desktop and insert radio group
 	desktop := GetDeskTop(app)
-	InsertView(desktop, radioGroup)
+	desktop.Insert(radioGroup)
 
 	// Initial draw
-	DrawView(app)
+	app.DrawView()
 	
 
 	// Test initial state
@@ -555,17 +555,17 @@ func TestTRadioButtonKeyboardNavigationVisual(t *testing.T) {
 
 	// Test that programmatic navigation works
 	radioGroup.SelectButton(1)
-	DrawView(app)
+	app.DrawView()
 	
 	vt.AssertSnapshot("keyboard_nav_second_selected", "Second button selected programmatically")
 
 	radioGroup.SelectButton(2)
-	DrawView(app)
+	app.DrawView()
 	
 	vt.AssertSnapshot("keyboard_nav_third_selected", "Third button selected programmatically")
 
 	radioGroup.SelectButton(0)
-	DrawView(app)
+	app.DrawView()
 	
 	vt.AssertSnapshot("keyboard_nav_first_selected", "Back to first button selected")
 }
@@ -597,12 +597,12 @@ func TestTRadioButtonHotkeyVisual(t *testing.T) {
 
 	// Get desktop and insert radio buttons
 	desktop := GetDeskTop(app)
-	InsertView(desktop, radio1)
-	InsertView(desktop, radio2)
-	InsertView(desktop, radio3)
+	desktop.Insert(radio1)
+	desktop.Insert(radio2)
+	desktop.Insert(radio3)
 
 	// Initial draw
-	DrawView(app)
+	app.DrawView()
 	
 
 	// Test hotkey display - tildes should be processed to show underlined letters
@@ -642,11 +642,11 @@ func TestTRadioButtonFocusStatesVisual(t *testing.T) {
 
 	// Get desktop and insert radio buttons
 	desktop := GetDeskTop(app)
-	InsertView(desktop, radio1)
-	InsertView(desktop, radio2)
+	desktop.Insert(radio1)
+	desktop.Insert(radio2)
 
 	// Initial draw
-	DrawView(app)
+	app.DrawView()
 	
 
 	// Test unfocused state

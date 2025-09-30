@@ -31,10 +31,10 @@ func TestWindowZoomVisual(t *testing.T) {
 		1,
 	)
 	window1.Flags = WfMove | WfGrow | WfClose | WfZoom
-	InsertView(desktop, window1)
+	desktop.Insert(window1)
 	window1.Select(SelectEnable)
 	window1.SetState(SfActive, true)  // Make sure window is active to show controls
-	DrawView(app)
+	app.DrawView()
 	
 	vt.AssertSnapshot("01_initial_window", "Initial window with zoom button visible")
 
@@ -42,13 +42,13 @@ func TestWindowZoomVisual(t *testing.T) {
 	t.Logf("Before zoom: bounds=%v, size=%v", window1.GetBounds(), window1.GetBounds().Size())
 	window1.Zoom()
 	t.Logf("After zoom: bounds=%v, size=%v", window1.GetBounds(), window1.GetBounds().Size())
-	DrawView(app)
+	app.DrawView()
 	
 	vt.AssertSnapshot("02_window_zoomed", "Window zoomed to maximum size")
 
 	// Test 3: Zoom again to restore original size
 	window1.Zoom()
-	DrawView(app)
+	app.DrawView()
 	
 	vt.AssertSnapshot("03_window_restored", "Window restored to original size")
 
@@ -64,14 +64,14 @@ func TestWindowZoomVisual(t *testing.T) {
 	globalPoint := window1.Frame.MakeGlobal(TPoint{X: 25, Y: 0}) // 25 = 30 (width) - 5 (zoom button offset)
 	mouseEvent.Mouse.Where = globalPoint
 	window1.Frame.HandleEvent(&mouseEvent)
-	DrawView(app)
+	app.DrawView()
 	
 	vt.AssertSnapshot("04_mouse_zoom", "Window zoomed via mouse click on zoom button")
 
 	// Test 5: Click zoom button again to restore
 	mouseEvent.Mouse.Where = TPoint{X: 75, Y: 3} // New position after zoom (should be near right edge)
 	window1.Frame.HandleEvent(&mouseEvent)
-	DrawView(app)
+	app.DrawView()
 	
 	vt.AssertSnapshot("05_mouse_restore", "Window restored via mouse click on zoom button")
 
@@ -82,7 +82,7 @@ func TestWindowZoomVisual(t *testing.T) {
 		2,
 	)
 	window2.Flags = WfMove | WfGrow | WfClose | WfZoom
-	InsertView(desktop, window2)
+	desktop.Insert(window2)
 
 	window3 := NewTWindow(
 		TRect{A: TPoint{X: 45, Y: 8}, B: TPoint{X: 70, Y: 18}},
@@ -90,28 +90,28 @@ func TestWindowZoomVisual(t *testing.T) {
 		3,
 	)
 	window3.Flags = WfMove | WfGrow | WfClose | WfZoom
-	InsertView(desktop, window3)
+	desktop.Insert(window3)
 
-	DrawView(app)
+	app.DrawView()
 	
 	vt.AssertSnapshot("06_multiple_windows", "Three windows with zoom capability")
 
 	// Test 7: Zoom the active window (window3)
 	window3.Zoom()
-	DrawView(app)
+	app.DrawView()
 	
 	vt.AssertSnapshot("07_window3_zoomed", "Window 3 zoomed, covering other windows")
 
 	// Test 8: Switch to window2 and zoom it
 	window2.Select(SelectEnable)
 	window2.Zoom()
-	DrawView(app)
+	app.DrawView()
 	
 	vt.AssertSnapshot("08_window2_zoomed", "Window 2 zoomed and on top")
 
 	// Test 9: Restore window2
 	window2.Zoom()
-	DrawView(app)
+	app.DrawView()
 	
 	vt.AssertSnapshot("09_window2_restored", "Window 2 restored to original size")
 
@@ -122,14 +122,14 @@ func TestWindowZoomVisual(t *testing.T) {
 		4,
 	)
 	window4.Flags = WfMove | WfGrow | WfClose // No WfZoom
-	InsertView(desktop, window4)
-	DrawView(app)
+	desktop.Insert(window4)
+	app.DrawView()
 	
 	vt.AssertSnapshot("10_no_zoom_window", "Window without zoom capability (no zoom button)")
 
 	// Test 11: Try to zoom window without zoom flag (should have no effect)
 	window4.Zoom()
-	DrawView(app)
+	app.DrawView()
 	
 	vt.AssertSnapshot("11_no_zoom_attempt", "Attempting to zoom window without WfZoom flag has no effect")
 
@@ -140,14 +140,14 @@ func TestWindowZoomVisual(t *testing.T) {
 		5,
 	)
 	window5.Flags = WfMove | WfGrow | WfClose | WfZoom
-	InsertView(desktop, window5)
-	DrawView(app)
+	desktop.Insert(window5)
+	app.DrawView()
 	
 	vt.AssertSnapshot("12_small_window", "Small window with zoom capability")
 
 	// Test 13: Zoom the small window
 	window5.Zoom()
-	DrawView(app)
+	app.DrawView()
 	
 	vt.AssertSnapshot("13_small_window_zoomed", "Small window zoomed to full size")
 
@@ -156,19 +156,19 @@ func TestWindowZoomVisual(t *testing.T) {
 	// Move the window
 	newBounds := TRect{A: TPoint{X: 20, Y: 10}, B: TPoint{X: 30, Y: 14}}
 	window5.Locate(newBounds)
-	DrawView(app)
+	app.DrawView()
 	
 	vt.AssertSnapshot("14_window_moved", "Window moved to new position")
 
 	// Test 15: Zoom after moving
 	window5.Zoom()
-	DrawView(app)
+	app.DrawView()
 	
 	vt.AssertSnapshot("15_moved_window_zoomed", "Moved window zoomed")
 
 	// Test 16: Restore to the moved position
 	window5.Zoom()
-	DrawView(app)
+	app.DrawView()
 	
 	vt.AssertSnapshot("16_restored_to_moved_position", "Window restored to moved position, not original")
 
@@ -186,14 +186,14 @@ func TestWindowZoomVisual(t *testing.T) {
 		6,
 	)
 	finalWindow.Flags = WfMove | WfGrow | WfClose | WfZoom
-	InsertView(desktop, finalWindow)
-	DrawView(app)
+	desktop.Insert(finalWindow)
+	app.DrawView()
 	
 	vt.AssertSnapshot("17_zoom_button_normal", "Window with normal zoom button (up arrow)")
 
 	// Test 18: Zoom and check button state
 	finalWindow.Zoom()
-	DrawView(app)
+	app.DrawView()
 	
 	vt.AssertSnapshot("18_zoom_button_zoomed", "Window zoomed with restore button (down arrow)")
 
@@ -202,7 +202,7 @@ func TestWindowZoomVisual(t *testing.T) {
 	cmdEvent.What = EvCommand
 	cmdEvent.Message.Command = CmZoom
 	finalWindow.HandleEvent(&cmdEvent)
-	DrawView(app)
+	app.DrawView()
 	
 	vt.AssertSnapshot("19_command_restore", "Window restored via CmZoom command")
 
@@ -210,7 +210,7 @@ func TestWindowZoomVisual(t *testing.T) {
 	cmdEvent.What = EvCommand
 	cmdEvent.Message.Command = CmZoom
 	finalWindow.HandleEvent(&cmdEvent)
-	DrawView(app)
+	app.DrawView()
 	
 	vt.AssertSnapshot("20_command_zoom", "Window zoomed again via CmZoom command")
 }

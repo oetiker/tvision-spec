@@ -3,7 +3,7 @@ metadata:
   test_name: TestWindowSwitchingVisual
   step_name: initial_three_windows
   snapshot_type: rgb_layered
-  created_at: 2025-09-18T16:00:55.627404364Z
+  created_at: 2025-09-22T21:59:35.367819843Z
   dimensions:
     width: 80
     height: 25

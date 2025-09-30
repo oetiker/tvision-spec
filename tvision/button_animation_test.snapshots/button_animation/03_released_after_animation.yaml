@@ -1,0 +1,61 @@
+version: "1.0"
+metadata:
+  test_name: TestButtonAnimationVisual
+  step_name: button_animation/03_released_after_animation
+  snapshot_type: rgb_layered
+  created_at: 2025-09-26T08:14:12.692392131Z
+  dimensions:
+    width: 30
+    height: 10
+  cursor:
+    x: 0
+    "y": 0
+    visible: false
+  expected_visual: OK button should return to normal (unpressed) state after animation completes
+content:
+  type: rgb_layered
+  text_layer:
+    - ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+    - ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+    - ░░░░░╔═[✕] Test... ═[△]═╗░░░░░
+    - ░░░░░║                  ║░░░░░
+    - ░░░░░║   OK     ▄       ║░░░░░
+    - ░░░░░║   ▀▀▀▀▀▀▀▀       ║░░░░░
+    - ░░░░░└─════════════════─┘░░░░░
+    - ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+    - ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+    - ' Alt-X Exit  F10  Alt-F3  F5  '
+  style_layer:
+    - ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+    - ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+    - ░░░░░█████▀▀▀▀▀▀▀▀▀██████░░░░░
+    - ░░░░░████████████████████░░░░░
+    - ░░░░░██▓▒▄▒▒▒▒▒▒▓████████░░░░░
+    - ░░░░░██▓▓▓▓▓▓▓▓▓▓████████░░░░░
+    - ░░░░░████████████████████░░░░░
+    - ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+    - ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+    - ▓▀▀▀▀▀▓▓▓▓▓▓▓▀▀▀▓▓▀▀▀▀▀▀▓▓▀▀▓▓
+  style_legend:
+    ▀:
+      fg: b15
+      bg: b3
+      style:
+        - bold
+    ▄:
+      fg: b14
+      bg: b7
+      style:
+        - underline
+    █:
+      fg: b15
+      bg: b3
+    ░:
+      fg: b7
+      bg: b1
+    ▒:
+      fg: b0
+      bg: b2
+    ▓:
+      fg: b0
+      bg: b3

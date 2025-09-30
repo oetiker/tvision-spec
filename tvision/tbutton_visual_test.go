@@ -27,34 +27,34 @@ func TestTButtonVisual(t *testing.T) {
 
 	// Create a window to hold our button tests
 	window := NewTWindow(NewTRect(5, 2, 55, 12), "TButton Test", WnNoNumber)
-	InsertView(desktop, window)
+	desktop.Insert(window)
 
 	// Test 1: Single button with default flag
 	button1 := NewTButton(NewTRect(5, 2, 20, 4), "OK", CmOK, BfDefault)
-	InsertView(window, button1)
-	DrawView(app)
+	window.Insert(button1)
+	app.DrawView()
 	vt.AssertSnapshot("tbutton/01_single_default", "Single OK button with default flag (double border)")
 
 	// Test 2: Add normal button
 	button2 := NewTButton(NewTRect(22, 2, 37, 4), "Cancel", CmCancel, BfNormal)
-	InsertView(window, button2)
-	DrawView(app)
+	window.Insert(button2)
+	app.DrawView()
 	vt.AssertSnapshot("tbutton/02_two_buttons", "OK button (default) and Cancel button (normal)")
 
 	// Test 3: Button with hotkey
 	window.Remove(button1)
 	window.Remove(button2)
 	buttonHotkey := NewTButton(NewTRect(5, 2, 20, 4), "~S~ave", CmSave, BfDefault)
-	InsertView(window, buttonHotkey)
-	DrawView(app)
+	window.Insert(buttonHotkey)
+	app.DrawView()
 	vt.AssertSnapshot("tbutton/03_with_hotkey", "Save button with 'S' as hotkey marker")
 
 	// Test 4: Multiple buttons with hotkeys
 	buttonOpen := NewTButton(NewTRect(22, 2, 35, 4), "~O~pen", CmOpen, BfNormal)
 	buttonClose := NewTButton(NewTRect(36, 2, 49, 4), "~C~lose", CmClose, BfNormal)
-	InsertView(window, buttonOpen)
-	InsertView(window, buttonClose)
-	DrawView(app)
+	window.Insert(buttonOpen)
+	window.Insert(buttonClose)
+	app.DrawView()
 	vt.AssertSnapshot("tbutton/04_multiple_hotkeys", "Three buttons with different hotkeys")
 
 	// Test 5: Tab navigation between buttons
@@ -91,16 +91,16 @@ func TestTButtonInDialogVisual(t *testing.T) {
 
 	// Add message
 	msg := NewTStaticText(NewTRect(2, 1, 28, 2), "Are you sure?")
-	InsertView(dialog, msg)
+	dialog.Insert(msg)
 
 	// Add Yes/No buttons
 	yesBtn := NewTButton(NewTRect(5, 3, 15, 5), "~Y~es", CmYes, BfDefault)
 	noBtn := NewTButton(NewTRect(17, 3, 27, 5), "~N~o", CmNo, BfNormal)
 
-	InsertView(dialog, yesBtn)
-	InsertView(dialog, noBtn)
-	InsertView(desktop, dialog)
-	DrawView(app)
+	dialog.Insert(yesBtn)
+	dialog.Insert(noBtn)
+	desktop.Insert(dialog)
+	app.DrawView()
 
 	vt.AssertSnapshot("tbutton_dialog/01_initial", "Dialog with Yes (default) and No buttons")
 
@@ -136,7 +136,7 @@ func TestTButtonLayoutVisual(t *testing.T) {
 
 	// Create window with various button layouts
 	window := NewTWindow(NewTRect(5, 2, 65, 17), "Button Layouts", WnNoNumber)
-	InsertView(desktop, window)
+	desktop.Insert(window)
 
 	// Row 1: Small buttons
 	btn1 := NewTButton(NewTRect(2, 1, 10, 3), "OK", CmOK, BfNormal)
@@ -155,17 +155,17 @@ func TestTButtonLayoutVisual(t *testing.T) {
 	btn8 := NewTButton(NewTRect(17, 10, 30, 12), "~R~eplace", CmOK, BfNormal)
 	btn9 := NewTButton(NewTRect(32, 10, 45, 12), "~G~o To", CmOK, BfNormal)
 
-	InsertView(window, btn1)
-	InsertView(window, btn2)
-	InsertView(window, btn3)
-	InsertView(window, btn4)
-	InsertView(window, btn5)
-	InsertView(window, btn6)
-	InsertView(window, btn7)
-	InsertView(window, btn8)
-	InsertView(window, btn9)
+	window.Insert(btn1)
+	window.Insert(btn2)
+	window.Insert(btn3)
+	window.Insert(btn4)
+	window.Insert(btn5)
+	window.Insert(btn6)
+	window.Insert(btn7)
+	window.Insert(btn8)
+	window.Insert(btn9)
 
-	DrawView(app)
+	app.DrawView()
 	vt.AssertSnapshot("tbutton_layout/01_various_sizes", "Buttons of various sizes and layouts")
 }
 
@@ -196,11 +196,11 @@ func TestTButtonClickVisual(t *testing.T) {
 	okBtn := NewTButton(NewTRect(3, 2, 13, 4), "OK", CmOK, BfDefault)
 	cancelBtn := NewTButton(NewTRect(15, 2, 27, 4), "Cancel", CmCancel, BfNormal)
 
-	InsertView(window, okBtn)
-	InsertView(window, cancelBtn)
-	InsertView(desktop, window)
+	window.Insert(okBtn)
+	window.Insert(cancelBtn)
+	desktop.Insert(window)
 
-	DrawView(app)
+	app.DrawView()
 	vt.AssertSnapshot("tbutton_click/01_before_click", "Two buttons before any clicks")
 
 	// Click OK button
@@ -239,10 +239,10 @@ func TestTButtonBroadcastVisual(t *testing.T) {
 	broadcastBtn := NewTButton(NewTRect(5, 2, 20, 4), "Broadcast", CmOK, BfBroadcast)
 	normalBtn := NewTButton(NewTRect(22, 2, 35, 4), "Normal", CmCancel, BfNormal)
 
-	InsertView(window, broadcastBtn)
-	InsertView(window, normalBtn)
-	InsertView(desktop, window)
+	window.Insert(broadcastBtn)
+	window.Insert(normalBtn)
+	desktop.Insert(window)
 
-	DrawView(app)
+	app.DrawView()
 	vt.AssertSnapshot("tbutton_broadcast/01_broadcast_button", "Broadcast and normal buttons")
 }

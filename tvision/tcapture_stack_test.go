@@ -92,9 +92,9 @@ func TestCaptureStackPushPop(t *testing.T) {
 	}
 	
 	// Push multiple handlers
-	h1 := NewTBaseCaptureHandler(nil)
-	h2 := NewTBaseCaptureHandler(nil)
-	h3 := NewTBaseCaptureHandler(nil)
+	h1 := NewTSimpleCaptureHandler(nil, nil)
+	h2 := NewTSimpleCaptureHandler(nil, nil)
+	h3 := NewTSimpleCaptureHandler(nil, nil)
 	
 	stack.Push(h1)
 	stack.Push(h2)
@@ -125,7 +125,7 @@ func TestCaptureStackPeek(t *testing.T) {
 		t.Error("Peek on empty stack should return nil")
 	}
 	
-	handler := NewTBaseCaptureHandler(nil)
+	handler := NewTSimpleCaptureHandler(nil, nil)
 	stack.Push(handler)
 	
 	// Peek should return handler without removing
@@ -192,9 +192,9 @@ func TestCaptureStackFindByView(t *testing.T) {
 	view1 := &TButton{}
 	view2 := &TLabel{}
 	
-	h1 := NewTBaseCaptureHandler(view1)
-	h2 := NewTBaseCaptureHandler(view2)
-	h3 := NewTBaseCaptureHandler(nil) // No view
+	h1 := NewTSimpleCaptureHandler(view1, nil)
+	h2 := NewTSimpleCaptureHandler(view2, nil)
+	h3 := NewTSimpleCaptureHandler(nil, nil) // No view
 	
 	stack.Push(h1)
 	stack.Push(h2)
@@ -234,8 +234,8 @@ func TestCaptureStackRemoveByView(t *testing.T) {
 	view1 := &TButton{}
 	view2 := &TLabel{}
 	
-	h1 := NewTBaseCaptureHandler(view1)
-	h2 := NewTBaseCaptureHandler(view2)
+	h1 := NewTSimpleCaptureHandler(view1, nil)
+	h2 := NewTSimpleCaptureHandler(view2, nil)
 	
 	stack.Push(h1)
 	stack.Push(h2)
@@ -274,8 +274,8 @@ func TestCaptureStackDuplicateView(t *testing.T) {
 
 	view := &TButton{}
 
-	h1 := NewTBaseCaptureHandler(view)
-	h2 := NewTBaseCaptureHandler(view)
+	h1 := NewTSimpleCaptureHandler(view, nil)
+	h2 := NewTSimpleCaptureHandler(view, nil)
 
 	stack.Push(h1)
 	stack.Push(h2) // Should replace h1
@@ -297,7 +297,7 @@ func TestCaptureStackManyHandlers(t *testing.T) {
 
 	// Push many handlers
 	for i := 0; i < 100; i++ {
-		handler := NewTBaseCaptureHandler(nil)
+		handler := NewTSimpleCaptureHandler(nil, nil)
 		stack.Push(handler)
 	}
 
@@ -322,9 +322,9 @@ func TestCaptureStackGetHandlers(t *testing.T) {
 	program := &TProgramCore{}
 	stack := NewTCaptureStack(program)
 	
-	h1 := NewTBaseCaptureHandler(nil)
-	h2 := NewTBaseCaptureHandler(nil)
-	h3 := NewTBaseCaptureHandler(nil)
+	h1 := NewTSimpleCaptureHandler(nil, nil)
+	h2 := NewTSimpleCaptureHandler(nil, nil)
+	h3 := NewTSimpleCaptureHandler(nil, nil)
 	
 	stack.Push(h1)
 	stack.Push(h2)

@@ -212,9 +212,9 @@ func (s *TCaptureStack) GetHandlers() []TCaptureHandler {
 	return result
 }
 
-// TBaseCaptureHandler provides a base implementation of TCaptureHandler.
+// TCaptureHandlerCore provides a base implementation of TCaptureHandler.
 // Embed this struct to get default implementations of all methods.
-type TBaseCaptureHandler struct {
+type TCaptureHandlerCore struct {
 	id       string         // Unique identifier
 	view     TView          // Associated view (optional)
 	stack    *TCaptureStack // Reference to containing stack
@@ -224,8 +224,8 @@ type TBaseCaptureHandler struct {
 	OnPopFunc  func(*TCaptureStack) // Called when popped from stack
 }
 
-// NewTBaseCaptureHandler creates a new base capture handler
-func NewTBaseCaptureHandler(view TView) *TBaseCaptureHandler {
+// NewTCaptureHandlerCore creates a new base capture handler
+func NewTCaptureHandlerCore(view TView) TCaptureHandlerCore {
 	// Generate unique ID
 	counter := atomic.AddUint64(&handlerIDCounter, 1)
 	id := fmt.Sprintf("handler_%d", counter)
@@ -235,29 +235,29 @@ func NewTBaseCaptureHandler(view TView) *TBaseCaptureHandler {
 		id = fmt.Sprintf("handler_%d_for_%T", counter, view)
 	}
 
-	return &TBaseCaptureHandler{
+	return TCaptureHandlerCore{
 		id:   id,
 		view: view,
 	}
 }
 
 // HandleEvent provides a default implementation that doesn't handle any events
-func (h *TBaseCaptureHandler) HandleEvent(event *TEvent) bool {
+func (h *TCaptureHandlerCore) HandleEvent(event *TEvent) bool {
 	return false
 }
 
 // OnPush is called when the handler is pushed onto the stack
-func (h *TBaseCaptureHandler) OnPush(stack *TCaptureStack) {
+func (h *TCaptureHandlerCore) OnPush(stack *TCaptureStack) {
 	h.stack = stack
-	LogDebug("TBaseCaptureHandler.OnPush: %s pushed", h.id)
+	LogDebug("TCaptureHandlerCore.OnPush: %s pushed", h.id)
 	if h.OnPushFunc != nil {
 		h.OnPushFunc(stack)
 	}
 }
 
 // OnPop is called when the handler is popped from the stack
-func (h *TBaseCaptureHandler) OnPop(stack *TCaptureStack) {
-	LogDebug("TBaseCaptureHandler.OnPop: %s popped", h.id)
+func (h *TCaptureHandlerCore) OnPop(stack *TCaptureStack) {
+	LogDebug("TCaptureHandlerCore.OnPop: %s popped", h.id)
 	if h.OnPopFunc != nil {
 		h.OnPopFunc(stack)
 	}
@@ -265,32 +265,32 @@ func (h *TBaseCaptureHandler) OnPop(stack *TCaptureStack) {
 }
 
 // CanClose returns true if this handler can be safely popped from the stack
-func (h *TBaseCaptureHandler) CanClose() bool {
+func (h *TCaptureHandlerCore) CanClose() bool {
 	return true
 }
 
 // GetView returns the associated view
-func (h *TBaseCaptureHandler) GetView() TView {
+func (h *TCaptureHandlerCore) GetView() TView {
 	return h.view
 }
 
 // SetView sets the associated view
-func (h *TBaseCaptureHandler) SetView(view TView) {
+func (h *TCaptureHandlerCore) SetView(view TView) {
 	h.view = view
 }
 
 // GetID returns a unique identifier for debugging purposes
-func (h *TBaseCaptureHandler) GetID() string {
+func (h *TCaptureHandlerCore) GetID() string {
 	return h.id
 }
 
 // GetStack returns the capture stack this handler is on
-func (h *TBaseCaptureHandler) GetStack() *TCaptureStack {
+func (h *TCaptureHandlerCore) GetStack() *TCaptureStack {
 	return h.stack
 }
 
 // PopSelf removes this handler from its capture stack
-func (h *TBaseCaptureHandler) PopSelf() bool {
+func (h *TCaptureHandlerCore) PopSelf() bool {
 	if h.stack == nil {
 		return false
 	}
@@ -318,16 +318,140 @@ func (h *TBaseCaptureHandler) PopSelf() bool {
 	return false
 }
 
+// TModalCaptureHandlerCore extends TCaptureHandlerCore for modal views that return results.
+// This provides the shared pattern for dialogs, file dialogs, message boxes, etc.
+// that need to signal completion with a command code.
+type TModalCaptureHandlerCore struct {
+	TCaptureHandlerCore
+
+	// Result handling
+	resultChan chan CommandCode  // Channel to send result when modal closes
+	result     CommandCode       // The result command code
+
+	// Modal state
+	group          TGroup         // Parent group for state restoration
+	savedCurrent   TView          // Saved current view (for restoration)
+	savedOwner     TView          // Saved owner (for removal if inserted)
+	savedOptions   uint16         // Saved options flags
+	wasInserted    bool           // Did we insert the view?
+
+	// Optional validation
+	validator func(CommandCode) bool  // Validates command before closing
+}
+
+// NewTModalCaptureHandlerCore creates a new modal capture handler
+func NewTModalCaptureHandlerCore(group TGroup, view TView, validator func(CommandCode) bool) TModalCaptureHandlerCore {
+	return TModalCaptureHandlerCore{
+		TCaptureHandlerCore: NewTCaptureHandlerCore(view),
+		resultChan:          make(chan CommandCode, 1),
+		group:               group,
+		validator:           validator,
+	}
+}
+
+// OnPush sets up the modal view (matches C++ execView setup)
+func (h *TModalCaptureHandlerCore) OnPush(stack *TCaptureStack) {
+	h.TCaptureHandlerCore.OnPush(stack)
+
+	if h.view == nil || h.group == nil {
+		return
+	}
+
+	// Save state (matches C++ TGroup::execView lines 193-198)
+	h.savedCurrent = h.group.GetCurrent()
+	h.savedOwner = h.view.GetOwner()
+	h.savedOptions = h.view.GetOptions()
+
+	// Insert if not already owned (matches C++ lines 203-204)
+	if h.savedOwner == nil {
+		h.group.Insert(h.view)
+		h.wasInserted = true
+	}
+
+	// Setup modal state (matches C++ lines 200-202)
+	// Note: C++ clears ofSelectable, but in Go we just set modal state
+	h.view.SetState(SfModal, true)
+	h.group.SetCurrent(h.view)
+
+	// Make visible
+	h.view.SetState(SfVisible, true)
+	h.view.SetState(SfExposed, true)
+
+	LogDebug("TModalCaptureHandlerCore.OnPush: Modal view setup complete for %T", h.view)
+}
+
+// OnPop restores state (matches C++ execView cleanup)
+func (h *TModalCaptureHandlerCore) OnPop(stack *TCaptureStack) {
+	if h.view == nil || h.group == nil {
+		h.TCaptureHandlerCore.OnPop(stack)
+		return
+	}
+
+	// Remove if we inserted (matches C++ lines 206-207)
+	if h.wasInserted && h.savedOwner == nil {
+		h.group.Remove(h.view)
+	}
+
+	// Restore state (matches C++ lines 208-210)
+	h.group.SetCurrent(h.savedCurrent)
+	h.view.SetState(SfModal, false)
+	// Note: Options restoration not needed in Go (no ofSelectable flag)
+
+	h.TCaptureHandlerCore.OnPop(stack)
+
+	LogDebug("TModalCaptureHandlerCore.OnPop: Modal view cleanup complete for %T", h.view)
+}
+
+// EndModal signals the view should close with given result
+func (h *TModalCaptureHandlerCore) EndModal(command CommandCode) {
+	// Validate if validator provided
+	if h.validator != nil && !h.validator(command) {
+		LogDebug("TModalCaptureHandlerCore.EndModal: Validation failed for command %d", command)
+		return
+	}
+
+	h.result = command
+
+	// Send result to channel (non-blocking)
+	select {
+	case h.resultChan <- command:
+		LogDebug("TModalCaptureHandlerCore.EndModal: Sent result %d to channel", command)
+	default:
+		LogDebug("TModalCaptureHandlerCore.EndModal: Channel full, result %d not sent", command)
+	}
+
+	// Pop from stack
+	h.PopSelf()
+}
+
+// CanClose checks if view can be closed using validator
+func (h *TModalCaptureHandlerCore) CanClose() bool {
+	if h.validator != nil {
+		return h.validator(h.result)
+	}
+	return true
+}
+
+// GetResult returns the result channel
+func (h *TModalCaptureHandlerCore) GetResult() <-chan CommandCode {
+	return h.resultChan
+}
+
+// GetResultCode returns the last result code
+func (h *TModalCaptureHandlerCore) GetResultCode() CommandCode {
+	return h.result
+}
+
 // TSimpleCaptureHandler is a basic handler with customizable behavior
 type TSimpleCaptureHandler struct {
-	*TBaseCaptureHandler
+	TCaptureHandlerCore
 	handleFunc func(*TEvent) bool // Custom event handling function
 }
 
 // NewTSimpleCaptureHandler creates a simple handler with a custom handle function
 func NewTSimpleCaptureHandler(view TView, handleFunc func(*TEvent) bool) *TSimpleCaptureHandler {
 	return &TSimpleCaptureHandler{
-		TBaseCaptureHandler: NewTBaseCaptureHandler(view),
+		TCaptureHandlerCore: NewTCaptureHandlerCore(view),
 		handleFunc:          handleFunc,
 	}
 }

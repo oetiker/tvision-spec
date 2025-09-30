@@ -2,10 +2,10 @@ package tvision
 
 // TNode represents a node in an outline/tree structure
 type TNode struct {
-	Next      *TNode  // Next sibling
-	Text      string  // Node text
-	ChildList *TNode  // First child
-	Expanded  bool    // Whether node is expanded
+	Next      *TNode // Next sibling
+	Text      string // Node text
+	ChildList *TNode // First child
+	Expanded  bool   // Whether node is expanded
 }
 
 // NewTNode creates a new node
@@ -50,38 +50,38 @@ func NewTOutlineViewer(bounds TRect, hScrollBar, vScrollBar *TScrollBar) *TOutli
 		TScroller: NewTScroller(bounds, hScrollBar, vScrollBar),
 		Foc:       0,
 	}
-	
+
 	// Set grow mode for outline viewer
 	ov.growMode = GfGrowHiX | GfGrowHiY
-	
+
 	// No Self pointer needed!
-	
+
 	return ov
 }
 
 // TOutlineVisitor is a callback function for traversing nodes
 type TOutlineVisitor func(ov *TOutlineViewer, node *TNode, level, position int, lines uint32, flags uint16, arg interface{}) bool
 
-// Draw renders the outline
-func (ov *TOutlineViewer) Draw() {
+// drawHelper renders the outline
+func (ov *TOutlineViewer) drawHelper(actual TView) {
 	// Get colors from theme
 	normalColor := GetThemeColor(ThemeOutlineNormal)
 	selectedColor := GetThemeColor(ThemeOutlineSelected)
 	focusedColor := GetThemeColor(ThemeOutlineFocused)
-	
+
 	// Clear the view
 	for y := 0; y < ov.size.Y; y++ {
 		buf := NewTDrawBuffer(ov.size.X)
 		buf.MoveChar(0, ' ', normalColor, ov.size.X)
 		ov.WriteBuf(0, y, ov.size.X, 1, buf)
 	}
-	
+
 	// Draw the outline nodes
-	root := ov.GetRoot()
+	root := ov.GetRootNode()
 	if root == nil {
 		return
 	}
-	
+
 	// Traverse and draw visible nodes
 	position := 0
 	ov.drawNode(root, 0, &position, 0, normalColor, selectedColor, focusedColor)
@@ -92,15 +92,15 @@ func (ov *TOutlineViewer) drawNode(node *TNode, level int, position *int, lines 
 	if node == nil || *position-ov.Delta.Y >= ov.size.Y {
 		return
 	}
-	
+
 	// Calculate screen position
 	screenY := *position - ov.Delta.Y
-	
+
 	// Draw this node if visible
 	if screenY >= 0 && screenY < ov.size.Y {
 		// Prepare the line buffer
 		buf := NewTDrawBuffer(ov.size.X)
-		
+
 		// Determine color first
 		var attr TColorAttr
 		if *position == ov.Foc {
@@ -112,10 +112,10 @@ func (ov *TOutlineViewer) drawNode(node *TNode, level int, position *int, lines 
 		} else {
 			attr = normal
 		}
-		
+
 		// Fill with spaces
 		buf.MoveChar(0, ' ', attr, ov.size.X)
-		
+
 		// Draw tree lines and expansion indicator
 		x := 0
 		for i := 0; i < level && x < ov.size.X; i++ {
@@ -133,11 +133,11 @@ func (ov *TOutlineViewer) drawNode(node *TNode, level int, position *int, lines 
 				x++ // Space between lines
 			}
 		}
-		
+
 		// Draw expansion indicator
 		if x < ov.size.X {
-			if ov.HasChildren(node) {
-				if ov.IsExpanded(node) {
+			if ov.HasChildNodes(node) {
+				if ov.IsNodeExpanded(node) {
 					buf.MoveChar(x, '-', attr, 1) // Expanded
 				} else {
 					buf.MoveChar(x, '+', attr, 1) // Collapsed
@@ -147,14 +147,14 @@ func (ov *TOutlineViewer) drawNode(node *TNode, level int, position *int, lines 
 			}
 			x++
 		}
-		
+
 		// Add space
 		if x < ov.size.X {
 			x++
 		}
-		
+
 		// Draw node text
-		text := ov.GetText(node)
+		text := ov.GetNodeText(node)
 		if x < ov.size.X {
 			// Truncate text if needed
 			maxLen := ov.size.X - x
@@ -164,24 +164,24 @@ func (ov *TOutlineViewer) drawNode(node *TNode, level int, position *int, lines 
 			}
 			buf.MoveStr(x, text, attr)
 		}
-		
+
 		// Write the line
 		ov.WriteLine(0, screenY, ov.size.X, 1, buf, attr)
 	}
-	
+
 	*position++
-	
+
 	// Draw children if expanded
-	if ov.IsExpanded(node) && ov.HasChildren(node) {
-		child := ov.GetChild(node, 0)
+	if ov.IsNodeExpanded(node) && ov.HasChildNodes(node) {
+		child := ov.GetChildNode(node, 0)
 		newLines := lines
 		if node.Next != nil {
 			newLines |= (1 << uint(level))
 		}
-		
+
 		for i := 0; child != nil; i++ {
 			ov.drawNode(child, level+1, position, newLines, normal, selected, focused)
-			child = ov.GetNext(child)
+			child = ov.GetNextNode(child)
 		}
 	}
 }
@@ -218,83 +218,83 @@ func (ov *TOutlineViewer) Selected(i int) {
 	}
 }
 
-// HandleEvent processes outline events
-func (ov *TOutlineViewer) HandleEvent(event *TEvent) bool {
+// handleEventHelper processes outline events
+func (ov *TOutlineViewer) handleEventViewHelper(actual TView, event *TEvent) bool {
 	if ov.TScroller.HandleEvent(event) {
 		return true
 	}
-	
+
 	switch event.What {
 	case EvKeyDown:
 		switch event.KeyDown.KeyCode {
 		case KbUp:
 			if ov.Foc > 0 {
 				ov.Focused(ov.Foc - 1)
-				DrawView(ov)
+				ov.DrawView()
 				ClearEvent(event)
 				return true
 			}
-			
+
 		case KbDown:
 			ov.Focused(ov.Foc + 1)
-			DrawView(ov)
+			ov.DrawView()
 			ClearEvent(event)
 			return true
-			
+
 		case KbLeft:
 			// Collapse node or move to parent
-			node := ov.GetNode(ov.Foc)
-			if node != nil && ov.IsExpanded(node) && ov.HasChildren(node) {
-				ov.Adjust(node, false)
-				DrawView(ov)
+			node := ov.GetNodeAt(ov.Foc)
+			if node != nil && ov.IsNodeExpanded(node) && ov.HasChildNodes(node) {
+				ov.AdjustNode(node, false)
+				ov.DrawView()
 				ClearEvent(event)
 				return true
 			}
-			
+
 		case KbRight:
 			// Expand node
-			node := ov.GetNode(ov.Foc)
-			if node != nil && !ov.IsExpanded(node) && ov.HasChildren(node) {
-				ov.Adjust(node, true)
-				DrawView(ov)
+			node := ov.GetNodeAt(ov.Foc)
+			if node != nil && !ov.IsNodeExpanded(node) && ov.HasChildNodes(node) {
+				ov.AdjustNode(node, true)
+				ov.DrawView()
 				ClearEvent(event)
 				return true
 			}
-			
+
 		case KbEnter:
 			// Select current item
 			ov.Selected(ov.Foc)
 			ClearEvent(event)
 			return true
-			
+
 		case '+', '=':
 			// Expand current node
-			node := ov.GetNode(ov.Foc)
-			if node != nil && !ov.IsExpanded(node) && ov.HasChildren(node) {
-				ov.Adjust(node, true)
-				DrawView(ov)
+			node := ov.GetNodeAt(ov.Foc)
+			if node != nil && !ov.IsNodeExpanded(node) && ov.HasChildNodes(node) {
+				ov.AdjustNode(node, true)
+				ov.DrawView()
 				ClearEvent(event)
 				return true
 			}
-			
+
 		case '-':
 			// Collapse current node
-			node := ov.GetNode(ov.Foc)
-			if node != nil && ov.IsExpanded(node) && ov.HasChildren(node) {
-				ov.Adjust(node, false)
-				DrawView(ov)
+			node := ov.GetNodeAt(ov.Foc)
+			if node != nil && ov.IsNodeExpanded(node) && ov.HasChildNodes(node) {
+				ov.AdjustNode(node, false)
+				ov.DrawView()
 				ClearEvent(event)
 				return true
 			}
-			
+
 		case '*':
 			// Expand all
-			ov.ExpandAll(ov.GetRoot())
-			DrawView(ov)
+			ov.ExpandAll(ov.GetRootNode())
+			ov.DrawView()
 			ClearEvent(event)
 			return true
 		}
-		
+
 	case EvMouseDown:
 		// Handle mouse click on items
 		local := ov.MakeLocal(event.Mouse.Where)
@@ -302,8 +302,8 @@ func (ov *TOutlineViewer) HandleEvent(event *TEvent) bool {
 			local.Y >= 0 && local.Y < ov.size.Y {
 			item := local.Y + ov.Delta.Y
 			ov.Focused(item)
-			DrawView(ov)
-			
+			ov.DrawView()
+
 			// Check for double-click
 			// Note: DoubleClick detection would be implemented in full version
 			// if event.Mouse.DoubleClick {
@@ -321,16 +321,16 @@ func (ov *TOutlineViewer) ExpandAll(node *TNode) {
 	if node == nil {
 		return
 	}
-	
-	if ov.HasChildren(node) {
-		ov.Adjust(node, true)
-		child := ov.GetChild(node, 0)
+
+	if ov.HasChildNodes(node) {
+		ov.AdjustNode(node, true)
+		child := ov.GetChildNode(node, 0)
 		for i := 0; child != nil; i++ {
 			ov.ExpandAll(child)
-			child = ov.GetNext(child)
+			child = ov.GetNextNode(child)
 		}
 	}
-	
+
 	if node.Next != nil {
 		ov.ExpandAll(node.Next)
 	}
@@ -338,18 +338,18 @@ func (ov *TOutlineViewer) ExpandAll(node *TNode) {
 
 // Update updates the outline display
 func (ov *TOutlineViewer) Update() {
-	DrawView(ov)
+	ov.DrawView()
 }
 
-func (ov *TOutlineViewer) GetRoot() *TNode                     { return nil }
-func (ov *TOutlineViewer) GetNext(node *TNode) *TNode          { return nil }
-func (ov *TOutlineViewer) GetChild(node *TNode, i int) *TNode  { return nil }
-func (ov *TOutlineViewer) GetNumChildren(node *TNode) int      { return 0 }
-func (ov *TOutlineViewer) GetNode(i int) *TNode                { return nil }
-func (ov *TOutlineViewer) GetText(node *TNode) string          { return "" }
-func (ov *TOutlineViewer) HasChildren(node *TNode) bool        { return false }
-func (ov *TOutlineViewer) IsExpanded(node *TNode) bool         { return false }
-func (ov *TOutlineViewer) Adjust(node *TNode, expand bool)     {}
+func (ov *TOutlineViewer) GetRootNode() *TNode                    { return nil }
+func (ov *TOutlineViewer) GetNextNode(node *TNode) *TNode         { return nil }
+func (ov *TOutlineViewer) GetChildNode(node *TNode, i int) *TNode { return nil }
+func (ov *TOutlineViewer) GetNumChildNodes(node *TNode) int       { return 0 }
+func (ov *TOutlineViewer) GetNodeAt(i int) *TNode                 { return nil }
+func (ov *TOutlineViewer) GetNodeText(node *TNode) string         { return "" }
+func (ov *TOutlineViewer) HasChildNodes(node *TNode) bool         { return false }
+func (ov *TOutlineViewer) IsNodeExpanded(node *TNode) bool        { return false }
+func (ov *TOutlineViewer) AdjustNode(node *TNode, expand bool)    {}
 
 // TOutline is a concrete outline implementation
 type TOutline struct {
@@ -363,38 +363,38 @@ func NewTOutline(bounds TRect, hScrollBar, vScrollBar *TScrollBar, root *TNode) 
 		TOutlineViewer: NewTOutlineViewer(bounds, hScrollBar, vScrollBar),
 		Root:           root,
 	}
-	
+
 	// No Self pointer needed!
-	
+
 	return o
 }
 
-// Adjust expands or collapses a node
-func (o *TOutline) Adjust(node *TNode, expand bool) {
+// AdjustNode expands or collapses a node
+func (o *TOutline) AdjustNode(node *TNode, expand bool) {
 	if node != nil {
 		node.Expanded = expand
 	}
 }
 
-// GetRoot returns the root node
-func (o *TOutline) GetRoot() *TNode {
+// GetRootNode returns the root node
+func (o *TOutline) GetRootNode() *TNode {
 	return o.Root
 }
 
-// GetNext returns the next sibling
-func (o *TOutline) GetNext(node *TNode) *TNode {
+// GetNextNode returns the next sibling
+func (o *TOutline) GetNextNode(node *TNode) *TNode {
 	if node != nil {
 		return node.Next
 	}
 	return nil
 }
 
-// GetChild returns the i-th child
-func (o *TOutline) GetChild(node *TNode, i int) *TNode {
+// GetChildNode returns the i-th child
+func (o *TOutline) GetChildNode(node *TNode, i int) *TNode {
 	if node == nil {
 		return nil
 	}
-	
+
 	child := node.ChildList
 	for j := 0; child != nil && j < i; j++ {
 		child = child.Next
@@ -402,12 +402,12 @@ func (o *TOutline) GetChild(node *TNode, i int) *TNode {
 	return child
 }
 
-// GetNumChildren returns the number of children
-func (o *TOutline) GetNumChildren(node *TNode) int {
+// GetNumChildNodes returns the number of children
+func (o *TOutline) GetNumChildNodes(node *TNode) int {
 	if node == nil {
 		return 0
 	}
-	
+
 	count := 0
 	child := node.ChildList
 	for child != nil {
@@ -417,8 +417,8 @@ func (o *TOutline) GetNumChildren(node *TNode) int {
 	return count
 }
 
-// GetNode returns the node at the given position
-func (o *TOutline) GetNode(i int) *TNode {
+// GetNodeAt returns the node at the given position
+func (o *TOutline) GetNodeAt(i int) *TNode {
 	// Simple linear search - could be optimized
 	position := 0
 	return o.findNode(o.Root, &position, i)
@@ -429,42 +429,42 @@ func (o *TOutline) findNode(node *TNode, position *int, target int) *TNode {
 	if node == nil {
 		return nil
 	}
-	
+
 	if *position == target {
 		return node
 	}
-	
+
 	*position++
-	
+
 	// Search children if expanded
-	if o.IsExpanded(node) && o.HasChildren(node) {
-		child := o.GetChild(node, 0)
+	if o.IsNodeExpanded(node) && o.HasChildNodes(node) {
+		child := o.GetChildNode(node, 0)
 		for child != nil {
 			result := o.findNode(child, position, target)
 			if result != nil {
 				return result
 			}
-			child = o.GetNext(child)
+			child = o.GetNextNode(child)
 		}
 	}
-	
+
 	return nil
 }
 
-// GetText returns the node text
-func (o *TOutline) GetText(node *TNode) string {
+// GetNodeText returns the node text
+func (o *TOutline) GetNodeText(node *TNode) string {
 	if node != nil {
 		return node.Text
 	}
 	return ""
 }
 
-// HasChildren returns whether a node has children
-func (o *TOutline) HasChildren(node *TNode) bool {
+// HasChildNodes returns whether a node has children
+func (o *TOutline) HasChildNodes(node *TNode) bool {
 	return node != nil && node.ChildList != nil
 }
 
-// IsExpanded returns whether a node is expanded
-func (o *TOutline) IsExpanded(node *TNode) bool {
+// IsNodeExpanded returns whether a node is expanded
+func (o *TOutline) IsNodeExpanded(node *TNode) bool {
 	return node != nil && node.Expanded
 }

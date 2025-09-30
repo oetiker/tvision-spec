@@ -22,58 +22,8 @@ func NewTStaticText(bounds TRect, text string) *TStaticText {
 	return st
 }
 
-// Select implements TView interface
-func (s *TStaticText) Select(mode SelectMode) {
-	s.selectBasic(s, mode)
-}
-
-// SetState implements TView interface
-func (st *TStaticText) SetState(flags StateFlags, enable bool) {
-	st.setStateHelper(st, flags, enable)
-}
-
-// Focus implements TView interface
-func (st *TStaticText) Focus() bool {
-	return st.focusHelper(st)
-}
-
-// Locate implements TView interface
-func (st *TStaticText) Locate(bounds TRect) {
-	st.locateHelper(st, bounds)
-}
-
-// DragView implements TView interface
-func (st *TStaticText) DragView(event *TEvent, mode byte, limits TRect, minSize, maxSize TPoint) {
-	st.dragViewHelper(st, event, mode, limits, minSize, maxSize)
-}
-
-// Show implements TView interface
-func (st *TStaticText) Show() {
-	st.showHelper(st)
-}
-
-// Hide implements TView interface
-func (st *TStaticText) Hide() {
-	st.hideHelper(st)
-}
-
-// BlockCursor implements TView interface
-func (st *TStaticText) BlockCursor() {
-	st.blockCursorHelper(st)
-}
-
-// NormalCursor implements TView interface
-func (st *TStaticText) NormalCursor() {
-	st.normalCursorHelper(st)
-}
-
-// ShutDown implements TView interface
-func (st *TStaticText) ShutDown() {
-	st.shutDownHelper(st)
-}
-
-// Draw renders the static text
-func (st *TStaticText) Draw() {
+// drawHelper implements the helper pattern for TStaticText
+func (st *TStaticText) drawHelper(actual TView) {
 	// Get the theme color
 	color := GetThemeColor(ThemeStaticText)
 	
@@ -111,7 +61,7 @@ func (st *TStaticText) GetText() string {
 // SetText updates the text and redraws
 func (st *TStaticText) SetText(text string) {
 	st.Text = text
-	DrawView(st)
+	st.DrawView()
 }
 
 // wrapText wraps text to fit within the given width
@@ -207,7 +157,7 @@ func (pt *TParamText) Select(mode SelectMode) {
 
 // SetState implements TView interface
 func (pt *TParamText) SetState(flags StateFlags, enable bool) {
-	pt.setStateHelper(pt, flags, enable)
+	pt.setStateViewHelper(pt, flags, enable)
 }
 
 // Focus implements TView interface

@@ -1,0 +1,2123 @@
+=== RUN   TestBasicButtonVisual
+    basic_controls_visual_test.go:48: ✓ YAML snapshot matches: basic_buttons/01_window
+    basic_controls_visual_test.go:54: ✓ YAML snapshot matches: basic_buttons/02_ok_button
+    basic_controls_visual_test.go:60: ✓ YAML snapshot matches: basic_buttons/03_two_buttons
+    basic_controls_visual_test.go:66: ✓ YAML snapshot matches: basic_buttons/04_three_buttons
+    basic_controls_visual_test.go:68: ✓ Basic button visual test completed
+--- PASS: TestBasicButtonVisual (0.14s)
+=== RUN   TestStaticTextVisual
+    basic_controls_visual_test.go:120: ✓ YAML snapshot matches: static_text_display
+--- PASS: TestStaticTextVisual (0.08s)
+=== RUN   TestSimpleDialogVisual
+    basic_controls_visual_test.go:176: ✗ Visual mismatch in YAML snapshot: simple_dialog
+    basic_controls_visual_test.go:176:   Text layer line 6 differs:
+          Expected: "░░░░░░░░░░░░░░░╔═[✕]═════ Confirm ══════════╗░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░░░░░░┌───────── Confirm ──────────┐░░░░░░░░░░░░░░░"
+    basic_controls_visual_test.go:176:   Text layer line 7 differs:
+          Expected: "░░░░░░░░░░░░░░░║ Are you sure?              ║░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░░░░░░│ Are you sure?              │░░░░░░░░░░░░░░░"
+    basic_controls_visual_test.go:176:   Text layer line 8 differs:
+          Expected: "░░░░░░░░░░░░░░░║     Yes    ▄    No     ▄   ║░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░░░░░░│     Yes    ▄    No     ▄   │░░░░░░░░░░░░░░░"
+    basic_controls_visual_test.go:176:   Text layer line 9 differs:
+          Expected: "░░░░░░░░░░░░░░░║     ▀▀▀▀▀▀▀▀    ▀▀▀▀▀▀▀▀   ║░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░░░░░░│     ▀▀▀▀▀▀▀▀    ▀▀▀▀▀▀▀▀   │░░░░░░░░░░░░░░░"
+    basic_controls_visual_test.go:176:   Text layer line 10 differs:
+          Expected: "░░░░░░░░░░░░░░░║                            ║░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░░░░░░│                            │░░░░░░░░░░░░░░░"
+    basic_controls_visual_test.go:176:   Text layer line 11 differs:
+          Expected: "░░░░░░░░░░░░░░░╚════════════════════════════╝░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░░░░░░└────────────────────────────┘░░░░░░░░░░░░░░░"
+    basic_controls_visual_test.go:176:   ... and 15 more differences
+    visual_testing.go:701: Actual YAML output saved to: /home/oetiker/scratch/tvision-spec/tvision/basic_controls_visual_test.snapshots/failures/simple_dialog.actual.yaml
+    basic_controls_visual_test.go:176: 
+        Run with -update-snapshots to accept these changes
+    basic_controls_visual_test.go:180: ✗ Visual mismatch in YAML snapshot: dialog_no_focused
+    basic_controls_visual_test.go:180:   Text layer line 6 differs:
+          Expected: "░░░░░░░░░░░░░░░╔═[✕]═════ Confirm ══════════╗░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░░░░░░┌───────── Confirm ──────────┐░░░░░░░░░░░░░░░"
+    basic_controls_visual_test.go:180:   Text layer line 7 differs:
+          Expected: "░░░░░░░░░░░░░░░║ Are you sure?              ║░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░░░░░░│ Are you sure?              │░░░░░░░░░░░░░░░"
+    basic_controls_visual_test.go:180:   Text layer line 8 differs:
+          Expected: "░░░░░░░░░░░░░░░║     Yes    ▄    No     ▄   ║░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░░░░░░│     Yes    ▄    No     ▄   │░░░░░░░░░░░░░░░"
+    basic_controls_visual_test.go:180:   Text layer line 9 differs:
+          Expected: "░░░░░░░░░░░░░░░║     ▀▀▀▀▀▀▀▀    ▀▀▀▀▀▀▀▀   ║░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░░░░░░│     ▀▀▀▀▀▀▀▀    ▀▀▀▀▀▀▀▀   │░░░░░░░░░░░░░░░"
+    basic_controls_visual_test.go:180:   Text layer line 10 differs:
+          Expected: "░░░░░░░░░░░░░░░║                            ║░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░░░░░░│                            │░░░░░░░░░░░░░░░"
+    basic_controls_visual_test.go:180:   Text layer line 11 differs:
+          Expected: "░░░░░░░░░░░░░░░╚════════════════════════════╝░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░░░░░░└────────────────────────────┘░░░░░░░░░░░░░░░"
+    basic_controls_visual_test.go:180:   ... and 15 more differences
+    visual_testing.go:701: Actual YAML output saved to: /home/oetiker/scratch/tvision-spec/tvision/basic_controls_visual_test.snapshots/failures/dialog_no_focused.actual.yaml
+    basic_controls_visual_test.go:180: 
+        Run with -update-snapshots to accept these changes
+--- FAIL: TestSimpleDialogVisual (0.12s)
+=== RUN   TestWindowFrameVisual
+    basic_controls_visual_test.go:226: ✗ Visual mismatch in YAML snapshot: window_frames
+    basic_controls_visual_test.go:226:   Text layer line 3 differs:
+          Expected: "░░░░░┌────── Normal Window ───────┐░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░╔═[✕]══ Normal Window ═══[△]═╗░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    basic_controls_visual_test.go:226:   Text layer line 4 differs:
+          Expected: "░░░░░│                            │░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░║                            ║░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    basic_controls_visual_test.go:226:   Text layer line 5 differs:
+          Expected: "░░░░░│                            │░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░║                            ║░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    basic_controls_visual_test.go:226:   Text layer line 6 differs:
+          Expected: "░░░░░│                            │░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░║                            ║░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    basic_controls_visual_test.go:226:   Text layer line 7 differs:
+          Expected: "░░░░░│                   ╔═[✕]══ Active Window ═══[△]═╗░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░║                   ┌────── Active Window ───────┐░░░░░░░░░░░░░░░░░░░░░░░░░"
+    basic_controls_visual_test.go:226:   Text layer line 8 differs:
+          Expected: "░░░░░│                   ║                            ║░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░║                   │                            │░░░░░░░░░░░░░░░░░░░░░░░░░"
+    basic_controls_visual_test.go:226:   ... and 30 more differences
+    visual_testing.go:701: Actual YAML output saved to: /home/oetiker/scratch/tvision-spec/tvision/basic_controls_visual_test.snapshots/failures/window_frames.actual.yaml
+    basic_controls_visual_test.go:226: 
+        Run with -update-snapshots to accept these changes
+    basic_controls_visual_test.go:230: ✗ Visual mismatch in YAML snapshot: window1_active
+    basic_controls_visual_test.go:230:   Text layer line 1 differs:
+          Expected: "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   " File                                                                           "
+    basic_controls_visual_test.go:230:   Text layer line 7 differs:
+          Expected: "░░░░░║                            ║tive Window ───────┐░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░║                   ┌────── Active Window ───────┐░░░░░░░░░░░░░░░░░░░░░░░░░"
+    basic_controls_visual_test.go:230:   Text layer line 8 differs:
+          Expected: "░░░░░║                            ║                   │░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░║                   │                            │░░░░░░░░░░░░░░░░░░░░░░░░░"
+    basic_controls_visual_test.go:230:   Text layer line 9 differs:
+          Expected: "░░░░░║                            ║                   │░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░║                   │                            │░░░░░░░░░░░░░░░░░░░░░░░░░"
+    basic_controls_visual_test.go:230:   Text layer line 10 differs:
+          Expected: "░░░░░└─══════════════════════════─┘                   │░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░└─══════════════════│                            │░░░░░░░░░░░░░░░░░░░░░░░░░"
+    basic_controls_visual_test.go:230:   Style layer line 1 differs:
+          Expected: "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "▒▀▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒"
+    basic_controls_visual_test.go:230:   ... and 8 more differences
+    visual_testing.go:701: Actual YAML output saved to: /home/oetiker/scratch/tvision-spec/tvision/basic_controls_visual_test.snapshots/failures/window1_active.actual.yaml
+    basic_controls_visual_test.go:230: 
+        Run with -update-snapshots to accept these changes
+    basic_controls_visual_test.go:234: ✗ Visual mismatch in YAML snapshot: window2_active_again
+    basic_controls_visual_test.go:234:   Text layer line 1 differs:
+          Expected: "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   " File                                                                           "
+    basic_controls_visual_test.go:234:   Text layer line 7 differs:
+          Expected: "░░░░░║                   ╔═[✕]══ Active Window ═══[△]═╗░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░║                   ┌────── Active Window ───────┐░░░░░░░░░░░░░░░░░░░░░░░░░"
+    basic_controls_visual_test.go:234:   Text layer line 8 differs:
+          Expected: "░░░░░║                   ║                            ║░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░║                   │                            │░░░░░░░░░░░░░░░░░░░░░░░░░"
+    basic_controls_visual_test.go:234:   Text layer line 9 differs:
+          Expected: "░░░░░║                   ║                            ║░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░║                   │                            │░░░░░░░░░░░░░░░░░░░░░░░░░"
+    basic_controls_visual_test.go:234:   Text layer line 10 differs:
+          Expected: "░░░░░└─══════════════════║                            ║░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░└─══════════════════│                            │░░░░░░░░░░░░░░░░░░░░░░░░░"
+    basic_controls_visual_test.go:234:   Text layer line 11 differs:
+          Expected: "░░░░░░░░░░░░░░░░░░░░░░░░░║                            ║░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░░░░░░░░░░░░░░░░│                            │░░░░░░░░░░░░░░░░░░░░░░░░░"
+    basic_controls_visual_test.go:234:   ... and 20 more differences
+    visual_testing.go:701: Actual YAML output saved to: /home/oetiker/scratch/tvision-spec/tvision/basic_controls_visual_test.snapshots/failures/window2_active_again.actual.yaml
+    basic_controls_visual_test.go:234: 
+        Run with -update-snapshots to accept these changes
+--- FAIL: TestWindowFrameVisual (0.19s)
+=== RUN   TestButtonAnimationVisual
+    button_animation_test.go:47: ✓ YAML snapshot matches: button_animation/01_initial
+    button_animation_test.go:51: App focused=true, current=0xc000300700
+    button_animation_test.go:54: Desktop focused=true, selected=true, current=0xc000620b40
+    button_animation_test.go:61:   Window 'Test Window' selected=true, active=true, focused=true, current=0xc0004c9b30
+    button_animation_test.go:66:     Button focused=true, selected=true, default=true
+    button_animation_test.go:72:   Total windows in desktop: 1
+    button_animation_test.go:81: Calling SelectNext on window to focus button
+    button_animation_test.go:86:   After SelectNext: Button focused=true, selected=true
+    button_animation_test.go:95: Sending Enter key
+    button_animation_test.go:100: ✓ YAML snapshot matches: button_animation/02_pressed_during_animation
+    button_animation_test.go:107: ✓ YAML snapshot matches: button_animation/03_released_after_animation
+    button_animation_test.go:119: WaitForStable took 71.911871ms - expected near-instant
+--- PASS: TestButtonAnimationVisual (0.32s)
+=== RUN   TestButtonMouseInteraction
+    button_animation_test.go:156: ✓ YAML snapshot matches: button_mouse/01_initial
+    button_animation_test.go:169: ✓ YAML snapshot matches: button_mouse/02_mouse_down_pressed
+    button_animation_test.go:175: ✓ YAML snapshot matches: button_mouse/03_mouse_away_released
+    button_animation_test.go:181: ✓ YAML snapshot matches: button_mouse/04_mouse_back_pressed
+    button_animation_test.go:187: ✓ YAML snapshot matches: button_mouse/05_mouse_up_normal
+    button_animation_test.go:193: ✓ YAML snapshot matches: button_mouse/06_click_outside_unaffected
+    button_animation_test.go:199: ✓ YAML snapshot matches: button_mouse/07_down_outside_no_effect
+    button_animation_test.go:203: ✓ YAML snapshot matches: button_mouse/08_up_outside_still_normal
+--- PASS: TestButtonMouseInteraction (0.31s)
+=== RUN   TestButtonAnimationTiming
+    button_animation_test.go:233: Expected pending visual updates immediately after button press
+--- FAIL: TestButtonAnimationTiming (0.19s)
+=== RUN   TestButtonSimpleVisual
+    button_simple_visual_test.go:36: ✓ YAML snapshot matches: button_simple/01_desktop
+    button_simple_visual_test.go:46: ✓ YAML snapshot matches: button_simple/02_window
+    button_simple_visual_test.go:55: ✓ YAML snapshot matches: button_simple/03_button_added
+    button_simple_visual_test.go:57: ✓ Button visual test completed
+--- PASS: TestButtonSimpleVisual (0.12s)
+=== RUN   TestButtonHotkeySimpleVisual
+    button_simple_visual_test.go:97: ✓ YAML snapshot matches: button_hotkey/01_ok_button
+    button_simple_visual_test.go:107: ✓ YAML snapshot matches: button_hotkey/02_two_buttons
+    button_simple_visual_test.go:109: ✓ Button hotkey visual test completed
+--- PASS: TestButtonHotkeySimpleVisual (0.10s)
+=== RUN   TestClippingVisual
+    clipping_visual_test.go:54: ✓ YAML snapshot matches: clipping_issue
+    clipping_visual_test.go:60: ✓ YAML snapshot matches: clipping_after_resize
+--- PASS: TestClippingVisual (0.10s)
+=== RUN   TestCompareIssue
+view1 type: *tvision.MockCaptureView
+peek1 type: *tvision.MockCaptureView
+view1 == peek1: true
+peek1 == view1: true
+
+view2 type: *tvision.MockCaptureView
+peek2 type: *tvision.MockCaptureView
+view2 == peek2: true
+--- PASS: TestCompareIssue (0.00s)
+=== RUN   TestDebugCapture
+prog: &{TSubsystemsInit:0xc0002488c8 TProgramCore:{TGroupCore:{TViewCore:{bounds:{A:{X:0 Y:0} B:{X:80 Y:25}} origin:{X:0 Y:0} size:{X:80 Y:25} cursor:{X:0 Y:0} growMode:0 dragMode:0 helpCtx:0 state:2659 options:0 eventMask:65535 owner:<nil> next:<nil> dragState:<nil> resizeBalance:{X:0 Y:0}} first:0xc00037a900 last:0xc0001dc9a0 current:0xc00037a900 phase:0 buffer:[] EndState:0 lockFlag:0 removing:false} screen:<nil> menuBar:<nil> statusLine:0xc0001dc9a0 deskTop:0xc00037a900 initStatusLine:0x673980 initMenuBar:0x673b80 initDeskTop:0x673ba0 appPalette:0 eventTimeoutMs:1000 eventQueueMu:{_:{} mu:{state:0 sema:0}} eventQueue:[] pendingVisualUpdates:map[] visualUpdateMu:{_:{} mu:{state:0 sema:0}} nextVisualUpdateID:1 userEventActive:false userEventTime:{wall:0 ext:0 loc:<nil>} internalEventCount:0 exitText: timerQueue:{} eventQueueOld:0xc0002702a0 keyFallback:0xc0003b2f60 pasteDetector:0xc0006124c0 captureStack:0xc000612500 EndState:0}}
+Stack: &{mu:{w:{_:{} mu:{state:0 sema:0}} writerSem:0 readerSem:0 readerCount:{_:{} v:0} readerWait:{_:{} v:0}} handlers:[] program:0xc0004dd688}
+After push, peek: &{TViewCore:{bounds:{A:{X:0 Y:0} B:{X:0 Y:0}} origin:{X:0 Y:0} size:{X:0 Y:0} cursor:{X:0 Y:0} growMode:0 dragMode:0 helpCtx:0 state:3 options:0 eventMask:65535 owner:<nil> next:<nil> dragState:<nil> resizeBalance:{X:0 Y:0}} id:view1 eventHandled:false handleResult:true}
+Is same? true
+--- PASS: TestDebugCapture (0.00s)
+=== RUN   TestDemoWindowVisual
+    demo_window_visual_test.go:44: ✓ YAML snapshot matches: demo_initial
+    demo_window_visual_test.go:67: ✓ YAML snapshot matches: demo_with_window
+    demo_window_visual_test.go:72: ✗ Visual mismatch in YAML snapshot: demo_after_drag
+    demo_window_visual_test.go:72:   Text layer line 4 differs:
+          Expected: "╔═[✕]══════════════════ Demo Window ═══════════════════[△]═╗░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    demo_window_visual_test.go:72:   Text layer line 5 differs:
+          Expected: "║                                                          ║░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    demo_window_visual_test.go:72:   Text layer line 6 differs:
+          Expected: "║    Welcome to TVision Go Demo!                           ║░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░╔═[✕]══════════════════ Demo Window ═══════════════════[△]═╗░░░░░░░░░░"
+    demo_window_visual_test.go:72:   Text layer line 7 differs:
+          Expected: "║                                                          ║░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░║                                                          ║░░░░░░░░░░"
+    demo_window_visual_test.go:72:   Text layer line 8 differs:
+          Expected: "║    This is a test window to verify                       ║░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░║    Welcome to TVision Go Demo!                           ║░░░░░░░░░░"
+    demo_window_visual_test.go:72:   Text layer line 9 differs:
+          Expected: "║    that rendering is working correctly.                  ║░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░║                                                          ║░░░░░░░░░░"
+    demo_window_visual_test.go:72:   ... and 48 more differences
+    visual_testing.go:701: Actual YAML output saved to: /home/oetiker/scratch/tvision-spec/tvision/demo_window_visual_test.snapshots/failures/demo_after_drag.actual.yaml
+    demo_window_visual_test.go:72: 
+        Run with -update-snapshots to accept these changes
+    demo_window_visual_test.go:76: ✗ Visual mismatch in YAML snapshot: demo_window_active
+    demo_window_visual_test.go:76:   Text layer line 4 differs:
+          Expected: "╔═[✕]══════════════════ Demo Window ═══════════════════[△]═╗░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    demo_window_visual_test.go:76:   Text layer line 5 differs:
+          Expected: "║                                                          ║░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    demo_window_visual_test.go:76:   Text layer line 6 differs:
+          Expected: "║    Welcome to TVision Go Demo!                           ║░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░╔═[✕]══════════════════ Demo Window ═══════════════════[△]═╗░░░░░░░░░░"
+    demo_window_visual_test.go:76:   Text layer line 7 differs:
+          Expected: "║                                                          ║░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░║                                                          ║░░░░░░░░░░"
+    demo_window_visual_test.go:76:   Text layer line 8 differs:
+          Expected: "║    This is a test window to verify                       ║░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░║    Welcome to TVision Go Demo!                           ║░░░░░░░░░░"
+    demo_window_visual_test.go:76:   Text layer line 9 differs:
+          Expected: "║    that rendering is working correctly.                  ║░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░║                                                          ║░░░░░░░░░░"
+    demo_window_visual_test.go:76:   ... and 48 more differences
+    visual_testing.go:701: Actual YAML output saved to: /home/oetiker/scratch/tvision-spec/tvision/demo_window_visual_test.snapshots/failures/demo_window_active.actual.yaml
+    demo_window_visual_test.go:76: 
+        Run with -update-snapshots to accept these changes
+    demo_window_visual_test.go:80: ✗ Visual mismatch in YAML snapshot: demo_menu_active
+    demo_window_visual_test.go:80:   Text layer line 4 differs:
+          Expected: "╔═[✕]══════════════════ Demo Window ═══════════════════[△]═╗░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    demo_window_visual_test.go:80:   Text layer line 5 differs:
+          Expected: "║                                                          ║░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    demo_window_visual_test.go:80:   Text layer line 6 differs:
+          Expected: "║    Welcome to TVision Go Demo!                           ║░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░╔═[✕]══════════════════ Demo Window ═══════════════════[△]═╗░░░░░░░░░░"
+    demo_window_visual_test.go:80:   Text layer line 7 differs:
+          Expected: "║                                                          ║░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░║                                                          ║░░░░░░░░░░"
+    demo_window_visual_test.go:80:   Text layer line 8 differs:
+          Expected: "║    This is a test window to verify                       ║░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░║    Welcome to TVision Go Demo!                           ║░░░░░░░░░░"
+    demo_window_visual_test.go:80:   Text layer line 9 differs:
+          Expected: "║    that rendering is working correctly.                  ║░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░║                                                          ║░░░░░░░░░░"
+    demo_window_visual_test.go:80:   ... and 45 more differences
+    visual_testing.go:701: Actual YAML output saved to: /home/oetiker/scratch/tvision-spec/tvision/demo_window_visual_test.snapshots/failures/demo_menu_active.actual.yaml
+    demo_window_visual_test.go:80: 
+        Run with -update-snapshots to accept these changes
+    demo_window_visual_test.go:83: ✗ Visual mismatch in YAML snapshot: demo_menu_closed
+    demo_window_visual_test.go:83:   Text layer line 4 differs:
+          Expected: "╔═[✕]══════════════════ Demo Window ═══════════════════[△]═╗░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    demo_window_visual_test.go:83:   Text layer line 5 differs:
+          Expected: "║                                                          ║░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    demo_window_visual_test.go:83:   Text layer line 6 differs:
+          Expected: "║    Welcome to TVision Go Demo!                           ║░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░╔═[✕]══════════════════ Demo Window ═══════════════════[△]═╗░░░░░░░░░░"
+    demo_window_visual_test.go:83:   Text layer line 7 differs:
+          Expected: "║                                                          ║░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░║                                                          ║░░░░░░░░░░"
+    demo_window_visual_test.go:83:   Text layer line 8 differs:
+          Expected: "║    This is a test window to verify                       ║░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░║    Welcome to TVision Go Demo!                           ║░░░░░░░░░░"
+    demo_window_visual_test.go:83:   Text layer line 9 differs:
+          Expected: "║    that rendering is working correctly.                  ║░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░║                                                          ║░░░░░░░░░░"
+    demo_window_visual_test.go:83:   ... and 45 more differences
+    visual_testing.go:701: Actual YAML output saved to: /home/oetiker/scratch/tvision-spec/tvision/demo_window_visual_test.snapshots/failures/demo_menu_closed.actual.yaml
+    demo_window_visual_test.go:83: 
+        Run with -update-snapshots to accept these changes
+--- FAIL: TestDemoWindowVisual (0.52s)
+=== RUN   TestDemoWindowDragDebug
+    demo_window_visual_test.go:125: ✓ YAML snapshot matches: drag_test_initial
+    demo_window_visual_test.go:130: ✗ Visual mismatch in YAML snapshot: drag_test_clicked
+    demo_window_visual_test.go:130:   Text layer line 20 differs:
+          Expected: "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   " Alt-X Exit                                                 "
+    demo_window_visual_test.go:130:   Style layer line 4 differs:
+          Expected: "░░░░░░░░░░▒▒▒▒▒▒▒▒▒▓▓▓▓▓▓▓▓▓▓▓▒▒▒▒▒▒▒▒▒▒░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░▓▓▓▓▓▓▓▓▓███████████▓▓▓▓▓▓▓▓▓▓░░░░░░░░░░░░░░░░░░░░"
+    demo_window_visual_test.go:130:     Text context: "░░░░░░░░░░╔═[✕]════ Test Drag ═════[△]═╗░░░░░░░░░░░░░░░░░░░░"
+    demo_window_visual_test.go:130:   Style layer line 5 differs:
+          Expected: "░░░░░░░░░░▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░░░░░░░░░░░░░░░░░"
+    demo_window_visual_test.go:130:     Text context: "░░░░░░░░░░║                            ║░░░░░░░░░░░░░░░░░░░░"
+    demo_window_visual_test.go:130:   Style layer line 6 differs:
+          Expected: "░░░░░░░░░░▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░░░░░░░░░░░░░░░░░"
+    demo_window_visual_test.go:130:   ... and 15 more differences
+    visual_testing.go:701: Actual YAML output saved to: /home/oetiker/scratch/tvision-spec/tvision/demo_window_visual_test.snapshots/failures/drag_test_clicked.actual.yaml
+    demo_window_visual_test.go:130: 
+        Run with -update-snapshots to accept these changes
+    demo_window_visual_test.go:134: ✗ Visual mismatch in YAML snapshot: drag_test_dragged
+    demo_window_visual_test.go:134:   Text layer line 4 differs:
+          Expected: "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░╔═[✕]════ Test Drag ═════[△]═╗░░░░░░░░░░░░░░░░░░░░"
+    demo_window_visual_test.go:134:   Text layer line 5 differs:
+          Expected: "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░║                            ║░░░░░░░░░░░░░░░░░░░░"
+    demo_window_visual_test.go:134:   Text layer line 6 differs:
+          Expected: "╔═[✕]════ Test Drag ═════[△]═╗░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░║                            ║░░░░░░░░░░░░░░░░░░░░"
+    demo_window_visual_test.go:134:   Text layer line 7 differs:
+          Expected: "║                            ║░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░║                            ║░░░░░░░░░░░░░░░░░░░░"
+    demo_window_visual_test.go:134:   Text layer line 8 differs:
+          Expected: "║                            ║░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░║                            ║░░░░░░░░░░░░░░░░░░░░"
+    demo_window_visual_test.go:134:   Text layer line 9 differs:
+          Expected: "║                            ║░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░║                            ║░░░░░░░░░░░░░░░░░░░░"
+    demo_window_visual_test.go:134:   ... and 30 more differences
+    visual_testing.go:701: Actual YAML output saved to: /home/oetiker/scratch/tvision-spec/tvision/demo_window_visual_test.snapshots/failures/drag_test_dragged.actual.yaml
+    demo_window_visual_test.go:134: 
+        Run with -update-snapshots to accept these changes
+    demo_window_visual_test.go:138: ✗ Visual mismatch in YAML snapshot: drag_test_dragged_again
+    demo_window_visual_test.go:138:   Text layer line 4 differs:
+          Expected: "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░╔═[✕]════ Test Drag ═════[△]═╗░░░░░░░░░░░░░░░░░░░░"
+    demo_window_visual_test.go:138:   Text layer line 5 differs:
+          Expected: "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░║                            ║░░░░░░░░░░░░░░░░░░░░"
+    demo_window_visual_test.go:138:   Text layer line 6 differs:
+          Expected: "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░║                            ║░░░░░░░░░░░░░░░░░░░░"
+    demo_window_visual_test.go:138:   Text layer line 7 differs:
+          Expected: "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░║                            ║░░░░░░░░░░░░░░░░░░░░"
+    demo_window_visual_test.go:138:   Text layer line 8 differs:
+          Expected: "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░║                            ║░░░░░░░░░░░░░░░░░░░░"
+    demo_window_visual_test.go:138:   Text layer line 9 differs:
+          Expected: "░░░░░░░░░░░░░░░╔═[✕]════ Test Drag ═════[△]═╗░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░║                            ║░░░░░░░░░░░░░░░░░░░░"
+    demo_window_visual_test.go:138:   ... and 39 more differences
+    visual_testing.go:701: Actual YAML output saved to: /home/oetiker/scratch/tvision-spec/tvision/demo_window_visual_test.snapshots/failures/drag_test_dragged_again.actual.yaml
+    demo_window_visual_test.go:138: 
+        Run with -update-snapshots to accept these changes
+--- FAIL: TestDemoWindowDragDebug (0.59s)
+=== RUN   TestDialogCaptureIntegration
+--- PASS: TestDialogCaptureIntegration (0.06s)
+=== RUN   TestDialogESCHandling
+--- PASS: TestDialogESCHandling (0.06s)
+=== RUN   TestDialogCommandValidation
+--- PASS: TestDialogCommandValidation (0.06s)
+=== RUN   TestDialogModalBlocking
+--- PASS: TestDialogModalBlocking (0.06s)
+=== RUN   TestDialogResultChannel
+--- PASS: TestDialogResultChannel (0.06s)
+=== RUN   TestTDrawBufferCreation
+--- PASS: TestTDrawBufferCreation (0.00s)
+=== RUN   TestMoveCStr
+=== RUN   TestMoveCStr/SimpleText
+=== RUN   TestMoveCStr/HotkeyMarker
+=== RUN   TestMoveCStr/MultipleHotkeys
+=== RUN   TestMoveCStr/ExtendedHotkey
+=== RUN   TestMoveCStr/OffsetTest
+--- PASS: TestMoveCStr (0.00s)
+    --- PASS: TestMoveCStr/SimpleText (0.00s)
+    --- PASS: TestMoveCStr/HotkeyMarker (0.00s)
+    --- PASS: TestMoveCStr/MultipleHotkeys (0.00s)
+    --- PASS: TestMoveCStr/ExtendedHotkey (0.00s)
+    --- PASS: TestMoveCStr/OffsetTest (0.00s)
+=== RUN   TestMoveStr
+--- PASS: TestMoveStr (0.00s)
+=== RUN   TestMoveChar
+--- PASS: TestMoveChar (0.00s)
+=== RUN   TestPutAttribute
+--- PASS: TestPutAttribute (0.00s)
+=== RUN   TestPutChar
+--- PASS: TestPutChar (0.00s)
+=== RUN   TestCStrLen
+--- PASS: TestCStrLen (0.00s)
+=== RUN   TestESCPropagationVisual
+    esc_propagation_visual_test.go:73: ✓ YAML snapshot matches: esc_main_window
+    esc_propagation_visual_test.go:98: ✗ Visual mismatch in YAML snapshot: esc_dialog_open
+    esc_propagation_visual_test.go:98:   Text layer line 3 differs:
+          Expected: "░░░░░┌───────────────── Main Window ──────────────────┐░░░░░"
+          Actual:   "░░░░░╔═[✕]═════════════ Main Window ══════════════[△]═╗░░░░░"
+    esc_propagation_visual_test.go:98:   Text layer line 4 differs:
+          Expected: "░░░░░│                                                │░░░░░"
+          Actual:   "░░░░░║                                                ║░░░░░"
+    esc_propagation_visual_test.go:98:   Text layer line 5 differs:
+          Expected: "░░░░░│ Main window content                            │░░░░░"
+          Actual:   "░░░░░║ Main window content                            ║░░░░░"
+    esc_propagation_visual_test.go:98:   Text layer line 6 differs:
+          Expected: "░░░░░│          File                                  │░░░░░"
+          Actual:   "░░░░░║          File                                  ║░░░░░"
+    esc_propagation_visual_test.go:98:   Text layer line 7 differs:
+          Expected: "░░░░░│         ║                            ║         │░░░░░"
+          Actual:   "░░░░░║         │                            │         ║░░░░░"
+    esc_propagation_visual_test.go:98:   Text layer line 8 differs:
+          Expected: "░░░░░│         ║      OK     ▄ Cancel  ▄    ║         │░░░░░"
+          Actual:   "░░░░░║         │      OK     ▄ Cancel  ▄    │         ║░░░░░"
+    esc_propagation_visual_test.go:98:   ... and 42 more differences
+    visual_testing.go:701: Actual YAML output saved to: /home/oetiker/scratch/tvision-spec/tvision/esc_propagation_visual_test.snapshots/failures/esc_dialog_open.actual.yaml
+    esc_propagation_visual_test.go:98: 
+        Run with -update-snapshots to accept these changes
+    esc_propagation_visual_test.go:103: ✗ Visual mismatch in YAML snapshot: esc_menu_in_dialog
+    esc_propagation_visual_test.go:103:   Text layer line 3 differs:
+          Expected: "│ Save   │───────────── Main Window ──────────────────┐░░░░░"
+          Actual:   "│ Save   │═════════════ Main Window ══════════════[△]═╗░░░░░"
+    esc_propagation_visual_test.go:103:   Text layer line 4 differs:
+          Expected: "│ Load   │                                            │░░░░░"
+          Actual:   "│ Load   │                                            ║░░░░░"
+    esc_propagation_visual_test.go:103:   Text layer line 5 differs:
+          Expected: "└────────┘n window content                            │░░░░░"
+          Actual:   "└────────┘n window content                            ║░░░░░"
+    esc_propagation_visual_test.go:103:   Text layer line 6 differs:
+          Expected: "░░░░░│          File                                  │░░░░░"
+          Actual:   "░░░░░║          File                                  ║░░░░░"
+    esc_propagation_visual_test.go:103:   Text layer line 7 differs:
+          Expected: "░░░░░│         ║                            ║         │░░░░░"
+          Actual:   "░░░░░║         │                            │         ║░░░░░"
+    esc_propagation_visual_test.go:103:   Text layer line 8 differs:
+          Expected: "░░░░░│         ║      OK     ▄ Cancel  ▄    ║         │░░░░░"
+          Actual:   "░░░░░║         │      OK     ▄ Cancel  ▄    │         ║░░░░░"
+    esc_propagation_visual_test.go:103:   ... and 42 more differences
+    visual_testing.go:701: Actual YAML output saved to: /home/oetiker/scratch/tvision-spec/tvision/esc_propagation_visual_test.snapshots/failures/esc_menu_in_dialog.actual.yaml
+    esc_propagation_visual_test.go:103: 
+        Run with -update-snapshots to accept these changes
+    esc_propagation_visual_test.go:108: ✗ Visual mismatch in YAML snapshot: esc_menu_closed
+    esc_propagation_visual_test.go:108:   Text layer line 3 differs:
+          Expected: "│ Save   │───────────── Main Window ──────────────────┐░░░░░"
+          Actual:   "│ Save   │═════════════ Main Window ══════════════[△]═╗░░░░░"
+    esc_propagation_visual_test.go:108:   Text layer line 4 differs:
+          Expected: "│ Load   │                                            │░░░░░"
+          Actual:   "│ Load   │                                            ║░░░░░"
+    esc_propagation_visual_test.go:108:   Text layer line 5 differs:
+          Expected: "└────────┘n window content                            │░░░░░"
+          Actual:   "└────────┘n window content                            ║░░░░░"
+    esc_propagation_visual_test.go:108:   Text layer line 6 differs:
+          Expected: "░░░░░│          File                                  │░░░░░"
+          Actual:   "░░░░░║          File                                  ║░░░░░"
+    esc_propagation_visual_test.go:108:   Text layer line 7 differs:
+          Expected: "░░░░░│         ║                            ║         │░░░░░"
+          Actual:   "░░░░░║         │                            │         ║░░░░░"
+    esc_propagation_visual_test.go:108:   Text layer line 8 differs:
+          Expected: "░░░░░│         ║      OK     ▄ Cancel  ▄    ║         │░░░░░"
+          Actual:   "░░░░░║         │      OK     ▄ Cancel  ▄    │         ║░░░░░"
+    esc_propagation_visual_test.go:108:   ... and 42 more differences
+    visual_testing.go:701: Actual YAML output saved to: /home/oetiker/scratch/tvision-spec/tvision/esc_propagation_visual_test.snapshots/failures/esc_menu_closed.actual.yaml
+    esc_propagation_visual_test.go:108: 
+        Run with -update-snapshots to accept these changes
+    esc_propagation_visual_test.go:113: ✗ Visual mismatch in YAML snapshot: esc_dialog_closed
+    esc_propagation_visual_test.go:113:   Text layer line 3 differs:
+          Expected: "│ Save   │───────────── Main Window ──────────────────┐░░░░░"
+          Actual:   "│ Save   │═════════════ Main Window ══════════════[△]═╗░░░░░"
+    esc_propagation_visual_test.go:113:   Text layer line 4 differs:
+          Expected: "│ Load   │                                            │░░░░░"
+          Actual:   "│ Load   │                                            ║░░░░░"
+    esc_propagation_visual_test.go:113:   Text layer line 5 differs:
+          Expected: "└────────┘n window content                            │░░░░░"
+          Actual:   "└────────┘n window content                            ║░░░░░"
+    esc_propagation_visual_test.go:113:   Text layer line 6 differs:
+          Expected: "░░░░░│          File                                  │░░░░░"
+          Actual:   "░░░░░║          File                                  ║░░░░░"
+    esc_propagation_visual_test.go:113:   Text layer line 7 differs:
+          Expected: "░░░░░│         ║                            ║         │░░░░░"
+          Actual:   "░░░░░║         │                            │         ║░░░░░"
+    esc_propagation_visual_test.go:113:   Text layer line 8 differs:
+          Expected: "░░░░░│         ║      OK     ▄ Cancel  ▄    ║         │░░░░░"
+          Actual:   "░░░░░║         │      OK     ▄ Cancel  ▄    │         ║░░░░░"
+    esc_propagation_visual_test.go:113:   ... and 42 more differences
+    visual_testing.go:701: Actual YAML output saved to: /home/oetiker/scratch/tvision-spec/tvision/esc_propagation_visual_test.snapshots/failures/esc_dialog_closed.actual.yaml
+    esc_propagation_visual_test.go:113: 
+        Run with -update-snapshots to accept these changes
+    esc_propagation_visual_test.go:118: ✗ Visual mismatch in YAML snapshot: esc_no_effect
+    esc_propagation_visual_test.go:118:   Text layer line 3 differs:
+          Expected: "│ Save   │───────────── Main Window ──────────────────┐░░░░░"
+          Actual:   "│ Save   │═════════════ Main Window ══════════════[△]═╗░░░░░"
+    esc_propagation_visual_test.go:118:   Text layer line 4 differs:
+          Expected: "│ Load   │                                            │░░░░░"
+          Actual:   "│ Load   │                                            ║░░░░░"
+    esc_propagation_visual_test.go:118:   Text layer line 5 differs:
+          Expected: "└────────┘n window content                            │░░░░░"
+          Actual:   "└────────┘n window content                            ║░░░░░"
+    esc_propagation_visual_test.go:118:   Text layer line 6 differs:
+          Expected: "░░░░░│          File                                  │░░░░░"
+          Actual:   "░░░░░║          File                                  ║░░░░░"
+    esc_propagation_visual_test.go:118:   Text layer line 7 differs:
+          Expected: "░░░░░│         ║                            ║         │░░░░░"
+          Actual:   "░░░░░║         │                            │         ║░░░░░"
+    esc_propagation_visual_test.go:118:   Text layer line 8 differs:
+          Expected: "░░░░░│         ║      OK     ▄ Cancel  ▄    ║         │░░░░░"
+          Actual:   "░░░░░║         │      OK     ▄ Cancel  ▄    │         ║░░░░░"
+    esc_propagation_visual_test.go:118:   ... and 42 more differences
+    visual_testing.go:701: Actual YAML output saved to: /home/oetiker/scratch/tvision-spec/tvision/esc_propagation_visual_test.snapshots/failures/esc_no_effect.actual.yaml
+    esc_propagation_visual_test.go:118: 
+        Run with -update-snapshots to accept these changes
+--- FAIL: TestESCPropagationVisual (0.23s)
+=== RUN   TestESCInNestedDialogsVisual
+    esc_propagation_visual_test.go:174: ✗ Visual mismatch in YAML snapshot: esc_first_dialog
+    esc_propagation_visual_test.go:174:   Text layer line 4 differs:
+          Expected: "░░░░░░░░░░╔═[✕]════════ First Dialog ════════════╗░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░┌──────────── First Dialog ────────────┐░░░░░░░░░░"
+    esc_propagation_visual_test.go:174:   Text layer line 5 differs:
+          Expected: "░░░░░░░░░░║                                      ║░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░│                                      │░░░░░░░░░░"
+    esc_propagation_visual_test.go:174:   Text layer line 6 differs:
+          Expected: "░░░░░░░░░░║     Open Second  ▄                   ║░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░│     Open Second  ▄                   │░░░░░░░░░░"
+    esc_propagation_visual_test.go:174:   Text layer line 7 differs:
+          Expected: "░░░░░░░░░░║      ▀▀▀▀▀▀▀▀▀▀▀▀▀                   ║░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░│      ▀▀▀▀▀▀▀▀▀▀▀▀▀                   │░░░░░░░░░░"
+    esc_propagation_visual_test.go:174:   Text layer line 8 differs:
+          Expected: "░░░░░░░░░░║                                      ║░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░│                                      │░░░░░░░░░░"
+    esc_propagation_visual_test.go:174:   Text layer line 9 differs:
+          Expected: "░░░░░░░░░░║     Close   ▄                        ║░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░│     Close   ▄                        │░░░░░░░░░░"
+    esc_propagation_visual_test.go:174:   ... and 39 more differences
+    visual_testing.go:701: Actual YAML output saved to: /home/oetiker/scratch/tvision-spec/tvision/esc_propagation_visual_test.snapshots/failures/esc_first_dialog.actual.yaml
+    esc_propagation_visual_test.go:174: 
+        Run with -update-snapshots to accept these changes
+    esc_propagation_visual_test.go:186: ✗ Visual mismatch in YAML snapshot: esc_nested_dialogs
+    esc_propagation_visual_test.go:186:   Text layer line 8 differs:
+          Expected: "░░░░░░░░░░│         ╔═[✕] Second Di... ╗         │░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░│         ┌──── Second Di... ┐         │░░░░░░░░░░"
+    esc_propagation_visual_test.go:186:   Text layer line 9 differs:
+          Expected: "░░░░░░░░░░│     Clos║                  ║         │░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░│     Clos│                  │         │░░░░░░░░░░"
+    esc_propagation_visual_test.go:186:   Text layer line 10 differs:
+          Expected: "░░░░░░░░░░│      ▀▀▀║   OK     ▄       ║         │░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░│      ▀▀▀│   OK     ▄       │         │░░░░░░░░░░"
+    esc_propagation_visual_test.go:186:   Text layer line 11 differs:
+          Expected: "░░░░░░░░░░│         ║   ▀▀▀▀▀▀▀▀       ║         │░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░│         │   ▀▀▀▀▀▀▀▀       │         │░░░░░░░░░░"
+    esc_propagation_visual_test.go:186:   Text layer line 12 differs:
+          Expected: "░░░░░░░░░░│         ║                  ║         │░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░│         │                  │         │░░░░░░░░░░"
+    esc_propagation_visual_test.go:186:   Text layer line 13 differs:
+          Expected: "░░░░░░░░░░│         ╚══════════════════╝         │░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░│         └──────────────────┘         │░░░░░░░░░░"
+    esc_propagation_visual_test.go:186:   ... and 19 more differences
+    visual_testing.go:701: Actual YAML output saved to: /home/oetiker/scratch/tvision-spec/tvision/esc_propagation_visual_test.snapshots/failures/esc_nested_dialogs.actual.yaml
+    esc_propagation_visual_test.go:186: 
+        Run with -update-snapshots to accept these changes
+    esc_propagation_visual_test.go:191: ✗ Visual mismatch in YAML snapshot: esc_second_closed
+    esc_propagation_visual_test.go:191:   Text layer line 8 differs:
+          Expected: "░░░░░░░░░░│         ╔═[✕] Second Di... ╗         │░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░│         ┌──── Second Di... ┐         │░░░░░░░░░░"
+    esc_propagation_visual_test.go:191:   Text layer line 9 differs:
+          Expected: "░░░░░░░░░░│     Clos║                  ║         │░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░│     Clos│                  │         │░░░░░░░░░░"
+    esc_propagation_visual_test.go:191:   Text layer line 10 differs:
+          Expected: "░░░░░░░░░░│      ▀▀▀║   OK     ▄       ║         │░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░│      ▀▀▀│   OK     ▄       │         │░░░░░░░░░░"
+    esc_propagation_visual_test.go:191:   Text layer line 11 differs:
+          Expected: "░░░░░░░░░░│         ║   ▀▀▀▀▀▀▀▀       ║         │░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░│         │   ▀▀▀▀▀▀▀▀       │         │░░░░░░░░░░"
+    esc_propagation_visual_test.go:191:   Text layer line 12 differs:
+          Expected: "░░░░░░░░░░│         ║                  ║         │░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░│         │                  │         │░░░░░░░░░░"
+    esc_propagation_visual_test.go:191:   Text layer line 13 differs:
+          Expected: "░░░░░░░░░░│         ╚══════════════════╝         │░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░│         └──────────────────┘         │░░░░░░░░░░"
+    esc_propagation_visual_test.go:191:   ... and 19 more differences
+    visual_testing.go:701: Actual YAML output saved to: /home/oetiker/scratch/tvision-spec/tvision/esc_propagation_visual_test.snapshots/failures/esc_second_closed.actual.yaml
+    esc_propagation_visual_test.go:191: 
+        Run with -update-snapshots to accept these changes
+    esc_propagation_visual_test.go:196: ✗ Visual mismatch in YAML snapshot: esc_all_closed
+    esc_propagation_visual_test.go:196:   Text layer line 8 differs:
+          Expected: "░░░░░░░░░░│         ╔═[✕] Second Di... ╗         │░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░│         ┌──── Second Di... ┐         │░░░░░░░░░░"
+    esc_propagation_visual_test.go:196:   Text layer line 9 differs:
+          Expected: "░░░░░░░░░░│     Clos║                  ║         │░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░│     Clos│                  │         │░░░░░░░░░░"
+    esc_propagation_visual_test.go:196:   Text layer line 10 differs:
+          Expected: "░░░░░░░░░░│      ▀▀▀║   OK     ▄       ║         │░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░│      ▀▀▀│   OK     ▄       │         │░░░░░░░░░░"
+    esc_propagation_visual_test.go:196:   Text layer line 11 differs:
+          Expected: "░░░░░░░░░░│         ║   ▀▀▀▀▀▀▀▀       ║         │░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░│         │   ▀▀▀▀▀▀▀▀       │         │░░░░░░░░░░"
+    esc_propagation_visual_test.go:196:   Text layer line 12 differs:
+          Expected: "░░░░░░░░░░│         ║                  ║         │░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░│         │                  │         │░░░░░░░░░░"
+    esc_propagation_visual_test.go:196:   Text layer line 13 differs:
+          Expected: "░░░░░░░░░░│         ╚══════════════════╝         │░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░│         └──────────────────┘         │░░░░░░░░░░"
+    esc_propagation_visual_test.go:196:   ... and 19 more differences
+    visual_testing.go:701: Actual YAML output saved to: /home/oetiker/scratch/tvision-spec/tvision/esc_propagation_visual_test.snapshots/failures/esc_all_closed.actual.yaml
+    esc_propagation_visual_test.go:196: 
+        Run with -update-snapshots to accept these changes
+--- FAIL: TestESCInNestedDialogsVisual (0.16s)
+=== RUN   TestESCDuringDragVisual
+    esc_propagation_visual_test.go:246: ✓ YAML snapshot matches: esc_drag_initial
+    esc_propagation_visual_test.go:251: ✗ Visual mismatch in YAML snapshot: esc_drag_active
+    esc_propagation_visual_test.go:251:   Text layer line 1 differs:
+          Expected: "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   " File                                                       "
+    esc_propagation_visual_test.go:251:   Style layer line 1 differs:
+          Expected: "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "▒▀▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒"
+    visual_testing.go:701: Actual YAML output saved to: /home/oetiker/scratch/tvision-spec/tvision/esc_propagation_visual_test.snapshots/failures/esc_drag_active.actual.yaml
+    esc_propagation_visual_test.go:251: 
+        Run with -update-snapshots to accept these changes
+    esc_propagation_visual_test.go:256: ✗ Visual mismatch in YAML snapshot: esc_drag_cancelled
+    esc_propagation_visual_test.go:256:   Text layer line 1 differs:
+          Expected: "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   " File                                                       "
+    esc_propagation_visual_test.go:256:   Style layer line 1 differs:
+          Expected: "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "▒▀▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒"
+    visual_testing.go:701: Actual YAML output saved to: /home/oetiker/scratch/tvision-spec/tvision/esc_propagation_visual_test.snapshots/failures/esc_drag_cancelled.actual.yaml
+    esc_propagation_visual_test.go:256: 
+        Run with -update-snapshots to accept these changes
+--- FAIL: TestESCDuringDragVisual (0.15s)
+=== RUN   TestESCInMenuSubmenuVisual
+    esc_propagation_visual_test.go:330: ✓ YAML snapshot matches: esc_menu_open
+    esc_propagation_visual_test.go:338: ✗ Visual mismatch in YAML snapshot: esc_submenu_open
+    esc_propagation_visual_test.go:338:   Style layer line 5 differs:
+          Expected: "▄▄▌▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄░░░░░░░░░░░░░░░▄▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒"
+          Actual:   "▄▄▌▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒"
+    esc_propagation_visual_test.go:338:     Text context: "│ Exit            │ Item 1        │░░░░░░░░░░░░░░░░░░░░░░░░░"
+    visual_testing.go:701: Actual YAML output saved to: /home/oetiker/scratch/tvision-spec/tvision/esc_propagation_visual_test.snapshots/failures/esc_submenu_open.actual.yaml
+    esc_propagation_visual_test.go:338: 
+        Run with -update-snapshots to accept these changes
+    esc_propagation_visual_test.go:346: ✗ Visual mismatch in YAML snapshot: esc_subsubmenu_open
+    esc_propagation_visual_test.go:346:   Style layer line 7 differs:
+          Expected: "▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄░░░░░░░░░░░░▄▒▒▒▒▒▒▒▒▒▒▒▒"
+          Actual:   "▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▒▒▒▒▒▒▒▒▒▒▒▒"
+    esc_propagation_visual_test.go:346:     Text context: "░░░░░░░░░░░░░░░░░░│ Item 2        │ Option 1   │░░░░░░░░░░░░"
+    visual_testing.go:701: Actual YAML output saved to: /home/oetiker/scratch/tvision-spec/tvision/esc_propagation_visual_test.snapshots/failures/esc_subsubmenu_open.actual.yaml
+    esc_propagation_visual_test.go:346: 
+        Run with -update-snapshots to accept these changes
+    esc_propagation_visual_test.go:351: ✗ Visual mismatch in YAML snapshot: esc_subsubmenu_closed
+    esc_propagation_visual_test.go:351:   Style layer line 7 differs:
+          Expected: "▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄░░░░░░░░░░░░▄▒▒▒▒▒▒▒▒▒▒▒▒"
+          Actual:   "▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▒▒▒▒▒▒▒▒▒▒▒▒"
+    esc_propagation_visual_test.go:351:     Text context: "░░░░░░░░░░░░░░░░░░│ Item 2        │ Option 1   │░░░░░░░░░░░░"
+    visual_testing.go:701: Actual YAML output saved to: /home/oetiker/scratch/tvision-spec/tvision/esc_propagation_visual_test.snapshots/failures/esc_subsubmenu_closed.actual.yaml
+    esc_propagation_visual_test.go:351: 
+        Run with -update-snapshots to accept these changes
+    esc_propagation_visual_test.go:356: ✗ Visual mismatch in YAML snapshot: esc_submenu_closed
+    esc_propagation_visual_test.go:356:   Style layer line 7 differs:
+          Expected: "▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄░░░░░░░░░░░░▄▒▒▒▒▒▒▒▒▒▒▒▒"
+          Actual:   "▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▒▒▒▒▒▒▒▒▒▒▒▒"
+    esc_propagation_visual_test.go:356:     Text context: "░░░░░░░░░░░░░░░░░░│ Item 2        │ Option 1   │░░░░░░░░░░░░"
+    visual_testing.go:701: Actual YAML output saved to: /home/oetiker/scratch/tvision-spec/tvision/esc_propagation_visual_test.snapshots/failures/esc_submenu_closed.actual.yaml
+    esc_propagation_visual_test.go:356: 
+        Run with -update-snapshots to accept these changes
+    esc_propagation_visual_test.go:361: ✗ Visual mismatch in YAML snapshot: esc_all_menus_closed
+    esc_propagation_visual_test.go:361:   Style layer line 7 differs:
+          Expected: "▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄░░░░░░░░░░░░▄▒▒▒▒▒▒▒▒▒▒▒▒"
+          Actual:   "▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▒▒▒▒▒▒▒▒▒▒▒▒"
+    esc_propagation_visual_test.go:361:     Text context: "░░░░░░░░░░░░░░░░░░│ Item 2        │ Option 1   │░░░░░░░░░░░░"
+    visual_testing.go:701: Actual YAML output saved to: /home/oetiker/scratch/tvision-spec/tvision/esc_propagation_visual_test.snapshots/failures/esc_all_menus_closed.actual.yaml
+    esc_propagation_visual_test.go:361: 
+        Run with -update-snapshots to accept these changes
+--- FAIL: TestESCInMenuSubmenuVisual (0.27s)
+=== RUN   TestESCBlockedByModalVisual
+    esc_propagation_visual_test.go:411: ✓ YAML snapshot matches: esc_nonmodal_window
+    esc_propagation_visual_test.go:423: ✗ Visual mismatch in YAML snapshot: esc_modal_over_nonmodal
+    esc_propagation_visual_test.go:423:   Text layer line 3 differs:
+          Expected: "░░░░░┌───── Non-Modal Window ─────┐░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░╔═[✕]═ Non-Modal Window ═[△]═╗░░░░░░░░░░░░░░░░░░░░░░░░░"
+    esc_propagation_visual_test.go:423:   Text layer line 4 differs:
+          Expected: "░░░░░│                            │░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░║                            ║░░░░░░░░░░░░░░░░░░░░░░░░░"
+    esc_propagation_visual_test.go:423:   Text layer line 5 differs:
+          Expected: "░░░░░│                            │░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░║                            ║░░░░░░░░░░░░░░░░░░░░░░░░░"
+    esc_propagation_visual_test.go:423:   Text layer line 6 differs:
+          Expected: "░░░░░│                            │░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░║                            ║░░░░░░░░░░░░░░░░░░░░░░░░░"
+    esc_propagation_visual_test.go:423:   Text layer line 7 differs:
+          Expected: "░░░░░│              ╔═[✕]═══ Modal Dialog ═══════╗░░░░░░░░░░"
+          Actual:   "░░░░░║              ┌─────── Modal Dialog ───────┐░░░░░░░░░░"
+    esc_propagation_visual_test.go:423:   Text layer line 8 differs:
+          Expected: "░░░░░│              ║                            ║░░░░░░░░░░"
+          Actual:   "░░░░░║              │                            │░░░░░░░░░░"
+    esc_propagation_visual_test.go:423:   ... and 36 more differences
+    visual_testing.go:701: Actual YAML output saved to: /home/oetiker/scratch/tvision-spec/tvision/esc_propagation_visual_test.snapshots/failures/esc_modal_over_nonmodal.actual.yaml
+    esc_propagation_visual_test.go:423: 
+        Run with -update-snapshots to accept these changes
+    esc_propagation_visual_test.go:428: ✗ Visual mismatch in YAML snapshot: esc_modal_closed
+    esc_propagation_visual_test.go:428:   Text layer line 3 differs:
+          Expected: "░░░░░┌───── Non-Modal Window ─────┐░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░╔═[✕]═ Non-Modal Window ═[△]═╗░░░░░░░░░░░░░░░░░░░░░░░░░"
+    esc_propagation_visual_test.go:428:   Text layer line 4 differs:
+          Expected: "░░░░░│                            │░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░║                            ║░░░░░░░░░░░░░░░░░░░░░░░░░"
+    esc_propagation_visual_test.go:428:   Text layer line 5 differs:
+          Expected: "░░░░░│                            │░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░║                            ║░░░░░░░░░░░░░░░░░░░░░░░░░"
+    esc_propagation_visual_test.go:428:   Text layer line 6 differs:
+          Expected: "░░░░░│                            │░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░║                            ║░░░░░░░░░░░░░░░░░░░░░░░░░"
+    esc_propagation_visual_test.go:428:   Text layer line 7 differs:
+          Expected: "░░░░░│              ╔═[✕]═══ Modal Dialog ═══════╗░░░░░░░░░░"
+          Actual:   "░░░░░║              ┌─────── Modal Dialog ───────┐░░░░░░░░░░"
+    esc_propagation_visual_test.go:428:   Text layer line 8 differs:
+          Expected: "░░░░░│              ║                            ║░░░░░░░░░░"
+          Actual:   "░░░░░║              │                            │░░░░░░░░░░"
+    esc_propagation_visual_test.go:428:   ... and 36 more differences
+    visual_testing.go:701: Actual YAML output saved to: /home/oetiker/scratch/tvision-spec/tvision/esc_propagation_visual_test.snapshots/failures/esc_modal_closed.actual.yaml
+    esc_propagation_visual_test.go:428: 
+        Run with -update-snapshots to accept these changes
+    esc_propagation_visual_test.go:433: ✗ Visual mismatch in YAML snapshot: esc_nonmodal_unaffected
+    esc_propagation_visual_test.go:433:   Text layer line 3 differs:
+          Expected: "░░░░░┌───── Non-Modal Window ─────┐░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░╔═[✕]═ Non-Modal Window ═[△]═╗░░░░░░░░░░░░░░░░░░░░░░░░░"
+    esc_propagation_visual_test.go:433:   Text layer line 4 differs:
+          Expected: "░░░░░│                            │░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░║                            ║░░░░░░░░░░░░░░░░░░░░░░░░░"
+    esc_propagation_visual_test.go:433:   Text layer line 5 differs:
+          Expected: "░░░░░│                            │░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░║                            ║░░░░░░░░░░░░░░░░░░░░░░░░░"
+    esc_propagation_visual_test.go:433:   Text layer line 6 differs:
+          Expected: "░░░░░│                            │░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░║                            ║░░░░░░░░░░░░░░░░░░░░░░░░░"
+    esc_propagation_visual_test.go:433:   Text layer line 7 differs:
+          Expected: "░░░░░│              ╔═[✕]═══ Modal Dialog ═══════╗░░░░░░░░░░"
+          Actual:   "░░░░░║              ┌─────── Modal Dialog ───────┐░░░░░░░░░░"
+    esc_propagation_visual_test.go:433:   Text layer line 8 differs:
+          Expected: "░░░░░│              ║                            ║░░░░░░░░░░"
+          Actual:   "░░░░░║              │                            │░░░░░░░░░░"
+    esc_propagation_visual_test.go:433:   ... and 36 more differences
+    visual_testing.go:701: Actual YAML output saved to: /home/oetiker/scratch/tvision-spec/tvision/esc_propagation_visual_test.snapshots/failures/esc_nonmodal_unaffected.actual.yaml
+    esc_propagation_visual_test.go:433: 
+        Run with -update-snapshots to accept these changes
+--- FAIL: TestESCBlockedByModalVisual (0.16s)
+=== RUN   TestEventConstants
+--- PASS: TestEventConstants (0.00s)
+=== RUN   TestEventCreation
+=== RUN   TestEventCreation/KeyboardEvent
+=== RUN   TestEventCreation/MouseEvent
+=== RUN   TestEventCreation/MessageEvent
+--- PASS: TestEventCreation (0.00s)
+    --- PASS: TestEventCreation/KeyboardEvent (0.00s)
+    --- PASS: TestEventCreation/MouseEvent (0.00s)
+    --- PASS: TestEventCreation/MessageEvent (0.00s)
+=== RUN   TestEventClear
+--- PASS: TestEventClear (0.00s)
+=== RUN   TestKeyConstants
+--- PASS: TestKeyConstants (0.00s)
+=== RUN   TestMouseConstants
+--- PASS: TestMouseConstants (0.00s)
+=== RUN   TestCommandConstants
+--- PASS: TestCommandConstants (0.00s)
+=== RUN   TestTPoint
+=== RUN   TestTPoint/Creation
+=== RUN   TestTPoint/Equality
+=== RUN   TestTPoint/Addition
+=== RUN   TestTPoint/Subtraction
+--- PASS: TestTPoint (0.00s)
+    --- PASS: TestTPoint/Creation (0.00s)
+    --- PASS: TestTPoint/Equality (0.00s)
+    --- PASS: TestTPoint/Addition (0.00s)
+    --- PASS: TestTPoint/Subtraction (0.00s)
+=== RUN   TestTRect
+=== RUN   TestTRect/Creation
+=== RUN   TestTRect/NewTRect
+=== RUN   TestTRect/Empty
+=== RUN   TestTRect/Contains
+=== RUN   TestTRect/Intersect
+=== RUN   TestTRect/Union
+=== RUN   TestTRect/Move
+=== RUN   TestTRect/Grow
+=== RUN   TestTRect/Equals
+--- PASS: TestTRect (0.00s)
+    --- PASS: TestTRect/Creation (0.00s)
+    --- PASS: TestTRect/NewTRect (0.00s)
+    --- PASS: TestTRect/Empty (0.00s)
+    --- PASS: TestTRect/Contains (0.00s)
+    --- PASS: TestTRect/Intersect (0.00s)
+    --- PASS: TestTRect/Union (0.00s)
+    --- PASS: TestTRect/Move (0.00s)
+    --- PASS: TestTRect/Grow (0.00s)
+    --- PASS: TestTRect/Equals (0.00s)
+=== RUN   TestMenuCaptureIntegration
+    menu_capture_integration_test.go:10: Skipping until MenuCaptureHandler is implemented
+--- SKIP: TestMenuCaptureIntegration (0.00s)
+=== RUN   TestMenuAutoSelect
+    menu_capture_integration_test.go:69: Skipping until MenuCaptureHandler is implemented
+--- SKIP: TestMenuAutoSelect (0.00s)
+=== RUN   TestMenuMouseTracking
+    menu_capture_integration_test.go:79: Skipping until MenuCaptureHandler is implemented
+--- SKIP: TestMenuMouseTracking (0.00s)
+=== RUN   TestMenuKeyboardShortcuts
+    menu_capture_integration_test.go:89: Skipping until MenuCaptureHandler is implemented
+--- SKIP: TestMenuKeyboardShortcuts (0.00s)
+=== RUN   TestMenuSubmenuTransitions
+    menu_capture_integration_test.go:99: Skipping until MenuCaptureHandler is implemented
+--- SKIP: TestMenuSubmenuTransitions (0.00s)
+=== RUN   TestMenuFirstEventProtection
+    menu_capture_integration_test.go:109: Skipping until MenuCaptureHandler is implemented
+--- SKIP: TestMenuFirstEventProtection (0.00s)
+=== RUN   TestMenuSystemVisual
+    menu_system_visual_test.go:150: ✓ YAML snapshot matches: menu_system/01_initial
+    menu_system_visual_test.go:154: ✓ YAML snapshot matches: menu_system/02_f10_activated
+    menu_system_visual_test.go:158: ✓ YAML snapshot matches: menu_system/03_file_menu_open
+    menu_system_visual_test.go:162: ✓ YAML snapshot matches: menu_system/04_file_open_selected
+    menu_system_visual_test.go:169: ✓ YAML snapshot matches: menu_system/05_recent_files_highlighted
+    menu_system_visual_test.go:173: ✓ YAML snapshot matches: menu_system/06_recent_submenu_open
+    menu_system_visual_test.go:177: ✓ YAML snapshot matches: menu_system/07_submenu_navigation
+    menu_system_visual_test.go:181: ✓ YAML snapshot matches: menu_system/08_submenu_closed
+    menu_system_visual_test.go:187: ✓ YAML snapshot matches: menu_system/09_edit_menu_open
+    menu_system_visual_test.go:193: ✓ YAML snapshot matches: menu_system/10_back_to_file
+    menu_system_visual_test.go:200: ✓ YAML snapshot matches: menu_system/11_menu_closed
+    menu_system_visual_test.go:207: ✗ Visual mismatch in YAML snapshot: menu_system/12_mouse_click_file
+    menu_system_visual_test.go:207:   Style layer line 1 differs:
+          Expected: "█▐▓▓▓██▐█████▐███████▐██████████████████████████████████████████████████████████"
+          Actual:   "▓▌▓▓▓▓▓▌▓▓▓▓▓▌▓▓▓▓▓▓▓▌▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓"
+    menu_system_visual_test.go:207:   Style layer line 2 differs:
+          Expected: "▌▌▌▌▌▌▌▌▌▌▌▌▌▌▌▌▌▌▌▌▌▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒"
+          Actual:   "▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒"
+    menu_system_visual_test.go:207:     Text context: "┌───────────────────┐░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    menu_system_visual_test.go:207:   Style layer line 3 differs:
+          Expected: "▌░▐░░░░░░░░░░░░░░░░░▌▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒"
+          Actual:   "▄▄▌▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒"
+    menu_system_visual_test.go:207:     Text context: "│ New               │░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    menu_system_visual_test.go:207:   Style layer line 4 differs:
+          Expected: "▌▌▐▌▌▌▌▌▌▌▌▌▌▌▌▌▌▌▌▌▌▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒"
+          Actual:   "▄▄▌▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒"
+    menu_system_visual_test.go:207:   ... and 35 more differences
+    visual_testing.go:701: Actual YAML output saved to: /home/oetiker/scratch/tvision-spec/tvision/menu_system_visual_test.snapshots/failures/menu_system/12_mouse_click_file.actual.yaml
+    menu_system_visual_test.go:207: 
+        Run with -update-snapshots to accept these changes
+    menu_system_visual_test.go:212: ✗ Visual mismatch in YAML snapshot: menu_system/13_mouse_switch_menu
+    menu_system_visual_test.go:212:   Text layer line 2 differs:
+          Expected: "░░░░░░░░░░░░┌─────────────┐░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "┌───────────────────┐░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    menu_system_visual_test.go:212:   Text layer line 3 differs:
+          Expected: "░░░░░░░░░░░░│ Tile        │░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "│ New               │░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    menu_system_visual_test.go:212:   Text layer line 4 differs:
+          Expected: "░░░░░░░░░░░░│ Cascade     │░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "│ Open...           │░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    menu_system_visual_test.go:212:   Text layer line 5 differs:
+          Expected: "░░░░░░░░░░░░│ Close all   │░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "│ Save              │░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    menu_system_visual_test.go:212:   Text layer line 6 differs:
+          Expected: "░░░░░░░░░░╔═├─────────────┤══════ Demo Window ═══════════════════[△]═╗░░░░░░░░░░"
+          Actual:   "│ Save As...        │════════════ Demo Window ═══════════════════[△]═╗░░░░░░░░░░"
+    menu_system_visual_test.go:212:   Text layer line 7 differs:
+          Expected: "░░░░░░░░░░║ │ Size/Move   │                                          ║░░░░░░░░░░"
+          Actual:   "├───────────────────┤                                                ║░░░░░░░░░░"
+    menu_system_visual_test.go:212:   ... and 46 more differences
+    visual_testing.go:701: Actual YAML output saved to: /home/oetiker/scratch/tvision-spec/tvision/menu_system_visual_test.snapshots/failures/menu_system/13_mouse_switch_menu.actual.yaml
+    menu_system_visual_test.go:212: 
+        Run with -update-snapshots to accept these changes
+    menu_system_visual_test.go:216: ✗ Visual mismatch in YAML snapshot: menu_system/14_click_outside_closed
+    menu_system_visual_test.go:216:   Text layer line 2 differs:
+          Expected: "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "┌───────────────────┐░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    menu_system_visual_test.go:216:   Text layer line 3 differs:
+          Expected: "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "│ New               │░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    menu_system_visual_test.go:216:   Text layer line 4 differs:
+          Expected: "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "│ Open...           │░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    menu_system_visual_test.go:216:   Text layer line 5 differs:
+          Expected: "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "│ Save              │░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    menu_system_visual_test.go:216:   Text layer line 6 differs:
+          Expected: "░░░░░░░░░░╔═[✕]══════════════════ Demo Window ═══════════════════[△]═╗░░░░░░░░░░"
+          Actual:   "│ Save As...        │════════════ Demo Window ═══════════════════[△]═╗░░░░░░░░░░"
+    menu_system_visual_test.go:216:   Text layer line 7 differs:
+          Expected: "░░░░░░░░░░║                                                          ║░░░░░░░░░░"
+          Actual:   "├───────────────────┤                                                ║░░░░░░░░░░"
+    menu_system_visual_test.go:216:   ... and 53 more differences
+    visual_testing.go:701: Actual YAML output saved to: /home/oetiker/scratch/tvision-spec/tvision/menu_system_visual_test.snapshots/failures/menu_system/14_click_outside_closed.actual.yaml
+    menu_system_visual_test.go:216: 
+        Run with -update-snapshots to accept these changes
+    menu_system_visual_test.go:220: ✓ YAML snapshot matches: menu_system/15_alt_f_file_menu
+    menu_system_visual_test.go:227: ✗ Visual mismatch in YAML snapshot: menu_system/16_alt_e_edit_menu
+    menu_system_visual_test.go:227:   Text layer line 2 differs:
+          Expected: "░░░░░░┌─────────┐░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "┌─────┌─────────┐───┐░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    menu_system_visual_test.go:227:   Text layer line 3 differs:
+          Expected: "░░░░░░│ Undo    │░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "│ New │ Undo    │   │░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    menu_system_visual_test.go:227:   Text layer line 4 differs:
+          Expected: "░░░░░░│ Cut     │░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "│ Open│ Cut     │   │░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    menu_system_visual_test.go:227:   Text layer line 5 differs:
+          Expected: "░░░░░░│ Copy    │░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "│ Save│ Copy    │   │░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    menu_system_visual_test.go:227:   Text layer line 6 differs:
+          Expected: "░░░░░░│ Paste   │════════════════ Demo Window ═══════════════════[△]═╗░░░░░░░░░░"
+          Actual:   "│ Save│ Paste   │   │════════════ Demo Window ═══════════════════[△]═╗░░░░░░░░░░"
+    menu_system_visual_test.go:227:   Text layer line 7 differs:
+          Expected: "░░░░░░│ Clear   │                                                    ║░░░░░░░░░░"
+          Actual:   "├─────│ Clear   │───┤                                                ║░░░░░░░░░░"
+    menu_system_visual_test.go:227:   ... and 24 more differences
+    visual_testing.go:701: Actual YAML output saved to: /home/oetiker/scratch/tvision-spec/tvision/menu_system_visual_test.snapshots/failures/menu_system/16_alt_e_edit_menu.actual.yaml
+    menu_system_visual_test.go:227: 
+        Run with -update-snapshots to accept these changes
+--- FAIL: TestMenuSystemVisual (0.74s)
+=== RUN   TestMenuBarCaptureVisual
+    menubar_capture_visual_test.go:77: ✓ YAML snapshot matches: menubar_capture/01_initial
+    menubar_capture_visual_test.go:81: ✓ YAML snapshot matches: menubar_capture/02_file_open
+    menubar_capture_visual_test.go:87: ✓ YAML snapshot matches: menubar_capture/02a_file_open_hover
+    menubar_capture_visual_test.go:95: ✓ YAML snapshot matches: menubar_capture/02b_edit_auto_open
+    menubar_capture_visual_test.go:99: ✗ Visual mismatch in YAML snapshot: menubar_capture/03_edit_clicked
+    menubar_capture_visual_test.go:99:   Text layer line 2 differs:
+          Expected: "░░░░░░┌────────┐░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    menubar_capture_visual_test.go:99:   Text layer line 3 differs:
+          Expected: "░░░░░░│ Cut    │░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    menubar_capture_visual_test.go:99:   Text layer line 4 differs:
+          Expected: "░░░░░░│ Copy   │░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    menubar_capture_visual_test.go:99:   Text layer line 5 differs:
+          Expected: "░░░░░░└────────┘░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    menubar_capture_visual_test.go:99:   Style layer line 1 differs:
+          Expected: "█▌█████▌▓▓▓██▌██████████████████████████████████████████████"
+          Actual:   "▒█▒▒▒▒▒█▒▒▒▒▒█▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒"
+    menubar_capture_visual_test.go:99:   Style layer line 2 differs:
+          Expected: "▒▒▒▒▒▒▄▄▄▄▄▄▄▄▄▄▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒"
+          Actual:   "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    menubar_capture_visual_test.go:99:   ... and 37 more differences
+    visual_testing.go:701: Actual YAML output saved to: /home/oetiker/scratch/tvision-spec/tvision/menubar_capture_visual_test.snapshots/failures/menubar_capture/03_edit_clicked.actual.yaml
+    menubar_capture_visual_test.go:99: 
+        Run with -update-snapshots to accept these changes
+    menubar_capture_visual_test.go:103: ✓ YAML snapshot matches: menubar_capture/04_view_clicked
+    menubar_capture_visual_test.go:107: ✓ YAML snapshot matches: menubar_capture/05_closed
+    menubar_capture_visual_test.go:111: ✗ Visual mismatch in YAML snapshot: menubar_capture/06_file_reopened
+    menubar_capture_visual_test.go:111:   Text layer line 2 differs:
+          Expected: "┌────────┐░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    menubar_capture_visual_test.go:111:   Text layer line 3 differs:
+          Expected: "│ New    │░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    menubar_capture_visual_test.go:111:   Text layer line 4 differs:
+          Expected: "│ Open   │░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    menubar_capture_visual_test.go:111:   Text layer line 5 differs:
+          Expected: "└────────┘░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    menubar_capture_visual_test.go:111:   Style layer line 1 differs:
+          Expected: "█▌▓▓▓██▌█████▌██████████████████████████████████████████████"
+          Actual:   "▒█▒▒▒▒▒█▒▒▒▒▒█▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒"
+    menubar_capture_visual_test.go:111:   Style layer line 2 differs:
+          Expected: "▄▄▄▄▄▄▄▄▄▄▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒"
+          Actual:   "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    menubar_capture_visual_test.go:111:   ... and 37 more differences
+    visual_testing.go:701: Actual YAML output saved to: /home/oetiker/scratch/tvision-spec/tvision/menubar_capture_visual_test.snapshots/failures/menubar_capture/06_file_reopened.actual.yaml
+    menubar_capture_visual_test.go:111: 
+        Run with -update-snapshots to accept these changes
+    menubar_capture_visual_test.go:115: ✗ Visual mismatch in YAML snapshot: menubar_capture/07_switch_to_edit
+    menubar_capture_visual_test.go:115:   Text layer line 2 differs:
+          Expected: "░░░░░░┌────────┐░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    menubar_capture_visual_test.go:115:   Text layer line 3 differs:
+          Expected: "░░░░░░│ Cut    │░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    menubar_capture_visual_test.go:115:   Text layer line 4 differs:
+          Expected: "░░░░░░│ Copy   │░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    menubar_capture_visual_test.go:115:   Text layer line 5 differs:
+          Expected: "░░░░░░└────────┘░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    menubar_capture_visual_test.go:115:   Style layer line 1 differs:
+          Expected: "█▌█████▌▓▓▓██▌██████████████████████████████████████████████"
+          Actual:   "▒█▒▒▒▒▒█▒▒▒▒▒█▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒"
+    menubar_capture_visual_test.go:115:   Style layer line 2 differs:
+          Expected: "▒▒▒▒▒▒▄▄▄▄▄▄▄▄▄▄▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒"
+          Actual:   "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    menubar_capture_visual_test.go:115:   ... and 37 more differences
+    visual_testing.go:701: Actual YAML output saved to: /home/oetiker/scratch/tvision-spec/tvision/menubar_capture_visual_test.snapshots/failures/menubar_capture/07_switch_to_edit.actual.yaml
+    menubar_capture_visual_test.go:115: 
+        Run with -update-snapshots to accept these changes
+--- FAIL: TestMenuBarCaptureVisual (0.54s)
+=== RUN   TestMenuBarMouseDragVisual
+    menubar_capture_visual_test.go:120: Skipping until TMenuCaptureHandler is implemented
+--- SKIP: TestMenuBarMouseDragVisual (0.00s)
+=== RUN   TestMenuBarKeyboardNavigationVisual
+    menubar_capture_visual_test.go:201: Skipping until TMenuCaptureHandler is implemented
+--- SKIP: TestMenuBarKeyboardNavigationVisual (0.00s)
+=== RUN   TestMenuBarDisabledItemsVisual
+    menubar_capture_visual_test.go:297: Skipping until TMenuCaptureHandler is implemented
+--- SKIP: TestMenuBarDisabledItemsVisual (0.00s)
+=== RUN   TestMenuBarSubmenuVisual
+    menubar_capture_visual_test.go:308: Skipping until TMenuCaptureHandler is implemented
+--- SKIP: TestMenuBarSubmenuVisual (0.00s)
+=== RUN   TestTButtonVisual
+    tbutton_visual_test.go:36: ✓ YAML snapshot matches: tbutton/01_single_default
+    tbutton_visual_test.go:42: ✓ YAML snapshot matches: tbutton/02_two_buttons
+    tbutton_visual_test.go:50: ✓ YAML snapshot matches: tbutton/03_with_hotkey
+    tbutton_visual_test.go:58: ✓ YAML snapshot matches: tbutton/04_multiple_hotkeys
+    tbutton_visual_test.go:62: ✓ YAML snapshot matches: tbutton/05_after_tab
+    tbutton_visual_test.go:65: ✓ YAML snapshot matches: tbutton/06_second_tab
+--- PASS: TestTButtonVisual (0.19s)
+=== RUN   TestTButtonInDialogVisual
+    tbutton_visual_test.go:105: ✗ Visual mismatch in YAML snapshot: tbutton_dialog/01_initial
+    tbutton_visual_test.go:105:   Text layer line 5 differs:
+          Expected: "░░░░░░░░░░░░░░░╔═[✕]══ Confirm Action ══════╗░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░░░░░░┌────── Confirm Action ──────┐░░░░░░░░░░░░░░░"
+    tbutton_visual_test.go:105:   Text layer line 6 differs:
+          Expected: "░░░░░░░░░░░░░░░║ Are you sure?              ║░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░░░░░░│ Are you sure?              │░░░░░░░░░░░░░░░"
+    tbutton_visual_test.go:105:   Text layer line 7 differs:
+          Expected: "░░░░░░░░░░░░░░░║                            ║░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░░░░░░│                            │░░░░░░░░░░░░░░░"
+    tbutton_visual_test.go:105:   Text layer line 8 differs:
+          Expected: "░░░░░░░░░░░░░░░║      Yes    ▄    No     ▄  ║░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░░░░░░│      Yes    ▄    No     ▄  │░░░░░░░░░░░░░░░"
+    tbutton_visual_test.go:105:   Text layer line 9 differs:
+          Expected: "░░░░░░░░░░░░░░░║      ▀▀▀▀▀▀▀▀    ▀▀▀▀▀▀▀▀  ║░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░░░░░░│      ▀▀▀▀▀▀▀▀    ▀▀▀▀▀▀▀▀  │░░░░░░░░░░░░░░░"
+    tbutton_visual_test.go:105:   Text layer line 10 differs:
+          Expected: "░░░░░░░░░░░░░░░║                            ║░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░░░░░░│                            │░░░░░░░░░░░░░░░"
+    tbutton_visual_test.go:105:   ... and 7 more differences
+    visual_testing.go:701: Actual YAML output saved to: /home/oetiker/scratch/tvision-spec/tvision/tbutton_visual_test.snapshots/failures/tbutton_dialog/01_initial.actual.yaml
+    tbutton_visual_test.go:105: 
+        Run with -update-snapshots to accept these changes
+    tbutton_visual_test.go:109: ✗ Visual mismatch in YAML snapshot: tbutton_dialog/02_no_focused
+    tbutton_visual_test.go:109:   Text layer line 5 differs:
+          Expected: "░░░░░░░░░░░░░░░╔═[✕]══ Confirm Action ══════╗░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░░░░░░┌────── Confirm Action ──────┐░░░░░░░░░░░░░░░"
+    tbutton_visual_test.go:109:   Text layer line 6 differs:
+          Expected: "░░░░░░░░░░░░░░░║ Are you sure?              ║░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░░░░░░│ Are you sure?              │░░░░░░░░░░░░░░░"
+    tbutton_visual_test.go:109:   Text layer line 7 differs:
+          Expected: "░░░░░░░░░░░░░░░║                            ║░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░░░░░░│                            │░░░░░░░░░░░░░░░"
+    tbutton_visual_test.go:109:   Text layer line 8 differs:
+          Expected: "░░░░░░░░░░░░░░░║      Yes    ▄    No     ▄  ║░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░░░░░░│      Yes    ▄    No     ▄  │░░░░░░░░░░░░░░░"
+    tbutton_visual_test.go:109:   Text layer line 9 differs:
+          Expected: "░░░░░░░░░░░░░░░║      ▀▀▀▀▀▀▀▀    ▀▀▀▀▀▀▀▀  ║░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░░░░░░│      ▀▀▀▀▀▀▀▀    ▀▀▀▀▀▀▀▀  │░░░░░░░░░░░░░░░"
+    tbutton_visual_test.go:109:   Text layer line 10 differs:
+          Expected: "░░░░░░░░░░░░░░░║                            ║░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░░░░░░│                            │░░░░░░░░░░░░░░░"
+    tbutton_visual_test.go:109:   ... and 7 more differences
+    visual_testing.go:701: Actual YAML output saved to: /home/oetiker/scratch/tvision-spec/tvision/tbutton_visual_test.snapshots/failures/tbutton_dialog/02_no_focused.actual.yaml
+    tbutton_visual_test.go:109: 
+        Run with -update-snapshots to accept these changes
+    tbutton_visual_test.go:113: ✓ YAML snapshot matches: tbutton_dialog/03_yes_clicked
+--- FAIL: TestTButtonInDialogVisual (0.17s)
+=== RUN   TestTButtonLayoutVisual
+    tbutton_visual_test.go:169: ✓ YAML snapshot matches: tbutton_layout/01_various_sizes
+--- PASS: TestTButtonLayoutVisual (0.08s)
+=== RUN   TestTButtonClickVisual
+    tbutton_visual_test.go:204: ✓ YAML snapshot matches: tbutton_click/01_before_click
+    tbutton_visual_test.go:208: ✓ YAML snapshot matches: tbutton_click/02_ok_clicked
+    tbutton_visual_test.go:212: ✓ YAML snapshot matches: tbutton_click/03_cancel_clicked
+--- PASS: TestTButtonClickVisual (0.17s)
+=== RUN   TestTButtonBroadcastVisual
+    tbutton_visual_test.go:247: ✓ YAML snapshot matches: tbutton_broadcast/01_broadcast_button
+--- PASS: TestTButtonBroadcastVisual (0.08s)
+=== RUN   TestLIFOOrder
+--- PASS: TestLIFOOrder (0.00s)
+=== RUN   TestTopHandlerStopsProcessing
+--- PASS: TestTopHandlerStopsProcessing (0.00s)
+=== RUN   TestMiddleHandlerStopsProcessing
+--- PASS: TestMiddleHandlerStopsProcessing (0.00s)
+=== RUN   TestNestedCaptures
+--- PASS: TestNestedCaptures (0.00s)
+=== RUN   TestMenuInDialog
+--- PASS: TestMenuInDialog (0.00s)
+=== RUN   TestNestedDialogs
+--- PASS: TestNestedDialogs (0.00s)
+=== RUN   TestCaptureRemovalDuringEvent
+--- PASS: TestCaptureRemovalDuringEvent (0.00s)
+=== RUN   TestDragOverModalDialog
+--- PASS: TestDragOverModalDialog (0.00s)
+=== RUN   TestComplexNesting
+--- PASS: TestComplexNesting (0.00s)
+=== RUN   TestCaptureStackLIFO
+--- PASS: TestCaptureStackLIFO (0.00s)
+=== RUN   TestCaptureStackPushPop
+--- PASS: TestCaptureStackPushPop (0.00s)
+=== RUN   TestCaptureStackPeek
+--- PASS: TestCaptureStackPeek (0.00s)
+=== RUN   TestCaptureStackClear
+--- PASS: TestCaptureStackClear (0.00s)
+=== RUN   TestCaptureStackFindByView
+--- PASS: TestCaptureStackFindByView (0.00s)
+=== RUN   TestCaptureStackRemoveByView
+--- PASS: TestCaptureStackRemoveByView (0.00s)
+=== RUN   TestCaptureStackDuplicateView
+--- PASS: TestCaptureStackDuplicateView (0.00s)
+=== RUN   TestCaptureStackManyHandlers
+--- PASS: TestCaptureStackManyHandlers (0.00s)
+=== RUN   TestCaptureStackGetHandlers
+--- PASS: TestCaptureStackGetHandlers (0.00s)
+=== RUN   TestCaptureHandlerLifecycle
+--- PASS: TestCaptureHandlerLifecycle (0.00s)
+=== RUN   TestCaptureHandlerGetters
+--- PASS: TestCaptureHandlerGetters (0.00s)
+=== RUN   TestCaptureHandlerSetters
+--- PASS: TestCaptureHandlerSetters (0.00s)
+=== RUN   TestSimpleCaptureHandler
+--- PASS: TestSimpleCaptureHandler (0.00s)
+=== RUN   TestBaseCaptureHandlerDefaults
+--- PASS: TestBaseCaptureHandlerDefaults (0.00s)
+=== RUN   TestCaptureHandlerPopSelf
+--- PASS: TestCaptureHandlerPopSelf (0.00s)
+=== RUN   TestDragCaptureHandler
+--- PASS: TestDragCaptureHandler (0.00s)
+=== RUN   TestTCheckBoxVisual
+    tcheckbox_visual_test.go:26: ✗ Visual mismatch in YAML snapshot: initial_unchecked
+    tcheckbox_visual_test.go:26:   Style layer line 1 differs:
+          Expected: "▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒"
+          Actual:   "▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓"
+    tcheckbox_visual_test.go:26:   Style layer line 2 differs:
+          Expected: "▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒"
+          Actual:   "▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓"
+    tcheckbox_visual_test.go:26:     Text context: "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    tcheckbox_visual_test.go:26:   Style layer line 3 differs:
+          Expected: "▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒"
+          Actual:   "▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓"
+    tcheckbox_visual_test.go:26:     Text context: "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    tcheckbox_visual_test.go:26:   Style layer line 4 differs:
+          Expected: "▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒"
+          Actual:   "▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓"
+    tcheckbox_visual_test.go:26:   ... and 43 more differences
+    visual_testing.go:701: Actual YAML output saved to: /home/oetiker/scratch/tvision-spec/tvision/tcheckbox_visual_test.snapshots/failures/initial_unchecked.actual.yaml
+    tcheckbox_visual_test.go:26: 
+        Run with -update-snapshots to accept these changes
+    tcheckbox_visual_test.go:38: ✗ Visual mismatch in YAML snapshot: after_click_checked
+    tcheckbox_visual_test.go:38:   Text layer line 6 differs:
+          Expected: "░░░░░░░░░░[X] Enable Feature  ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░[ ] Enable Feature  ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    visual_testing.go:701: Actual YAML output saved to: /home/oetiker/scratch/tvision-spec/tvision/tcheckbox_visual_test.snapshots/failures/after_click_checked.actual.yaml
+    tcheckbox_visual_test.go:38: 
+        Run with -update-snapshots to accept these changes
+    tcheckbox_visual_test.go:42: CHECKBOX CLICK BROKEN: Expected checkbox to be checked after click, but IsChecked()=false
+    tcheckbox_visual_test.go:45: CHECKBOX CLICK BROKEN: Expected value to be CbChecked (1), but got 0
+    tcheckbox_visual_test.go:50: ✓ YAML snapshot matches: after_second_click_unchecked
+    tcheckbox_visual_test.go:63: ✗ Visual mismatch in YAML snapshot: after_space_key
+    tcheckbox_visual_test.go:63:   Text layer line 6 differs:
+          Expected: "░░░░░░░░░░[ ] Enable Feature  ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░[X] Enable Feature  ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    visual_testing.go:701: Actual YAML output saved to: /home/oetiker/scratch/tvision-spec/tvision/tcheckbox_visual_test.snapshots/failures/after_space_key.actual.yaml
+    tcheckbox_visual_test.go:63: 
+        Run with -update-snapshots to accept these changes
+    tcheckbox_visual_test.go:67: CHECKBOX SPACE KEY BROKEN: Expected checkbox to be unchecked after space key, but IsChecked()=true
+--- FAIL: TestTCheckBoxVisual (0.28s)
+=== RUN   TestTCheckBoxTriStateVisual
+    tcheckbox_visual_test.go:90: ✗ Visual mismatch in YAML snapshot: tristate_initial
+    tcheckbox_visual_test.go:90:   Style layer line 1 differs:
+          Expected: "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒"
+    tcheckbox_visual_test.go:90:   Style layer line 2 differs:
+          Expected: "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒"
+    tcheckbox_visual_test.go:90:     Text context: "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    tcheckbox_visual_test.go:90:   Style layer line 3 differs:
+          Expected: "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒"
+    tcheckbox_visual_test.go:90:     Text context: "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    tcheckbox_visual_test.go:90:   Style layer line 4 differs:
+          Expected: "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒"
+    tcheckbox_visual_test.go:90:   ... and 43 more differences
+    visual_testing.go:701: Actual YAML output saved to: /home/oetiker/scratch/tvision-spec/tvision/tcheckbox_visual_test.snapshots/failures/tristate_initial.actual.yaml
+    tcheckbox_visual_test.go:90: 
+        Run with -update-snapshots to accept these changes
+    tcheckbox_visual_test.go:99: ✗ Visual mismatch in YAML snapshot: tristate_checked
+    tcheckbox_visual_test.go:99:   Text layer line 9 differs:
+          Expected: "░░░░░░░░░░[X] Tri-state Option     ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░[ ] Tri-state Option     ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    visual_testing.go:701: Actual YAML output saved to: /home/oetiker/scratch/tvision-spec/tvision/tcheckbox_visual_test.snapshots/failures/tristate_checked.actual.yaml
+    tcheckbox_visual_test.go:99: 
+        Run with -update-snapshots to accept these changes
+    tcheckbox_visual_test.go:103: TRISTATE FIRST CLICK BROKEN: Expected CbChecked (1), got 0
+    tcheckbox_visual_test.go:108: ✗ Visual mismatch in YAML snapshot: tristate_partial
+    tcheckbox_visual_test.go:108:   Text layer line 9 differs:
+          Expected: "░░░░░░░░░░[-] Tri-state Option     ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░[ ] Tri-state Option     ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    visual_testing.go:701: Actual YAML output saved to: /home/oetiker/scratch/tvision-spec/tvision/tcheckbox_visual_test.snapshots/failures/tristate_partial.actual.yaml
+    tcheckbox_visual_test.go:108: 
+        Run with -update-snapshots to accept these changes
+    tcheckbox_visual_test.go:112: TRISTATE SECOND CLICK BROKEN: Expected CbPartial (2), got 0
+    tcheckbox_visual_test.go:115: TRISTATE PARTIAL CHECK BROKEN: IsPartial() should return true
+    tcheckbox_visual_test.go:120: ✓ YAML snapshot matches: tristate_back_to_unchecked
+--- FAIL: TestTCheckBoxTriStateVisual (0.27s)
+=== RUN   TestTCheckBoxProgrammaticVisual
+    tcheckbox_visual_test.go:147: ✗ Visual mismatch in YAML snapshot: programmatic_initial
+    tcheckbox_visual_test.go:147:   Style layer line 1 differs:
+          Expected: "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒"
+    tcheckbox_visual_test.go:147:   Style layer line 2 differs:
+          Expected: "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒"
+    tcheckbox_visual_test.go:147:     Text context: "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    tcheckbox_visual_test.go:147:   Style layer line 3 differs:
+          Expected: "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒"
+    tcheckbox_visual_test.go:147:     Text context: "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    tcheckbox_visual_test.go:147:   Style layer line 4 differs:
+          Expected: "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒"
+    tcheckbox_visual_test.go:147:   ... and 43 more differences
+    visual_testing.go:701: Actual YAML output saved to: /home/oetiker/scratch/tvision-spec/tvision/tcheckbox_visual_test.snapshots/failures/programmatic_initial.actual.yaml
+    tcheckbox_visual_test.go:147: 
+        Run with -update-snapshots to accept these changes
+    tcheckbox_visual_test.go:151: ✗ Visual mismatch in YAML snapshot: programmatic_checked
+    tcheckbox_visual_test.go:151:   Style layer line 1 differs:
+          Expected: "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒"
+    tcheckbox_visual_test.go:151:   Style layer line 2 differs:
+          Expected: "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒"
+    tcheckbox_visual_test.go:151:     Text context: "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    tcheckbox_visual_test.go:151:   Style layer line 3 differs:
+          Expected: "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒"
+    tcheckbox_visual_test.go:151:     Text context: "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    tcheckbox_visual_test.go:151:   Style layer line 4 differs:
+          Expected: "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒"
+    tcheckbox_visual_test.go:151:   ... and 43 more differences
+    visual_testing.go:701: Actual YAML output saved to: /home/oetiker/scratch/tvision-spec/tvision/tcheckbox_visual_test.snapshots/failures/programmatic_checked.actual.yaml
+    tcheckbox_visual_test.go:151: 
+        Run with -update-snapshots to accept these changes
+    tcheckbox_visual_test.go:160: ✗ Visual mismatch in YAML snapshot: programmatic_unchecked
+    tcheckbox_visual_test.go:160:   Style layer line 1 differs:
+          Expected: "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒"
+    tcheckbox_visual_test.go:160:   Style layer line 2 differs:
+          Expected: "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒"
+    tcheckbox_visual_test.go:160:     Text context: "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    tcheckbox_visual_test.go:160:   Style layer line 3 differs:
+          Expected: "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒"
+    tcheckbox_visual_test.go:160:     Text context: "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    tcheckbox_visual_test.go:160:   Style layer line 4 differs:
+          Expected: "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒"
+    tcheckbox_visual_test.go:160:   ... and 43 more differences
+    visual_testing.go:701: Actual YAML output saved to: /home/oetiker/scratch/tvision-spec/tvision/tcheckbox_visual_test.snapshots/failures/programmatic_unchecked.actual.yaml
+    tcheckbox_visual_test.go:160: 
+        Run with -update-snapshots to accept these changes
+    tcheckbox_visual_test.go:169: ✗ Visual mismatch in YAML snapshot: programmatic_setvalue
+    tcheckbox_visual_test.go:169:   Style layer line 1 differs:
+          Expected: "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒"
+    tcheckbox_visual_test.go:169:   Style layer line 2 differs:
+          Expected: "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒"
+    tcheckbox_visual_test.go:169:     Text context: "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    tcheckbox_visual_test.go:169:   Style layer line 3 differs:
+          Expected: "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒"
+    tcheckbox_visual_test.go:169:     Text context: "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    tcheckbox_visual_test.go:169:   Style layer line 4 differs:
+          Expected: "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒"
+    tcheckbox_visual_test.go:169:   ... and 43 more differences
+    visual_testing.go:701: Actual YAML output saved to: /home/oetiker/scratch/tvision-spec/tvision/tcheckbox_visual_test.snapshots/failures/programmatic_setvalue.actual.yaml
+    tcheckbox_visual_test.go:169: 
+        Run with -update-snapshots to accept these changes
+--- FAIL: TestTCheckBoxProgrammaticVisual (0.14s)
+=== RUN   TestTCheckBoxDisabledVisual
+    tcheckbox_visual_test.go:196: ✗ Visual mismatch in YAML snapshot: disabled_normal
+    tcheckbox_visual_test.go:196:   Style layer line 1 differs:
+          Expected: "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒"
+    tcheckbox_visual_test.go:196:   Style layer line 2 differs:
+          Expected: "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒"
+    tcheckbox_visual_test.go:196:     Text context: "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    tcheckbox_visual_test.go:196:   Style layer line 3 differs:
+          Expected: "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒"
+    tcheckbox_visual_test.go:196:     Text context: "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    tcheckbox_visual_test.go:196:   Style layer line 4 differs:
+          Expected: "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒"
+    tcheckbox_visual_test.go:196:   ... and 43 more differences
+    visual_testing.go:701: Actual YAML output saved to: /home/oetiker/scratch/tvision-spec/tvision/tcheckbox_visual_test.snapshots/failures/disabled_normal.actual.yaml
+    tcheckbox_visual_test.go:196: 
+        Run with -update-snapshots to accept these changes
+    tcheckbox_visual_test.go:200: ✗ Visual mismatch in YAML snapshot: disabled_state
+    tcheckbox_visual_test.go:200:   Style layer line 1 differs:
+          Expected: "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒"
+    tcheckbox_visual_test.go:200:   Style layer line 2 differs:
+          Expected: "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒"
+    tcheckbox_visual_test.go:200:     Text context: "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    tcheckbox_visual_test.go:200:   Style layer line 3 differs:
+          Expected: "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒"
+    tcheckbox_visual_test.go:200:     Text context: "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    tcheckbox_visual_test.go:200:   Style layer line 4 differs:
+          Expected: "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒"
+    tcheckbox_visual_test.go:200:   ... and 43 more differences
+    visual_testing.go:701: Actual YAML output saved to: /home/oetiker/scratch/tvision-spec/tvision/tcheckbox_visual_test.snapshots/failures/disabled_state.actual.yaml
+    tcheckbox_visual_test.go:200: 
+        Run with -update-snapshots to accept these changes
+    tcheckbox_visual_test.go:205: ✗ Visual mismatch in YAML snapshot: disabled_after_click
+    tcheckbox_visual_test.go:205:   Style layer line 1 differs:
+          Expected: "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒"
+    tcheckbox_visual_test.go:205:   Style layer line 2 differs:
+          Expected: "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒"
+    tcheckbox_visual_test.go:205:     Text context: "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    tcheckbox_visual_test.go:205:   Style layer line 3 differs:
+          Expected: "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒"
+    tcheckbox_visual_test.go:205:     Text context: "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    tcheckbox_visual_test.go:205:   Style layer line 4 differs:
+          Expected: "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒"
+    tcheckbox_visual_test.go:205:   ... and 43 more differences
+    visual_testing.go:701: Actual YAML output saved to: /home/oetiker/scratch/tvision-spec/tvision/tcheckbox_visual_test.snapshots/failures/disabled_after_click.actual.yaml
+    tcheckbox_visual_test.go:205: 
+        Run with -update-snapshots to accept these changes
+    tcheckbox_visual_test.go:215: ✗ Visual mismatch in YAML snapshot: disabled_re_enabled
+    tcheckbox_visual_test.go:215:   Style layer line 1 differs:
+          Expected: "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒"
+    tcheckbox_visual_test.go:215:   Style layer line 2 differs:
+          Expected: "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒"
+    tcheckbox_visual_test.go:215:     Text context: "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    tcheckbox_visual_test.go:215:   Style layer line 3 differs:
+          Expected: "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒"
+    tcheckbox_visual_test.go:215:     Text context: "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    tcheckbox_visual_test.go:215:   Style layer line 4 differs:
+          Expected: "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒"
+    tcheckbox_visual_test.go:215:   ... and 43 more differences
+    visual_testing.go:701: Actual YAML output saved to: /home/oetiker/scratch/tvision-spec/tvision/tcheckbox_visual_test.snapshots/failures/disabled_re_enabled.actual.yaml
+    tcheckbox_visual_test.go:215: 
+        Run with -update-snapshots to accept these changes
+    tcheckbox_visual_test.go:219: ✗ Visual mismatch in YAML snapshot: disabled_working_after_enable
+    tcheckbox_visual_test.go:219:   Text layer line 13 differs:
+          Expected: "░░░░░░░░░░[X] Disabled Test        ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░[ ] Disabled Test        ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    visual_testing.go:701: Actual YAML output saved to: /home/oetiker/scratch/tvision-spec/tvision/tcheckbox_visual_test.snapshots/failures/disabled_working_after_enable.actual.yaml
+    tcheckbox_visual_test.go:219: 
+        Run with -update-snapshots to accept these changes
+    tcheckbox_visual_test.go:223: RE-ENABLED CHECKBOX BROKEN: Click after re-enabling didn't change state
+--- FAIL: TestTCheckBoxDisabledVisual (0.23s)
+=== RUN   TestTDeskTopVisual
+    tdesktop_visual_test.go:22: ✓ YAML snapshot matches: tdesktop/01_empty_desktop
+    tdesktop_visual_test.go:32: ✓ YAML snapshot matches: tdesktop/02_single_window
+    tdesktop_visual_test.go:41: ✗ Visual mismatch in YAML snapshot: tdesktop/03_multiple_windows
+    tdesktop_visual_test.go:41:   Text layer line 6 differs:
+          Expected: "░░░░░░░░░░┌─────── First Window ───────┐░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░╔═[✕]═══ First Window ═══[△]═╗░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    tdesktop_visual_test.go:41:   Text layer line 7 differs:
+          Expected: "░░░░░░░░░░│                            │░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░║                            ║░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    tdesktop_visual_test.go:41:   Text layer line 8 differs:
+          Expected: "░░░░░░░░░░│ Content of the             │░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░║ Content of the             ║░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    tdesktop_visual_test.go:41:   Text layer line 9 differs:
+          Expected: "░░░░░░░░░░│ first window           ╔═[✕]══ Second Window ═══[△]═╗░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░║ first window           ┌────── Second Window ───────┐░░░░░░░░░░░░░░░"
+    tdesktop_visual_test.go:41:   Text layer line 10 differs:
+          Expected: "░░░░░░░░░░│                        ║                            ║░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░║                        │                            │░░░░░░░░░░░░░░░"
+    tdesktop_visual_test.go:41:   Text layer line 11 differs:
+          Expected: "░░░░░░░░░░│                        ║ Second window              ║░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░║                        │ Second window              │░░░░░░░░░░░░░░░"
+    tdesktop_visual_test.go:41:   ... and 33 more differences
+    visual_testing.go:701: Actual YAML output saved to: /home/oetiker/scratch/tvision-spec/tvision/tdesktop_visual_test.snapshots/failures/tdesktop/03_multiple_windows.actual.yaml
+    tdesktop_visual_test.go:41: 
+        Run with -update-snapshots to accept these changes
+    tdesktop_visual_test.go:50: ✗ Visual mismatch in YAML snapshot: tdesktop/04_overlapping_windows
+    tdesktop_visual_test.go:50:   Text layer line 6 differs:
+          Expected: "░░░░░░░░░░┌─────── First Window ───────┐░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░╔═[✕]═══ First Window ═══[△]═╗░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    tdesktop_visual_test.go:50:   Text layer line 7 differs:
+          Expected: "░░░░░░░░░░│                            │░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░║                            ║░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    tdesktop_visual_test.go:50:   Text layer line 8 differs:
+          Expected: "░░░░░░░░░░│ Content of the             │░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░║ Content of the             ║░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    tdesktop_visual_test.go:50:   Text layer line 9 differs:
+          Expected: "░░░░░░░░░░│ first window           ┌────── Second Window ───────┐░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░║ first window           ┌────── Second Window ───────┐░░░░░░░░░░░░░░░"
+    tdesktop_visual_test.go:50:   Text layer line 10 differs:
+          Expected: "░░░░░░░░░░│                        │                            │░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░║                        │                            │░░░░░░░░░░░░░░░"
+    tdesktop_visual_test.go:50:   Text layer line 11 differs:
+          Expected: "░░░░░░░░░░│         ╔═[✕]══════ Overlapping ══════[△]═╗         │░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░║         ┌────────── Overlapping ──────────┐         │░░░░░░░░░░░░░░░"
+    tdesktop_visual_test.go:50:   ... and 39 more differences
+    visual_testing.go:701: Actual YAML output saved to: /home/oetiker/scratch/tvision-spec/tvision/tdesktop_visual_test.snapshots/failures/tdesktop/04_overlapping_windows.actual.yaml
+    tdesktop_visual_test.go:50: 
+        Run with -update-snapshots to accept these changes
+--- FAIL: TestTDeskTopVisual (0.14s)
+=== RUN   TestTDeskTopBackgroundVisual
+    tdesktop_visual_test.go:65: ✓ YAML snapshot matches: tdesktop_background/01_default_pattern
+    tdesktop_visual_test.go:78: ✓ YAML snapshot matches: tdesktop_background/02_custom_pattern
+    tdesktop_visual_test.go:86: ✓ YAML snapshot matches: tdesktop_background/03_window_contrast
+--- PASS: TestTDeskTopBackgroundVisual (0.12s)
+=== RUN   TestTDeskTopWindowManagementVisual
+    tdesktop_visual_test.go:115: ✗ Visual mismatch in YAML snapshot: tdesktop_management/01_three_windows
+    tdesktop_visual_test.go:115:   Text layer line 3 differs:
+          Expected: "░░░░░┌──── Wind... ─────┐░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░╔═[✕] Wind... ═[△]═╗░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    tdesktop_visual_test.go:115:   Text layer line 4 differs:
+          Expected: "░░░░░│ First            │░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░║ First            ║░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    tdesktop_visual_test.go:115:   Text layer line 5 differs:
+          Expected: "░░░░░│                  │░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░║                  ║░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    tdesktop_visual_test.go:115:   Text layer line 6 differs:
+          Expected: "░░░░░│              ┌──── Wind... ─────┐░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░║              ┌──── Wind... ─────┐░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    tdesktop_visual_test.go:115:   Text layer line 7 differs:
+          Expected: "░░░░░│              │ Second           │░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░║              │ Second           │░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    tdesktop_visual_test.go:115:   Text layer line 8 differs:
+          Expected: "░░░░░└──────────────│                  │░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░└─═════════════│                  │░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    tdesktop_visual_test.go:115:   ... and 30 more differences
+    visual_testing.go:701: Actual YAML output saved to: /home/oetiker/scratch/tvision-spec/tvision/tdesktop_visual_test.snapshots/failures/tdesktop_management/01_three_windows.actual.yaml
+    tdesktop_visual_test.go:115: 
+        Run with -update-snapshots to accept these changes
+    tdesktop_visual_test.go:119: ✗ Visual mismatch in YAML snapshot: tdesktop_management/02_first_activated
+    tdesktop_visual_test.go:119:   Text layer line 6 differs:
+          Expected: "░░░░░║                  ║ Wind... ─────┐░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░║              ┌──── Wind... ─────┐░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    tdesktop_visual_test.go:119:   Text layer line 7 differs:
+          Expected: "░░░░░║                  ║ond           │░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░║              │ Second           │░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    tdesktop_visual_test.go:119:   Text layer line 8 differs:
+          Expected: "░░░░░└─════════════════─┘              │░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░└─═════════════│                  │░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    tdesktop_visual_test.go:119:   Style layer line 6 differs:
+          Expected: "░░░░░▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    tdesktop_visual_test.go:119:     Text context: "░░░░░║                  ║ Wind... ─────┐░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    tdesktop_visual_test.go:119:   Style layer line 7 differs:
+          Expected: "░░░░░▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░░░░░░░▒▒▒▒▒░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▒▒░░░░░░░░░░░░░▒▒▒▒▒░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    tdesktop_visual_test.go:119:   ... and 3 more differences
+    visual_testing.go:701: Actual YAML output saved to: /home/oetiker/scratch/tvision-spec/tvision/tdesktop_visual_test.snapshots/failures/tdesktop_management/02_first_activated.actual.yaml
+    tdesktop_visual_test.go:119: 
+        Run with -update-snapshots to accept these changes
+    tdesktop_visual_test.go:123: ✗ Visual mismatch in YAML snapshot: tdesktop_management/03_third_activated
+    tdesktop_visual_test.go:123:   Text layer line 6 differs:
+          Expected: "░░░░░║                  ║ Wind... ─────┐░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░║              ┌──── Wind... ─────┐░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    tdesktop_visual_test.go:123:   Text layer line 7 differs:
+          Expected: "░░░░░║                  ║ond           │░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░║              │ Second           │░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    tdesktop_visual_test.go:123:   Text layer line 8 differs:
+          Expected: "░░░░░└─════════════════─┘              │░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░└─═════════════│                  │░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    tdesktop_visual_test.go:123:   Text layer line 9 differs:
+          Expected: "░░░░░░░░░░░░░░░░░░░░│              ╔═[✕] Wind... ═[△]═╗░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░░░░░░░░░░░│              ┌──── Wind... ─────┐░░░░░░░░░░░░░░░"
+    tdesktop_visual_test.go:123:   Text layer line 10 differs:
+          Expected: "░░░░░░░░░░░░░░░░░░░░│              ║ Third            ║░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░░░░░░░░░░░│              │ Third            │░░░░░░░░░░░░░░░"
+    tdesktop_visual_test.go:123:   Text layer line 11 differs:
+          Expected: "░░░░░░░░░░░░░░░░░░░░└──────────────║                  ║░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░░░░░░░░░░░└──────────────│                  │░░░░░░░░░░░░░░░"
+    tdesktop_visual_test.go:123:   ... and 21 more differences
+    visual_testing.go:701: Actual YAML output saved to: /home/oetiker/scratch/tvision-spec/tvision/tdesktop_visual_test.snapshots/failures/tdesktop_management/03_third_activated.actual.yaml
+    tdesktop_visual_test.go:123: 
+        Run with -update-snapshots to accept these changes
+--- FAIL: TestTDeskTopWindowManagementVisual (0.17s)
+=== RUN   TestTDeskTopResizeVisual
+    tdesktop_visual_test.go:144: ✓ YAML snapshot matches: tdesktop_resize/01_small_desktop
+    tdesktop_visual_test.go:155: ✗ Visual mismatch in YAML snapshot: tdesktop_resize/02_large_desktop
+    tdesktop_visual_test.go:155:   Text layer line 5 differs:
+          Expected: "░░░░░░░░┌───────────────── Resizable ──────────────────┐░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░╔═[✕]═════════════ Resizable ══════════════[△]═╗░░░░░░░░░░░░░░░░░░░░░░░░"
+    tdesktop_visual_test.go:155:   Text layer line 6 differs:
+          Expected: "░░░░░░░░│ Window on small                              │░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░║ Window on small                              ║░░░░░░░░░░░░░░░░░░░░░░░░"
+    tdesktop_visual_test.go:155:   Text layer line 7 differs:
+          Expected: "░░░░░░░░│ desktop                       ╔═[✕]════ New Space ═════[△]═╗░░░░░░░░░░"
+          Actual:   "░░░░░░░░║ desktop                       ┌──────── New Space ─────────┐░░░░░░░░░░"
+    tdesktop_visual_test.go:155:   Text layer line 8 differs:
+          Expected: "░░░░░░░░│                               ║ Using expanded             ║░░░░░░░░░░"
+          Actual:   "░░░░░░░░║                               │ Using expanded             │░░░░░░░░░░"
+    tdesktop_visual_test.go:155:   Text layer line 9 differs:
+          Expected: "░░░░░░░░│                               ║ desktop area               ║░░░░░░░░░░"
+          Actual:   "░░░░░░░░║                               │ desktop area               │░░░░░░░░░░"
+    tdesktop_visual_test.go:155:   Text layer line 10 differs:
+          Expected: "░░░░░░░░│                               ║                            ║░░░░░░░░░░"
+          Actual:   "░░░░░░░░║                               │                            │░░░░░░░░░░"
+    tdesktop_visual_test.go:155:   ... and 30 more differences
+    visual_testing.go:701: Actual YAML output saved to: /home/oetiker/scratch/tvision-spec/tvision/tdesktop_visual_test.snapshots/failures/tdesktop_resize/02_large_desktop.actual.yaml
+    tdesktop_visual_test.go:155: 
+        Run with -update-snapshots to accept these changes
+--- FAIL: TestTDeskTopResizeVisual (0.14s)
+=== RUN   TestTDeskTopEventHandlingVisual
+    tdesktop_visual_test.go:180: ✗ Visual mismatch in YAML snapshot: tdesktop_events/01_initial_state
+    tdesktop_visual_test.go:180:   Text layer line 3 differs:
+          Expected: "░░░░░┌──── Event Test 1 ─────┐░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░╔═[✕] Event Test 1 ═[△]═╗░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    tdesktop_visual_test.go:180:   Text layer line 4 differs:
+          Expected: "░░░░░│ First window          │░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░║ First window          ║░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    tdesktop_visual_test.go:180:   Text layer line 5 differs:
+          Expected: "░░░░░│ for events            │░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░║ for events            ║░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    tdesktop_visual_test.go:180:   Text layer line 6 differs:
+          Expected: "░░░░░│                       │░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░║                       ║░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    tdesktop_visual_test.go:180:   Text layer line 7 differs:
+          Expected: "░░░░░│                   ╔═[✕] Event Test 2 ═[△]═╗░░░░░░░░░░"
+          Actual:   "░░░░░║                   ┌──── Event Test 2 ─────┐░░░░░░░░░░"
+    tdesktop_visual_test.go:180:   Text layer line 8 differs:
+          Expected: "░░░░░└───────────────────║ Second window         ║░░░░░░░░░░"
+          Actual:   "░░░░░└─══════════════════│ Second window         │░░░░░░░░░░"
+    tdesktop_visual_test.go:180:   ... and 24 more differences
+    visual_testing.go:701: Actual YAML output saved to: /home/oetiker/scratch/tvision-spec/tvision/tdesktop_visual_test.snapshots/failures/tdesktop_events/01_initial_state.actual.yaml
+    tdesktop_visual_test.go:180: 
+        Run with -update-snapshots to accept these changes
+    tdesktop_visual_test.go:184: ✓ YAML snapshot matches: tdesktop_events/02_after_tab
+    tdesktop_visual_test.go:188: ✗ Visual mismatch in YAML snapshot: tdesktop_events/03_background_click
+    tdesktop_visual_test.go:188:   Text layer line 7 differs:
+          Expected: "░░░░░│                   ┌──── Event Test 2 ─────┐░░░░░░░░░░"
+          Actual:   "░░░░░│                   ╔═[✕] Event Test 2 ═[△]═╗░░░░░░░░░░"
+    tdesktop_visual_test.go:188:   Text layer line 8 differs:
+          Expected: "░░░░░└───────────────────│ Second window         │░░░░░░░░░░"
+          Actual:   "░░░░░└───────────────────║ Second window         ║░░░░░░░░░░"
+    tdesktop_visual_test.go:188:   Text layer line 9 differs:
+          Expected: "░░░░░░░░░░░░░░░░░░░░░░░░░│ for events            │░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░░░░░░░░░░░░░░░░║ for events            ║░░░░░░░░░░"
+    tdesktop_visual_test.go:188:   Text layer line 10 differs:
+          Expected: "░░░░░░░░░░░░░░░░░░░░░░░░░│                       │░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░░░░░░░░░░░░░░░░║                       ║░░░░░░░░░░"
+    tdesktop_visual_test.go:188:   Text layer line 11 differs:
+          Expected: "░░░░░░░░░░░░░░░░░░░░░░░░░│                       │░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░░░░░░░░░░░░░░░░║                       ║░░░░░░░░░░"
+    tdesktop_visual_test.go:188:   Text layer line 12 differs:
+          Expected: "░░░░░░░░░░░░░░░░░░░░░░░░░└───────────────────────┘░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░░░░░░░░░░░░░░░░└─═════════════════════─┘░░░░░░░░░░"
+    tdesktop_visual_test.go:188:   ... and 14 more differences
+    visual_testing.go:701: Actual YAML output saved to: /home/oetiker/scratch/tvision-spec/tvision/tdesktop_visual_test.snapshots/failures/tdesktop_events/03_background_click.actual.yaml
+    tdesktop_visual_test.go:188: 
+        Run with -update-snapshots to accept these changes
+--- FAIL: TestTDeskTopEventHandlingVisual (0.19s)
+=== RUN   TestTDeskTopMultipleVisual
+    tdesktop_visual_test.go:225: ✗ Visual mismatch in YAML snapshot: tdesktop_multiple/01_many_windows
+    tdesktop_visual_test.go:225:   Text layer line 3 differs:
+          Expected: "░░░░░┌──── Wind... ─────┐░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░╔═[✕] Wind... ═[△]═╗░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    tdesktop_visual_test.go:225:   Text layer line 4 differs:
+          Expected: "░░░░░│ Window A         │░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░║ Window A         ║░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    tdesktop_visual_test.go:225:   Text layer line 5 differs:
+          Expected: "░░░░░│              ┌──── Wind... ─────┐░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░║              ┌──── Wind... ─────┐░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    tdesktop_visual_test.go:225:   Text layer line 6 differs:
+          Expected: "░░░░░│              │ Window B         │░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░║              │ Window B         │░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    tdesktop_visual_test.go:225:   Text layer line 7 differs:
+          Expected: "░░░░░│              │              ┌──── Wind... ─────┐░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░║              │              ┌──── Wind... ─────┐░░░░░░░░░░░░░░░░░░░░░░░░░"
+    tdesktop_visual_test.go:225:   Text layer line 8 differs:
+          Expected: "░░░░░└──────────────│              │ Window C         │░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░└─═════════════│              │ Window C         │░░░░░░░░░░░░░░░░░░░░░░░░░"
+    tdesktop_visual_test.go:225:   ... and 30 more differences
+    visual_testing.go:701: Actual YAML output saved to: /home/oetiker/scratch/tvision-spec/tvision/tdesktop_visual_test.snapshots/failures/tdesktop_multiple/01_many_windows.actual.yaml
+    tdesktop_visual_test.go:225: 
+        Run with -update-snapshots to accept these changes
+    tdesktop_visual_test.go:229: ✗ Visual mismatch in YAML snapshot: tdesktop_multiple/02_window_a_front
+    tdesktop_visual_test.go:229:   Text layer line 5 differs:
+          Expected: "░░░░░║                  ║ Wind... ─────┐░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░║              ┌──── Wind... ─────┐░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    tdesktop_visual_test.go:229:   Text layer line 6 differs:
+          Expected: "░░░░░║                  ║dow B         │░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░║              │ Window B         │░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    tdesktop_visual_test.go:229:   Text layer line 7 differs:
+          Expected: "░░░░░║                  ║          ┌──── Wind... ─────┐░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░║              │              ┌──── Wind... ─────┐░░░░░░░░░░░░░░░░░░░░░░░░░"
+    tdesktop_visual_test.go:229:   Text layer line 8 differs:
+          Expected: "░░░░░└─════════════════─┘          │ Window C         │░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░└─═════════════│              │ Window C         │░░░░░░░░░░░░░░░░░░░░░░░░░"
+    tdesktop_visual_test.go:229:   Style layer line 5 differs:
+          Expected: "░░░░░▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    tdesktop_visual_test.go:229:     Text context: "░░░░░║                  ║ Wind... ─────┐░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    tdesktop_visual_test.go:229:   ... and 6 more differences
+    visual_testing.go:701: Actual YAML output saved to: /home/oetiker/scratch/tvision-spec/tvision/tdesktop_visual_test.snapshots/failures/tdesktop_multiple/02_window_a_front.actual.yaml
+    tdesktop_visual_test.go:229: 
+        Run with -update-snapshots to accept these changes
+    tdesktop_visual_test.go:232: ✗ Visual mismatch in YAML snapshot: tdesktop_multiple/03_window_e_front
+    tdesktop_visual_test.go:232:   Text layer line 5 differs:
+          Expected: "░░░░░║                  ║ Wind... ─────┐░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░║              ┌──── Wind... ─────┐░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    tdesktop_visual_test.go:232:   Text layer line 6 differs:
+          Expected: "░░░░░║                  ║dow B         │░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░║              │ Window B         │░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    tdesktop_visual_test.go:232:   Text layer line 7 differs:
+          Expected: "░░░░░║                  ║          ┌──── Wind... ─────┐░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░║              │              ┌──── Wind... ─────┐░░░░░░░░░░░░░░░░░░░░░░░░░"
+    tdesktop_visual_test.go:232:   Text layer line 8 differs:
+          Expected: "░░░░░└─════════════════─┘          │ Window C         │░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░└─═════════════│              │ Window C         │░░░░░░░░░░░░░░░░░░░░░░░░░"
+    tdesktop_visual_test.go:232:   Text layer line 9 differs:
+          Expected: "░░░░░░░░░░░░░░░░░░░░│              │         ╔═[✕] Wind... ═[△]═╗░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░░░░░░░░░░░│              │         ┌──── Wind... ─────┐░░░░░░░░░░░░░░░"
+    tdesktop_visual_test.go:232:   Text layer line 10 differs:
+          Expected: "░░░░░░░░░░░░░░░░░░░░└──────────────│         ║ Window E         ║░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░░░░░░░░░░░└──────────────│         │ Window E         │░░░░░░░░░░░░░░░"
+    tdesktop_visual_test.go:232:   ... and 24 more differences
+    visual_testing.go:701: Actual YAML output saved to: /home/oetiker/scratch/tvision-spec/tvision/tdesktop_visual_test.snapshots/failures/tdesktop_multiple/03_window_e_front.actual.yaml
+    tdesktop_visual_test.go:232: 
+        Run with -update-snapshots to accept these changes
+--- FAIL: TestTDeskTopMultipleVisual (0.19s)
+=== RUN   TestTDeskTopEdgeCasesVisual
+    tdesktop_visual_test.go:249: ✓ YAML snapshot matches: tdesktop_edge/01_tiny_desktop
+    tdesktop_visual_test.go:257: ✓ YAML snapshot matches: tdesktop_edge/02_edge_window
+    tdesktop_visual_test.go:265: ✗ Visual mismatch in YAML snapshot: tdesktop_edge/03_boundary_window
+    tdesktop_visual_test.go:265:   Text layer line 1 differs:
+          Expected: "┌──── Edge... ─────┐░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "╔═[✕] Edge... ═[△]═╗░░░░░░░░░░░░░░░░░░░░"
+    tdesktop_visual_test.go:265:   Text layer line 2 differs:
+          Expected: "│At edge           │░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "║At edge           ║░░░░░░░░░░░░░░░░░░░░"
+    tdesktop_visual_test.go:265:   Text layer line 3 differs:
+          Expected: "│                  │░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "║                  ║░░░░░░░░░░░░░░░░░░░░"
+    tdesktop_visual_test.go:265:   Text layer line 4 differs:
+          Expected: "│                  │░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "║                  ║░░░░░░░░░░░░░░░░░░░░"
+    tdesktop_visual_test.go:265:   Text layer line 5 differs:
+          Expected: "└──────────────────┘╔═[✕] Full... ═[△]═╗"
+          Actual:   "└─════════════════─┘┌──── Full... ─────┐"
+    tdesktop_visual_test.go:265:   Text layer line 6 differs:
+          Expected: "░░░░░░░░░░░░░░░░░░░░║To boundary       ║"
+          Actual:   "░░░░░░░░░░░░░░░░░░░░│To boundary       │"
+    tdesktop_visual_test.go:265:   ... and 20 more differences
+    visual_testing.go:701: Actual YAML output saved to: /home/oetiker/scratch/tvision-spec/tvision/tdesktop_visual_test.snapshots/failures/tdesktop_edge/03_boundary_window.actual.yaml
+    tdesktop_visual_test.go:265: 
+        Run with -update-snapshots to accept these changes
+--- FAIL: TestTDeskTopEdgeCasesVisual (0.12s)
+=== RUN   TestTDialogVisual
+    tdialog_visual_test.go:35: ✗ Visual mismatch in YAML snapshot: tdialog/01_empty_dialog
+    tdialog_visual_test.go:35:   Text layer line 6 differs:
+          Expected: "░░░░░░░░░░░░░░░░░░░░╔═[✕]═══ Basic Dialog ═══════╗░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░░░░░░░░░░░┌─────── Basic Dialog ───────┐░░░░░░░░░░░░░░░░░░░░"
+    tdialog_visual_test.go:35:   Text layer line 7 differs:
+          Expected: "░░░░░░░░░░░░░░░░░░░░║                            ║░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░░░░░░░░░░░│                            │░░░░░░░░░░░░░░░░░░░░"
+    tdialog_visual_test.go:35:   Text layer line 8 differs:
+          Expected: "░░░░░░░░░░░░░░░░░░░░║                            ║░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░░░░░░░░░░░│                            │░░░░░░░░░░░░░░░░░░░░"
+    tdialog_visual_test.go:35:   Text layer line 9 differs:
+          Expected: "░░░░░░░░░░░░░░░░░░░░║                            ║░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░░░░░░░░░░░│                            │░░░░░░░░░░░░░░░░░░░░"
+    tdialog_visual_test.go:35:   Text layer line 10 differs:
+          Expected: "░░░░░░░░░░░░░░░░░░░░║                            ║░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░░░░░░░░░░░│                            │░░░░░░░░░░░░░░░░░░░░"
+    tdialog_visual_test.go:35:   Text layer line 11 differs:
+          Expected: "░░░░░░░░░░░░░░░░░░░░║                            ║░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░░░░░░░░░░░│                            │░░░░░░░░░░░░░░░░░░░░"
+    tdialog_visual_test.go:35:   ... and 3 more differences
+    visual_testing.go:701: Actual YAML output saved to: /home/oetiker/scratch/tvision-spec/tvision/tdialog_visual_test.snapshots/failures/tdialog/01_empty_dialog.actual.yaml
+    tdialog_visual_test.go:35: 
+        Run with -update-snapshots to accept these changes
+    tdialog_visual_test.go:49: ✗ Visual mismatch in YAML snapshot: tdialog/02_ok_cancel_buttons
+    tdialog_visual_test.go:49:   Text layer line 5 differs:
+          Expected: "░░░░░░░░░░░░░░░╔═[✕]═══════ Confirm Action ═══════════╗░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░░░░░░┌─────────── Confirm Action ───────────┐░░░░░░░░░░░░░░░"
+    tdialog_visual_test.go:49:   Text layer line 6 differs:
+          Expected: "░░░░░░░░░░░░░░░║                                      ║░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░░░░░░│                                      │░░░░░░░░░░░░░░░"
+    tdialog_visual_test.go:49:   Text layer line 7 differs:
+          Expected: "░░░░░░░░░░░░░░░║                                      ║░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░░░░░░│                                      │░░░░░░░░░░░░░░░"
+    tdialog_visual_test.go:49:   Text layer line 8 differs:
+          Expected: "░░░░░░░░░░░░░░░║                                      ║░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░░░░░░│                                      │░░░░░░░░░░░░░░░"
+    tdialog_visual_test.go:49:   Text layer line 9 differs:
+          Expected: "░░░░░░░░░░░░░░░║                                      ║░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░░░░░░│                                      │░░░░░░░░░░░░░░░"
+    tdialog_visual_test.go:49:   Text layer line 10 differs:
+          Expected: "░░░░░░░░░░░░░░░║         OK     ▄   Cancel    ▄       ║░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░░░░░░│         OK     ▄   Cancel    ▄       │░░░░░░░░░░░░░░░"
+    tdialog_visual_test.go:49:   ... and 9 more differences
+    visual_testing.go:701: Actual YAML output saved to: /home/oetiker/scratch/tvision-spec/tvision/tdialog_visual_test.snapshots/failures/tdialog/02_ok_cancel_buttons.actual.yaml
+    tdialog_visual_test.go:49: 
+        Run with -update-snapshots to accept these changes
+    tdialog_visual_test.go:67: ✗ Visual mismatch in YAML snapshot: tdialog/03_message_dialog
+    tdialog_visual_test.go:67:   Text layer line 4 differs:
+          Expected: "░░░░░░░░░░╔═[✕]════════════ Message Dialog ════════════════╗░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░┌──────────────── Message Dialog ────────────────┐░░░░░░░░░░"
+    tdialog_visual_test.go:67:   Text layer line 5 differs:
+          Expected: "░░░░░░░░░░║                                                ║░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░│                                                │░░░░░░░░░░"
+    tdialog_visual_test.go:67:   Text layer line 6 differs:
+          Expected: "░░░░░░░░░░║ This is an important message that              ║░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░│ This is an important message that              │░░░░░░░░░░"
+    tdialog_visual_test.go:67:   Text layer line 7 differs:
+          Expected: "░░░░░░░░░░║ requires your attention.                       ║░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░│ requires your attention.                       │░░░░░░░░░░"
+    tdialog_visual_test.go:67:   Text layer line 8 differs:
+          Expected: "░░░░░░░░░░║                                                ║░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░│                                                │░░░░░░░░░░"
+    tdialog_visual_test.go:67:   Text layer line 9 differs:
+          Expected: "░░░░░░░░░░║                                                ║░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░│                                                │░░░░░░░░░░"
+    tdialog_visual_test.go:67:   ... and 12 more differences
+    visual_testing.go:701: Actual YAML output saved to: /home/oetiker/scratch/tvision-spec/tvision/tdialog_visual_test.snapshots/failures/tdialog/03_message_dialog.actual.yaml
+    tdialog_visual_test.go:67: 
+        Run with -update-snapshots to accept these changes
+    tdialog_visual_test.go:72: ✗ Visual mismatch in YAML snapshot: tdialog/04_after_tab
+    tdialog_visual_test.go:72:   Text layer line 4 differs:
+          Expected: "░░░░░░░░░░╔═[✕]════════════ Message Dialog ════════════════╗░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░┌──────────────── Message Dialog ────────────────┐░░░░░░░░░░"
+    tdialog_visual_test.go:72:   Text layer line 5 differs:
+          Expected: "░░░░░░░░░░║                                                ║░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░│                                                │░░░░░░░░░░"
+    tdialog_visual_test.go:72:   Text layer line 6 differs:
+          Expected: "░░░░░░░░░░║ This is an important message that              ║░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░│ This is an important message that              │░░░░░░░░░░"
+    tdialog_visual_test.go:72:   Text layer line 7 differs:
+          Expected: "░░░░░░░░░░║ requires your attention.                       ║░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░│ requires your attention.                       │░░░░░░░░░░"
+    tdialog_visual_test.go:72:   Text layer line 8 differs:
+          Expected: "░░░░░░░░░░║                                                ║░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░│                                                │░░░░░░░░░░"
+    tdialog_visual_test.go:72:   Text layer line 9 differs:
+          Expected: "░░░░░░░░░░║                                                ║░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░│                                                │░░░░░░░░░░"
+    tdialog_visual_test.go:72:   ... and 12 more differences
+    visual_testing.go:701: Actual YAML output saved to: /home/oetiker/scratch/tvision-spec/tvision/tdialog_visual_test.snapshots/failures/tdialog/04_after_tab.actual.yaml
+    tdialog_visual_test.go:72: 
+        Run with -update-snapshots to accept these changes
+    tdialog_visual_test.go:76: ✗ Visual mismatch in YAML snapshot: tdialog/05_after_second_tab
+    tdialog_visual_test.go:76:   Text layer line 4 differs:
+          Expected: "░░░░░░░░░░╔═[✕]════════════ Message Dialog ════════════════╗░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░┌──────────────── Message Dialog ────────────────┐░░░░░░░░░░"
+    tdialog_visual_test.go:76:   Text layer line 5 differs:
+          Expected: "░░░░░░░░░░║                                                ║░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░│                                                │░░░░░░░░░░"
+    tdialog_visual_test.go:76:   Text layer line 6 differs:
+          Expected: "░░░░░░░░░░║ This is an important message that              ║░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░│ This is an important message that              │░░░░░░░░░░"
+    tdialog_visual_test.go:76:   Text layer line 7 differs:
+          Expected: "░░░░░░░░░░║ requires your attention.                       ║░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░│ requires your attention.                       │░░░░░░░░░░"
+    tdialog_visual_test.go:76:   Text layer line 8 differs:
+          Expected: "░░░░░░░░░░║                                                ║░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░│                                                │░░░░░░░░░░"
+    tdialog_visual_test.go:76:   Text layer line 9 differs:
+          Expected: "░░░░░░░░░░║                                                ║░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░│                                                │░░░░░░░░░░"
+    tdialog_visual_test.go:76:   ... and 12 more differences
+    visual_testing.go:701: Actual YAML output saved to: /home/oetiker/scratch/tvision-spec/tvision/tdialog_visual_test.snapshots/failures/tdialog/05_after_second_tab.actual.yaml
+    tdialog_visual_test.go:76: 
+        Run with -update-snapshots to accept these changes
+    tdialog_visual_test.go:81: ✗ Visual mismatch in YAML snapshot: tdialog/06_after_escape
+    tdialog_visual_test.go:81:   Text layer line 4 differs:
+          Expected: "░░░░░░░░░░╔═[✕]════════════ Message Dialog ════════════════╗░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░┌──────────────── Message Dialog ────────────────┐░░░░░░░░░░"
+    tdialog_visual_test.go:81:   Text layer line 5 differs:
+          Expected: "░░░░░░░░░░║                                                ║░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░│                                                │░░░░░░░░░░"
+    tdialog_visual_test.go:81:   Text layer line 6 differs:
+          Expected: "░░░░░░░░░░║ This is an important message that              ║░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░│ This is an important message that              │░░░░░░░░░░"
+    tdialog_visual_test.go:81:   Text layer line 7 differs:
+          Expected: "░░░░░░░░░░║ requires your attention.                       ║░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░│ requires your attention.                       │░░░░░░░░░░"
+    tdialog_visual_test.go:81:   Text layer line 8 differs:
+          Expected: "░░░░░░░░░░║                                                ║░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░│                                                │░░░░░░░░░░"
+    tdialog_visual_test.go:81:   Text layer line 9 differs:
+          Expected: "░░░░░░░░░░║                                                ║░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░│                                                │░░░░░░░░░░"
+    tdialog_visual_test.go:81:   ... and 12 more differences
+    visual_testing.go:701: Actual YAML output saved to: /home/oetiker/scratch/tvision-spec/tvision/tdialog_visual_test.snapshots/failures/tdialog/06_after_escape.actual.yaml
+    tdialog_visual_test.go:81: 
+        Run with -update-snapshots to accept these changes
+--- FAIL: TestTDialogVisual (0.22s)
+=== RUN   TestTDialogSizesVisual
+    tdialog_visual_test.go:113: ✗ Visual mismatch in YAML snapshot: tdialog_sizes/01_small_dialog
+    tdialog_visual_test.go:113:   Text layer line 9 differs:
+          Expected: "░░░░░░░░░░░░░░░░░░░░░░░░░╔═[✕]══════ Small ═══════════╗░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░░░░░░░░░░░░░░░░┌────────── Small ───────────┐░░░░░░░░░░░░░░░░░░░░░░░░░"
+    tdialog_visual_test.go:113:   Text layer line 10 differs:
+          Expected: "░░░░░░░░░░░░░░░░░░░░░░░░░║                            ║░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░░░░░░░░░░░░░░░░│                            │░░░░░░░░░░░░░░░░░░░░░░░░░"
+    tdialog_visual_test.go:113:   Text layer line 11 differs:
+          Expected: "░░░░░░░░░░░░░░░░░░░░░░░░░║                            ║░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░░░░░░░░░░░░░░░░│                            │░░░░░░░░░░░░░░░░░░░░░░░░░"
+    tdialog_visual_test.go:113:   Text layer line 12 differs:
+          Expected: "░░░░░░░░░░░░░░░░░░░░░░░░░║                            ║░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░░░░░░░░░░░░░░░░│                            │░░░░░░░░░░░░░░░░░░░░░░░░░"
+    tdialog_visual_test.go:113:   Text layer line 13 differs:
+          Expected: "░░░░░░░░░░░░░░░░░░░░░░░░░║            OK    ▄         ║░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░░░░░░░░░░░░░░░░│            OK    ▄         │░░░░░░░░░░░░░░░░░░░░░░░░░"
+    tdialog_visual_test.go:113:   Text layer line 14 differs:
+          Expected: "░░░░░░░░░░░░░░░░░░░░░░░░░║           ▀▀▀▀▀▀▀▀         ║░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░░░░░░░░░░░░░░░░│           ▀▀▀▀▀▀▀▀         │░░░░░░░░░░░░░░░░░░░░░░░░░"
+    tdialog_visual_test.go:113:   ... and 8 more differences
+    visual_testing.go:701: Actual YAML output saved to: /home/oetiker/scratch/tvision-spec/tvision/tdialog_visual_test.snapshots/failures/tdialog_sizes/01_small_dialog.actual.yaml
+    tdialog_visual_test.go:113: 
+        Run with -update-snapshots to accept these changes
+    tdialog_visual_test.go:135: ✗ Visual mismatch in YAML snapshot: tdialog_sizes/02_large_dialog
+    tdialog_visual_test.go:135:   Text layer line 3 differs:
+          Expected: "░░░░░╔═[✕]═══════════════════ Large Dialog Window ════════════════════════╗░░░░░"
+          Actual:   "░░░░░┌─────────────────────── Large Dialog Window ────────────────────────┐░░░░░"
+    tdialog_visual_test.go:135:   Text layer line 4 differs:
+          Expected: "░░░░░║                                                                    ║░░░░░"
+          Actual:   "░░░░░│                                                                    │░░░░░"
+    tdialog_visual_test.go:135:   Text layer line 5 differs:
+          Expected: "░░░░░║ Large Dialog with Multiple Controls                                ║░░░░░"
+          Actual:   "░░░░░│ Large Dialog with Multiple Controls                                │░░░░░"
+    tdialog_visual_test.go:135:   Text layer line 6 differs:
+          Expected: "░░░░░║                                                                    ║░░░░░"
+          Actual:   "░░░░░│                                                                    │░░░░░"
+    tdialog_visual_test.go:135:   Text layer line 7 differs:
+          Expected: "░░░░░║ This dialog demonstrates various sizes and layouts.                ║░░░░░"
+          Actual:   "░░░░░│ This dialog demonstrates various sizes and layouts.                │░░░░░"
+    tdialog_visual_test.go:135:   Text layer line 8 differs:
+          Expected: "░░░░░║ It contains multiple lines of text to show how                     ║░░░░░"
+          Actual:   "░░░░░│ It contains multiple lines of text to show how                     │░░░░░"
+    tdialog_visual_test.go:135:   ... and 20 more differences
+    visual_testing.go:701: Actual YAML output saved to: /home/oetiker/scratch/tvision-spec/tvision/tdialog_visual_test.snapshots/failures/tdialog_sizes/02_large_dialog.actual.yaml
+    tdialog_visual_test.go:135: 
+        Run with -update-snapshots to accept these changes
+--- FAIL: TestTDialogSizesVisual (0.10s)
+=== RUN   TestTDialogModalVisual
+    tdialog_visual_test.go:179: ✗ Visual mismatch in YAML snapshot: tdialog_modal/01_modal_over_window
+    tdialog_visual_test.go:179:   Text layer line 3 differs:
+          Expected: "░░░░░┌──── Background Window ─────┐░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░╔═[✕] Background Window ═[△]═╗░░░░░░░░░░░░░░░░░░░░░░░░░"
+    tdialog_visual_test.go:179:   Text layer line 4 differs:
+          Expected: "░░░░░│                            │░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░║                            ║░░░░░░░░░░░░░░░░░░░░░░░░░"
+    tdialog_visual_test.go:179:   Text layer line 5 differs:
+          Expected: "░░░░░│ This window is in          │░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░║ This window is in          ║░░░░░░░░░░░░░░░░░░░░░░░░░"
+    tdialog_visual_test.go:179:   Text layer line 6 differs:
+          Expected: "░░░░░│ the background.            │░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░║ the background.            ║░░░░░░░░░░░░░░░░░░░░░░░░░"
+    tdialog_visual_test.go:179:   Text layer line 7 differs:
+          Expected: "░░░░░│              ╔═[✕]═══ Modal Dialog ═══════╗░░░░░░░░░░"
+          Actual:   "░░░░░║              ┌─────── Modal Dialog ───────┐░░░░░░░░░░"
+    tdialog_visual_test.go:179:   Text layer line 8 differs:
+          Expected: "░░░░░│              ║ Modal dialog on top        ║░░░░░░░░░░"
+          Actual:   "░░░░░║              │ Modal dialog on top        │░░░░░░░░░░"
+    tdialog_visual_test.go:179:   ... and 27 more differences
+    visual_testing.go:701: Actual YAML output saved to: /home/oetiker/scratch/tvision-spec/tvision/tdialog_visual_test.snapshots/failures/tdialog_modal/01_modal_over_window.actual.yaml
+    tdialog_visual_test.go:179: 
+        Run with -update-snapshots to accept these changes
+    tdialog_visual_test.go:183: ✗ Visual mismatch in YAML snapshot: tdialog_modal/02_ok_clicked
+    tdialog_visual_test.go:183:   Text layer line 7 differs:
+          Expected: "░░░░░║                            ║Dialog ───────┐░░░░░░░░░░"
+          Actual:   "░░░░░║              ┌─────── Modal Dialog ───────┐░░░░░░░░░░"
+    tdialog_visual_test.go:183:   Text layer line 8 differs:
+          Expected: "░░░░░║                            ║on top        │░░░░░░░░░░"
+          Actual:   "░░░░░║              │ Modal dialog on top        │░░░░░░░░░░"
+    tdialog_visual_test.go:183:   Text layer line 9 differs:
+          Expected: "░░░░░║                            ║              │░░░░░░░░░░"
+          Actual:   "░░░░░║              │                            │░░░░░░░░░░"
+    tdialog_visual_test.go:183:   Text layer line 10 differs:
+          Expected: "░░░░░└─══════════════════════════─┘  ▄           │░░░░░░░░░░"
+          Actual:   "░░░░░└─═════════════│          OK    ▄           │░░░░░░░░░░"
+    tdialog_visual_test.go:183:   Style layer line 7 differs:
+          Expected: "░░░░░██████████████████████████████▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░░░░░░░"
+          Actual:   "░░░░░███████████████▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░░░░░░░"
+    tdialog_visual_test.go:183:     Text context: "░░░░░║                            ║Dialog ───────┐░░░░░░░░░░"
+    tdialog_visual_test.go:183:   ... and 6 more differences
+    visual_testing.go:701: Actual YAML output saved to: /home/oetiker/scratch/tvision-spec/tvision/tdialog_visual_test.snapshots/failures/tdialog_modal/02_ok_clicked.actual.yaml
+    tdialog_visual_test.go:183: 
+        Run with -update-snapshots to accept these changes
+--- FAIL: TestTDialogModalVisual (0.12s)
+=== RUN   TestTDialogCommandsVisual
+    tdialog_visual_test.go:223: ✗ Visual mismatch in YAML snapshot: tdialog_commands/01_command_buttons
+    tdialog_visual_test.go:223:   Text layer line 4 differs:
+          Expected: "░░░░░░░░░░╔═[✕]═════ Commands ═════════╗░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░┌───────── Commands ─────────┐░░░░░░░░░░"
+    tdialog_visual_test.go:223:   Text layer line 5 differs:
+          Expected: "░░░░░░░░░░║                            ║░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░│                            │░░░░░░░░░░"
+    tdialog_visual_test.go:223:   Text layer line 6 differs:
+          Expected: "░░░░░░░░░░║    OK    ▄    Cancel   ▄   ║░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░│    OK    ▄    Cancel   ▄   │░░░░░░░░░░"
+    tdialog_visual_test.go:223:   Text layer line 7 differs:
+          Expected: "░░░░░░░░░░║   ▀▀▀▀▀▀▀▀    ▀▀▀▀▀▀▀▀▀▀   ║░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░│   ▀▀▀▀▀▀▀▀    ▀▀▀▀▀▀▀▀▀▀   │░░░░░░░░░░"
+    tdialog_visual_test.go:223:   Text layer line 8 differs:
+          Expected: "░░░░░░░░░░║                            ║░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░│                            │░░░░░░░░░░"
+    tdialog_visual_test.go:223:   Text layer line 9 differs:
+          Expected: "░░░░░░░░░░╚════════════════════════════╝░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░└────────────────────────────┘░░░░░░░░░░"
+    tdialog_visual_test.go:223:   ... and 6 more differences
+    visual_testing.go:701: Actual YAML output saved to: /home/oetiker/scratch/tvision-spec/tvision/tdialog_visual_test.snapshots/failures/tdialog_commands/01_command_buttons.actual.yaml
+    tdialog_visual_test.go:223: 
+        Run with -update-snapshots to accept these changes
+    tdialog_visual_test.go:227: ✗ Visual mismatch in YAML snapshot: tdialog_commands/02_enter_pressed
+    tdialog_visual_test.go:227:   Text layer line 4 differs:
+          Expected: "░░░░░░░░░░╔═[✕]═════ Commands ═════════╗░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░┌───────── Commands ─────────┐░░░░░░░░░░"
+    tdialog_visual_test.go:227:   Text layer line 5 differs:
+          Expected: "░░░░░░░░░░║                            ║░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░│                            │░░░░░░░░░░"
+    tdialog_visual_test.go:227:   Text layer line 6 differs:
+          Expected: "░░░░░░░░░░║    OK    ▄    Cancel   ▄   ║░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░│     OK        Cancel   ▄   │░░░░░░░░░░"
+    tdialog_visual_test.go:227:   Text layer line 7 differs:
+          Expected: "░░░░░░░░░░║   ▀▀▀▀▀▀▀▀    ▀▀▀▀▀▀▀▀▀▀   ║░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░│               ▀▀▀▀▀▀▀▀▀▀   │░░░░░░░░░░"
+    tdialog_visual_test.go:227:   Text layer line 8 differs:
+          Expected: "░░░░░░░░░░║                            ║░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░│                            │░░░░░░░░░░"
+    tdialog_visual_test.go:227:   Text layer line 9 differs:
+          Expected: "░░░░░░░░░░╚════════════════════════════╝░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░└────────────────────────────┘░░░░░░░░░░"
+    tdialog_visual_test.go:227:   ... and 6 more differences
+    visual_testing.go:701: Actual YAML output saved to: /home/oetiker/scratch/tvision-spec/tvision/tdialog_visual_test.snapshots/failures/tdialog_commands/02_enter_pressed.actual.yaml
+    tdialog_visual_test.go:227: 
+        Run with -update-snapshots to accept these changes
+    tdialog_visual_test.go:244: ✗ Visual mismatch in YAML snapshot: tdialog_commands/03_yes_no_dialog
+    tdialog_visual_test.go:244:   Text layer line 5 differs:
+          Expected: "░░░░░░░░░░░░╔═[✕]════ Yes/No ════════╗░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░░░┌──────── Yes/No ────────┐░░░░░░░░░░░░"
+    tdialog_visual_test.go:244:   Text layer line 6 differs:
+          Expected: "░░░░░░░░░░░░║    Yes   ▄    No   ▄   ║░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░░░│    Yes   ▄    No   ▄   │░░░░░░░░░░░░"
+    tdialog_visual_test.go:244:   Text layer line 7 differs:
+          Expected: "░░░░░░░░░░░░║   ▀▀▀▀▀▀▀▀    ▀▀▀▀▀▀   ║░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░░░│   ▀▀▀▀▀▀▀▀    ▀▀▀▀▀▀   │░░░░░░░░░░░░"
+    tdialog_visual_test.go:244:   Text layer line 8 differs:
+          Expected: "░░░░░░░░░░░░╚════════════════════════╝░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░░░└────────────────────────┘░░░░░░░░░░░░"
+    tdialog_visual_test.go:244:   Style layer line 5 differs:
+          Expected: "░░░░░░░░░░░░▓▓▓▓▓▓▓▓▓████████▓▓▓▓▓▓▓▓▓░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░░░▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░░░░░░░░░"
+    tdialog_visual_test.go:244:     Text context: "░░░░░░░░░░░░╔═[✕]════ Yes/No ════════╗░░░░░░░░░░░░"
+    tdialog_visual_test.go:244:   ... and 4 more differences
+    visual_testing.go:701: Actual YAML output saved to: /home/oetiker/scratch/tvision-spec/tvision/tdialog_visual_test.snapshots/failures/tdialog_commands/03_yes_no_dialog.actual.yaml
+    tdialog_visual_test.go:244: 
+        Run with -update-snapshots to accept these changes
+--- FAIL: TestTDialogCommandsVisual (0.13s)
+=== RUN   TestTDialogPaletteVisual
+    tdialog_visual_test.go:281: ✗ Visual mismatch in YAML snapshot: tdialog_palette/01_default_colors
+    tdialog_visual_test.go:281:   Text layer line 4 differs:
+          Expected: "░░░░░░░░░░╔═[✕]════════ Palette Test ════════════╗░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░┌──────────── Palette Test ────────────┐░░░░░░░░░░"
+    tdialog_visual_test.go:281:   Text layer line 5 differs:
+          Expected: "░░░░░░░░░░║                                      ║░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░│                                      │░░░░░░░░░░"
+    tdialog_visual_test.go:281:   Text layer line 6 differs:
+          Expected: "░░░░░░░░░░║ Dialog with default palette          ║░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░│ Dialog with default palette          │░░░░░░░░░░"
+    tdialog_visual_test.go:281:   Text layer line 7 differs:
+          Expected: "░░░░░░░░░░║ showing colors and borders           ║░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░│ showing colors and borders           │░░░░░░░░░░"
+    tdialog_visual_test.go:281:   Text layer line 8 differs:
+          Expected: "░░░░░░░░░░║                                      ║░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░│                                      │░░░░░░░░░░"
+    tdialog_visual_test.go:281:   Text layer line 9 differs:
+          Expected: "░░░░░░░░░░║                 OK    ▄              ║░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░│                 OK    ▄              │░░░░░░░░░░"
+    tdialog_visual_test.go:281:   ... and 8 more differences
+    visual_testing.go:701: Actual YAML output saved to: /home/oetiker/scratch/tvision-spec/tvision/tdialog_visual_test.snapshots/failures/tdialog_palette/01_default_colors.actual.yaml
+    tdialog_visual_test.go:281: 
+        Run with -update-snapshots to accept these changes
+--- FAIL: TestTDialogPaletteVisual (0.08s)
+=== RUN   TestTerminalResizeVisual
+    terminal_resize_visual_test.go:53: ✗ Visual mismatch in YAML snapshot: resize_80x25
+    terminal_resize_visual_test.go:53:   Text layer line 6 differs:
+          Expected: "░░░░░░░░░░┌─────── Fixed Position Window ────────┐░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░╔═[✕]═══ Fixed Position Window ════[△]═╗░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    terminal_resize_visual_test.go:53:   Text layer line 7 differs:
+          Expected: "░░░░░░░░░░│                                      │░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░║                                      ║░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    terminal_resize_visual_test.go:53:   Text layer line 8 differs:
+          Expected: "░░░░░░░░░░│                                      │░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░║                                      ║░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    terminal_resize_visual_test.go:53:   Text layer line 9 differs:
+          Expected: "░░░░░░░░░░│                                      │░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░║                                      ║░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    terminal_resize_visual_test.go:53:   Text layer line 10 differs:
+          Expected: "░░░░░░░░░░│                                      │░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░║                                      ║░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    terminal_resize_visual_test.go:53:   Text layer line 11 differs:
+          Expected: "░░░░░░░░░░│                   ╔═[✕]═══════ Growing Window ═══════[△]═╗░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░║                   ┌─────────── Growing Window ───────────┐░░░░░░░░░░"
+    terminal_resize_visual_test.go:53:   ... and 39 more differences
+    visual_testing.go:701: Actual YAML output saved to: /home/oetiker/scratch/tvision-spec/tvision/terminal_resize_visual_test.snapshots/failures/resize_80x25.actual.yaml
+    terminal_resize_visual_test.go:53: 
+        Run with -update-snapshots to accept these changes
+    terminal_resize_visual_test.go:57: ✗ Visual mismatch in YAML snapshot: resize_100x30
+    terminal_resize_visual_test.go:57:   Text layer line 8 differs:
+          Expected: "░░░░░░░░░░░░░┌──────────── Fixed Position Window ─────────────┐░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░░░░╔═[✕]════════ Fixed Position Window ═════════[△]═╗░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    terminal_resize_visual_test.go:57:   Text layer line 9 differs:
+          Expected: "░░░░░░░░░░░░░│                                                │░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░░░░║                                                ║░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    terminal_resize_visual_test.go:57:   Text layer line 10 differs:
+          Expected: "░░░░░░░░░░░░░│                                                │░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░░░░║                                                ║░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    terminal_resize_visual_test.go:57:   Text layer line 11 differs:
+          Expected: "░░░░░░░░░░░░░│                                                │░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░░░░║                                                ║░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░"
+    terminal_resize_visual_test.go:57:   Text layer line 12 differs:
+          Expected: "░░░░░░░░░░░░░│                ╔═[✕]═════════════════ Growing Window ═════════════════[△]═╗░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░░░░║                ┌───────────────────── Growing Window ─────────────────────┐░░░░░░░░░░"
+    terminal_resize_visual_test.go:57:   Text layer line 13 differs:
+          Expected: "░░░░░░░░░░░░░│                ║                                                          ║░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░░░░║                │                                                          │░░░░░░░░░░"
+    terminal_resize_visual_test.go:57:   ... and 45 more differences
+    visual_testing.go:701: Actual YAML output saved to: /home/oetiker/scratch/tvision-spec/tvision/terminal_resize_visual_test.snapshots/failures/resize_100x30.actual.yaml
+    terminal_resize_visual_test.go:57: 
+        Run with -update-snapshots to accept these changes
+    terminal_resize_visual_test.go:73: ✗ Visual mismatch in YAML snapshot: resize_60x20
+    terminal_resize_visual_test.go:73:   Text layer line 6 differs:
+          Expected: "░░░░░░░░┌──── Fixed Position... ─────┐░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░╔═[✕] Fixed Position... ═[△]═╗░░░░░░░░░░░░░░░░░░░░░░"
+    terminal_resize_visual_test.go:73:   Text layer line 7 differs:
+          Expected: "░░░░░░░░│                            │░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░║                            ║░░░░░░░░░░░░░░░░░░░░░░"
+    terminal_resize_visual_test.go:73:   Text layer line 8 differs:
+          Expected: "░░░░░░░░│                            │░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░║                            ║░░░░░░░░░░░░░░░░░░░░░░"
+    terminal_resize_visual_test.go:73:   Text layer line 9 differs:
+          Expected: "░░░░░░░░│                            │░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░║                            ║░░░░░░░░░░░░░░░░░░░░░░"
+    terminal_resize_visual_test.go:73:   Text layer line 10 differs:
+          Expected: "░░░░░░░░│                            │░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░║                            ║░░░░░░░░░░░░░░░░░░░░░░"
+    terminal_resize_visual_test.go:73:   Text layer line 11 differs:
+          Expected: "░░░░░░░░│                            │░░░░░░░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░║                            ║░░░░░░░░░░░░░░░░░░░░░░"
+    terminal_resize_visual_test.go:73:   ... and 30 more differences
+    visual_testing.go:701: Actual YAML output saved to: /home/oetiker/scratch/tvision-spec/tvision/terminal_resize_visual_test.snapshots/failures/resize_60x20.actual.yaml
+    terminal_resize_visual_test.go:73: 
+        Run with -update-snapshots to accept these changes
+--- FAIL: TestTerminalResizeVisual (0.19s)
+=== RUN   TestWindowGrowModes
+    terminal_resize_visual_test.go:116: ✗ Visual mismatch in YAML snapshot: growmodes_initial
+    terminal_resize_visual_test.go:116:   Text layer line 6 differs:
+          Expected: "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░┌─ Right ─────┐░░░░░"
+          Actual:   "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░╔═ Right ═[△]═╗░░░░░"
+    terminal_resize_visual_test.go:116:   Text layer line 7 differs:
+          Expected: "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░│             │░░░░░"
+          Actual:   "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░║             ║░░░░░"
+    terminal_resize_visual_test.go:116:   Text layer line 8 differs:
+          Expected: "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░│             │░░░░░"
+          Actual:   "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░║             ║░░░░░"
+    terminal_resize_visual_test.go:116:   Text layer line 9 differs:
+          Expected: "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░│             │░░░░░"
+          Actual:   "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░║             ║░░░░░"
+    terminal_resize_visual_test.go:116:   Text layer line 10 differs:
+          Expected: "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░└─────────────┘░░░░░"
+          Actual:   "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░└─═══════════─┘░░░░░"
+    terminal_resize_visual_test.go:116:   Text layer line 19 differs:
+          Expected: "░░░░░┌───── Bottom ─────┐░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░╔ Corner ═[△]═╗░░░░░"
+          Actual:   "░░░░░┌───── Bottom ─────┐░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░┌ Corner ─────┐░░░░░"
+    terminal_resize_visual_test.go:116:   ... and 24 more differences
+    visual_testing.go:701: Actual YAML output saved to: /home/oetiker/scratch/tvision-spec/tvision/terminal_resize_visual_test.snapshots/failures/growmodes_initial.actual.yaml
+    terminal_resize_visual_test.go:116: 
+        Run with -update-snapshots to accept these changes
+    terminal_resize_visual_test.go:120: ✗ Visual mismatch in YAML snapshot: growmodes_larger
+    terminal_resize_visual_test.go:120:   Text layer line 7 differs:
+          Expected: "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░┌── Right ─────┐░░░░"
+          Actual:   "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░╔═[ Right ═[△]═╗░░░░"
+    terminal_resize_visual_test.go:120:   Text layer line 8 differs:
+          Expected: "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░│              │░░░░"
+          Actual:   "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░║              ║░░░░"
+    terminal_resize_visual_test.go:120:   Text layer line 9 differs:
+          Expected: "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░│              │░░░░"
+          Actual:   "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░║              ║░░░░"
+    terminal_resize_visual_test.go:120:   Text layer line 10 differs:
+          Expected: "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░│              │░░░░"
+          Actual:   "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░║              ║░░░░"
+    terminal_resize_visual_test.go:120:   Text layer line 11 differs:
+          Expected: "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░│              │░░░░"
+          Actual:   "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░║              ║░░░░"
+    terminal_resize_visual_test.go:120:   Text layer line 12 differs:
+          Expected: "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░└──────────────┘░░░░"
+          Actual:   "░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░└─════════════─┘░░░░"
+    terminal_resize_visual_test.go:120:   ... and 30 more differences
+    visual_testing.go:701: Actual YAML output saved to: /home/oetiker/scratch/tvision-spec/tvision/terminal_resize_visual_test.snapshots/failures/growmodes_larger.actual.yaml
+    terminal_resize_visual_test.go:120: 
+        Run with -update-snapshots to accept these changes
+    terminal_resize_visual_test.go:129: Desktop bounds: (0,1)-(100,29)
+    terminal_resize_visual_test.go:130: Right window growMode: 0x5 (GfGrowRel=0x10)
+    terminal_resize_visual_test.go:131: Right window: (80,5)-(96,11)
+    terminal_resize_visual_test.go:132: Bottom window: (5,21)-(25,27)
+    terminal_resize_visual_test.go:133: Corner window: (80,21)-(96,27)
+--- FAIL: TestWindowGrowModes (0.13s)
+=== RUN   TestTFileDialogVisual
+    tfiledialog_visual_test.go:32: ✗ Visual mismatch in YAML snapshot: tfiledialog/01_default_size
+    tfiledialog_visual_test.go:32:   Text layer line 2 differs:
+          Expected: "░░░░░░░░░░░░░░░╔═[✕]══════════════ Open File ══════════════════╗░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░░░░░░┌────────────────── Open File ──────────────────┐░░░░░░░░░░░░░░░░"
+    tfiledialog_visual_test.go:32:   Text layer line 3 differs:
+          Expected: "░░░░░░░░░░░░░░░║                                               ║░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░░░░░░│                                               │░░░░░░░░░░░░░░░░"
+    tfiledialog_visual_test.go:32:   Text layer line 4 differs:
+          Expected: "░░░░░░░░░░░░░░░║                                               ║░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░░░░░░│                                               │░░░░░░░░░░░░░░░░"
+    tfiledialog_visual_test.go:32:   Text layer line 5 differs:
+          Expected: "░░░░░░░░░░░░░░░║  Name                                         ║░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░░░░░░│  Name                                         │░░░░░░░░░░░░░░░░"
+    tfiledialog_visual_test.go:32:   Text layer line 6 differs:
+          Expected: "░░░░░░░░░░░░░░░║                                               ║░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░░░░░░│                                               │░░░░░░░░░░░░░░░░"
+    tfiledialog_visual_test.go:32:   Text layer line 7 differs:
+          Expected: "░░░░░░░░░░░░░░░║                                               ║░░░░░░░░░░░░░░░░"
+          Actual:   "░░░░░░░░░░░░░░░│                                               │░░░░░░░░░░░░░░░░"
+    tfiledialog_visual_test.go:32:   ... and 62 more differences
+    visual_testing.go:701: Actual YAML output saved to: /home/oetiker/scratch/tvision-spec/tvision/tfiledialog_visual_test.snapshots/failures/tfiledialog/01_default_size.actual.yaml
+    tfiledialog_visual_test.go:32: 
+        Run with -update-snapshots to accept these changes

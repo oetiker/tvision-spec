@@ -1,0 +1,41 @@
+# TVision Go Port - Active Context
+
+## Current Status (2025-09-22)
+
+### ✅ Recently Completed
+- **Boilerplate Generation System** - Full implementation with `gen_boilerplate_auto.go`
+- **PrevView Regression Fix** - Corrected circular list traversal to match C++
+- **Mouse Event Iteration** - Fixed to use forward iteration (C++ `firstThat` pattern)
+
+### 🔄 Active Work
+- Memory bank optimization and consolidation
+- Build verification and testing
+
+### 📊 Test Status
+- **29 tests PASSING** ✅
+- **10 tests FAILING** ❌ (mostly ESC propagation and clipping issues)
+
+## Quick Reference
+
+### Generate Boilerplate
+```bash
+cd tvision && go generate
+```
+
+### Debug Tests
+```bash
+# With debug output and timeout
+env TVISION_DEBUG=1 go test -run TestName -v -timeout 5s > /tmp/debug.log 2>&1
+tail -50 /tmp/debug.log
+```
+
+### Key Implementation Notes
+- Circular singly-linked list (only `next` pointers)
+- PrevView() is O(n) - traverses entire circle
+- Mouse events iterate FORWARD (first to last)
+- Template definitions in tview_core.go and tgroup_core.go comments
+
+## Next Priorities
+1. Fix ESC propagation for modal dialogs
+2. Resolve clipping issues
+3. Update remaining test snapshots

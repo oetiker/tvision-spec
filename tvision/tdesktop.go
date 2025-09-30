@@ -25,47 +25,29 @@ func (b *TBackground) Select(mode SelectMode) {
 
 // SetState implements TView interface
 func (b *TBackground) SetState(flags StateFlags, enable bool) {
-	b.setStateHelper(b, flags, enable)
+	LogDebug("TBackground.SetState: flags=%d, enable=%v, current state before=%d", flags, enable, b.state)
+	b.setStateViewHelper(b, flags, enable)
+	LogDebug("TBackground.SetState: state after=%d, exposed=%v", b.state, b.GetState(SfExposed))
 }
 
-// Focus implements TView interface
-func (b *TBackground) Focus() bool {
-	return b.focusHelper(b)
-}
+// PrevView implements TView interface - traverses circular list to find predecessor
+func (b *TBackground) PrevView() TView {
+	if b.next == nil {
+		return nil
+	}
 
-// Locate implements TView interface
-func (b *TBackground) Locate(bounds TRect) {
-	b.locateHelper(b, bounds)
-}
+	// Special case: if we're alone in the list (next points to self)
+	if b.next == b {
+		return nil
+	}
 
-// DragView implements TView interface
-func (b *TBackground) DragView(event *TEvent, mode byte, limits TRect, minSize, maxSize TPoint) {
-	b.dragViewHelper(b, event, mode, limits, minSize, maxSize)
-}
-
-// Show implements TView interface
-func (b *TBackground) Show() {
-	b.showHelper(b)
-}
-
-// Hide implements TView interface
-func (b *TBackground) Hide() {
-	b.hideHelper(b)
-}
-
-// BlockCursor implements TView interface
-func (b *TBackground) BlockCursor() {
-	b.blockCursorHelper(b)
-}
-
-// NormalCursor implements TView interface
-func (b *TBackground) NormalCursor() {
-	b.normalCursorHelper(b)
-}
-
-// ShutDown implements TView interface
-func (b *TBackground) ShutDown() {
-	b.shutDownHelper(b)
+	res := TView(b)
+	next := res.NextView()
+	for next != b && next != nil {
+		res = next
+		next = res.NextView()
+	}
+	return res
 }
 
 // Draw renders the background pattern
@@ -87,7 +69,6 @@ func (b *TBackground) Draw() {
 	}
 }
 
-
 // TDeskTop represents the desktop container for application windows
 type TDeskTop struct {
 	TGroupCore  // Value embedding, no pointer
@@ -105,12 +86,15 @@ func NewTDeskTop(bounds TRect) *TDeskTop {
 		TileColumnsFirst: false,
 	}
 	d.growMode = GfGrowHiX | GfGrowHiY
+	// C++ TGroup sets ofSelectable | ofBuffered by default
+	// TDeskTop inherits these flags
+	d.options |= OfSelectable | OfBuffered
 	// No Self pointer needed!
-	
+
 	// Create and insert background
 	d.Background = NewTBackground(d.GetExtent(), DefaultBackground)
 	if d.Background != nil {
-		InsertView(d, d.Background)
+		d.Insert(d.Background)
 	}
 	
 	return d
@@ -122,9 +106,9 @@ func (d *TDeskTop) Select(mode SelectMode) {
 }
 
 // HandleEvent processes desktop events
-func (d *TDeskTop) HandleEvent(event *TEvent) bool {
+func (d *TDeskTop) handleEventGroupHelper(actual TView, event *TEvent) bool {
 	// First let TGroupCore handle it
-	if d.TGroupCore.HandleEvent(event) {
+	if d.TGroupCore.handleEventGroupHelper(actual.(TGroup), event) {
 		return true
 	}
 	
@@ -138,7 +122,7 @@ func (d *TDeskTop) HandleEvent(event *TEvent) bool {
 			return true
 		case CmPrev:
 			if d.Valid(CmReleasedFocus) && d.current != nil {
-				PutInFrontOf(d.current, d.Background)
+				d.current.PutInFrontOf(d.Background)
 			}
 			event.Clear()
 			return true
@@ -221,19 +205,11 @@ func (d *TDeskTop) ShutDown() {
 	d.shutDownHelper(d)
 }
 
-// Remove implements TGroup interface
-func (d *TDeskTop) Remove(view TView) {
-	d.removeHelper(d, view)
-}
 
-// InsertBefore implements TGroup interface
-func (d *TDeskTop) InsertBefore(view, before TView) {
-	d.insertBeforeHelper(d, view, before)
-}
-
-// Unlock implements TGroup interface
-func (d *TDeskTop) Unlock() {
-	d.unlockHelper(d)
+// Draw implements TView interface
+func (d *TDeskTop) Draw() {
+	LogDebug("TDeskTop.Draw: Called, exposed=%v, visible=%v", d.GetState(SfExposed), d.GetState(SfVisible))
+	d.drawHelper(d)
 }
 
 // getTileableViews returns a slice of all tileable views in the desktop

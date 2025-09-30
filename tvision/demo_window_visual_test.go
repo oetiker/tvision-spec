@@ -39,7 +39,7 @@ func TestDemoWindowVisual(t *testing.T) {
 	desktop := GetDeskTop(app)
 
 	// Initial draw - empty desktop with menu and status
-	DrawView(app)
+	app.DrawView()
 	
 	vt.AssertSnapshot("demo_initial", "Desktop with menu bar and status line")
 
@@ -59,10 +59,10 @@ func TestDemoWindowVisual(t *testing.T) {
 			"Status line should be at the bottom.\n"+
 			"Desktop background should be visible.")
 
-	InsertView(sampleWindow, staticText)
-	InsertView(desktop, sampleWindow)
+	sampleWindow.Insert(staticText)
+	desktop.Insert(sampleWindow)
 
-	DrawView(app)
+	app.DrawView()
 	
 	vt.AssertSnapshot("demo_with_window", "Demo window with content displayed")
 
@@ -118,9 +118,9 @@ func TestDemoWindowDragDebug(t *testing.T) {
 		NewTRect(10, 3, 40, 12),
 		"Test Drag",
 		WnNoNumber)
-	InsertView(desktop, window)
+	desktop.Insert(window)
 
-	DrawView(app)
+	app.DrawView()
 	
 	vt.AssertSnapshot("drag_test_initial", "Initial window position before drag")
 

@@ -87,50 +87,6 @@ func (cb *TCheckBox) Draw() {
 	}
 }
 
-// Select implements TView interface
-func (cb *TCheckBox) Select(mode SelectMode) {
-	cb.selectBasic(cb, mode)
-}
-
-// Focus implements TView interface
-func (cb *TCheckBox) Focus() bool {
-	return cb.focusHelper(cb)
-}
-
-// Locate implements TView interface
-func (cb *TCheckBox) Locate(bounds TRect) {
-	cb.locateHelper(cb, bounds)
-}
-
-// DragView implements TView interface
-func (cb *TCheckBox) DragView(event *TEvent, mode byte, limits TRect, minSize, maxSize TPoint) {
-	cb.dragViewHelper(cb, event, mode, limits, minSize, maxSize)
-}
-
-// Show implements TView interface
-func (cb *TCheckBox) Show() {
-	cb.showHelper(cb)
-}
-
-// Hide implements TView interface
-func (cb *TCheckBox) Hide() {
-	cb.hideHelper(cb)
-}
-
-// BlockCursor implements TView interface
-func (cb *TCheckBox) BlockCursor() {
-	cb.blockCursorHelper(cb)
-}
-
-// NormalCursor implements TView interface
-func (cb *TCheckBox) NormalCursor() {
-	cb.normalCursorHelper(cb)
-}
-
-// ShutDown implements TView interface
-func (cb *TCheckBox) ShutDown() {
-	cb.shutDownHelper(cb)
-}
 
 // HandleEvent processes checkbox events
 func (cb *TCheckBox) HandleEvent(event *TEvent) bool {
@@ -148,14 +104,14 @@ func (cb *TCheckBox) HandleEvent(event *TEvent) bool {
 		if bounds.Contains(mouse) {
 			// If not focused, focus first but don't toggle
 			if !cb.GetState(SfFocused) && (cb.options&OfSelectable) != 0 {
-				cb.Focus()
+				cb.focusHelper(cb)
 				ClearEvent(event)
 				return true
 			}
 
 			// If already focused, toggle the checkbox
 			cb.Toggle()
-			DrawView(cb)
+			cb.drawViewHelper(cb)
 			ClearEvent(event)
 			return true
 		}
@@ -164,7 +120,7 @@ func (cb *TCheckBox) HandleEvent(event *TEvent) bool {
 		// Handle space key to toggle
 		if event.KeyDown.CharCode == ' ' {
 			cb.Toggle()
-			DrawView(cb)
+			cb.drawViewHelper(cb)
 			ClearEvent(event)
 			return true
 		}
@@ -202,7 +158,7 @@ func (cb *TCheckBox) Check() {
 	if cb.Value != CbChecked {
 		cb.Value = CbChecked
 		cb.notifyChange()
-		DrawView(cb)
+		cb.drawViewHelper(cb)
 	}
 }
 
@@ -211,7 +167,7 @@ func (cb *TCheckBox) Uncheck() {
 	if cb.Value != CbUnchecked {
 		cb.Value = CbUnchecked
 		cb.notifyChange()
-		DrawView(cb)
+		cb.drawViewHelper(cb)
 	}
 }
 
@@ -220,7 +176,7 @@ func (cb *TCheckBox) SetPartial() {
 	if cb.TriState && cb.Value != CbPartial {
 		cb.Value = CbPartial
 		cb.notifyChange()
-		DrawView(cb)
+		cb.drawViewHelper(cb)
 	}
 }
 
@@ -252,7 +208,7 @@ func (cb *TCheckBox) SetData(rec interface{}) {
 			if cb.Value != value {
 				cb.Value = value
 				cb.notifyChange()
-				DrawView(cb)
+				cb.drawViewHelper(cb)
 			}
 		}
 	}
@@ -272,7 +228,7 @@ func (cb *TCheckBox) SetValue(value int) {
 		if cb.Value != value {
 			cb.Value = value
 			cb.notifyChange()
-			DrawView(cb)
+			cb.drawViewHelper(cb)
 		}
 	}
 }
@@ -287,7 +243,7 @@ func (cb *TCheckBox) SetState(aState uint16, enable bool) {
 		cb.state &^= aState
 	}
 	if aState == SfFocused {
-		DrawView(cb)
+		cb.drawViewHelper(cb)
 	}
 }
 

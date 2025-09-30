@@ -96,7 +96,7 @@ func (vt *VisualTest) NewTApplication(
 	vt.app = NewTApplication(screen, initStatusLine, initMenuBar, initDeskTop)
 
 	// Initial draw
-	DrawView(vt.app)
+	vt.app.DrawView()
 	if vt.app.screen != nil {
 		vt.app.screen.Flush()
 	}
@@ -213,39 +213,72 @@ func (vt *VisualTest) stopApp() {
 }
 
 // SendKey sends a key event
+// WHY: Just queues the event without waiting - let AssertSnapshot handle waiting
+// This allows tests to send multiple keys quickly or capture intermediate states
 func (vt *VisualTest) SendKey(keyCode uint32) {
 	vt.terminal.QueueKeyEvent(keyCode, 0, false, false)
-	vt.waitForIdle()
 }
 
 // SendKeyWithModifiers sends a key event with modifiers
+// WHY: Just queues the event without waiting - let AssertSnapshot handle waiting
 func (vt *VisualTest) SendKeyWithModifiers(keyCode uint32, alt, ctrl bool) {
 	vt.terminal.QueueKeyEvent(keyCode, 0, alt, ctrl)
-	vt.waitForIdle()
 }
 
 // SendKeys sends a string of characters as key events
+// WHY: Just queues the events without waiting - let AssertSnapshot handle waiting
 func (vt *VisualTest) SendKeys(text string) {
 	for _, r := range text {
 		vt.terminal.QueueKeyEvent(0, r, false, false)
 	}
-	vt.waitForIdle()
 }
 
 // SendKeyChar sends a single character as a key event
+// WHY: Just queues the event without waiting - let AssertSnapshot handle waiting
 func (vt *VisualTest) SendKeyChar(char rune) {
 	vt.terminal.QueueKeyEvent(0, char, false, false)
-	vt.waitForIdle()
+}
+
+// SendMouseDown simulates pressing the mouse button down at a position
+// WHY: Needed for testing proper button down/up behavior separately
+func (vt *VisualTest) SendMouseDown(x, y int) {
+	LogDebug("VisualTest.SendMouseDown: Mouse down at (%d,%d)", x, y)
+	vt.terminal.QueueMouseEvent(x, y, 1, platform.MousePress)
+}
+
+// SendMouseUp simulates releasing the mouse button at a position
+// WHY: Needed for testing proper button down/up behavior separately
+func (vt *VisualTest) SendMouseUp(x, y int) {
+	LogDebug("VisualTest.SendMouseUp: Mouse up at (%d,%d)", x, y)
+	vt.terminal.QueueMouseEvent(x, y, 0, platform.MouseRelease)
+}
+
+// SendMouseMove simulates moving the mouse to a position (used during drag)
+// WHY: Needed for testing button tracking during mouse movement
+func (vt *VisualTest) SendMouseMove(x, y int) {
+	LogDebug("VisualTest.SendMouseMove: Mouse move to (%d,%d)", x, y)
+	vt.terminal.QueueMouseEvent(x, y, 1, platform.MouseDrag) // Assume button is still down during move
 }
 
 // Click simulates a mouse click at the given position
+// WHY: Just queues the events without waiting - let AssertSnapshot handle waiting
 func (vt *VisualTest) Click(x, y int) {
 	LogDebug("VisualTest.Click: Clicking at (%d,%d)", x, y)
 	// Queue mouse press and release
 	vt.terminal.QueueMouseEvent(x, y, 1, platform.MousePress)
 	vt.terminal.QueueMouseEvent(x, y, 0, platform.MouseRelease)
-	vt.waitForIdle()
-	LogDebug("VisualTest.Click: Click completed")
+}
+
+// MouseMove simulates moving the mouse to a position without clicking
+func (vt *VisualTest) MouseMove(x, y int) {
+	LogDebug("VisualTest.MouseMove: Moving mouse to (%d,%d)", x, y)
+	// Queue a mouse move event (no buttons pressed)
+	vt.terminal.QueueMouseEvent(x, y, 0, platform.MouseMove)
+	// Wait for any hover effects or tooltips
+	if err := vt.WaitForStable(1 * time.Second); err != nil {
+		vt.t.Logf("Warning: %v", err)
+	}
+	LogDebug("VisualTest.MouseMove: Mouse move completed")
 }
 
 // DoubleClick simulates a double click at the given position
@@ -256,7 +289,10 @@ func (vt *VisualTest) DoubleClick(x, y int) {
 	time.Sleep(50 * time.Millisecond)
 	vt.terminal.QueueMouseEvent(x, y, 1, platform.MousePress)
 	vt.terminal.QueueMouseEvent(x, y, 0, platform.MouseRelease)
-	vt.waitForIdle()
+	// Wait for double-click action to complete
+	if err := vt.WaitForStable(1 * time.Second); err != nil {
+		vt.t.Logf("Warning: %v", err)
+	}
 }
 
 // Drag simulates dragging from one position to another
@@ -277,8 +313,10 @@ func (vt *VisualTest) Drag(x1, y1, x2, y2 int) {
 	// Queue final release
 	vt.terminal.QueueMouseEvent(x2, y2, 0, platform.MouseRelease)
 
-	// Wait for all events to be processed
-	vt.waitForIdle()
+	// Wait for drag operation and any resulting animations
+	if err := vt.WaitForStable(1 * time.Second); err != nil {
+		vt.t.Logf("Warning: %v", err)
+	}
 }
 
 // ResizeTerminal changes the terminal size and notifies the application
@@ -299,7 +337,7 @@ func (vt *VisualTest) ResizeTerminal(width, height int) {
 		vt.app.HandleEvent(&resizeEvent)
 
 		// Force a redraw
-		DrawView(vt.app)
+		vt.app.DrawView()
 		if vt.app.screen != nil {
 			vt.app.screen.Flush()
 		}
@@ -316,11 +354,48 @@ func (vt *VisualTest) ResizeTerminal(width, height int) {
 // AssertSnapshot compares the current screen with a saved snapshot
 // This captures both text and color/style information in a layered format
 // The expectedVisual parameter describes what should be visible in this snapshot
+// This method waits for stability before capturing (animations complete, etc.)
 func (vt *VisualTest) AssertSnapshot(name string, expectedVisual string) {
 	vt.t.Helper() // Mark this as a test helper to skip it in stack traces
 
+	// Validate that expectedVisual is not empty
+	// WHY: Tests must document what they expect to see for maintainability
+	if expectedVisual == "" {
+		vt.t.Fatal("AssertSnapshot requires a non-empty description of what should be visible")
+	}
+
 	// Always wait for pending events to be processed before capturing
 	vt.waitForIdle()
+	vt.assertSnapshotInternal(name, expectedVisual)
+}
+
+// AssertSnapshotImmediate captures the screen immediately without waiting for stability
+// WHY: Needed to capture transient states like button press animations
+// Use this when you want to capture the screen during an animation or other temporary state
+func (vt *VisualTest) AssertSnapshotImmediate(name string, expectedVisual string) {
+	vt.t.Helper() // Mark this as a test helper to skip it in stack traces
+
+	// Validate that expectedVisual is not empty
+	// WHY: Tests must document what they expect to see for maintainability
+	if expectedVisual == "" {
+		vt.t.Fatal("AssertSnapshotImmediate requires a non-empty description of what should be visible")
+	}
+
+	// Wait for immediate event processing but NOT animations
+	// WHY: We want the screen to be updated with the immediate consequences of user input
+	// (e.g., button showing pressed state) but we don't wait for animations to complete
+	// This uses WaitForEventProcessing which ignores PendingVisualUpdates
+	if err := vt.WaitForEventProcessing(500 * time.Millisecond); err != nil {
+		vt.t.Logf("Warning during immediate capture: %v", err)
+	}
+
+	// Capture the current state while animation may still be pending
+	vt.assertSnapshotInternal(name, expectedVisual)
+}
+
+// assertSnapshotInternal is the common implementation for snapshot assertions
+func (vt *VisualTest) assertSnapshotInternal(name string, expectedVisual string) {
+	vt.t.Helper()
 
 	vt.stepNum++
 

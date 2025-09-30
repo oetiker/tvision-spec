@@ -94,7 +94,7 @@ func (s *TSortedListBox) sortItems() {
 	
 	// Update range and redraw
 	s.SetRange(s.Items.GetCount())
-	DrawView(s)
+	s.DrawView()
 }
 
 // SetList sets the entire list and sorts it
@@ -112,7 +112,7 @@ func (s *TSortedListBox) SetList(items []string) {
 }
 
 // HandleEvent handles events for the sorted list box
-func (s *TSortedListBox) HandleEvent(event *TEvent) bool {
+func (s *TSortedListBox) handleEventViewHelper(actual TView, event *TEvent) bool {
 	// Handle incremental search
 	if event.What == EvKeyDown {
 		key := event.KeyDown
@@ -154,7 +154,7 @@ func (s *TSortedListBox) HandleEvent(event *TEvent) bool {
 	}
 	
 	// Let the base class handle the event
-	return s.TListBox.HandleEvent(event)
+	return s.TListBox.handleEventViewHelper(actual, event)
 }
 
 // Remove removes an item from the sorted list

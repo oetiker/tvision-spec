@@ -1,0 +1,1614 @@
+
+// ============ TButton forced implementations ============
+
+// TButton has CUSTOM SetState implementation - DO NOT REPLACE
+// func (b *TButton) SetState(flags StateFlags, enable bool) { ... custom logic ... }
+
+// Focus implements TView interface
+func (b *TButton) Focus() bool {
+	return b.focusHelper(b)
+}
+
+// Locate implements TView interface
+func (b *TButton) Locate(bounds TRect) {
+	b.locateHelper(b, bounds)
+}
+
+// DragView implements TView interface
+func (b *TButton) DragView(event *TEvent, mode byte, limits TRect, minSize, maxSize TPoint) {
+	b.dragViewHelper(b, event, mode, limits, minSize, maxSize)
+}
+
+// Show implements TView interface
+func (b *TButton) Show() {
+	b.showHelper(b)
+}
+
+// Hide implements TView interface
+func (b *TButton) Hide() {
+	b.hideHelper(b)
+}
+
+// BlockCursor implements TView interface
+func (b *TButton) BlockCursor() {
+	b.blockCursorHelper(b)
+}
+
+// NormalCursor implements TView interface
+func (b *TButton) NormalCursor() {
+	b.normalCursorHelper(b)
+}
+
+// ShutDown implements TView interface
+func (b *TButton) ShutDown() {
+	b.shutDownHelper(b)
+}
+
+// DrawView implements TView interface
+func (b *TButton) DrawView() {
+	b.drawViewHelper(b)
+}
+
+// MakeFirst implements TView interface
+func (b *TButton) MakeFirst() {
+	b.makeFirstHelper(b)
+}
+
+// PutInFrontOf implements TView interface
+func (b *TButton) PutInFrontOf(target TView) {
+	b.putInFrontOfHelper(b, target)
+}
+
+// ============ TCheckBox forced implementations ============
+
+// TCheckBox has CUSTOM SetState implementation - DO NOT REPLACE
+// func (cb *TCheckBox) SetState(flags StateFlags, enable bool) { ... custom logic ... }
+
+// Focus implements TView interface
+func (cb *TCheckBox) Focus() bool {
+	return cb.focusHelper(cb)
+}
+
+// Locate implements TView interface
+func (cb *TCheckBox) Locate(bounds TRect) {
+	cb.locateHelper(cb, bounds)
+}
+
+// DragView implements TView interface
+func (cb *TCheckBox) DragView(event *TEvent, mode byte, limits TRect, minSize, maxSize TPoint) {
+	cb.dragViewHelper(cb, event, mode, limits, minSize, maxSize)
+}
+
+// Show implements TView interface
+func (cb *TCheckBox) Show() {
+	cb.showHelper(cb)
+}
+
+// Hide implements TView interface
+func (cb *TCheckBox) Hide() {
+	cb.hideHelper(cb)
+}
+
+// BlockCursor implements TView interface
+func (cb *TCheckBox) BlockCursor() {
+	cb.blockCursorHelper(cb)
+}
+
+// NormalCursor implements TView interface
+func (cb *TCheckBox) NormalCursor() {
+	cb.normalCursorHelper(cb)
+}
+
+// ShutDown implements TView interface
+func (cb *TCheckBox) ShutDown() {
+	cb.shutDownHelper(cb)
+}
+
+// DrawView implements TView interface
+func (cb *TCheckBox) DrawView() {
+	cb.drawViewHelper(cb)
+}
+
+// MakeFirst implements TView interface
+func (cb *TCheckBox) MakeFirst() {
+	cb.makeFirstHelper(cb)
+}
+
+// PutInFrontOf implements TView interface
+func (cb *TCheckBox) PutInFrontOf(target TView) {
+	cb.putInFrontOfHelper(cb, target)
+}
+
+// ============ TIndicator forced implementations ============
+
+// SetState implements TView interface
+func (i *TIndicator) SetState(flags StateFlags, enable bool) {
+	i.setStateHelper(i, flags, enable)
+}
+
+// Focus implements TView interface
+func (i *TIndicator) Focus() bool {
+	return i.focusHelper(i)
+}
+
+// Locate implements TView interface
+func (i *TIndicator) Locate(bounds TRect) {
+	i.locateHelper(i, bounds)
+}
+
+// DragView implements TView interface
+func (i *TIndicator) DragView(event *TEvent, mode byte, limits TRect, minSize, maxSize TPoint) {
+	i.dragViewHelper(i, event, mode, limits, minSize, maxSize)
+}
+
+// Show implements TView interface
+func (i *TIndicator) Show() {
+	i.showHelper(i)
+}
+
+// Hide implements TView interface
+func (i *TIndicator) Hide() {
+	i.hideHelper(i)
+}
+
+// BlockCursor implements TView interface
+func (i *TIndicator) BlockCursor() {
+	i.blockCursorHelper(i)
+}
+
+// NormalCursor implements TView interface
+func (i *TIndicator) NormalCursor() {
+	i.normalCursorHelper(i)
+}
+
+// ShutDown implements TView interface
+func (i *TIndicator) ShutDown() {
+	i.shutDownHelper(i)
+}
+
+// DrawView implements TView interface
+func (i *TIndicator) DrawView() {
+	i.drawViewHelper(i)
+}
+
+// MakeFirst implements TView interface
+func (i *TIndicator) MakeFirst() {
+	i.makeFirstHelper(i)
+}
+
+// PutInFrontOf implements TView interface
+func (i *TIndicator) PutInFrontOf(target TView) {
+	i.putInFrontOfHelper(i, target)
+}
+
+// ============ TStaticText forced implementations ============
+
+// SetState implements TView interface
+func (st *TStaticText) SetState(flags StateFlags, enable bool) {
+	st.setStateHelper(st, flags, enable)
+}
+
+// Focus implements TView interface
+func (st *TStaticText) Focus() bool {
+	return st.focusHelper(st)
+}
+
+// Locate implements TView interface
+func (st *TStaticText) Locate(bounds TRect) {
+	st.locateHelper(st, bounds)
+}
+
+// DragView implements TView interface
+func (st *TStaticText) DragView(event *TEvent, mode byte, limits TRect, minSize, maxSize TPoint) {
+	st.dragViewHelper(st, event, mode, limits, minSize, maxSize)
+}
+
+// Show implements TView interface
+func (st *TStaticText) Show() {
+	st.showHelper(st)
+}
+
+// Hide implements TView interface
+func (st *TStaticText) Hide() {
+	st.hideHelper(st)
+}
+
+// BlockCursor implements TView interface
+func (st *TStaticText) BlockCursor() {
+	st.blockCursorHelper(st)
+}
+
+// NormalCursor implements TView interface
+func (st *TStaticText) NormalCursor() {
+	st.normalCursorHelper(st)
+}
+
+// ShutDown implements TView interface
+func (st *TStaticText) ShutDown() {
+	st.shutDownHelper(st)
+}
+
+// DrawView implements TView interface
+func (st *TStaticText) DrawView() {
+	st.drawViewHelper(st)
+}
+
+// MakeFirst implements TView interface
+func (st *TStaticText) MakeFirst() {
+	st.makeFirstHelper(st)
+}
+
+// PutInFrontOf implements TView interface
+func (st *TStaticText) PutInFrontOf(target TView) {
+	st.putInFrontOfHelper(st, target)
+}
+
+// ============ TFrame forced implementations ============
+
+// TFrame has CUSTOM SetState implementation - DO NOT REPLACE
+// func (f *TFrame) SetState(flags StateFlags, enable bool) { ... custom logic ... }
+
+// Focus implements TView interface
+func (f *TFrame) Focus() bool {
+	return f.focusHelper(f)
+}
+
+// Locate implements TView interface
+func (f *TFrame) Locate(bounds TRect) {
+	f.locateHelper(f, bounds)
+}
+
+// DragView implements TView interface
+func (f *TFrame) DragView(event *TEvent, mode byte, limits TRect, minSize, maxSize TPoint) {
+	f.dragViewHelper(f, event, mode, limits, minSize, maxSize)
+}
+
+// Show implements TView interface
+func (f *TFrame) Show() {
+	f.showHelper(f)
+}
+
+// Hide implements TView interface
+func (f *TFrame) Hide() {
+	f.hideHelper(f)
+}
+
+// BlockCursor implements TView interface
+func (f *TFrame) BlockCursor() {
+	f.blockCursorHelper(f)
+}
+
+// NormalCursor implements TView interface
+func (f *TFrame) NormalCursor() {
+	f.normalCursorHelper(f)
+}
+
+// ShutDown implements TView interface
+func (f *TFrame) ShutDown() {
+	f.shutDownHelper(f)
+}
+
+// DrawView implements TView interface
+func (f *TFrame) DrawView() {
+	f.drawViewHelper(f)
+}
+
+// MakeFirst implements TView interface
+func (f *TFrame) MakeFirst() {
+	f.makeFirstHelper(f)
+}
+
+// PutInFrontOf implements TView interface
+func (f *TFrame) PutInFrontOf(target TView) {
+	f.putInFrontOfHelper(f, target)
+}
+
+// ============ TInputLine forced implementations ============
+
+// TInputLine has CUSTOM SetState implementation - DO NOT REPLACE
+// func (il *TInputLine) SetState(flags StateFlags, enable bool) { ... custom logic ... }
+
+// Focus implements TView interface
+func (il *TInputLine) Focus() bool {
+	return il.focusHelper(il)
+}
+
+// Locate implements TView interface
+func (il *TInputLine) Locate(bounds TRect) {
+	il.locateHelper(il, bounds)
+}
+
+// DragView implements TView interface
+func (il *TInputLine) DragView(event *TEvent, mode byte, limits TRect, minSize, maxSize TPoint) {
+	il.dragViewHelper(il, event, mode, limits, minSize, maxSize)
+}
+
+// Show implements TView interface
+func (il *TInputLine) Show() {
+	il.showHelper(il)
+}
+
+// Hide implements TView interface
+func (il *TInputLine) Hide() {
+	il.hideHelper(il)
+}
+
+// BlockCursor implements TView interface
+func (il *TInputLine) BlockCursor() {
+	il.blockCursorHelper(il)
+}
+
+// NormalCursor implements TView interface
+func (il *TInputLine) NormalCursor() {
+	il.normalCursorHelper(il)
+}
+
+// ShutDown implements TView interface
+func (il *TInputLine) ShutDown() {
+	il.shutDownHelper(il)
+}
+
+// DrawView implements TView interface
+func (il *TInputLine) DrawView() {
+	il.drawViewHelper(il)
+}
+
+// MakeFirst implements TView interface
+func (il *TInputLine) MakeFirst() {
+	il.makeFirstHelper(il)
+}
+
+// PutInFrontOf implements TView interface
+func (il *TInputLine) PutInFrontOf(target TView) {
+	il.putInFrontOfHelper(il, target)
+}
+
+// ============ TScrollBar forced implementations ============
+
+// SetState implements TView interface
+func (sb *TScrollBar) SetState(flags StateFlags, enable bool) {
+	sb.setStateHelper(sb, flags, enable)
+}
+
+// Focus implements TView interface
+func (sb *TScrollBar) Focus() bool {
+	return sb.focusHelper(sb)
+}
+
+// Locate implements TView interface
+func (sb *TScrollBar) Locate(bounds TRect) {
+	sb.locateHelper(sb, bounds)
+}
+
+// DragView implements TView interface
+func (sb *TScrollBar) DragView(event *TEvent, mode byte, limits TRect, minSize, maxSize TPoint) {
+	sb.dragViewHelper(sb, event, mode, limits, minSize, maxSize)
+}
+
+// Show implements TView interface
+func (sb *TScrollBar) Show() {
+	sb.showHelper(sb)
+}
+
+// Hide implements TView interface
+func (sb *TScrollBar) Hide() {
+	sb.hideHelper(sb)
+}
+
+// BlockCursor implements TView interface
+func (sb *TScrollBar) BlockCursor() {
+	sb.blockCursorHelper(sb)
+}
+
+// NormalCursor implements TView interface
+func (sb *TScrollBar) NormalCursor() {
+	sb.normalCursorHelper(sb)
+}
+
+// ShutDown implements TView interface
+func (sb *TScrollBar) ShutDown() {
+	sb.shutDownHelper(sb)
+}
+
+// DrawView implements TView interface
+func (sb *TScrollBar) DrawView() {
+	sb.drawViewHelper(sb)
+}
+
+// MakeFirst implements TView interface
+func (sb *TScrollBar) MakeFirst() {
+	sb.makeFirstHelper(sb)
+}
+
+// PutInFrontOf implements TView interface
+func (sb *TScrollBar) PutInFrontOf(target TView) {
+	sb.putInFrontOfHelper(sb, target)
+}
+
+// ============ TStatusLine forced implementations ============
+
+// SetState implements TView interface
+func (sl *TStatusLine) SetState(flags StateFlags, enable bool) {
+	sl.setStateHelper(sl, flags, enable)
+}
+
+// Focus implements TView interface
+func (sl *TStatusLine) Focus() bool {
+	return sl.focusHelper(sl)
+}
+
+// Locate implements TView interface
+func (sl *TStatusLine) Locate(bounds TRect) {
+	sl.locateHelper(sl, bounds)
+}
+
+// DragView implements TView interface
+func (sl *TStatusLine) DragView(event *TEvent, mode byte, limits TRect, minSize, maxSize TPoint) {
+	sl.dragViewHelper(sl, event, mode, limits, minSize, maxSize)
+}
+
+// Show implements TView interface
+func (sl *TStatusLine) Show() {
+	sl.showHelper(sl)
+}
+
+// Hide implements TView interface
+func (sl *TStatusLine) Hide() {
+	sl.hideHelper(sl)
+}
+
+// BlockCursor implements TView interface
+func (sl *TStatusLine) BlockCursor() {
+	sl.blockCursorHelper(sl)
+}
+
+// NormalCursor implements TView interface
+func (sl *TStatusLine) NormalCursor() {
+	sl.normalCursorHelper(sl)
+}
+
+// ShutDown implements TView interface
+func (sl *TStatusLine) ShutDown() {
+	sl.shutDownHelper(sl)
+}
+
+// DrawView implements TView interface
+func (sl *TStatusLine) DrawView() {
+	sl.drawViewHelper(sl)
+}
+
+// MakeFirst implements TView interface
+func (sl *TStatusLine) MakeFirst() {
+	sl.makeFirstHelper(sl)
+}
+
+// PutInFrontOf implements TView interface
+func (sl *TStatusLine) PutInFrontOf(target TView) {
+	sl.putInFrontOfHelper(sl, target)
+}
+
+// ============ TMenuBar forced implementations ============
+
+// SetState implements TView interface
+func (m *TMenuBar) SetState(flags StateFlags, enable bool) {
+	m.setStateHelper(m, flags, enable)
+}
+
+// Focus implements TView interface
+func (m *TMenuBar) Focus() bool {
+	return m.focusHelper(m)
+}
+
+// Locate implements TView interface
+func (m *TMenuBar) Locate(bounds TRect) {
+	m.locateHelper(m, bounds)
+}
+
+// DragView implements TView interface
+func (m *TMenuBar) DragView(event *TEvent, mode byte, limits TRect, minSize, maxSize TPoint) {
+	m.dragViewHelper(m, event, mode, limits, minSize, maxSize)
+}
+
+// Show implements TView interface
+func (m *TMenuBar) Show() {
+	m.showHelper(m)
+}
+
+// Hide implements TView interface
+func (m *TMenuBar) Hide() {
+	m.hideHelper(m)
+}
+
+// BlockCursor implements TView interface
+func (m *TMenuBar) BlockCursor() {
+	m.blockCursorHelper(m)
+}
+
+// NormalCursor implements TView interface
+func (m *TMenuBar) NormalCursor() {
+	m.normalCursorHelper(m)
+}
+
+// ShutDown implements TView interface
+func (m *TMenuBar) ShutDown() {
+	m.shutDownHelper(m)
+}
+
+// DrawView implements TView interface
+func (m *TMenuBar) DrawView() {
+	m.drawViewHelper(m)
+}
+
+// MakeFirst implements TView interface
+func (m *TMenuBar) MakeFirst() {
+	m.makeFirstHelper(m)
+}
+
+// PutInFrontOf implements TView interface
+func (m *TMenuBar) PutInFrontOf(target TView) {
+	m.putInFrontOfHelper(m, target)
+}
+
+// ============ TMenuView forced implementations ============
+
+// SetState implements TView interface
+func (m *TMenuView) SetState(flags StateFlags, enable bool) {
+	m.setStateHelper(m, flags, enable)
+}
+
+// Focus implements TView interface
+func (m *TMenuView) Focus() bool {
+	return m.focusHelper(m)
+}
+
+// Locate implements TView interface
+func (m *TMenuView) Locate(bounds TRect) {
+	m.locateHelper(m, bounds)
+}
+
+// DragView implements TView interface
+func (m *TMenuView) DragView(event *TEvent, mode byte, limits TRect, minSize, maxSize TPoint) {
+	m.dragViewHelper(m, event, mode, limits, minSize, maxSize)
+}
+
+// Show implements TView interface
+func (m *TMenuView) Show() {
+	m.showHelper(m)
+}
+
+// Hide implements TView interface
+func (m *TMenuView) Hide() {
+	m.hideHelper(m)
+}
+
+// BlockCursor implements TView interface
+func (m *TMenuView) BlockCursor() {
+	m.blockCursorHelper(m)
+}
+
+// NormalCursor implements TView interface
+func (m *TMenuView) NormalCursor() {
+	m.normalCursorHelper(m)
+}
+
+// ShutDown implements TView interface
+func (m *TMenuView) ShutDown() {
+	m.shutDownHelper(m)
+}
+
+// DrawView implements TView interface
+func (m *TMenuView) DrawView() {
+	m.drawViewHelper(m)
+}
+
+// MakeFirst implements TView interface
+func (m *TMenuView) MakeFirst() {
+	m.makeFirstHelper(m)
+}
+
+// PutInFrontOf implements TView interface
+func (m *TMenuView) PutInFrontOf(target TView) {
+	m.putInFrontOfHelper(m, target)
+}
+
+// ============ TListViewer forced implementations ============
+
+// TListViewer has CUSTOM SetState implementation - DO NOT REPLACE
+// func (lv *TListViewer) SetState(flags StateFlags, enable bool) { ... custom logic ... }
+
+// Focus implements TView interface
+func (lv *TListViewer) Focus() bool {
+	return lv.focusHelper(lv)
+}
+
+// Locate implements TView interface
+func (lv *TListViewer) Locate(bounds TRect) {
+	lv.locateHelper(lv, bounds)
+}
+
+// DragView implements TView interface
+func (lv *TListViewer) DragView(event *TEvent, mode byte, limits TRect, minSize, maxSize TPoint) {
+	lv.dragViewHelper(lv, event, mode, limits, minSize, maxSize)
+}
+
+// Show implements TView interface
+func (lv *TListViewer) Show() {
+	lv.showHelper(lv)
+}
+
+// Hide implements TView interface
+func (lv *TListViewer) Hide() {
+	lv.hideHelper(lv)
+}
+
+// BlockCursor implements TView interface
+func (lv *TListViewer) BlockCursor() {
+	lv.blockCursorHelper(lv)
+}
+
+// NormalCursor implements TView interface
+func (lv *TListViewer) NormalCursor() {
+	lv.normalCursorHelper(lv)
+}
+
+// ShutDown implements TView interface
+func (lv *TListViewer) ShutDown() {
+	lv.shutDownHelper(lv)
+}
+
+// DrawView implements TView interface
+func (lv *TListViewer) DrawView() {
+	lv.drawViewHelper(lv)
+}
+
+// MakeFirst implements TView interface
+func (lv *TListViewer) MakeFirst() {
+	lv.makeFirstHelper(lv)
+}
+
+// PutInFrontOf implements TView interface
+func (lv *TListViewer) PutInFrontOf(target TView) {
+	lv.putInFrontOfHelper(lv, target)
+}
+
+// ============ TScroller forced implementations ============
+
+// TScroller has CUSTOM SetState implementation - DO NOT REPLACE
+// func (s *TScroller) SetState(flags StateFlags, enable bool) { ... custom logic ... }
+
+// Focus implements TView interface
+func (s *TScroller) Focus() bool {
+	return s.focusHelper(s)
+}
+
+// Locate implements TView interface
+func (s *TScroller) Locate(bounds TRect) {
+	s.locateHelper(s, bounds)
+}
+
+// DragView implements TView interface
+func (s *TScroller) DragView(event *TEvent, mode byte, limits TRect, minSize, maxSize TPoint) {
+	s.dragViewHelper(s, event, mode, limits, minSize, maxSize)
+}
+
+// Show implements TView interface
+func (s *TScroller) Show() {
+	s.showHelper(s)
+}
+
+// Hide implements TView interface
+func (s *TScroller) Hide() {
+	s.hideHelper(s)
+}
+
+// BlockCursor implements TView interface
+func (s *TScroller) BlockCursor() {
+	s.blockCursorHelper(s)
+}
+
+// NormalCursor implements TView interface
+func (s *TScroller) NormalCursor() {
+	s.normalCursorHelper(s)
+}
+
+// ShutDown implements TView interface
+func (s *TScroller) ShutDown() {
+	s.shutDownHelper(s)
+}
+
+// DrawView implements TView interface
+func (s *TScroller) DrawView() {
+	s.drawViewHelper(s)
+}
+
+// MakeFirst implements TView interface
+func (s *TScroller) MakeFirst() {
+	s.makeFirstHelper(s)
+}
+
+// PutInFrontOf implements TView interface
+func (s *TScroller) PutInFrontOf(target TView) {
+	s.putInFrontOfHelper(s, target)
+}
+
+// ============ TCluster forced implementations ============
+
+// TCluster has CUSTOM SetState implementation - DO NOT REPLACE
+// func (c *TCluster) SetState(flags StateFlags, enable bool) { ... custom logic ... }
+
+// Focus implements TView interface
+func (c *TCluster) Focus() bool {
+	return c.focusHelper(c)
+}
+
+// Locate implements TView interface
+func (c *TCluster) Locate(bounds TRect) {
+	c.locateHelper(c, bounds)
+}
+
+// DragView implements TView interface
+func (c *TCluster) DragView(event *TEvent, mode byte, limits TRect, minSize, maxSize TPoint) {
+	c.dragViewHelper(c, event, mode, limits, minSize, maxSize)
+}
+
+// Show implements TView interface
+func (c *TCluster) Show() {
+	c.showHelper(c)
+}
+
+// Hide implements TView interface
+func (c *TCluster) Hide() {
+	c.hideHelper(c)
+}
+
+// BlockCursor implements TView interface
+func (c *TCluster) BlockCursor() {
+	c.blockCursorHelper(c)
+}
+
+// NormalCursor implements TView interface
+func (c *TCluster) NormalCursor() {
+	c.normalCursorHelper(c)
+}
+
+// ShutDown implements TView interface
+func (c *TCluster) ShutDown() {
+	c.shutDownHelper(c)
+}
+
+// DrawView implements TView interface
+func (c *TCluster) DrawView() {
+	c.drawViewHelper(c)
+}
+
+// MakeFirst implements TView interface
+func (c *TCluster) MakeFirst() {
+	c.makeFirstHelper(c)
+}
+
+// PutInFrontOf implements TView interface
+func (c *TCluster) PutInFrontOf(target TView) {
+	c.putInFrontOfHelper(c, target)
+}
+
+// ============ THistory forced implementations ============
+
+// SetState implements TView interface
+func (h *THistory) SetState(flags StateFlags, enable bool) {
+	h.setStateHelper(h, flags, enable)
+}
+
+// Focus implements TView interface
+func (h *THistory) Focus() bool {
+	return h.focusHelper(h)
+}
+
+// Locate implements TView interface
+func (h *THistory) Locate(bounds TRect) {
+	h.locateHelper(h, bounds)
+}
+
+// DragView implements TView interface
+func (h *THistory) DragView(event *TEvent, mode byte, limits TRect, minSize, maxSize TPoint) {
+	h.dragViewHelper(h, event, mode, limits, minSize, maxSize)
+}
+
+// Show implements TView interface
+func (h *THistory) Show() {
+	h.showHelper(h)
+}
+
+// Hide implements TView interface
+func (h *THistory) Hide() {
+	h.hideHelper(h)
+}
+
+// BlockCursor implements TView interface
+func (h *THistory) BlockCursor() {
+	h.blockCursorHelper(h)
+}
+
+// NormalCursor implements TView interface
+func (h *THistory) NormalCursor() {
+	h.normalCursorHelper(h)
+}
+
+// ShutDown implements TView interface
+func (h *THistory) ShutDown() {
+	h.shutDownHelper(h)
+}
+
+// DrawView implements TView interface
+func (h *THistory) DrawView() {
+	h.drawViewHelper(h)
+}
+
+// MakeFirst implements TView interface
+func (h *THistory) MakeFirst() {
+	h.makeFirstHelper(h)
+}
+
+// PutInFrontOf implements TView interface
+func (h *THistory) PutInFrontOf(target TView) {
+	h.putInFrontOfHelper(h, target)
+}
+
+// ============ TRadioButton forced implementations ============
+
+// TRadioButton has CUSTOM SetState implementation - DO NOT REPLACE
+// func (rb *TRadioButton) SetState(flags StateFlags, enable bool) { ... custom logic ... }
+
+// Focus implements TView interface
+func (rb *TRadioButton) Focus() bool {
+	return rb.focusHelper(rb)
+}
+
+// Locate implements TView interface
+func (rb *TRadioButton) Locate(bounds TRect) {
+	rb.locateHelper(rb, bounds)
+}
+
+// DragView implements TView interface
+func (rb *TRadioButton) DragView(event *TEvent, mode byte, limits TRect, minSize, maxSize TPoint) {
+	rb.dragViewHelper(rb, event, mode, limits, minSize, maxSize)
+}
+
+// Show implements TView interface
+func (rb *TRadioButton) Show() {
+	rb.showHelper(rb)
+}
+
+// Hide implements TView interface
+func (rb *TRadioButton) Hide() {
+	rb.hideHelper(rb)
+}
+
+// BlockCursor implements TView interface
+func (rb *TRadioButton) BlockCursor() {
+	rb.blockCursorHelper(rb)
+}
+
+// NormalCursor implements TView interface
+func (rb *TRadioButton) NormalCursor() {
+	rb.normalCursorHelper(rb)
+}
+
+// ShutDown implements TView interface
+func (rb *TRadioButton) ShutDown() {
+	rb.shutDownHelper(rb)
+}
+
+// DrawView implements TView interface
+func (rb *TRadioButton) DrawView() {
+	rb.drawViewHelper(rb)
+}
+
+// MakeFirst implements TView interface
+func (rb *TRadioButton) MakeFirst() {
+	rb.makeFirstHelper(rb)
+}
+
+// PutInFrontOf implements TView interface
+func (rb *TRadioButton) PutInFrontOf(target TView) {
+	rb.putInFrontOfHelper(rb, target)
+}
+
+// ============ TBackground forced implementations ============
+
+// SetState implements TView interface
+func (b *TBackground) SetState(flags StateFlags, enable bool) {
+	b.setStateHelper(b, flags, enable)
+}
+
+// Focus implements TView interface
+func (b *TBackground) Focus() bool {
+	return b.focusHelper(b)
+}
+
+// Locate implements TView interface
+func (b *TBackground) Locate(bounds TRect) {
+	b.locateHelper(b, bounds)
+}
+
+// DragView implements TView interface
+func (b *TBackground) DragView(event *TEvent, mode byte, limits TRect, minSize, maxSize TPoint) {
+	b.dragViewHelper(b, event, mode, limits, minSize, maxSize)
+}
+
+// Show implements TView interface
+func (b *TBackground) Show() {
+	b.showHelper(b)
+}
+
+// Hide implements TView interface
+func (b *TBackground) Hide() {
+	b.hideHelper(b)
+}
+
+// BlockCursor implements TView interface
+func (b *TBackground) BlockCursor() {
+	b.blockCursorHelper(b)
+}
+
+// NormalCursor implements TView interface
+func (b *TBackground) NormalCursor() {
+	b.normalCursorHelper(b)
+}
+
+// ShutDown implements TView interface
+func (b *TBackground) ShutDown() {
+	b.shutDownHelper(b)
+}
+
+// DrawView implements TView interface
+func (b *TBackground) DrawView() {
+	b.drawViewHelper(b)
+}
+
+// MakeFirst implements TView interface
+func (b *TBackground) MakeFirst() {
+	b.makeFirstHelper(b)
+}
+
+// PutInFrontOf implements TView interface
+func (b *TBackground) PutInFrontOf(target TView) {
+	b.putInFrontOfHelper(b, target)
+}
+
+// ============ TWindow forced implementations ============
+
+// TWindow has CUSTOM SetState implementation - DO NOT REPLACE
+// func (w *TWindow) SetState(flags StateFlags, enable bool) { ... custom logic ... }
+
+// Focus implements TView interface
+func (w *TWindow) Focus() bool {
+	return w.focusHelper(w)
+}
+
+// Locate implements TView interface
+func (w *TWindow) Locate(bounds TRect) {
+	w.locateHelper(w, bounds)
+}
+
+// DragView implements TView interface
+func (w *TWindow) DragView(event *TEvent, mode byte, limits TRect, minSize, maxSize TPoint) {
+	w.dragViewHelper(w, event, mode, limits, minSize, maxSize)
+}
+
+// Show implements TView interface
+func (w *TWindow) Show() {
+	w.showHelper(w)
+}
+
+// Hide implements TView interface
+func (w *TWindow) Hide() {
+	w.hideHelper(w)
+}
+
+// BlockCursor implements TView interface
+func (w *TWindow) BlockCursor() {
+	w.blockCursorHelper(w)
+}
+
+// NormalCursor implements TView interface
+func (w *TWindow) NormalCursor() {
+	w.normalCursorHelper(w)
+}
+
+// ShutDown implements TView interface
+func (w *TWindow) ShutDown() {
+	w.shutDownHelper(w)
+}
+
+// DrawView implements TView interface
+func (w *TWindow) DrawView() {
+	w.drawViewHelper(w)
+}
+
+// MakeFirst implements TView interface
+func (w *TWindow) MakeFirst() {
+	w.makeFirstHelper(w)
+}
+
+// PutInFrontOf implements TView interface
+func (w *TWindow) PutInFrontOf(target TView) {
+	w.putInFrontOfHelper(w, target)
+}
+
+// Remove implements TGroup interface
+func (w *TWindow) Remove(view TView) {
+	w.removeHelper(w, view)
+}
+
+// Unlock implements TGroup interface
+func (w *TWindow) Unlock() {
+	w.unlockHelper(w)
+}
+
+// Insert implements TGroup interface
+func (w *TWindow) Insert(view TView) {
+	w.insertHelper(w, view)
+}
+
+// ExecView implements TGroup interface
+func (w *TWindow) ExecView(view TView) uint16 {
+	return w.execViewHelper(w, view)
+}
+
+// ============ TDeskTop forced implementations ============
+
+// SetState implements TView interface
+func (d *TDeskTop) SetState(flags StateFlags, enable bool) {
+	d.setStateHelper(d, flags, enable)
+}
+
+// Focus implements TView interface
+func (d *TDeskTop) Focus() bool {
+	return d.focusHelper(d)
+}
+
+// Locate implements TView interface
+func (d *TDeskTop) Locate(bounds TRect) {
+	d.locateHelper(d, bounds)
+}
+
+// DragView implements TView interface
+func (d *TDeskTop) DragView(event *TEvent, mode byte, limits TRect, minSize, maxSize TPoint) {
+	d.dragViewHelper(d, event, mode, limits, minSize, maxSize)
+}
+
+// Show implements TView interface
+func (d *TDeskTop) Show() {
+	d.showHelper(d)
+}
+
+// Hide implements TView interface
+func (d *TDeskTop) Hide() {
+	d.hideHelper(d)
+}
+
+// BlockCursor implements TView interface
+func (d *TDeskTop) BlockCursor() {
+	d.blockCursorHelper(d)
+}
+
+// NormalCursor implements TView interface
+func (d *TDeskTop) NormalCursor() {
+	d.normalCursorHelper(d)
+}
+
+// ShutDown implements TView interface
+func (d *TDeskTop) ShutDown() {
+	d.shutDownHelper(d)
+}
+
+// DrawView implements TView interface
+func (d *TDeskTop) DrawView() {
+	d.drawViewHelper(d)
+}
+
+// MakeFirst implements TView interface
+func (d *TDeskTop) MakeFirst() {
+	d.makeFirstHelper(d)
+}
+
+// PutInFrontOf implements TView interface
+func (d *TDeskTop) PutInFrontOf(target TView) {
+	d.putInFrontOfHelper(d, target)
+}
+
+// Remove implements TGroup interface
+func (d *TDeskTop) Remove(view TView) {
+	d.removeHelper(d, view)
+}
+
+// Unlock implements TGroup interface
+func (d *TDeskTop) Unlock() {
+	d.unlockHelper(d)
+}
+
+// Insert implements TGroup interface
+func (d *TDeskTop) Insert(view TView) {
+	d.insertHelper(d, view)
+}
+
+// ExecView implements TGroup interface
+func (d *TDeskTop) ExecView(view TView) uint16 {
+	return d.execViewHelper(d, view)
+}
+
+// ============ TRadioButtons forced implementations ============
+
+// SetState implements TView interface
+func (rg *TRadioButtons) SetState(flags StateFlags, enable bool) {
+	rg.setStateHelper(rg, flags, enable)
+}
+
+// Focus implements TView interface
+func (rg *TRadioButtons) Focus() bool {
+	return rg.focusHelper(rg)
+}
+
+// Locate implements TView interface
+func (rg *TRadioButtons) Locate(bounds TRect) {
+	rg.locateHelper(rg, bounds)
+}
+
+// DragView implements TView interface
+func (rg *TRadioButtons) DragView(event *TEvent, mode byte, limits TRect, minSize, maxSize TPoint) {
+	rg.dragViewHelper(rg, event, mode, limits, minSize, maxSize)
+}
+
+// Show implements TView interface
+func (rg *TRadioButtons) Show() {
+	rg.showHelper(rg)
+}
+
+// Hide implements TView interface
+func (rg *TRadioButtons) Hide() {
+	rg.hideHelper(rg)
+}
+
+// BlockCursor implements TView interface
+func (rg *TRadioButtons) BlockCursor() {
+	rg.blockCursorHelper(rg)
+}
+
+// NormalCursor implements TView interface
+func (rg *TRadioButtons) NormalCursor() {
+	rg.normalCursorHelper(rg)
+}
+
+// ShutDown implements TView interface
+func (rg *TRadioButtons) ShutDown() {
+	rg.shutDownHelper(rg)
+}
+
+// DrawView implements TView interface
+func (rg *TRadioButtons) DrawView() {
+	rg.drawViewHelper(rg)
+}
+
+// MakeFirst implements TView interface
+func (rg *TRadioButtons) MakeFirst() {
+	rg.makeFirstHelper(rg)
+}
+
+// PutInFrontOf implements TView interface
+func (rg *TRadioButtons) PutInFrontOf(target TView) {
+	rg.putInFrontOfHelper(rg, target)
+}
+
+// Remove implements TGroup interface
+func (rg *TRadioButtons) Remove(view TView) {
+	rg.removeHelper(rg, view)
+}
+
+// Unlock implements TGroup interface
+func (rg *TRadioButtons) Unlock() {
+	rg.unlockHelper(rg)
+}
+
+// Insert implements TGroup interface
+func (rg *TRadioButtons) Insert(view TView) {
+	rg.insertHelper(rg, view)
+}
+
+// ExecView implements TGroup interface
+func (rg *TRadioButtons) ExecView(view TView) uint16 {
+	return rg.execViewHelper(rg, view)
+}
+
+// ============ TProgramCore forced implementations ============
+
+// SetState implements TView interface
+func (p *TProgramCore) SetState(flags StateFlags, enable bool) {
+	p.setStateHelper(p, flags, enable)
+}
+
+// Focus implements TView interface
+func (p *TProgramCore) Focus() bool {
+	return p.focusHelper(p)
+}
+
+// Locate implements TView interface
+func (p *TProgramCore) Locate(bounds TRect) {
+	p.locateHelper(p, bounds)
+}
+
+// DragView implements TView interface
+func (p *TProgramCore) DragView(event *TEvent, mode byte, limits TRect, minSize, maxSize TPoint) {
+	p.dragViewHelper(p, event, mode, limits, minSize, maxSize)
+}
+
+// Show implements TView interface
+func (p *TProgramCore) Show() {
+	p.showHelper(p)
+}
+
+// Hide implements TView interface
+func (p *TProgramCore) Hide() {
+	p.hideHelper(p)
+}
+
+// BlockCursor implements TView interface
+func (p *TProgramCore) BlockCursor() {
+	p.blockCursorHelper(p)
+}
+
+// NormalCursor implements TView interface
+func (p *TProgramCore) NormalCursor() {
+	p.normalCursorHelper(p)
+}
+
+// ShutDown implements TView interface
+func (p *TProgramCore) ShutDown() {
+	p.shutDownHelper(p)
+}
+
+// DrawView implements TView interface
+func (p *TProgramCore) DrawView() {
+	p.drawViewHelper(p)
+}
+
+// MakeFirst implements TView interface
+func (p *TProgramCore) MakeFirst() {
+	p.makeFirstHelper(p)
+}
+
+// PutInFrontOf implements TView interface
+func (p *TProgramCore) PutInFrontOf(target TView) {
+	p.putInFrontOfHelper(p, target)
+}
+
+// Remove implements TGroup interface
+func (p *TProgramCore) Remove(view TView) {
+	p.removeHelper(p, view)
+}
+
+// Unlock implements TGroup interface
+func (p *TProgramCore) Unlock() {
+	p.unlockHelper(p)
+}
+
+// Insert implements TGroup interface
+func (p *TProgramCore) Insert(view TView) {
+	p.insertHelper(p, view)
+}
+
+// ExecView implements TGroup interface
+func (p *TProgramCore) ExecView(view TView) uint16 {
+	return p.execViewHelper(p, view)
+}
+
+// ============ TMemo forced implementations ============
+
+// SetState implements TView interface
+func (m *TMemo) SetState(flags StateFlags, enable bool) {
+	m.setStateHelper(m, flags, enable)
+}
+
+// Focus implements TView interface
+func (m *TMemo) Focus() bool {
+	return m.focusHelper(m)
+}
+
+// Locate implements TView interface
+func (m *TMemo) Locate(bounds TRect) {
+	m.locateHelper(m, bounds)
+}
+
+// DragView implements TView interface
+func (m *TMemo) DragView(event *TEvent, mode byte, limits TRect, minSize, maxSize TPoint) {
+	m.dragViewHelper(m, event, mode, limits, minSize, maxSize)
+}
+
+// Show implements TView interface
+func (m *TMemo) Show() {
+	m.showHelper(m)
+}
+
+// Hide implements TView interface
+func (m *TMemo) Hide() {
+	m.hideHelper(m)
+}
+
+// BlockCursor implements TView interface
+func (m *TMemo) BlockCursor() {
+	m.blockCursorHelper(m)
+}
+
+// NormalCursor implements TView interface
+func (m *TMemo) NormalCursor() {
+	m.normalCursorHelper(m)
+}
+
+// ShutDown implements TView interface
+func (m *TMemo) ShutDown() {
+	m.shutDownHelper(m)
+}
+
+// DrawView implements TView interface
+func (m *TMemo) DrawView() {
+	m.drawViewHelper(m)
+}
+
+// MakeFirst implements TView interface
+func (m *TMemo) MakeFirst() {
+	m.makeFirstHelper(m)
+}
+
+// PutInFrontOf implements TView interface
+func (m *TMemo) PutInFrontOf(target TView) {
+	m.putInFrontOfHelper(m, target)
+}
+
+// ============ THistoryViewer forced implementations ============
+
+// SetState implements TView interface
+func (hv *THistoryViewer) SetState(flags StateFlags, enable bool) {
+	hv.setStateHelper(hv, flags, enable)
+}
+
+// Focus implements TView interface
+func (hv *THistoryViewer) Focus() bool {
+	return hv.focusHelper(hv)
+}
+
+// Locate implements TView interface
+func (hv *THistoryViewer) Locate(bounds TRect) {
+	hv.locateHelper(hv, bounds)
+}
+
+// DragView implements TView interface
+func (hv *THistoryViewer) DragView(event *TEvent, mode byte, limits TRect, minSize, maxSize TPoint) {
+	hv.dragViewHelper(hv, event, mode, limits, minSize, maxSize)
+}
+
+// Show implements TView interface
+func (hv *THistoryViewer) Show() {
+	hv.showHelper(hv)
+}
+
+// Hide implements TView interface
+func (hv *THistoryViewer) Hide() {
+	hv.hideHelper(hv)
+}
+
+// BlockCursor implements TView interface
+func (hv *THistoryViewer) BlockCursor() {
+	hv.blockCursorHelper(hv)
+}
+
+// NormalCursor implements TView interface
+func (hv *THistoryViewer) NormalCursor() {
+	hv.normalCursorHelper(hv)
+}
+
+// ShutDown implements TView interface
+func (hv *THistoryViewer) ShutDown() {
+	hv.shutDownHelper(hv)
+}
+
+// DrawView implements TView interface
+func (hv *THistoryViewer) DrawView() {
+	hv.drawViewHelper(hv)
+}
+
+// MakeFirst implements TView interface
+func (hv *THistoryViewer) MakeFirst() {
+	hv.makeFirstHelper(hv)
+}
+
+// PutInFrontOf implements TView interface
+func (hv *THistoryViewer) PutInFrontOf(target TView) {
+	hv.putInFrontOfHelper(hv, target)
+}
+
+// ============ THistoryWindow forced implementations ============
+
+// SetState implements TView interface
+func (hw *THistoryWindow) SetState(flags StateFlags, enable bool) {
+	hw.setStateHelper(hw, flags, enable)
+}
+
+// Focus implements TView interface
+func (hw *THistoryWindow) Focus() bool {
+	return hw.focusHelper(hw)
+}
+
+// Locate implements TView interface
+func (hw *THistoryWindow) Locate(bounds TRect) {
+	hw.locateHelper(hw, bounds)
+}
+
+// DragView implements TView interface
+func (hw *THistoryWindow) DragView(event *TEvent, mode byte, limits TRect, minSize, maxSize TPoint) {
+	hw.dragViewHelper(hw, event, mode, limits, minSize, maxSize)
+}
+
+// Show implements TView interface
+func (hw *THistoryWindow) Show() {
+	hw.showHelper(hw)
+}
+
+// Hide implements TView interface
+func (hw *THistoryWindow) Hide() {
+	hw.hideHelper(hw)
+}
+
+// BlockCursor implements TView interface
+func (hw *THistoryWindow) BlockCursor() {
+	hw.blockCursorHelper(hw)
+}
+
+// NormalCursor implements TView interface
+func (hw *THistoryWindow) NormalCursor() {
+	hw.normalCursorHelper(hw)
+}
+
+// ShutDown implements TView interface
+func (hw *THistoryWindow) ShutDown() {
+	hw.shutDownHelper(hw)
+}
+
+// DrawView implements TView interface
+func (hw *THistoryWindow) DrawView() {
+	hw.drawViewHelper(hw)
+}
+
+// MakeFirst implements TView interface
+func (hw *THistoryWindow) MakeFirst() {
+	hw.makeFirstHelper(hw)
+}
+
+// PutInFrontOf implements TView interface
+func (hw *THistoryWindow) PutInFrontOf(target TView) {
+	hw.putInFrontOfHelper(hw, target)
+}
+
+// ============ TListBox forced implementations ============
+
+// SetState implements TView interface
+func (lb *TListBox) SetState(flags StateFlags, enable bool) {
+	lb.setStateHelper(lb, flags, enable)
+}
+
+// Focus implements TView interface
+func (lb *TListBox) Focus() bool {
+	return lb.focusHelper(lb)
+}
+
+// Locate implements TView interface
+func (lb *TListBox) Locate(bounds TRect) {
+	lb.locateHelper(lb, bounds)
+}
+
+// DragView implements TView interface
+func (lb *TListBox) DragView(event *TEvent, mode byte, limits TRect, minSize, maxSize TPoint) {
+	lb.dragViewHelper(lb, event, mode, limits, minSize, maxSize)
+}
+
+// Show implements TView interface
+func (lb *TListBox) Show() {
+	lb.showHelper(lb)
+}
+
+// Hide implements TView interface
+func (lb *TListBox) Hide() {
+	lb.hideHelper(lb)
+}
+
+// BlockCursor implements TView interface
+func (lb *TListBox) BlockCursor() {
+	lb.blockCursorHelper(lb)
+}
+
+// NormalCursor implements TView interface
+func (lb *TListBox) NormalCursor() {
+	lb.normalCursorHelper(lb)
+}
+
+// ShutDown implements TView interface
+func (lb *TListBox) ShutDown() {
+	lb.shutDownHelper(lb)
+}
+
+// DrawView implements TView interface
+func (lb *TListBox) DrawView() {
+	lb.drawViewHelper(lb)
+}
+
+// MakeFirst implements TView interface
+func (lb *TListBox) MakeFirst() {
+	lb.makeFirstHelper(lb)
+}
+
+// PutInFrontOf implements TView interface
+func (lb *TListBox) PutInFrontOf(target TView) {
+	lb.putInFrontOfHelper(lb, target)
+}
+
+// ============ TParamText forced implementations ============
+
+// SetState implements TView interface
+func (pt *TParamText) SetState(flags StateFlags, enable bool) {
+	pt.setStateHelper(pt, flags, enable)
+}
+
+// Focus implements TView interface
+func (pt *TParamText) Focus() bool {
+	return pt.focusHelper(pt)
+}
+
+// Locate implements TView interface
+func (pt *TParamText) Locate(bounds TRect) {
+	pt.locateHelper(pt, bounds)
+}
+
+// DragView implements TView interface
+func (pt *TParamText) DragView(event *TEvent, mode byte, limits TRect, minSize, maxSize TPoint) {
+	pt.dragViewHelper(pt, event, mode, limits, minSize, maxSize)
+}
+
+// Show implements TView interface
+func (pt *TParamText) Show() {
+	pt.showHelper(pt)
+}
+
+// Hide implements TView interface
+func (pt *TParamText) Hide() {
+	pt.hideHelper(pt)
+}
+
+// BlockCursor implements TView interface
+func (pt *TParamText) BlockCursor() {
+	pt.blockCursorHelper(pt)
+}
+
+// NormalCursor implements TView interface
+func (pt *TParamText) NormalCursor() {
+	pt.normalCursorHelper(pt)
+}
+
+// ShutDown implements TView interface
+func (pt *TParamText) ShutDown() {
+	pt.shutDownHelper(pt)
+}
+
+// DrawView implements TView interface
+func (pt *TParamText) DrawView() {
+	pt.drawViewHelper(pt)
+}
+
+// MakeFirst implements TView interface
+func (pt *TParamText) MakeFirst() {
+	pt.makeFirstHelper(pt)
+}
+
+// PutInFrontOf implements TView interface
+func (pt *TParamText) PutInFrontOf(target TView) {
+	pt.putInFrontOfHelper(pt, target)
+}
+
+// ============ END OF BOILERPLATE ============
