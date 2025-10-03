@@ -3,7 +3,7 @@ metadata:
   test_name: TestWindowDecorationsVisual
   step_name: 06_inactive_window
   snapshot_type: rgb_layered
-  created_at: 2025-09-18T16:00:52.886620292Z
+  created_at: 2025-10-01T09:12:38.875458099Z
   dimensions:
     width: 80
     height: 25

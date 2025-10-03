@@ -3,14 +3,29 @@
 ## Boilerplate Generation System (✅ IMPLEMENTED)
 
 ### Template Definition
-Templates are defined as comments in core type files:
+Templates are defined with `// boilerplate:MethodName` annotations on PUBLIC methods in base types:
 
 ```go
-// In tview_core.go or tgroup_core.go
-// boilerplate:DrawView
-// func (receiver *Type) DrawView() {
-//     receiver.drawViewHelper(receiver)
-// }
+// In tview_core.go (base type)
+// boilerplate:Draw
+func (v *TView) Draw() {
+    v.drawHelper(v)
+}
+```
+
+**CRITICAL**: Boilerplate annotations belong ONLY on public methods in base types, NEVER on helper methods.
+
+```go
+// ✅ CORRECT - Annotation on public method
+// boilerplate:Draw
+func (v *TView) Draw() { v.drawHelper(v) }
+
+// ❌ WRONG - Never annotate helper methods
+// boilerplate:drawHelper  // NEVER DO THIS
+func (v *TView) drawHelper(actual TView) { ... }
+
+// ✅ CORRECT - Derived types just override helpers (no annotation)
+func (w *TWindow) drawHelper(actual TView) { ... }
 ```
 
 ### Code Generation
@@ -84,21 +99,6 @@ func (c *TCluster) drawHelper(actual TView) {
 3. **Override helpers only**: Customize via drawHelper, handleEventHelper, not public methods
 4. **Field order matters**: View hierarchy type (TViewCore, TGroupCore, etc) MUST be first field
 
-### Recent Fixes (2025-09-29)
-
-**Problem Found**: Several critical issues were breaking the helper pattern:
-1. Generator was creating explicit navigation paths (e.g., `d.TWindow.TGroupCore.drawHelper(d)`) that bypassed intermediate overrides
-2. TApplication had wrong field order (TSubsystemsInit before TProgramCore) breaking inheritance detection
-3. Several types had manual DrawView implementations that shouldn't exist
-4. TGroupCore had incorrect drawViewHelper override violating template method pattern
-
-**Solutions Applied**:
-1. **Fixed generator**: Now generates simple `receiver.helperName(receiver)` calls, letting Go's method resolution handle inheritance
-2. **Fixed TApplication**: Reordered fields so TProgramCore is first, establishing correct inheritance chain
-3. **Removed manual DrawView**: Deleted from TMenuBar, TMenuBox, ModalDialogHandler - now use generated versions
-4. **Fixed TGroupCore**: Removed drawViewHelper (shouldn't override template method), moved lockFlag check to drawHelper
-5. **Fixed method names**: Renamed drawViewHelper to drawHelper in TInputLine and other types where drawing logic was misnamed
-
 ### Helper Pattern Validation (✅ IMPLEMENTED 2025-09-26)
 
 **Problem**: If non-leaf types (types that are embedded by others) override public methods instead of helpers, the override won't propagate through the inheritance chain.
@@ -166,6 +166,9 @@ func (m *TMenuBar) PrevView() TView {
 - `putInFrontOfHelper` - View reordering
 - `insertHelper` - Adding views to groups
 - `removeHelper` - Removing views from groups
+- `changeBoundsHelper` - Bounds changes (after resize/move)
+- `sizeLimitsHelper` - Size limit calculations
+- `calcBoundsHelper` - Bounds calculations during parent resize (enforces size limits)
 
 ### Multi-Level Inheritance Chains (✅ IMPLEMENTED 2025-09-26)
 
@@ -254,14 +257,68 @@ func (o *TOutline) DrawView()                // From boilerplate
 - Maintains C++ functionality while adapting to Go constraints
 - Consistent with Go naming conventions (e.g., `http.FileServer`)
 
-## Circular Linked List Management
+## Circular Linked List Management (✅ CRITICAL FIXES 2025-10-02)
 
-### Structure (Matching C++ TurboVision) ✅ VERIFIED
+### Structure (Matching C++ TurboVision)
 - Groups (TGroupCore) maintain children in a **circular SINGLY linked list**
 - Only `next` pointers (no `prev` pointers - matches C++ exactly)
-- `last` pointer points to the last inserted view (top of z-order)
-- `first` pointer maintained for quick access (equals `last.GetNext()`)
-- In circular list: `last.next == first` (points back to beginning)
+
+### Critical Implementation Details (FIXED 2025-10-02)
+
+**Problem 1: Dual Pointer Synchronization Bug**
+- **Original Go implementation**: Had both `first` and `last` stored fields
+- **C++ implementation**: Only stores `last`, calculates `first()` as `last->next`
+- **Bug**: Two stored pointers could get out of sync, corrupting the circular list
+
+**Fix 1: Removed first field, made First() a calculated method**
+```go
+// ❌ WRONG - Dual pointers can get out of sync
+type TGroupCore struct {
+    first TView  // Stored field
+    last  TView  // Stored field
+}
+
+// ✅ CORRECT - Only store last, calculate first
+type TGroupCore struct {
+    last TView  // Only stored pointer (matches C++)
+}
+
+func (g *TGroupCore) First() TView {
+    if g.last == nil {
+        return nil
+    }
+    return g.last.GetNext()  // Calculate from circular list
+}
+```
+
+**Problem 2: NextView() vs GetNext() Confusion**
+- **NextView()**: Helper that returns `nil` for last view (breaks circle for safe iteration)
+- **GetNext()**: Raw circular pointer (matches C++ `p->next` field access)
+- **Bug**: Remove logic used `NextView()` which returned `nil` for last view, corrupting circular structure
+
+**Fix 2: Use GetNext() in remove logic, not NextView()**
+```go
+// ❌ WRONG - NextView() returns nil for last view
+next := view.NextView()  // nil if view is last!
+
+// ✅ CORRECT - GetNext() returns raw circular pointer
+next := view.GetNext()   // Always returns actual next (matches C++ p->next)
+```
+
+**C++ Reference** (from tgrmv.cpp:30-32):
+```cpp
+s->next = p->next;        // Uses raw next pointer
+if (p == last)
+    last = (p == p->next) ? 0 : s;
+```
+
+**Key Principles**:
+1. **Single source of truth**: Only store `last`, calculate `first` from `last->next`
+2. **GetNext() for structure manipulation**: Use raw circular pointer in Insert/Remove
+3. **NextView() for iteration**: Use nil-terminated helper for safe traversal
+4. **Match C++ exactly**: Go's `GetNext()` = C++ `p->next` field access
+
+### Z-Order Semantics (UNCHANGED)
 
 ### Critical Distinction: GetNext() vs NextView()
 - **GetNext()**: Returns raw `next` pointer, maintains circular structure (never nil)
@@ -519,6 +576,86 @@ func getMenuBoxBounds(bounds TRect, menu *TMenu) TRect {
 3. TMenuCaptureHandler pushed → Captures all input
 4. Navigation/ESC handled by capture handler
 5. Selection or cancel pops handler
+
+## Resize and Size Limits (✅ FIXED 2025-10-01)
+
+### Size Limit Enforcement Points
+
+**Three places enforce size limits** (matches C++ TurboVision):
+
+1. **CalcBounds** - During parent-driven resize (e.g., terminal/desktop resize)
+   - Called by parent on children with delta
+   - Applies growMode flags to calculate new bounds
+   - **Enforces size limits** via `SizeLimits()` and `fitToLimits()`
+   - Uses `resizeBalance` to track accumulated rounding errors
+
+2. **dragView** - During interactive user resize
+   - User drags window corners/edges
+   - Enforces min/max size during drag operation
+   - Calls `moveGrow()` which respects size limits
+
+3. **Locate** - Programmatic positioning with size constraints
+   - Explicitly enforces size limits when placing views
+   - Used for initial positioning
+
+### ChangeBounds Does NOT Enforce Limits
+
+**Critical**: `ChangeBounds()` does NOT enforce size limits (matches C++ behavior):
+
+```go
+// ✅ CORRECT - ChangeBounds just updates bounds
+func (v *TViewCore) changeBoundsHelper(bounds TRect) {
+    v.SetBounds(bounds)
+    // No size limit enforcement!
+}
+```
+
+**Why**: ChangeBounds is the low-level method called AFTER size limits have been enforced by CalcBounds or dragView. Enforcing limits here would cause double-enforcement and incorrect behavior.
+
+### CalcBounds Implementation Pattern
+
+```go
+// Base implementation in TViewCore
+// boilerplate:CalcBounds
+// func (receiver *Type) CalcBounds(bounds *TRect, delta TPoint) {
+//     receiver.calcBoundsHelper(receiver, bounds, delta)
+// }
+func (v *TViewCore) calcBoundsHelper(actual TView, bounds *TRect, delta TPoint) {
+    newBounds := v.GetBounds()
+
+    // Apply growMode transformations
+    // ... (omitted for brevity)
+
+    // Enforce size limits - matches C++ tview.cpp:145-148
+    minSize, maxSize := actual.SizeLimits()
+    v.fitToLimits(&newBounds.A.X, &newBounds.B.X, minSize.X, maxSize.X, &v.resizeBalance.X)
+    v.fitToLimits(&newBounds.A.Y, &newBounds.B.Y, minSize.Y, maxSize.Y, &v.resizeBalance.Y)
+
+    *bounds = newBounds
+}
+```
+
+### Key Requirements
+
+- **CalcBounds needs polymorphic SizeLimits()**: Uses helper pattern with `actual` parameter
+- **fitToLimits preserves balance**: Accumulates rounding errors for smooth resize recovery
+- **balancedRange clamps values**: Ensures min ≤ value ≤ max while tracking remainder
+
+### Common Mistake
+
+```go
+// ❌ WRONG - Enforcing limits in ChangeBounds
+func (v *TViewCore) changeBoundsHelper(bounds TRect) {
+    min, max := v.sizeLimitsHelper()
+    // Clamp bounds to limits... NO!
+    v.SetBounds(bounds)
+}
+
+// ✅ CORRECT - ChangeBounds just sets bounds
+func (v *TViewCore) changeBoundsHelper(bounds TRect) {
+    v.SetBounds(bounds)
+}
+```
 
 ## State Management
 

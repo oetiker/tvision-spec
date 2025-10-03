@@ -8,6 +8,17 @@ func (d *TFileDialog) BlockCursor() {
     d.blockCursorHelper(d)
 }
 
+// CalcBounds implements TView interface
+func (d *TFileDialog) CalcBounds(bounds *TRect, delta TPoint) {
+    d.calcBoundsHelper(d, bounds, delta)
+}
+
+// ChangeBounds implements TView interface
+func (d *TFileDialog) ChangeBounds(bounds TRect) {
+    d.changeBoundsHelper(bounds)
+    d.DrawView()
+}
+
 // DragView implements TView interface
 func (d *TFileDialog) DragView(event *TEvent, mode byte, limits TRect, minSize, maxSize TPoint) {
     d.dragViewHelper(d, event, mode, limits, minSize, maxSize)
@@ -21,6 +32,11 @@ func (d *TFileDialog) Draw() {
 // DrawSubViews implements TView interface
 func (d *TFileDialog) DrawSubViews(start, end TView) {
     d.drawSubViewsHelper(d, start, end)
+}
+
+// DrawUnderRect implements TView interface
+func (d *TFileDialog) DrawUnderRect(rect TRect, lastView TView) {
+    d.drawUnderRectHelper(d, rect, lastView)
 }
 
 // DrawView implements TView interface
@@ -106,6 +122,11 @@ func (d *TFileDialog) Show() {
 // ShutDown implements TView interface
 func (d *TFileDialog) ShutDown() {
     d.shutDownHelper(d)
+}
+
+// SizeLimits implements TView interface
+func (d *TFileDialog) SizeLimits() (TPoint, TPoint) {
+    return d.sizeLimitsHelper()
 }
 
 // Unlock implements TView interface

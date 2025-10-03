@@ -8,9 +8,25 @@ func (cb *TCheckBox) BlockCursor() {
     cb.blockCursorHelper(cb)
 }
 
+// CalcBounds implements TView interface
+func (cb *TCheckBox) CalcBounds(bounds *TRect, delta TPoint) {
+    cb.calcBoundsHelper(cb, bounds, delta)
+}
+
+// ChangeBounds implements TView interface
+func (cb *TCheckBox) ChangeBounds(bounds TRect) {
+    cb.changeBoundsHelper(bounds)
+    cb.DrawView()
+}
+
 // DragView implements TView interface
 func (cb *TCheckBox) DragView(event *TEvent, mode byte, limits TRect, minSize, maxSize TPoint) {
     cb.dragViewHelper(cb, event, mode, limits, minSize, maxSize)
+}
+
+// DrawUnderRect implements TView interface
+func (cb *TCheckBox) DrawUnderRect(rect TRect, lastView TView) {
+    cb.drawUnderRectHelper(cb, rect, lastView)
 }
 
 // DrawView implements TView interface
@@ -71,5 +87,10 @@ func (cb *TCheckBox) Show() {
 // ShutDown implements TView interface
 func (cb *TCheckBox) ShutDown() {
     cb.shutDownHelper(cb)
+}
+
+// SizeLimits implements TView interface
+func (cb *TCheckBox) SizeLimits() (TPoint, TPoint) {
+    return cb.sizeLimitsHelper()
 }
 

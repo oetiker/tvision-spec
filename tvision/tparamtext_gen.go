@@ -3,9 +3,25 @@
 package tvision
 
 
+// CalcBounds implements TView interface
+func (pt *TParamText) CalcBounds(bounds *TRect, delta TPoint) {
+    pt.calcBoundsHelper(pt, bounds, delta)
+}
+
+// ChangeBounds implements TView interface
+func (pt *TParamText) ChangeBounds(bounds TRect) {
+    pt.changeBoundsHelper(bounds)
+    pt.DrawView()
+}
+
 // Draw implements TView interface
 func (pt *TParamText) Draw() {
     pt.drawHelper(pt)
+}
+
+// DrawUnderRect implements TView interface
+func (pt *TParamText) DrawUnderRect(rect TRect, lastView TView) {
+    pt.drawUnderRectHelper(pt, rect, lastView)
 }
 
 // DrawView implements TView interface
@@ -36,5 +52,10 @@ func (pt *TParamText) PrevView() TView {
 // PutInFrontOf implements TView interface
 func (pt *TParamText) PutInFrontOf(target TView) {
     pt.putInFrontOfHelper(pt, target)
+}
+
+// SizeLimits implements TView interface
+func (pt *TParamText) SizeLimits() (TPoint, TPoint) {
+    return pt.sizeLimitsHelper()
 }
 

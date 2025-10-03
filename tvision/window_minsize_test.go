@@ -23,7 +23,7 @@ func TestWindowMinimumSize(t *testing.T) {
 	// Test 1: Try to shrink below minimum size using CalcBounds
 	bounds := window.GetBounds()
 	delta := TPoint{X: -30, Y: -10} // Try to shrink by more than possible
-	CalcBounds(window, &bounds, delta)
+	window.CalcBounds(&bounds, delta)
 
 	// Check that width is at least MinWinSize.X (16)
 	actualWidth := bounds.B.X - bounds.A.X

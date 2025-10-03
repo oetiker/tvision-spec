@@ -106,12 +106,16 @@ func (d *TDeskTop) Select(mode SelectMode) {
 }
 
 // HandleEvent processes desktop events
+// Matches C++ TDeskTop::handleEvent: base class first, then handle specific commands
 func (d *TDeskTop) handleEventGroupHelper(actual TView, event *TEvent) bool {
-	// First let TGroupCore handle it
+	// Let TGroupCore handle it first - routes commands to focused window
+	// Matches C++: TGroup::handleEvent(event);
 	if d.TGroupCore.handleEventGroupHelper(actual.(TGroup), event) {
 		return true
 	}
-	
+
+	// Only handle desktop-specific commands if event wasn't already handled/cleared
+	// Matches C++: if (event.what == evCommand) { switch(command) { ... } }
 	if event.What == EvCommand {
 		switch event.Message.Command {
 		case CmNext:
@@ -126,9 +130,11 @@ func (d *TDeskTop) handleEventGroupHelper(actual TView, event *TEvent) bool {
 			}
 			event.Clear()
 			return true
+		// No default case - unhandled commands were already routed by TGroupCore
+		// Matches C++: default: return;
 		}
 	}
-	
+
 	return false
 }
 

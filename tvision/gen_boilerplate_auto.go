@@ -354,6 +354,15 @@ func extractTemplatesFromFile(filename string) (map[string]*CoreTemplates, error
 				if tmpl != nil {
 					tmpl.MethodName = methodName
 					templates.Templates[methodName] = *tmpl
+				} else {
+					// Template is missing or incomplete - print error
+					fmt.Printf("ERROR: Boilerplate '%s' in %s (line %d) is missing template comment\n", methodName, filename, i+1)
+					fmt.Printf("       Expected format:\n")
+					fmt.Printf("       // boilerplate:%s\n", methodName)
+					fmt.Printf("       // func (receiver *Type) %s(...) {\n", methodName)
+					fmt.Printf("       //     receiver.%sHelper(...)\n", strings.ToLower(methodName[:1])+methodName[1:])
+					fmt.Printf("       // }\n")
+					os.Exit(1)
 				}
 			}
 		}

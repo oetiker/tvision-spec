@@ -23,6 +23,19 @@ func NewMockCaptureView(id string, handleResult bool) *MockCaptureView {
 	}
 }
 
+// TView interface methods for MockCaptureView
+func (m *MockCaptureView) ChangeBounds(bounds TRect) {
+	m.changeBoundsHelper(bounds)
+}
+
+func (m *MockCaptureView) SizeLimits() (TPoint, TPoint) {
+	return m.sizeLimitsHelper()
+}
+
+func (m *MockCaptureView) CalcBounds(bounds *TRect, delta TPoint) {
+	m.calcBoundsHelper(m, bounds, delta)
+}
+
 func (m *MockCaptureView) HandleEvent(event *TEvent) bool {
 	m.eventHandled = true
 	return m.handleResult
@@ -45,6 +58,7 @@ func (m *MockCaptureView) NormalCursor() { m.normalCursorHelper(m) }
 func (m *MockCaptureView) ResetCursor() { m.TViewCore.ResetCursor() }
 func (m *MockCaptureView) ShutDown() { m.shutDownHelper(m) }
 func (m *MockCaptureView) DrawView() { /* empty stub for testing */ }
+func (m *MockCaptureView) DrawUnderRect(rect TRect, lastView TView) { /* empty stub for testing */ }
 func (m *MockCaptureView) MakeFirst() { /* empty stub for testing */ }
 func (m *MockCaptureView) PutInFrontOf(target TView) { /* empty stub for testing */ }
 func (m *MockCaptureView) NextView() TView { return m.nextViewHelper(m) }

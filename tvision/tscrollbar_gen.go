@@ -3,6 +3,22 @@
 package tvision
 
 
+// CalcBounds implements TView interface
+func (sb *TScrollBar) CalcBounds(bounds *TRect, delta TPoint) {
+    sb.calcBoundsHelper(sb, bounds, delta)
+}
+
+// ChangeBounds implements TView interface
+func (sb *TScrollBar) ChangeBounds(bounds TRect) {
+    sb.changeBoundsHelper(bounds)
+    sb.DrawView()
+}
+
+// DrawUnderRect implements TView interface
+func (sb *TScrollBar) DrawUnderRect(rect TRect, lastView TView) {
+    sb.drawUnderRectHelper(sb, rect, lastView)
+}
+
 // DrawView implements TView interface
 func (sb *TScrollBar) DrawView() {
     sb.drawViewHelper(sb)
@@ -16,5 +32,10 @@ func (sb *TScrollBar) NextView() TView {
 // PrevView implements TView interface
 func (sb *TScrollBar) PrevView() TView {
     return sb.prevViewHelper(sb)
+}
+
+// SizeLimits implements TView interface
+func (sb *TScrollBar) SizeLimits() (TPoint, TPoint) {
+    return sb.sizeLimitsHelper()
 }
 

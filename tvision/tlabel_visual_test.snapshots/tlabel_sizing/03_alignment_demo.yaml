@@ -3,7 +3,7 @@ metadata:
   test_name: TestTLabelSizingAndLayoutVisual
   step_name: tlabel_sizing/03_alignment_demo
   snapshot_type: rgb_layered
-  created_at: 2025-09-18T16:00:42.462950753Z
+  created_at: 2025-10-01T11:10:51.063018669Z
   dimensions:
     width: 80
     height: 18
@@ -18,15 +18,15 @@ content:
     - ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
     - ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
     - ░░░░░╔═[✕]═════════════════ Label Sizing and Layout ══════════════════[△]═╗░░░░░
-    - ░░░░░║ Sample  Sample Text  Sample Text        Sample Text                ║░░░░░
+    - ░░░░░║  Sampl   Sample Tex   Sample Text        Sample Text               ║░░░░░
     - ░░░░░║                                                                    ║░░░░░
     - ░░░░░║                                                                    ║░░░░░
-    - ░░░░░║ Height 1            Height 2            Height 3                   ║░░░░░
+    - ░░░░░║  Height 1            Height 2            Height 3                  ║░░░░░
     - ░░░░░║                                                                    ║░░░░░
     - ░░░░░║                                                                    ║░░░░░
     - ░░░░░║                                                                    ║░░░░░
     - ░░░░░║                                                                    ║░░░░░
-    - ░░░░░║ Left           Left in wide        Left in very wide area          ║░░░░░
+    - ░░░░░║  Left           Left in wide        Left in very wide area         ║░░░░░
     - ░░░░░║                                                                    ║░░░░░
     - ░░░░░║                                                                    ║░░░░░
     - ░░░░░└─══════════════════════════════════════════════════════════════════─┘░░░░░

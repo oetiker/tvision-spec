@@ -3,6 +3,22 @@
 package tvision
 
 
+// CalcBounds implements TView interface
+func (s *TStatusLine) CalcBounds(bounds *TRect, delta TPoint) {
+    s.calcBoundsHelper(s, bounds, delta)
+}
+
+// ChangeBounds implements TView interface
+func (s *TStatusLine) ChangeBounds(bounds TRect) {
+    s.changeBoundsHelper(bounds)
+    s.DrawView()
+}
+
+// DrawUnderRect implements TView interface
+func (s *TStatusLine) DrawUnderRect(rect TRect, lastView TView) {
+    s.drawUnderRectHelper(s, rect, lastView)
+}
+
 // DrawView implements TView interface
 func (s *TStatusLine) DrawView() {
     s.drawViewHelper(s)
@@ -16,5 +32,10 @@ func (s *TStatusLine) NextView() TView {
 // PrevView implements TView interface
 func (s *TStatusLine) PrevView() TView {
     return s.prevViewHelper(s)
+}
+
+// SizeLimits implements TView interface
+func (s *TStatusLine) SizeLimits() (TPoint, TPoint) {
+    return s.sizeLimitsHelper()
 }
 

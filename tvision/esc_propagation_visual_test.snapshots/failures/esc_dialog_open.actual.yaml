@@ -3,7 +3,7 @@ metadata:
   test_name: TestESCPropagationVisual
   step_name: esc_dialog_open
   snapshot_type: rgb_layered
-  created_at: 2025-09-30T18:37:34.978470736Z
+  created_at: 2025-09-30T21:38:55.926952809Z
   dimensions:
     width: 60
     height: 20

@@ -8,6 +8,17 @@ func (f *TFileList) BlockCursor() {
     f.blockCursorHelper(f)
 }
 
+// CalcBounds implements TView interface
+func (f *TFileList) CalcBounds(bounds *TRect, delta TPoint) {
+    f.calcBoundsHelper(f, bounds, delta)
+}
+
+// ChangeBounds implements TView interface
+func (f *TFileList) ChangeBounds(bounds TRect) {
+    f.changeBoundsHelper(bounds)
+    f.DrawView()
+}
+
 // DragView implements TView interface
 func (f *TFileList) DragView(event *TEvent, mode byte, limits TRect, minSize, maxSize TPoint) {
     f.dragViewHelper(f, event, mode, limits, minSize, maxSize)
@@ -16,6 +27,11 @@ func (f *TFileList) DragView(event *TEvent, mode byte, limits TRect, minSize, ma
 // Draw implements TView interface
 func (f *TFileList) Draw() {
     f.drawHelper(f)
+}
+
+// DrawUnderRect implements TView interface
+func (f *TFileList) DrawUnderRect(rect TRect, lastView TView) {
+    f.drawUnderRectHelper(f, rect, lastView)
 }
 
 // DrawView implements TView interface
@@ -81,5 +97,10 @@ func (f *TFileList) Show() {
 // ShutDown implements TView interface
 func (f *TFileList) ShutDown() {
     f.shutDownHelper(f)
+}
+
+// SizeLimits implements TView interface
+func (f *TFileList) SizeLimits() (TPoint, TPoint) {
+    return f.sizeLimitsHelper()
 }
 

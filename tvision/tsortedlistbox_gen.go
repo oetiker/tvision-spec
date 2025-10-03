@@ -8,6 +8,17 @@ func (s *TSortedListBox) BlockCursor() {
     s.blockCursorHelper(s)
 }
 
+// CalcBounds implements TView interface
+func (s *TSortedListBox) CalcBounds(bounds *TRect, delta TPoint) {
+    s.calcBoundsHelper(s, bounds, delta)
+}
+
+// ChangeBounds implements TView interface
+func (s *TSortedListBox) ChangeBounds(bounds TRect) {
+    s.changeBoundsHelper(bounds)
+    s.DrawView()
+}
+
 // DragView implements TView interface
 func (s *TSortedListBox) DragView(event *TEvent, mode byte, limits TRect, minSize, maxSize TPoint) {
     s.dragViewHelper(s, event, mode, limits, minSize, maxSize)
@@ -16,6 +27,11 @@ func (s *TSortedListBox) DragView(event *TEvent, mode byte, limits TRect, minSiz
 // Draw implements TView interface
 func (s *TSortedListBox) Draw() {
     s.drawHelper(s)
+}
+
+// DrawUnderRect implements TView interface
+func (s *TSortedListBox) DrawUnderRect(rect TRect, lastView TView) {
+    s.drawUnderRectHelper(s, rect, lastView)
 }
 
 // DrawView implements TView interface
@@ -86,5 +102,10 @@ func (s *TSortedListBox) Show() {
 // ShutDown implements TView interface
 func (s *TSortedListBox) ShutDown() {
     s.shutDownHelper(s)
+}
+
+// SizeLimits implements TView interface
+func (s *TSortedListBox) SizeLimits() (TPoint, TPoint) {
+    return s.sizeLimitsHelper()
 }
 

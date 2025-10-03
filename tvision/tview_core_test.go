@@ -16,6 +16,18 @@ func NewMockCoreView(bounds TRect) *MockCoreView {
 }
 
 // Implement TView interface methods using helpers
+
+func (m *MockCoreView) ChangeBounds(bounds TRect) {
+	m.changeBoundsHelper(bounds)
+}
+
+func (m *MockCoreView) SizeLimits() (TPoint, TPoint) {
+	return m.sizeLimitsHelper()
+}
+
+func (m *MockCoreView) CalcBounds(bounds *TRect, delta TPoint) {
+	m.calcBoundsHelper(m, bounds, delta)
+}
 func (m *MockCoreView) Select(mode SelectMode) { m.selectBasic(m, mode) }
 func (m *MockCoreView) SetState(flags StateFlags, enable bool) { m.setStateViewHelper(m, flags, enable) }
 func (m *MockCoreView) Focus() bool { return m.focusHelper(m) }
@@ -30,6 +42,7 @@ func (m *MockCoreView) ShutDown() { m.shutDownHelper(m) }
 func (m *MockCoreView) HandleEvent(event *TEvent) bool { return false }
 func (m *MockCoreView) Draw() {}
 func (m *MockCoreView) DrawView() { /* empty stub for testing */ }
+func (m *MockCoreView) DrawUnderRect(rect TRect, lastView TView) { /* empty stub for testing */ }
 func (m *MockCoreView) MakeFirst() { /* empty stub for testing */ }
 func (m *MockCoreView) PutInFrontOf(target TView) { /* empty stub for testing */ }
 func (m *MockCoreView) NextView() TView { return m.nextViewHelper(m) }
@@ -121,15 +134,15 @@ func TestTViewCore_BoundsManagement(t *testing.T) {
 }
 
 func TestTViewCore_CalcBounds(t *testing.T) {
-	view := NewTViewCore(TRect{A: TPoint{10, 10}, B: TPoint{20, 20}})
-	
+	mock := NewMockCoreView(TRect{A: TPoint{10, 10}, B: TPoint{20, 20}})
+
 	// Test grow mode
-	view.growMode = GfGrowHiX | GfGrowHiY
-	
+	mock.growMode = GfGrowHiX | GfGrowHiY
+
 	bounds := TRect{A: TPoint{10, 10}, B: TPoint{20, 20}}
 	delta := TPoint{X: 5, Y: 3}
-	
-	view.CalcBounds(&bounds, delta)
+
+	mock.CalcBounds(&bounds, delta)
 	newBounds := bounds
 	
 	expectedBounds := TRect{A: TPoint{10, 10}, B: TPoint{25, 23}}
@@ -141,7 +154,7 @@ func TestTViewCore_CalcBounds(t *testing.T) {
 func TestTViewCore_SizeLimits(t *testing.T) {
 	view := NewTViewCore(TRect{})
 
-	min, max := view.SizeLimits()
+	min, max := view.sizeLimitsHelper()
 
 	if min.X != 0 || min.Y != 0 {
 		t.Errorf("Expected min size (0,0), got %v", min)

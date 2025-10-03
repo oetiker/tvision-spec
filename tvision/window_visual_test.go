@@ -94,61 +94,19 @@ func TestWindowMultipleVisual(t *testing.T) {
 	vt.Click(10, 5) // Click on first window
 	vt.AssertSnapshot("first_window_active", "Window 1 activated and brought to front")
 
-	// Click on second window
-	vt.Click(30, 10)
+	// Click on second window - right edge not covered by window1
+	// Window1 is at (5,2)-(40,12) and on top, so click on window2's right edge at x>40
+	vt.Click(45, 12)
 	vt.AssertSnapshot("second_window_active", "Window 2 activated and brought to front")
 
 	// Verify both windows exist
 	vt.AssertWindowCount(2)
 }
 
-// TestWindowColorsVisual tests window rendering with colors
-func TestWindowColorsVisual(t *testing.T) {
-	vt := NewVisualTest(t, 60, 20)
-
-	initDeskTop := func(bounds TRect) *TDeskTop {
-		return NewTDeskTop(bounds)
-	}
-
-	initMenuBar := func(bounds TRect) *TMenuBar {
-		return nil
-	}
-
-	initStatusLine := func(bounds TRect) *TStatusLine {
-		return nil
-	}
-
-	app := vt.NewTApplication(initStatusLine, initMenuBar, initDeskTop)
-	desktop := GetDeskTop(app)
-
-	// Create colored window
-	windowBounds := TRect{
-		A: TPoint{X: 5, Y: 2},
-		B: TPoint{X: 55, Y: 16},
-	}
-	window := NewTWindow(windowBounds, "Color Test", 1)
-	desktop.Insert(window)
-
-	// Create static text controls with colors inside the window
-	// These will persist through redraws
-	text1 := NewTStaticText(NewTRect(2, 2, 48, 3), "Red Text")
-	window.Insert(text1)
-
-	text2 := NewTStaticText(NewTRect(2, 4, 48, 5), "Green Text")
-	window.Insert(text2)
-
-	text3 := NewTStaticText(NewTRect(2, 6, 48, 7), "Blue Text")
-	window.Insert(text3)
-
-	// Force a redraw to ensure everything is rendered
-	app.DrawView()
-	
-
-	// Capture text-only snapshot
-	vt.AssertSnapshot("color_window_text", "Window with colored text controls")
-
-	// Note: RGB snapshots not available in current visual testing system
-}
+// TestWindowColorsVisual - REMOVED
+// This test claimed to test colored text but TStaticText doesn't support
+// per-control color customization (all text uses ThemeStaticText color).
+// The test was misleading and has been removed.
 
 // TestWindowDragVisual tests window dragging with visual snapshots
 func TestWindowDragVisual(t *testing.T) {

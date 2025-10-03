@@ -8,9 +8,25 @@ func (b *TButton) BlockCursor() {
     b.blockCursorHelper(b)
 }
 
+// CalcBounds implements TView interface
+func (b *TButton) CalcBounds(bounds *TRect, delta TPoint) {
+    b.calcBoundsHelper(b, bounds, delta)
+}
+
+// ChangeBounds implements TView interface
+func (b *TButton) ChangeBounds(bounds TRect) {
+    b.changeBoundsHelper(bounds)
+    b.DrawView()
+}
+
 // DragView implements TView interface
 func (b *TButton) DragView(event *TEvent, mode byte, limits TRect, minSize, maxSize TPoint) {
     b.dragViewHelper(b, event, mode, limits, minSize, maxSize)
+}
+
+// DrawUnderRect implements TView interface
+func (b *TButton) DrawUnderRect(rect TRect, lastView TView) {
+    b.drawUnderRectHelper(b, rect, lastView)
 }
 
 // DrawView implements TView interface
@@ -66,5 +82,10 @@ func (b *TButton) Select(mode SelectMode) {
 // Show implements TView interface
 func (b *TButton) Show() {
     b.showHelper(b)
+}
+
+// SizeLimits implements TView interface
+func (b *TButton) SizeLimits() (TPoint, TPoint) {
+    return b.sizeLimitsHelper()
 }
 

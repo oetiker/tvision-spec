@@ -262,7 +262,7 @@ func (s *TScroller) drawHelper(actual TView) {
 }
 
 // ChangeBounds handles bounds changes
-func (s *TScroller) ChangeBounds(bounds TRect) {
+func (s *TScroller) changeBoundsHelper(bounds TRect) {
 	s.SetBounds(bounds)
 	s.DrawLock++
 	

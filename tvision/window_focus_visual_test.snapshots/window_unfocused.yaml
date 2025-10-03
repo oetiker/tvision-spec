@@ -3,7 +3,7 @@ metadata:
   test_name: TestWindowFocusVisual
   step_name: window_unfocused
   snapshot_type: rgb_layered
-  created_at: 2025-09-20T11:12:29.261604852Z
+  created_at: 2025-10-01T09:12:39.158490865Z
   dimensions:
     width: 60
     height: 20

@@ -22,9 +22,9 @@
 package tvision
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
-	"strings"
 )
 
 // File dialog options
@@ -32,106 +32,182 @@ import (
 // TFileDialog is a dialog for selecting files
 type TFileDialog struct {
 	*TDialog
-	fileName    *TFileInputLine
-	fileList    *TFileList
+	fileName *TFileInputLine
+	fileList *TFileList
+	fileInfo *TFileInfoPane
 	directory   string
 	wildCard    string
 	options     uint16
 }
 
 // NewTFileDialog creates a new file dialog
+// C++ reference: tfildlg.cpp lines 51-170
 func NewTFileDialog(v TView, wildCard string, title string, inputLabel string,
 	options uint16, historyId uint8) *TFileDialog {
-	
-	// Calculate dialog size
+
+	// Initial dialog bounds (C++ line 58)
 	bounds := NewTRect(15, 1, 64, 20)
-	
+
 	// Create base dialog
 	d := &TFileDialog{
 		TDialog:   NewTDialog(v, bounds, title),
 		wildCard:  wildCard,
 		options:   options,
-		directory: ".",
+		directory: "",
 	}
-	// No Self pointer needed!
+
+	// Set options and flags (C++ lines 61-62)
+	d.TDialog.options |= OfCentered
+	d.Flags |= WfGrow
+
 	LogDebug("TFileDialog created")
-	
+
 	// Get current directory
 	if cwd, err := os.Getwd(); err == nil {
 		d.directory = cwd
 	}
-	
-	// Add input label
-	labelBounds := NewTRect(3, 3, 12, 4)
-	label := NewTLabel(labelBounds, inputLabel, nil)
-	d.Insert(label)
-	
-	// Add file input line (grows horizontally with dialog)
-	inputBounds := NewTRect(3, 4, bounds.B.X-bounds.A.X-3, 5)
-	d.fileName = NewTFileInputLine(inputBounds, 79)
-	d.fileName.growMode = GfGrowHiX  // Grow horizontally
+
+	// 1. TFileInputLine (C++ lines 65-68)
+	d.fileName = NewTFileInputLine(NewTRect(3, 3, 31, 4), 79)
+	d.fileName.SetText(wildCard)
+	d.fileName.growMode = GfGrowHiX
 	d.Insert(d.fileName)
-	label.Link = d.fileName
-	
-	// Add file list (grows both horizontally and vertically)
-	listBounds := NewTRect(3, 6, bounds.B.X-bounds.A.X-3, bounds.B.Y-bounds.A.Y-4)
-	scrollBar := NewTScrollBar(NewTRect(listBounds.B.X-1, listBounds.A.Y, 
-		listBounds.B.X, listBounds.B.Y))
-	scrollBar.growMode = GfGrowLoX | GfGrowHiX | GfGrowHiY  // Move with right edge, grow vertically
-	d.Insert(scrollBar)
-	
-	d.fileList = NewTFileList(listBounds, scrollBar)
+
+	// 2. TLabel for input (C++ lines 70-74)
+	label := NewTLabel(NewTRect(2, 2, 2+len(inputLabel), 3), inputLabel, d.fileName)
+	label.growMode = 0
+	d.Insert(label)
+
+	// 3. THistory - skipping for now as it may not be implemented (C++ lines 75-76)
+	// TODO: Add THistory when implemented
+	// history := NewTHistory(NewTRect(31, 3, 34, 4), d.fileName, historyId)
+	// history.growMode = GfGrowLoX | GfGrowHiX
+	// d.Insert(history)
+
+	// 4. TScrollBar for file list (C++ lines 77-78)
+	sb := NewTScrollBar(NewTRect(3, 14, 34, 15))
+	d.Insert(sb)
+
+	// 5. TFileList (C++ lines 79-80)
+	d.fileList = NewTFileList(NewTRect(3, 6, 34, 14), sb)
 	d.fileList.SetPattern(wildCard)
-	d.fileList.growMode = GfGrowHiX | GfGrowHiY  // Grow in both dimensions
+	d.fileList.growMode = GfGrowHiX | GfGrowHiY
 	d.Insert(d.fileList)
-	
-	// Add directory label (grows horizontally, moves vertically)
-	dirLabelBounds := NewTRect(3, listBounds.B.Y, listBounds.B.X, listBounds.B.Y+1)
-	dirLabel := NewTStaticText(dirLabelBounds, d.getShortDirectory())
-	dirLabel.growMode = GfGrowLoY | GfGrowHiX | GfGrowHiY  // Move down with bottom, grow horizontally
-	d.Insert(dirLabel)
-	
-	// Add buttons
-	buttonY := bounds.B.Y - bounds.A.Y - 3
-	buttonX := bounds.B.X - bounds.A.X - 3
-	
+
+	// 6. TLabel for files (C++ lines 81-82)
+	filesLabel := NewTLabel(NewTRect(2, 5, 8, 6), "~F~iles", d.fileList)
+	filesLabel.growMode = 0
+	d.Insert(filesLabel)
+
+	// 7. Buttons on right side (C++ lines 83-134)
+	opt := BfDefault
+	r := NewTRect(35, 3, 46, 5)
+
+	// Open button (C++ lines 86-93)
+	if options&FdOpenButton != 0 {
+		openBtn := NewTButton(r, "~O~pen", CmFileOpen, opt)
+		openBtn.growMode = GfGrowLoX | GfGrowHiX
+		d.Insert(openBtn)
+		opt = BfNormal
+		r.A.Y += 3
+		r.B.Y += 3
+	}
+
+	// OK button (C++ lines 95-102)
 	if options&FdOkButton != 0 {
-		okBounds := NewTRect(buttonX-12, buttonY, buttonX-2, buttonY+2)
-		okBtn := NewTButton(okBounds, "~O~K", CmFileOpen, BfDefault)
-		okBtn.growMode = GfGrowLoX | GfGrowHiX | GfGrowLoY | GfGrowHiY  // Move with bottom-right corner
+		okBtn := NewTButton(r, "O~K~", CmFileOpen, opt)
+		okBtn.growMode = GfGrowLoX | GfGrowHiX
 		d.Insert(okBtn)
-		buttonX -= 14
+		opt = BfNormal
+		r.A.Y += 3
+		r.B.Y += 3
 	}
-	
-	// Cancel button is ALWAYS present (not optional in C++)
-	cancelBounds := NewTRect(buttonX-12, buttonY, buttonX-2, buttonY+2)
-	cancelBtn := NewTButton(cancelBounds, "~C~ancel", CmCancel, BfNormal)
-	cancelBtn.growMode = GfGrowLoX | GfGrowHiX | GfGrowLoY | GfGrowHiY  // Move with bottom-right corner
+
+	// Replace button (C++ lines 104-111)
+	if options&FdReplaceButton != 0 {
+		replaceBtn := NewTButton(r, "~R~eplace", CmFileReplace, opt)
+		replaceBtn.growMode = GfGrowLoX | GfGrowHiX
+		d.Insert(replaceBtn)
+		opt = BfNormal
+		r.A.Y += 3
+		r.B.Y += 3
+	}
+
+	// Clear button (C++ lines 113-120)
+	if options&FdClearButton != 0 {
+		clearBtn := NewTButton(r, "~C~lear", CmFileClear, opt)
+		clearBtn.growMode = GfGrowLoX | GfGrowHiX
+		d.Insert(clearBtn)
+		opt = BfNormal
+		r.A.Y += 3
+		r.B.Y += 3
+	}
+
+	// Cancel button - ALWAYS present (C++ lines 122-125)
+	cancelBtn := NewTButton(r, "Cancel", CmCancel, BfNormal)
+	cancelBtn.growMode = GfGrowLoX | GfGrowHiX
 	d.Insert(cancelBtn)
-	buttonX -= 14
-	
+	r.A.Y += 3
+	r.B.Y += 3
+
+	// Help button (C++ lines 127-134)
 	if options&FdHelpButton != 0 {
-		helpBounds := NewTRect(buttonX-12, buttonY, buttonX-2, buttonY+2)
-		helpBtn := NewTButton(helpBounds, "~H~elp", CmHelp, BfNormal)
-		helpBtn.growMode = GfGrowLoX | GfGrowHiX | GfGrowLoY | GfGrowHiY  // Move with bottom-right corner
+		helpBtn := NewTButton(r, "~H~elp", CmHelp, BfNormal)
+		helpBtn.growMode = GfGrowLoX | GfGrowHiX
 		d.Insert(helpBtn)
+		r.A.Y += 3
+		r.B.Y += 3
 	}
-	
-	// Load initial directory
+
+	// 8. TFileInfoPane at bottom (C++ lines 136-137)
+	d.fileInfo = NewTFileInfoPane(NewTRect(1, 16, 48, 18))
+	d.fileInfo.growMode = GfGrowAll &^ GfGrowLoX
+	d.Insert(d.fileInfo)
+
+	// Select next control (C++ line 138)
+	d.SelectNext()
+
+	// 9. Dynamic sizing based on screen size (C++ lines 140-167)
+	// Get program/application reference
+	if prog := GetProgram(v); prog != nil {
+		screenBounds := prog.GetBounds()
+		screenSize := screenBounds.Size()
+		dialogBounds := d.GetBounds()
+
+		// Horizontal expansion
+		if screenSize.X > 90 {
+			dialogBounds = *dialogBounds.Grow(15, 0) // New size 79 (C++ line 149)
+		} else if screenSize.X > 63 {
+			screenBounds = *screenBounds.Grow(-7, 0)
+			dialogBounds.A.X = screenBounds.A.X
+			dialogBounds.B.X = screenBounds.B.X
+		}
+
+		// Vertical expansion
+		if screenSize.Y > 34 {
+			dialogBounds = *dialogBounds.Grow(0, 5) // New height 29 (C++ line 157)
+		} else if screenSize.Y > 25 {
+			screenBounds = *screenBounds.Grow(0, -3)
+			dialogBounds.A.Y = screenBounds.A.Y
+			dialogBounds.B.Y = screenBounds.B.Y
+		}
+
+		// Apply the new bounds (C++ line 166)
+		d.Locate(dialogBounds)
+	}
+
+	// Load initial directory (C++ lines 169-170)
 	if options&FdNoLoadDir == 0 {
 		d.ReadDirectory()
 	}
-	
-	// Select the input line
-	d.SelectNext()
-	
+
 	return d
 }
 
 // SizeLimits returns the minimum and maximum size for the file dialog
-func (d *TFileDialog) SizeLimits() (min, max TPoint) {
+func (d *TFileDialog) sizeLimitsHelper() (min, max TPoint) {
 	// Get base limits from parent
-	min, max = d.TDialog.SizeLimits()
+	min, max = d.TDialog.sizeLimitsHelper()
 
 	// File dialogs need more space for the file list and controls
 	// Match C++ TFileDialog::sizeLimits which sets min to (49, 19)
@@ -142,121 +218,47 @@ func (d *TFileDialog) SizeLimits() (min, max TPoint) {
 	return min, max
 }
 
-// ChangeBounds overrides to ensure proper size limits are applied
-func (d *TFileDialog) ChangeBounds(bounds TRect) {
-	LogDebug("TFileDialog.ChangeBounds: Called with bounds (%d,%d)-(%d,%d)",
-		bounds.A.X, bounds.A.Y, bounds.B.X, bounds.B.Y)
-
-	// Apply our size limits
-	newBounds := bounds
-	minLim, maxLim := d.SizeLimits()
-
-	// Use the same fitting logic as TWindow
-	size := newBounds.Size()
-	if size.X < minLim.X {
-		newBounds.B.X = newBounds.A.X + minLim.X
-	}
-	if size.Y < minLim.Y {
-		newBounds.B.Y = newBounds.A.Y + minLim.Y
-	}
-	if size.X > maxLim.X {
-		newBounds.B.X = newBounds.A.X + maxLim.X
-	}
-	if size.Y > maxLim.Y {
-		newBounds.B.Y = newBounds.A.Y + maxLim.Y
-	}
-
-	LogDebug("TFileDialog.ChangeBounds: Size limits applied, new bounds (%d,%d)-(%d,%d)",
-		newBounds.A.X, newBounds.A.Y, newBounds.B.X, newBounds.B.Y)
-
-	// Call parent implementation with validated bounds
-	d.TDialog.ChangeBounds(newBounds)
-}
-
-// getShortDirectory returns a shortened version of the directory path
-func (d *TFileDialog) getShortDirectory() string {
-	dir := d.directory
-	maxLen := d.size.X - 6
-	
-	if len(dir) <= maxLen {
-		return dir
-	}
-	
-	// Shorten the path
-	parts := strings.Split(dir, string(os.PathSeparator))
-	if len(parts) > 3 {
-		return "..." + string(os.PathSeparator) + 
-			strings.Join(parts[len(parts)-2:], string(os.PathSeparator))
-	}
-	
-	return "..." + dir[len(dir)-maxLen+3:]
-}
-
 // ReadDirectory loads the current directory
+// C++ reference: tfildlg.cpp lines 256-264
 func (d *TFileDialog) ReadDirectory() {
+	// Get current directory (C++ line 259)
+	curDir := getCurDir()
+
+	// Update directory (C++ lines 260-262)
+	d.directory = curDir
+
+	// Read directory into file list (C++ line 263)
 	if d.fileList != nil {
 		d.fileList.ReadDirectory(d.directory)
-		
-		// Update directory label if present
-		// TODO: Find and update the directory static text
 	}
 }
 
 // HandleEvent handles dialog events
+// C++ reference: tfildlg.cpp lines 230-254
 func (d *TFileDialog) HandleEvent(event *TEvent) bool {
+	// Let parent handle first (C++ line 232)
 	if d.TDialog.HandleEvent(event) {
 		return true
 	}
-	
-	switch event.What {
-	case EvCommand:
+
+	// Handle commands (C++ lines 233-245)
+	if event.What == EvCommand {
 		switch event.Message.Command {
-		case CmFileOpen, CmFileReplace:
-			// Get selected file
-			selected := d.GetFileName()
-			if selected != "" {
-				d.fileName.SetText(selected)
-				// End modal state with appropriate command
-				EndModal(event.Message.Command)
-				ClearEvent(event)
-				return true
-			}
-			
-		case CmListItemSelected:
-			// File list double-clicked
-			selected := d.fileList.GetSelectedFile()
-			if selected != "" {
-				info, err := os.Stat(selected)
-				if err == nil {
-					if info.IsDir() {
-						// Change directory
-						d.directory = selected
-						d.ReadDirectory()
-					} else {
-						// Select the file
-						d.fileName.SetText(selected)
-						EndModal(CmFileOpen)
-					}
-					ClearEvent(event)
-					return true
-				}
-			}
+		case CmFileOpen, CmFileReplace, CmFileClear:
+			// End modal with the command (C++ lines 240-242)
+			EndModal(event.Message.Command)
+			ClearEvent(event)
+			return true
 		}
-		
-	case EvBroadcast:
-		if event.Message.Command == CmListItemSelected {
-			// Single click on file list - update input line
-			selected := d.fileList.GetSelectedFile()
-			if selected != "" {
-				info, err := os.Stat(selected)
-				if err == nil && !info.IsDir() {
-					d.fileName.SetText(selected)
-					return true
-				}
-			}
-		}
+	} else if event.What == EvBroadcast && event.Message.Command == CmFileDoubleClicked {
+		// Convert cmFileDoubleClicked to cmOK (C++ lines 246-252)
+		event.What = EvCommand
+		event.Message.Command = CmOK
+		d.PutEvent(event)
+		ClearEvent(event)
+		return true
 	}
-	
+
 	return false
 }
 
@@ -271,19 +273,24 @@ func (d *TFileDialog) PrevView() TView {
 }
 
 // GetFileName returns the selected file name
+// C++ reference: tfildlg.cpp lines 209-228
 func (d *TFileDialog) GetFileName() string {
-	text := d.fileName.GetText()
-	if text == "" {
-		// Try to get from file list
-		return d.fileList.GetSelectedFile()
+	// Get text from input line and trim (C++ line 219)
+	buf := trim(d.fileName.GetText())
+
+	// Expand to absolute path (C++ line 220)
+	buf = fexpand(buf, d.directory)
+
+	// Split into components (C++ line 221)
+	dir, name, ext := fnsplit(buf)
+
+	// If no filename given, use wildcard (C++ lines 222-226)
+	if name == "" && ext == "" {
+		_, wName, wExt := fnsplit(d.wildCard)
+		buf = fnmerge(dir, wName, wExt)
 	}
 
-	// Make absolute path if relative
-	if !filepath.IsAbs(text) {
-		text = filepath.Join(d.directory, text)
-	}
-
-	return text
+	return buf
 }
 
 // SetDirectory changes the current directory
@@ -295,35 +302,76 @@ func (d *TFileDialog) SetDirectory(dir string) {
 	}
 }
 
+// checkDirectory validates a directory path
+// C++ reference: tfildlg.cpp lines 281-291
+func (d *TFileDialog) checkDirectory(str string) bool {
+	if pathValid(str) {
+		return true
+	} else {
+		// Show error message (C++ line 287)
+		MessageBox(d, fmt.Sprintf("Invalid drive or directory: '%s'", str), MfError|MfOkButton)
+		d.fileName.Select(SelectEnable)
+		return false
+	}
+}
+
 // Valid validates the dialog
+// C++ reference: tfildlg.cpp lines 293-351
 func (d *TFileDialog) Valid(command uint16) bool {
+	// Check if command is 0 (C++ line 301)
+	if command == 0 {
+		return true
+	}
+
+	// Call parent valid (C++ line 304)
 	if !d.TDialog.Valid(command) {
 		return false
 	}
 
-	if command == CmFileOpen || command == CmFileReplace {
-		fileName := d.GetFileName()
-		if fileName == "" {
-			// Show error message
-			dialog := MessageBox(d, "Please enter a file name", MfError | MfOkButton)
-			<-dialog.Execute()
+	// Skip validation for cancel and clear (C++ line 306)
+	if command != CmCancel && command != CmFileClear {
+		// Get filename (C++ line 308)
+		fName := d.GetFileName()
+
+		// If wildcard path (C++ lines 310-326)
+		if isWild(fName) {
+			dir, name, ext := fnsplit(fName)
+			path := dir
+
+			if d.checkDirectory(path) {
+				d.directory = path
+				d.wildCard = name + ext
+
+				if command != CmFileInit {
+					d.fileList.Select(SelectEnable)
+				}
+				d.fileList.ReadDirectory(d.directory)
+			}
+		} else if isDir(fName) {
+			// If directory (C++ lines 327-338)
+			if d.checkDirectory(fName) {
+				d.directory = fName + string(filepath.Separator)
+
+				if command != CmFileInit {
+					d.fileList.Select(SelectEnable)
+				}
+				d.fileList.ReadDirectory(d.directory)
+			}
+		} else if validFileName(fName) {
+			// If valid file (C++ line 339)
+			return true
+		} else {
+			// Invalid file name (C++ lines 341-345)
+			MessageBox(d, fmt.Sprintf("Invalid file name: '%s'", fName), MfError|MfOkButton)
 			return false
 		}
-
-		// Check if file exists for replace/save dialog
-		if command == CmFileReplace {
-			if _, err := os.Stat(fileName); err == nil {
-				// File exists - ask for confirmation
-				dialog := MessageBox(d, "File exists. Overwrite?", MfWarning | MfYesButton | MfNoButton)
-				result := <-dialog.Execute()
-				if result != CmYes {
-					return false
-				}
-			}
-		}
+	} else {
+		// Cancel or clear (C++ line 348)
+		return true
 	}
 
-	return true
+	// Return false to stay in dialog (C++ line 350)
+	return false
 }
 
 // Helper functions for creating pre-configured file dialogs

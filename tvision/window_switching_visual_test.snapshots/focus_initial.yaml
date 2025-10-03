@@ -3,7 +3,7 @@ metadata:
   test_name: TestWindowFocusTraversalVisual
   step_name: focus_initial
   snapshot_type: rgb_layered
-  created_at: 2025-09-18T16:00:56.150656507Z
+  created_at: 2025-10-01T09:12:40.849735331Z
   dimensions:
     width: 80
     height: 25

@@ -18,6 +18,7 @@ The Go port lives in `/tvision/` and the original C++ source is in
 * **Type preservation**: Generated code passes actual type through entire chain
 * **Zero hardcoding**: No type names in generator - fully convention-driven
 * **Helper pattern validation**: Enforces that non-leaf types override helpers, not public methods
+* **CRITICAL**: Boilerplate annotations ONLY on public methods in base types, NEVER on helper methods
 * **Run**: `cd tvision && go generate` or `go run gen_boilerplate_auto.go`
 
 #### Critical Embedding Rules
@@ -53,14 +54,15 @@ The Go port lives in `/tvision/` and the original C++ source is in
 
 ## AI Guidance
 
-### Working Principle: Oversight Model (CRITICAL)
+### Working Principle: Oversight Model
 
 **Main session = Oversight and coordination. Task agents = Actual work.**
 
-* **ALWAYS use Task agents for substantive work** - Reading code, implementing features, debugging, testing, analysis
+* **Task agents for substantive work** - Reading code, implementing features, debugging, testing, analysis
 * **Main session maintains oversight** - Planning, coordination, reviewing results, updating memory bank
 * **Preserve main context** - Keep main session context for high-level understanding, not implementation details
 * **Delegate deeply** - Give task agents full context and authority to complete work autonomously
+* **IMPORTANT: When you ARE a Task agent do not try to SUB-DELEGATE! One level is perfect
 
 ### When to Use Task Agents
 
@@ -128,3 +130,4 @@ This project uses a structured memory bank system with specialized context files
 * Find files with `fdfind "name"` (do not use find)
 * List files with `fdfind . -t f` (do not use find)
 * NEVER try to using *.x and pipes
+* NEVER edit files with sed!

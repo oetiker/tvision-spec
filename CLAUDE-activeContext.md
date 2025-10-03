@@ -1,15 +1,43 @@
 # Active Context - TVision Go Port
 
-## Current State (2025-09-30)
+## Current State (2025-10-02)
 
-**Status**: TFileDialog C++ port implementation in progress
+**Status**: Circular list corruption bug fixed - window zoom/restore works correctly
 
-### Current Work: TFileDialog C++ Port (2025-09-30)
-- 🔄 Comprehensive analysis completed - found 12 critical gaps vs C++ original
-- 🔄 Implementation plan created with 37 steps across 8 phases
-- **Key Issues**: Wrong constants, missing TFileInfoPane, missing broadcast events, incomplete Valid() logic
-- **Estimated Effort**: 2-3 days of focused development
-- **Reference**: archive/tfiledialog-implementation-plan.md for full analysis and plan
+### Recently Completed: Circular List Corruption Fix (2025-10-02)
+- ✅ Fixed dual pointer synchronization bug (removed `first` field, made `First()` calculated from `last->next`)
+- ✅ Fixed NextView() vs GetNext() confusion in remove logic (use GetNext() for raw circular pointer)
+- ✅ Matched C++ TGroup implementation exactly (only store `last`, calculate `first()`)
+- ✅ Window zoom/restore now works correctly (no more double-window redraw artifacts)
+- ✅ All TestWindowZoomVisual tests passing
+- **Root Causes**:
+  1. Go had both `first` and `last` stored pointers, C++ only has `last`
+  2. Remove logic used `NextView()` (nil for last) instead of `GetNext()` (raw circular pointer)
+- **Reference**: CLAUDE-patterns.md for circular list implementation details
+
+### Recently Completed: CalcBounds Size Limits Fix (2025-10-01)
+- ✅ Fixed panic "makeslice: len out of range" in NewTDrawBuffer during resize
+- ✅ Added missing size limits enforcement to TViewCore.CalcBounds (matches C++ TView::calcBounds)
+- ✅ Converted CalcBounds to boilerplate pattern with helper for polymorphic SizeLimits() calls
+- ✅ Updated TWindow.calcBoundsHelper to use polymorphic dispatch
+- ✅ Removed standalone CalcBounds function (now uses interface method)
+- ✅ Updated all mock types (MockView, MockGroup, MockCaptureView, MockCoreView)
+- **Result**: Child views now properly enforce size limits during parent resize, preventing negative dimensions
+- **Note**: ChangeBounds doesn't enforce limits (matches C++ behavior) - limits only in CalcBounds and dragView
+
+### Recently Completed: TFileDialog C++ Port (2025-09-30)
+- ✅ Fixed file dialog constants (FdReplaceButton, FdClearButton, FdHelpButton, FdNoLoadDir)
+- ✅ Implemented TSearchRec struct with file attributes, size, and timestamps
+- ✅ Created file utility functions (isWild, validFileName, pathValid, fexpand, fnsplit, fnmerge)
+- ✅ Fixed TFileList with two-pass directory reading and broadcast events
+- ✅ Fixed TFileInputLine to respond to cmFileFocused broadcasts
+- ✅ Implemented TFileInfoPane control showing file details
+- ✅ Fixed TFileDialog constructor layout (proper button positioning, TFileInfoPane)
+- ✅ Implemented complete GetFileName() with path expansion
+- ✅ Implemented complete Valid() with wildcard/directory handling
+- ✅ Fixed HandleEvent() to convert cmFileDoubleClicked to cmOK
+- ✅ All visual tests passing
+- **Reference**: archive/tfiledialog-implementation-plan.md for full implementation details
 
 ### Recently Completed: Menu System Corrections (2025-09-28)
 - ✅ Fixed TMenuPopup HandleEvent hotkey execution (added GetCtrlChar, proper command execution)

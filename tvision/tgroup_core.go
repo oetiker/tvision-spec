@@ -6,17 +6,18 @@ import "fmt"
 // It embeds TViewCore by value and manages child views using a linked list
 type TGroupCore struct {
 	TViewCore // Value embedding, not pointer
-	
+
 	// Child management using linked list for O(1) Z-order operations
-	first   TView // First child (back of Z-order)
+	// Note: Only 'last' is stored, 'first' is calculated as last->next (matches C++)
 	last    TView // Last child (front of Z-order)
 	current TView // Currently focused child
-	
+
 	// Event processing
 	phase  EventPhase // Current event processing phase
 	buffer []rune     // Drawing buffer for optimization
-	
+
 	// Layout management
+	clip     TRect        // Clipping rectangle for drawing (matches C++ TGroup::clip)
 	EndState CommandCode // Command that ended modal state (CmOK, CmCancel, etc.)
 	lockFlag uint8       // Lock counter for batch operations (prevents redraws)
 	removing bool        // Flag to prevent recursive removes
@@ -97,11 +98,12 @@ const (
 
 // NewTGroupCore creates a new TGroupCore with the given bounds
 func NewTGroupCore(bounds TRect) TGroupCore {
+	viewCore := NewTViewCore(bounds)
 	return TGroupCore{
-		TViewCore: NewTViewCore(bounds),
-		first:     nil,
+		TViewCore: viewCore,
 		last:      nil,
 		phase:     PhaseNone,
+		clip:      viewCore.GetExtent(), // Matches C++ TGroup::TGroup line 32: clip = getExtent()
 	}
 }
 
@@ -109,34 +111,57 @@ func NewTGroupCore(bounds TRect) TGroupCore {
 // This ensures types like TWindow, TDialog pass the correct view to helpers
 
 // ChangeBounds updates the group's bounds and resizes all children
-func (g *TGroupCore) ChangeBounds(bounds TRect) {
-	// Calculate size delta for child resizing
-	oldSize := g.size
+// Matches C++ TGroup::changeBounds (tgroup.cpp:78-98)
+func (g *TGroupCore) changeBoundsHelper(bounds TRect) {
+	LogDebug("TGroupCore.changeBoundsHelper: Called for TGroupCore at %p, current size=%v, new bounds=%v",
+		g, g.size, bounds)
 
-	// Update our own bounds first
-	g.TViewCore.ChangeBounds(bounds)
-
-	// Calculate the size change
+	// Calculate size delta BEFORE calling setBounds
+	// Matches C++: d.x = (bounds.b.x - bounds.a.x) - size.x
 	delta := TPoint{
-		X: g.size.X - oldSize.X,
-		Y: g.size.Y - oldSize.Y,
+		X: bounds.Size().X - g.size.X,
+		Y: bounds.Size().Y - g.size.Y,
 	}
 
-	// Update all children's bounds based on their grow modes
-	if delta.X != 0 || delta.Y != 0 {
-		current := g.first
-		for current != nil {
-			// Calculate new bounds for this child based on its grow mode
-			childBounds := current.GetBounds()
-			// Use the CalcBounds helper to ensure polymorphism works
-			CalcBounds(current, &childBounds, delta)
+	LogDebug("TGroupCore.changeBoundsHelper: Size delta=%v", delta)
 
-			// Update the child's bounds
-			current.ChangeBounds(childBounds)
-
-			current = current.NextView()
-		}
+	if delta.X == 0 && delta.Y == 0 {
+		// No size change - just update bounds and redraw
+		// Matches C++: setBounds(bounds); drawView();
+		LogDebug("TGroupCore.changeBoundsHelper: No size change, just updating position")
+		g.SetBounds(bounds)
+		// DrawView will be called by generated public method
+		return
 	}
+
+	// Size changed - update bounds and resize all children
+	// Matches C++: setBounds(bounds); clip = getExtent(); getBuffer(); lock(); forEach(doCalcChange, &d); unlock();
+	LogDebug("TGroupCore.changeBoundsHelper: Size changed, resizing children")
+	g.SetBounds(bounds)
+	g.clip = g.GetExtent()
+	// Note: C++ calls getBuffer() here to allocate screen buffer
+	// Go port handles buffering differently via terminal abstraction
+	g.Lock()
+	current := g.First() // Calculate first from last->next (matches C++)
+	childNum := 0
+	for current != nil {
+		// Calculate new bounds for this child based on its grow mode
+		childBounds := current.GetBounds()
+		LogDebug("TGroupCore.changeBoundsHelper: Child %d (%T) old bounds=%v", childNum, current, childBounds)
+		current.CalcBounds(&childBounds, delta)
+		LogDebug("TGroupCore.changeBoundsHelper: Child %d (%T) new bounds=%v (after CalcBounds)", childNum, current, childBounds)
+		// Update the child's bounds
+		current.ChangeBounds(childBounds)
+		current = current.NextView()
+		childNum++
+	}
+	// Unlock: decrement lock flag
+	// Note: We can't call g.Unlock() here because it needs polymorphic dispatch
+	// The generated ChangeBounds() method will call DrawView() after this returns
+	if g.lockFlag > 0 {
+		g.lockFlag--
+	}
+	LogDebug("TGroupCore.changeBoundsHelper: Done resizing children")
 }
 
 // insertCore performs the actual insertion logic without setting owner
@@ -148,28 +173,20 @@ func (g *TGroupCore) insertCore(view TView) {
 
 	if g.last == nil {
 		// Empty list: create initial self-reference circle
-		// C++: p->next = p;
+		// C++: p->next = p; last = p;
 		view.SetNext(view)
 		g.last = view
-		// Note: we don't maintain a separate 'first' pointer in C++
-		g.first = view  // But we keep it for compatibility
 	} else {
 		// Insert at end (becomes new last)
 		// C++: p->next = last->next;  // p points to first
 		//      last->next = p;        // last points to p
 		//      last = p;              // p becomes new last
 
-		// Get the current first before modifying pointers
-		if g.first == nil {
-			g.first = g.last.GetNext() // Get first from circular list
-		}
-
-		view.SetNext(g.first)            // New view points to first
-		g.last.SetNext(view)             // Old last points to new view
-		g.last = view                     // New view becomes the last
-		// g.first doesn't change - it's still the first in drawing order
+		view.SetNext(g.last.GetNext()) // New view points to first (last->next)
+		g.last.SetNext(view)           // Old last points to new view
+		g.last = view                  // New view becomes the last
 	}
-	
+
 	// Note: Owner is NOT set here - that's handled by InsertView
 	
 	// If parent is exposed, expose the child
@@ -178,34 +195,9 @@ func (g *TGroupCore) insertCore(view TView) {
 		view.SetState(SfExposed, true)
 	}
 
-	// Don't automatically focus views during insertion - this is handled by resetCurrent
-	// when the view becomes visible (matching C++ behavior)
-
-	// For views with OfTopSelect, select them after insertion
-	// This needs to happen AFTER the view is fully inserted to avoid recursion
-	// Note: Unlike the incorrect previous implementation, we do NOT automatically
-	// select views with OfTopSelect during insertion. The C++ version doesn't do this.
-	// Selection should only happen when explicitly called by application code.
-	// This prevents infinite loops when selectWithHierarchy calls MakeFirst which
-	// removes and re-inserts the view.
-
-	// Only auto-select the first selectable view inserted when there's no current
-	// This matches C++ behavior - subsequent windows don't auto-select
-	if view.GetState(SfVisible) && (view.GetOptions()&uint16(OfSelectable)) != 0 && g.current == nil {
-		// Set this view as current if it's the first selectable one
-		g.current = view
-		if g.GetState(SfFocused) {
-			view.SetState(SfFocused, true)
-		}
-		// Only the first window should be auto-selected
-		view.SetState(SfSelected, true)
-	}
-
-	// Redraw if the newly inserted view is exposed and visible
-	// (Don't draw if not exposed, as DrawView will skip it anyway)
-	if view.GetState(SfExposed) && view.GetState(SfVisible) {
-		view.DrawView()
-	}
+	// Don't automatically select/focus/draw views during insertCore
+	// The C++ insertBefore() calls hide() then show() which triggers resetCurrent()
+	// This is handled in insertBeforeHelper, not here in insertCore
 }
 
 // removeHelper is an internal helper for types implementing Remove
@@ -235,7 +227,7 @@ func (g *TGroupCore) removeHelper(actual TGroup, view TView) {
 	
 	// Additional safety: verify this view is actually in our list
 	found := false
-	for v := g.first; v != nil; v = v.NextView() {
+	for v := g.First(); v != nil; v = v.NextView() {
 		if v == view {
 			found = true
 			break
@@ -258,29 +250,31 @@ func (g *TGroupCore) removeHelper(actual TGroup, view TView) {
 	}
 	
 	// Update circular singly-linked list pointers
-	if g.last == view && view.NextView() == view {
-		// Only child - list becomes empty
-		g.last = nil
-		g.first = nil
-	} else {
-		// Remove from circular singly-linked list
+	// Matches C++ TGroup::removeView exactly
+	if g.last != nil {
 		// Find predecessor by traversing the list
 		prev := view.PrevView() // This traverses the entire list
-		next := view.NextView()
+		// CRITICAL: Use GetNext() not NextView() - we need the raw circular pointer!
+		// C++ uses p->next directly (line 30, 32), not nextView() method
+		// NextView() returns nil for last view, breaking the circular list logic
+		next := view.GetNext()
 
 		if prev != nil {
+			// C++: s->next = p->next;
 			prev.SetNext(next)
 		} else {
 			LogDebug("removeHelper: WARNING - prev is nil for view %T, this shouldn't happen in a circular list", view)
 		}
 
-		// Update last pointer if we're removing the last element
+		// C++: if (p == last) last = (p == p->next) ? 0 : s;
 		if g.last == view {
-			g.last = prev
-		}
-		// Update first pointer if we're removing the first element
-		if g.first == view {
-			g.first = next
+			if view == next {
+				// Only child - list becomes empty
+				g.last = nil
+			} else {
+				// Predecessor becomes new last
+				g.last = prev
+			}
 		}
 	}
 
@@ -314,6 +308,12 @@ func (g *TGroupCore) insertBeforeHelper(actual TGroup, view, before TView) {
 		return
 	}
 
+	// Save state and hide the view (matching C++ tgroup.cpp:400)
+	// This ensures show() logic fires and calls resetCurrent()
+	wasVisible := view.GetState(SfVisible)
+	wasActive := view.GetState(SfActive)
+	view.Hide()
+
 	// Handle inserting at end (nil target = make it topmost/last)
 	if before == nil {
 		LogDebug("insertBeforeHelper: Inserting %T at end (topmost position)", view)
@@ -321,9 +321,15 @@ func (g *TGroupCore) insertBeforeHelper(actual TGroup, view, before TView) {
 		g.insertCore(view)
 		view.SetOwner(actual)
 
-		// Redraw
-		if g.GetState(SfVisible) {
-			view.DrawView()
+		// Restore visibility state by calling show() (matching C++ tgroup.cpp:402-403)
+		// This triggers resetCurrent() if the view is selectable
+		if wasVisible {
+			view.Show()
+		}
+
+		// Restore active state if it was set
+		if wasActive {
+			view.SetState(SfActive, true)
 		}
 		return
 	}
@@ -357,19 +363,23 @@ func (g *TGroupCore) insertBeforeHelper(actual TGroup, view, before TView) {
 	view.SetNext(before)
 	prev.SetNext(view)
 
-	// If 'before' was the first element, update g.first
-	if g.first == before {
-		g.first = view
-	}
+	// Note: We don't need to update g.first - it's calculated from last->next
+	// The circular list is now: ... -> prev -> view -> before -> ...
 
 	// Set owner to actual group
 	view.SetOwner(actual)
 
 	LogDebug("insertBeforeHelper: Successfully inserted %T before %T", view, before)
 
-	// Redraw
-	if g.GetState(SfVisible) {
-		view.DrawView()
+	// Restore visibility state by calling show() (matching C++ tgroup.cpp:402-403)
+	// This triggers resetCurrent() if the view is selectable
+	if wasVisible {
+		view.Show()
+	}
+
+	// Restore active state if it was set
+	if wasActive {
+		view.SetState(SfActive, true)
 	}
 }
 
@@ -385,7 +395,7 @@ func (g *TGroupCore) forEachChild(fn func(TView)) {
 	}
 
 	// Start from first (which is last->next in circular list)
-	temp := g.first
+	temp := g.First()
 	if temp == nil {
 		return
 	}
@@ -450,8 +460,12 @@ func (g *TGroupCore) Count() int {
 
 // First returns the first child inserted (bottom of window stack, drawn first, behind all others)
 // In DOS/TurboVision semantics: "first" = first window inserted = bottom of Z-order
+// Matches C++ TGroup::first(): returns last->next (or nil if no children)
 func (g *TGroupCore) First() TView {
-	return g.first
+	if g.last == nil {
+		return nil
+	}
+	return g.last.GetNext()
 }
 
 // Last returns the last child inserted (top of window stack, drawn last, covers all earlier windows)
@@ -513,18 +527,19 @@ func (g *TGroupCore) SetCurrent(view TView) {
 
 // SelectNext focuses the next selectable child
 func (g *TGroupCore) SelectNext() {
-	if g.first == nil {
+	first := g.First() // Calculate from last->next
+	if first == nil {
 		return
 	}
 
 	// Start from current or first
 	start := g.current
 	if start == nil {
-		start = g.first
+		start = first
 	} else {
 		start = start.NextView()
 		if start == nil {
-			start = g.first // Wrap around
+			start = first // Wrap around
 		}
 	}
 
@@ -539,7 +554,7 @@ func (g *TGroupCore) SelectNext() {
 	}
 
 	// Wrap around and check from beginning
-	for view := g.first; view != start; view = view.NextView() {
+	for view := first; view != start; view = view.NextView() {
 		if view != nil && view.GetState(SfVisible) && !view.GetState(SfDisabled) &&
 			(view.GetOptions()&OfSelectable) != 0 {
 			g.SetCurrent(view)
@@ -550,7 +565,7 @@ func (g *TGroupCore) SelectNext() {
 
 // SelectPrev focuses the previous selectable child
 func (g *TGroupCore) SelectPrev() {
-	if g.first == nil {
+	if g.First() == nil {
 		return
 	}
 	
@@ -588,122 +603,71 @@ func (g *TGroupCore) SelectPrev() {
 // handleEventGroupHelper routes events to children for group types
 // The actual parameter must be the concrete group type for proper behavior
 func (g *TGroupCore) handleEventGroupHelper(actual TGroup, event *TEvent) bool {
-	// Phase-based event processing
+	// Matches C++ TGroup::handleEvent behavior:
+	// 1. Route focusedEvents (keyboard & command) to current child
+	// 2. Route positional events (mouse) to child under mouse
+	// 3. Route broadcast events to all children
 
-	// Phase 1: Focused phase - give focused child first chance
-	if g.phase == PhaseFocusing {
-		// Route to current child if it exists and is visible
-		// Don't check SfCursorVis - buttons and other controls need events too!
+	// Handle focusedEvents (EvKeyboard | EvCommand) - route to current (focused) child
+	// WHY: This is how commands from status line reach the active window
+	// Matches C++: if (event.what & focusedEvents) { phase=phFocused; doHandleEvent(current); }
+	if event.What & FocusedEvents != 0 {
+		// Handle special navigation keys first (Tab/Shift-Tab)
 		if event.What == EvKeyDown {
-			LogDebug("TGroupCore.handleEventHelper: PhaseFocusing for %T, EvKeyDown, current=%T (ptr=%p), visible=%v",
-				actual, g.current, g.current, g.current != nil && g.current.GetState(SfVisible))
-		}
-		if g.current != nil && g.current.GetState(SfVisible) {
-			if event.What == EvKeyDown {
-				LogDebug("TGroupCore.handleEventHelper: Calling HandleEvent on current %T (ptr=%p)", g.current, g.current)
-				// Check if it's really a button
-				if btn, ok := g.current.(*TButton); ok {
-					LogDebug("  It IS a TButton: title='%s', focused=%v", btn.Title, btn.GetState(SfFocused))
-				}
-			}
-			handled := g.current.HandleEvent(event)
-			if event.What == EvKeyDown {
-				LogDebug("TGroupCore.handleEventHelper: %T.HandleEvent returned %v", g.current, handled)
-			}
-			if handled {
+			if event.KeyDown.KeyCode == KbTab {
+				g.SelectNext()
 				return true
+			} else if event.KeyDown.KeyCode == KbShiftTab {
+				g.SelectPrev()
+				return true
+			}
+		}
+
+		// Route to current (focused) child
+		// This is the critical path for EvCommand events (like CmZoom) to reach active window
+		if g.current != nil && g.current.GetState(SfVisible) {
+			return g.current.HandleEvent(event)
+		}
+		return false
+	}
+
+	// Handle positional events (mouse) - route to child under mouse
+	// Matches C++: if (event.what & positionalEvents) { doHandleEvent(firstThat(hasMouse)); }
+	if event.What == EvMouseDown || event.What == EvMouseUp {
+		// Convert mouse coordinates to local coordinates relative to this group
+		localMouse := g.MakeLocal(event.Mouse.Where)
+
+		// Find TOPMOST view containing mouse (last is topmost in z-order)
+		// We only have forward pointers, so collect all views and reverse
+		var views []TView
+		for child := g.First(); child != nil; child = child.NextView() {
+			views = append(views, child)
+		}
+
+		// Iterate in reverse order (topmost first)
+		for i := len(views) - 1; i >= 0; i-- {
+			child := views[i]
+			if child.GetState(SfVisible) {
+				bounds := child.GetBounds()
+				if bounds.Contains(localMouse) {
+					// Child handles selection/activation itself
+					if child.HandleEvent(event) {
+						return true
+					}
+					// Allow clicks to pass through if child doesn't handle
+				}
 			}
 		}
 		return false
 	}
 
-	// Phase 2: Positional phase - for mouse events
-	if g.phase == PhasePositional && (event.What == EvMouseDown || event.What == EvMouseUp) {
-		// Find child under mouse position (traverse from last/front to first/back)
-		// Convert mouse coordinates to local coordinates relative to this group
-		localMouse := g.MakeLocal(event.Mouse.Where)
-		for child := g.last; child != nil; child = child.PrevView() {
-			// Check if child is visible (not SfCursorVis - buttons need mouse events!)
-			if child.GetState(SfVisible) {
-				bounds := child.GetBounds()
-				if bounds.Contains(localMouse) {
-					if child.HandleEvent(event) {
-						return true
-					}
-				}
-			}
-		}
-	}
-
-	// Default handling
-	switch event.What {
-	case EvKeyDown:
-		// Tab/Shift-Tab for navigation
-		if event.KeyDown.KeyCode == KbTab {
-			g.SelectNext()
-			return true
-		} else if event.KeyDown.KeyCode == KbShiftTab {
-			g.SelectPrev()
-			return true
-		}
-
-		// Give focused child a chance
-		if g.current != nil {
-			return g.current.HandleEvent(event)
-		}
-
-	case EvMouseDown, EvMouseUp:
-		// Click to focus - matches C++ TGroup::handleEvent which uses firstThat(hasMouse)
-		// C++ iterates FORWARD through list (first to last) using do-while loop
-		// Convert mouse coordinates to local coordinates relative to this group
-		localMouse := g.MakeLocal(event.Mouse.Where)
-		LogDebug("TGroupCore.handleEventHelper: Mouse event at global(%d,%d), local(%d,%d)",
-			event.Mouse.Where.X, event.Mouse.Where.Y, localMouse.X, localMouse.Y)
-
-		// We need to find the TOPMOST view containing the mouse
-		// Since last is topmost, we should check from last backward to first
-		// But we only have forward pointers, so collect all views and reverse
-		var views []TView
-		for child := g.first; child != nil; child = child.NextView() {
-			views = append(views, child)
-		}
-		// Now iterate in reverse order (topmost first)
-		for i := len(views) - 1; i >= 0; i-- {
-			child := views[i]
-			bounds := child.GetBounds()
-			LogDebug("TGroupCore.handleEventHelper: Checking child %T at bounds (%d,%d)-(%d,%d)",
-				child, bounds.A.X, bounds.A.Y, bounds.B.X, bounds.B.Y)
-			if bounds.Contains(localMouse) {
-				LogDebug("TGroupCore.handleEventHelper: Mouse is within bounds of %T", child)
-				// Only set as current if the child is selectable
-				// If clicking on a non-selectable child, deselect the current
-				if (child.GetOptions() & uint16(OfSelectable)) != 0 {
-					if child != g.current {
-						LogDebug("TGroupCore.handleEventHelper: Setting current to selectable child %T", child)
-						g.SetCurrent(child)
-					}
-				} else {
-					// Clicking on non-selectable child (like desktop background)
-					// should NOT deselect the current window - just pass the event
-					LogDebug("TGroupCore.handleEventHelper: Clicking non-selectable child %T, current remains %T", child, g.current)
-				}
-				LogDebug("TGroupCore.handleEventHelper: Passing event to child %T", child)
-				// Only return if the child actually handled the event
-				// This allows clicks to pass through to lower windows if the top window doesn't handle them
-				if child.HandleEvent(event) {
-					LogDebug("TGroupCore.handleEventHelper: Child %T handled the event", child)
-					return true
-				}
-				LogDebug("TGroupCore.handleEventHelper: Child %T did not handle the event, continuing to next child", child)
-			}
-		}
-		LogDebug("TGroupCore.handleEventHelper: No child found at mouse position")
-
-	case EvBroadcast:
+	// Handle broadcast events - send to all children
+	// Matches C++: forEach(doHandleEvent, &hs)
+	if event.What == EvBroadcast {
 		// Broadcast events should be sent to all child views
 		LogDebug("TGroupCore.handleEventHelper: Broadcasting event (Command=%v) to all children", event.Message.Command)
 		handled := false
-		for child := g.first; child != nil; child = child.NextView() {
+		for child := g.First(); child != nil; child = child.NextView() {
 			if child.HandleEvent(event) {
 				handled = true
 				// Don't break - broadcasts should go to all children
@@ -724,10 +688,10 @@ func (g *TGroupCore) drawHelper(actual TGroup) {
 	}
 
 	LogDebug("TGroupCore.drawHelper: Drawing group %T with %d children, first=%T, last=%T",
-		actual, g.Count(), g.first, g.last)
+		actual, g.Count(), g.First(), g.last)
 
 	// Debug: Print the order of windows if this is a TDeskTop
-	if _, isDesktop := actual.(*TDeskTop); isDesktop && g.first != nil {
+	if _, isDesktop := actual.(*TDeskTop); isDesktop && g.First() != nil {
 		var order []string
 		g.forEachChild(func(child TView) {
 			if window, ok := child.(*TWindow); ok {
@@ -767,7 +731,7 @@ func (g *TGroupCore) drawSubViewsHelper(actual TGroup, start, end TView) {
 // redrawHelper redraws all child views (calls drawSubViewsHelper from first to nil) for group types
 // The actual parameter must be the concrete group type for proper behavior
 func (g *TGroupCore) redrawHelper(actual TGroup) {
-	g.drawSubViewsHelper(actual, g.first, nil)
+	g.drawSubViewsHelper(actual, g.First(), nil)
 }
 
 
@@ -887,7 +851,7 @@ func (g *TGroupCore) getGroupCore() *TGroupCore {
 //
 // This follows the same pattern as DrawView for proper interface dispatch.
 // insertHelper adds a view to a group with proper owner setting
-// Matches C++ TGroup::insert() behavior
+// Matches C++ TGroup::insert() behavior which calls insertBefore(p, first())
 // The actual parameter must be the concrete group type for proper behavior
 func (g *TGroupCore) insertHelper(actual TGroup, view TView) {
 	if actual == nil {
@@ -897,32 +861,15 @@ func (g *TGroupCore) insertHelper(actual TGroup, view TView) {
 		panic("insertHelper called with nil view")
 	}
 
-	// Set owner to the GROUP INTERFACE, not the embedded struct
-	// This is the key fix - owner is the actual group, not TGroupCore
-	// MUST set owner BEFORE insertCore so the owner chain is valid for drawing
-	view.SetOwner(actual)
+	// C++ TGroup::insert() simply calls: insertBefore(p, first())
+	// This ensures all the hide/show logic and resetCurrent() are triggered
+	// We do the same here - delegate to insertBeforeHelper with nil target
+	// (nil target means insert at end, which is what we want)
 
-	// Proactive cache update: if the group is already connected to a program,
-	// cache that connection for the newly inserted view to avoid future owner chain walks
-	// MUST happen BEFORE insertCore which may draw the view
-	if app, ok := actual.(*TApplication); ok {
-		// Direct program insertion via TApplication
-		LogDebug("Insert: Direct program insertion via TApplication, caching program for %T", view)
-		updateProgramCache(view, app)
-	} else if IsInsertedInProgram(actual) {
-		// Group is connected to a program, cache it for the new view
-		// GetProgram will update the cache for any uncached items it walks past
-		LogDebug("Insert: Group %T is connected to program, caching for %T", actual, view)
-		prog := GetProgram(actual)
-		updateProgramCache(view, prog)
-	} else {
-		LogDebug("Insert: Group %T is NOT connected to program yet, no cache update for %T", actual, view)
-	}
+	// Note: We don't need to set owner or update cache here, insertBeforeHelper does it
+	g.insertBeforeHelper(actual, view, nil)
 
-	// Perform the insertion logic (may draw the view if group is visible and connected)
-	g.insertCore(view)
-
-	LogDebug("Insert: Inserted %T into %T, owner set to %T", view, actual, actual)
+	LogDebug("Insert: Inserted %T into %T via insertBeforeHelper", view, actual)
 }
 
 
@@ -1005,9 +952,9 @@ func (g *TGroupCore) execViewHelper(actual TGroup, view TView) <-chan CommandCod
 
 // SizeLimits returns the minimum and maximum size for views in a group
 // For groups, the maximum is constrained by the owner's size
-func (g *TGroupCore) SizeLimits() (min, max TPoint) {
+func (g *TGroupCore) sizeLimitsHelper() (min, max TPoint) {
 	// Start with default view limits
-	min, max = g.TViewCore.SizeLimits()
+	min, max = g.TViewCore.sizeLimitsHelper()
 
 	// If we have an owner, constrain max to owner's size
 	if g.owner != nil {
@@ -1038,25 +985,43 @@ func (g *TGroupCore) resetCurrentHelper(actual TGroup) {
 
 // firstMatch finds the first view with matching state and options
 // Matches C++ TGroup::firstMatch() behavior
+// IMPORTANT: C++ starts from 'last' (most recently inserted), not 'first'!
+// This ensures newly inserted windows become current via resetCurrent()
 func (g *TGroupCore) firstMatch(state StateFlags, options OptionFlags) TView {
 	if g.last == nil {
 		return nil
 	}
 
-	current := g.first
-	for current != nil {
+	// Start from last (most recently inserted) to match C++ behavior
+	// This is critical: when a new window is inserted, it becomes 'last',
+	// and resetCurrent() should find it, not an older window
+	current := g.last
+	for {
 		if current.GetState(state) &&
 		   (current.GetOptions() & uint16(options)) == uint16(options) {
 			LogDebug("TGroupCore.firstMatch: Found match %T with state=%v, options=%v",
 				current, current.GetState(state), current.GetOptions())
 			return current
 		}
-		current = current.NextView()
-		if current == g.first {
-			break // Completed circle
+		current = current.GetNext() // Use GetNext to maintain circular list
+		if current == g.last {
+			// Completed circle without finding a match
+			break
 		}
 	}
 	return nil
+}
+
+// GetClip returns the current clipping rectangle
+// Implements TGroup interface, matches C++ TGroup::clip field access
+func (g *TGroupCore) GetClip() TRect {
+	return g.clip
+}
+
+// SetClip sets the clipping rectangle
+// Implements TGroup interface, matches C++ TGroup::clip field assignment
+func (g *TGroupCore) SetClip(rect TRect) {
+	g.clip = rect
 }
 
 // NOTE: TGroupCore deliberately does NOT implement TGroup interface

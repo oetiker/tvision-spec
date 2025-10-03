@@ -3,6 +3,22 @@
 package tvision
 
 
+// CalcBounds implements TView interface
+func (m *ModalDialogHandler) CalcBounds(bounds *TRect, delta TPoint) {
+    m.calcBoundsHelper(m, bounds, delta)
+}
+
+// ChangeBounds implements TView interface
+func (m *ModalDialogHandler) ChangeBounds(bounds TRect) {
+    m.changeBoundsHelper(bounds)
+    m.DrawView()
+}
+
+// DrawUnderRect implements TView interface
+func (m *ModalDialogHandler) DrawUnderRect(rect TRect, lastView TView) {
+    m.drawUnderRectHelper(m, rect, lastView)
+}
+
 // DrawView implements TView interface
 func (m *ModalDialogHandler) DrawView() {
     m.drawViewHelper(m)
@@ -16,5 +32,10 @@ func (m *ModalDialogHandler) NextView() TView {
 // PrevView implements TView interface
 func (m *ModalDialogHandler) PrevView() TView {
     return m.prevViewHelper(m)
+}
+
+// SizeLimits implements TView interface
+func (m *ModalDialogHandler) SizeLimits() (TPoint, TPoint) {
+    return m.sizeLimitsHelper()
 }
 

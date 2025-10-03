@@ -14,6 +14,14 @@ This directory contains completed implementation plans and resolved historical d
 - **Result**: Successfully fixed TFileDialog hangs and type preservation issues
 - **Reference**: See CLAUDE-patterns.md "Multi-Level Inheritance Chains" for current documentation
 
+**helper-pattern-fixes-2025-09-29.md** (1.5KB)
+- **Date**: 2025-09-29
+- **Status**: ✅ Fixes complete
+- **Summary**: Critical fixes to boilerplate generator and helper pattern implementation that were causing method override bypassing and inheritance chain breaks
+- **Key Fixes**: Generator simplified to use Go's method resolution, TApplication field reordering, removal of manual DrawView implementations
+- **Result**: Boilerplate generation now correctly handles multi-level inheritance with proper method override propagation
+- **Reference**: See CLAUDE-patterns.md "Boilerplate Generation System" for current implementation
+
 ### Usage
 
 These archived files provide historical context for understanding:

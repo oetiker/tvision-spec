@@ -3,7 +3,7 @@ metadata:
   test_name: TestWindowDecorationsVisual
   step_name: 10_dynamic_add_zoom
   snapshot_type: rgb_layered
-  created_at: 2025-09-18T16:00:52.958206026Z
+  created_at: 2025-10-01T09:12:38.946759367Z
   dimensions:
     width: 80
     height: 25

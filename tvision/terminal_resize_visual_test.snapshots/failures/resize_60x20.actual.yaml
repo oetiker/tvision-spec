@@ -3,7 +3,7 @@ metadata:
   test_name: TestTerminalResizeVisual
   step_name: resize_60x20
   snapshot_type: rgb_layered
-  created_at: 2025-09-30T18:37:40.463368014Z
+  created_at: 2025-09-30T21:39:01.435134171Z
   dimensions:
     width: 60
     height: 20

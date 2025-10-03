@@ -3,7 +3,7 @@ metadata:
   test_name: TestWindowDragVisual
   step_name: before_drag
   snapshot_type: rgb_layered
-  created_at: 2025-09-18T16:00:56.710521957Z
+  created_at: 2025-10-01T09:12:41.405797223Z
   dimensions:
     width: 70
     height: 20

@@ -8,6 +8,17 @@ func (lb *TListBox) BlockCursor() {
     lb.blockCursorHelper(lb)
 }
 
+// CalcBounds implements TView interface
+func (lb *TListBox) CalcBounds(bounds *TRect, delta TPoint) {
+    lb.calcBoundsHelper(lb, bounds, delta)
+}
+
+// ChangeBounds implements TView interface
+func (lb *TListBox) ChangeBounds(bounds TRect) {
+    lb.changeBoundsHelper(bounds)
+    lb.DrawView()
+}
+
 // DragView implements TView interface
 func (lb *TListBox) DragView(event *TEvent, mode byte, limits TRect, minSize, maxSize TPoint) {
     lb.dragViewHelper(lb, event, mode, limits, minSize, maxSize)
@@ -16,6 +27,11 @@ func (lb *TListBox) DragView(event *TEvent, mode byte, limits TRect, minSize, ma
 // Draw implements TView interface
 func (lb *TListBox) Draw() {
     lb.drawHelper(lb)
+}
+
+// DrawUnderRect implements TView interface
+func (lb *TListBox) DrawUnderRect(rect TRect, lastView TView) {
+    lb.drawUnderRectHelper(lb, rect, lastView)
 }
 
 // DrawView implements TView interface
@@ -86,5 +102,10 @@ func (lb *TListBox) Show() {
 // ShutDown implements TView interface
 func (lb *TListBox) ShutDown() {
     lb.shutDownHelper(lb)
+}
+
+// SizeLimits implements TView interface
+func (lb *TListBox) SizeLimits() (TPoint, TPoint) {
+    return lb.sizeLimitsHelper()
 }
 

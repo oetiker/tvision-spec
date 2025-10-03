@@ -8,6 +8,17 @@ func (mb *TMessageBox) BlockCursor() {
     mb.blockCursorHelper(mb)
 }
 
+// CalcBounds implements TView interface
+func (mb *TMessageBox) CalcBounds(bounds *TRect, delta TPoint) {
+    mb.calcBoundsHelper(mb, bounds, delta)
+}
+
+// ChangeBounds implements TView interface
+func (mb *TMessageBox) ChangeBounds(bounds TRect) {
+    mb.changeBoundsHelper(bounds)
+    mb.DrawView()
+}
+
 // DragView implements TView interface
 func (mb *TMessageBox) DragView(event *TEvent, mode byte, limits TRect, minSize, maxSize TPoint) {
     mb.dragViewHelper(mb, event, mode, limits, minSize, maxSize)
@@ -21,6 +32,11 @@ func (mb *TMessageBox) Draw() {
 // DrawSubViews implements TView interface
 func (mb *TMessageBox) DrawSubViews(start, end TView) {
     mb.drawSubViewsHelper(mb, start, end)
+}
+
+// DrawUnderRect implements TView interface
+func (mb *TMessageBox) DrawUnderRect(rect TRect, lastView TView) {
+    mb.drawUnderRectHelper(mb, rect, lastView)
 }
 
 // DrawView implements TView interface
@@ -121,6 +137,11 @@ func (mb *TMessageBox) Show() {
 // ShutDown implements TView interface
 func (mb *TMessageBox) ShutDown() {
     mb.shutDownHelper(mb)
+}
+
+// SizeLimits implements TView interface
+func (mb *TMessageBox) SizeLimits() (TPoint, TPoint) {
+    return mb.sizeLimitsHelper()
 }
 
 // Unlock implements TView interface

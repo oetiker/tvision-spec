@@ -8,6 +8,17 @@ func (st *TStaticText) BlockCursor() {
     st.blockCursorHelper(st)
 }
 
+// CalcBounds implements TView interface
+func (st *TStaticText) CalcBounds(bounds *TRect, delta TPoint) {
+    st.calcBoundsHelper(st, bounds, delta)
+}
+
+// ChangeBounds implements TView interface
+func (st *TStaticText) ChangeBounds(bounds TRect) {
+    st.changeBoundsHelper(bounds)
+    st.DrawView()
+}
+
 // DragView implements TView interface
 func (st *TStaticText) DragView(event *TEvent, mode byte, limits TRect, minSize, maxSize TPoint) {
     st.dragViewHelper(st, event, mode, limits, minSize, maxSize)
@@ -16,6 +27,11 @@ func (st *TStaticText) DragView(event *TEvent, mode byte, limits TRect, minSize,
 // Draw implements TView interface
 func (st *TStaticText) Draw() {
     st.drawHelper(st)
+}
+
+// DrawUnderRect implements TView interface
+func (st *TStaticText) DrawUnderRect(rect TRect, lastView TView) {
+    st.drawUnderRectHelper(st, rect, lastView)
 }
 
 // DrawView implements TView interface
@@ -86,5 +102,10 @@ func (st *TStaticText) Show() {
 // ShutDown implements TView interface
 func (st *TStaticText) ShutDown() {
     st.shutDownHelper(st)
+}
+
+// SizeLimits implements TView interface
+func (st *TStaticText) SizeLimits() (TPoint, TPoint) {
+    return st.sizeLimitsHelper()
 }
 

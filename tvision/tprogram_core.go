@@ -1035,6 +1035,16 @@ func (p *TProgramCore) handleEventHelper(actual TProgram, event *TEvent) bool {
 				}
 			}
 		}
+
+		// Route unhandled EvCommand events to desktop
+		// WHY: Commands like CmZoom, CmClose, etc. from status line need to reach active window
+		// This matches C++ TProgram behavior where commands flow to focused view
+		if p.deskTop != nil {
+			LogDebug("TProgram.HandleEvent: Routing EvCommand %d to desktop", event.Message.Command)
+			if p.deskTop.HandleEvent(event) {
+				return true
+			}
+		}
 	}
 
 	// Handle keyboard events for Alt+number window selection
@@ -1137,12 +1147,12 @@ func (p *TProgramCore) InitScreen() {
 }
 
 // ChangeBounds handles resizing of the program and updates standard components
-func (p *TProgramCore) ChangeBounds(bounds TRect) {
+func (p *TProgramCore) changeBoundsHelper(bounds TRect) {
 	LogDebug("TProgram.ChangeBounds: Called with bounds (%d,%d)-(%d,%d)",
 		bounds.A.X, bounds.A.Y, bounds.B.X, bounds.B.Y)
 
 	// First update our own bounds
-	p.TGroupCore.ChangeBounds(bounds)
+	p.TGroupCore.changeBoundsHelper(bounds)
 	
 	// Now update the bounds of our standard components
 	// These have fixed positions relative to the screen edges
@@ -1194,7 +1204,7 @@ func (p *TProgramCore) SetScreenMode(mode uint16) {
 	width, height := p.screen.GetSize()
 	newBounds := NewTRect(0, 0, width, height)
 	LogDebug("TProgram.SetScreenMode: Calling ChangeBounds with new size %dx%d", width, height)
-	p.ChangeBounds(newBounds)
+	p.changeBoundsHelper(newBounds)
 	
 	// Note: The embedding type should handle state changes and redraw
 	// This core method just handles the layout changes

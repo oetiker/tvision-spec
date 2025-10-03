@@ -43,6 +43,11 @@ type TViewCore struct {
 //     receiver.drawViewHelper(receiver)
 // }
 //
+// boilerplate:DrawUnderRect
+// func (receiver *Type) DrawUnderRect(rect TRect, lastView TView) {
+//     receiver.drawUnderRectHelper(receiver, rect, lastView)
+// }
+//
 // boilerplate:NextView
 // func (receiver *Type) NextView() TView {
 //     return receiver.nextViewHelper(receiver)
@@ -173,44 +178,56 @@ func (v *TViewCore) GetBounds() TRect {
 	return v.bounds
 }
 
-// SetBounds sets the view's bounds and updates related fields
+// SetBounds sets the view's bounds (just updates fields, doesn't redraw)
+// Matches C++ TView::setBounds
 func (v *TViewCore) SetBounds(bounds TRect) {
+	LogDebug("TViewCore.SetBounds: old bounds=%v size=%v, new bounds=%v new size=%v",
+		v.bounds, v.size, bounds, bounds.Size())
 	v.bounds = bounds
 	v.origin = bounds.A
 	v.size = bounds.Size()
-	v.ChangeBounds(bounds)
 }
 
 // ChangeBounds is called when bounds change (for derived types to override)
-func (v *TViewCore) ChangeBounds(bounds TRect) {
-	// Base implementation - just update the bounds directly without calling SetBounds
-	// to avoid infinite recursion
-	v.bounds = bounds
-	v.origin = bounds.A
-	v.size = bounds.Size()
+// Matches C++ TView::changeBounds - calls setBounds then drawView
+// boilerplate:ChangeBounds
+// func (receiver *Type) ChangeBounds(bounds TRect) {
+//     receiver.changeBoundsHelper(bounds)
+//     receiver.DrawView()
+// }
+func (v *TViewCore) changeBoundsHelper(bounds TRect) {
+	LogDebug("TViewCore.changeBoundsHelper: Called, current bounds=%v, new bounds=%v", v.bounds, bounds)
+	// Base implementation matches C++ TView::changeBounds
+	v.SetBounds(bounds)
+	// Note: DrawView() is called by the generated public method (see boilerplate template)
 }
 
-
-// grow applies the grow logic from C++ TurboVision
-// When GfGrowRel is set, it scales proportionally
-func (v *TViewCore) grow(pos int, oldSize int, delta int) int {
+// grow applies the grow logic from C++ TurboVision (tview.cpp:123-132)
+// Matches C++: static inline void grow( TView *p, int s, int d, int &i )
+// where s = new owner size (after resize), d = delta
+func (v *TViewCore) grow(pos int, newSize int, delta int) int {
 	if v.growMode&GfGrowRel != 0 {
 		// Proportional scaling when GfGrowRel is set
-		// Formula from C++: i = (i * s + ((s - d) >> 1)) / (s - d)
+		// C++ formula: i = (i * s + ((s - d) >> 1)) / (s - d)
 		// where s = new size, d = delta, s - d = old size
-		newSize := oldSize + delta
+		oldSize := newSize - delta
 		if oldSize != 0 {
 			// Scale proportionally, with rounding
 			return (pos*newSize + (oldSize >> 1)) / oldSize
 		}
 	}
 	// Absolute movement when GfGrowRel is not set
+	// C++: i += d
 	return pos + delta
 }
 
 // SizeLimits returns the minimum and maximum size for this view
 // Base implementation from C++ TView::sizeLimits
-func (v *TViewCore) SizeLimits() (TPoint, TPoint) {
+// boilerplate:SizeLimits
+// func (receiver *Type) SizeLimits() (TPoint, TPoint) {
+//     return receiver.sizeLimitsHelper()
+// }
+func (v *TViewCore) sizeLimitsHelper() (TPoint, TPoint) {
 	min := TPoint{X: 0, Y: 0}
 	max := TPoint{X: 32767, Y: 32767} // INT_MAX equivalent
 
@@ -330,34 +347,46 @@ func (v *TViewCore) GetOrigin() TPoint {
 }
 
 
-func (v *TViewCore) CalcBounds(bounds *TRect, delta TPoint) {
-	// Base implementation - no size limits for basic views
+// boilerplate:CalcBounds
+// func (receiver *Type) CalcBounds(bounds *TRect, delta TPoint) {
+//     receiver.calcBoundsHelper(receiver, bounds, delta)
+// }
+func (v *TViewCore) calcBoundsHelper(actual TView, bounds *TRect, delta TPoint) {
+	// Base implementation - matches C++ TView::calcBounds() from tview.cpp:129-148
 	newBounds := v.GetBounds()
 
-	// Get the old owner size (before resize)
-	oldOwnerSize := TPoint{X: 0, Y: 0}
+	// Get the NEW owner size (after resize) - matches C++ tview.cpp:138,147
+	// C++: short s = owner->size.x (this is the NEW size after resize)
+	newOwnerSize := TPoint{X: 0, Y: 0}
 	if v.owner != nil {
 		ownerBounds := v.owner.GetBounds()
-		ownerSize := ownerBounds.Size()
-		oldOwnerSize.X = ownerSize.X - delta.X
-		oldOwnerSize.Y = ownerSize.Y - delta.Y
+		newOwnerSize = ownerBounds.Size()
 	}
 
 	// Apply grow mode logic based on flags
+	// C++ passes s (new size) and d (delta) to grow()
 	if v.growMode&GfGrowLoX != 0 {
-		newBounds.A.X = v.grow(newBounds.A.X, oldOwnerSize.X, delta.X)
+		newBounds.A.X = v.grow(newBounds.A.X, newOwnerSize.X, delta.X)
 	}
 	if v.growMode&GfGrowHiX != 0 {
-		newBounds.B.X = v.grow(newBounds.B.X, oldOwnerSize.X, delta.X)
+		newBounds.B.X = v.grow(newBounds.B.X, newOwnerSize.X, delta.X)
 	}
 	if v.growMode&GfGrowLoY != 0 {
-		newBounds.A.Y = v.grow(newBounds.A.Y, oldOwnerSize.Y, delta.Y)
+		newBounds.A.Y = v.grow(newBounds.A.Y, newOwnerSize.Y, delta.Y)
 	}
 	if v.growMode&GfGrowHiY != 0 {
-		newBounds.B.Y = v.grow(newBounds.B.Y, oldOwnerSize.Y, delta.Y)
+		newBounds.B.Y = v.grow(newBounds.B.Y, newOwnerSize.Y, delta.Y)
 	}
 
-	// Base views have no size limits - derived types can override to add them
+	// Apply size limits - matches C++ tview.cpp:145-148
+	// C++: TPoint minLim, maxLim;
+	//      sizeLimits(minLim, maxLim);
+	//      fitToLimits(bounds.a.x, bounds.b.x, minLim.x, maxLim.x, resizeBalance.x);
+	//      fitToLimits(bounds.a.y, bounds.b.y, minLim.y, maxLim.y, resizeBalance.y);
+	minSize, maxSize := actual.SizeLimits()
+	v.fitToLimits(&newBounds.A.X, &newBounds.B.X, minSize.X, maxSize.X, &v.resizeBalance.X)
+	v.fitToLimits(&newBounds.A.Y, &newBounds.B.Y, minSize.Y, maxSize.Y, &v.resizeBalance.Y)
+
 	*bounds = newBounds
 }
 
@@ -684,9 +713,10 @@ func (v *TViewCore) hideHelper(actual TView) {
 // Locate moves and resizes the view to the specified bounds with size limits enforcement
 // locateHelper is an internal helper for types implementing Locate
 // The actual parameter should be the concrete type (TWindow, TButton, etc.)
+// Matches C++ TView::locate (tview.cpp:583-603)
 func (v *TViewCore) locateHelper(actual TView, bounds TRect) {
 	// Get size limits
-	minSize, maxSize := v.SizeLimits()
+	minSize, maxSize := actual.SizeLimits()
 
 	// Calculate the requested size
 	width := bounds.B.X - bounds.A.X
@@ -706,8 +736,14 @@ func (v *TViewCore) locateHelper(actual TView, bounds TRect) {
 		height = maxSize.Y
 	}
 
+	// Save old bounds BEFORE changing
+	// Matches C++: TRect r = getBounds();
+	oldBounds := v.bounds
+	LogDebug("locateHelper: %T old bounds=%v, requested bounds=%v", actual, oldBounds, bounds)
+
 	// Set the new bounds
-	v.bounds = TRect{
+	// Matches C++: (done inside changeBounds via setBounds)
+	newBounds := TRect{
 		A: bounds.A,
 		B: TPoint{
 			X: bounds.A.X + width,
@@ -715,16 +751,42 @@ func (v *TViewCore) locateHelper(actual TView, bounds TRect) {
 		},
 	}
 
-	// Update related fields
-	v.origin = v.bounds.A
-	v.size = v.bounds.Size()
+	// Check if bounds actually changed
+	// Matches C++: if( bounds != r )
+	if newBounds.Equals(oldBounds) {
+		LogDebug("locateHelper: %T bounds unchanged, returning", actual)
+		return
+	}
 
-	// Notify of bounds change
-	v.ChangeBounds(v.bounds)
+	LogDebug("locateHelper: %T new bounds=%v (after size limits)", actual, newBounds)
 
-	// Draw if visible - using actual view
-	if v.GetState(SfVisible) {
-		actual.DrawView()
+	// Notify of bounds change and redraw at new position
+	// Matches C++: changeBounds( bounds );
+	// NOTE: Do NOT update v.bounds/v.size here - ChangeBounds will do it via SetBounds
+	// This ensures changeBoundsHelper can calculate the correct delta (new size - OLD size)
+	LogDebug("locateHelper: %T calling ChangeBounds(%v)", actual, newBounds)
+	actual.ChangeBounds(newBounds)
+
+	// Clear the old area by redrawing background/other views
+	// Matches C++: if( owner != 0 && (state & sfVisible) != 0 ) { drawUnderRect( r, 0 ); }
+	if v.owner != nil && v.GetState(SfVisible) {
+		clearRect := oldBounds
+
+		// Only union with new bounds if we have a shadow
+		// Matches C++: if( (state & sfShadow) != 0 ) r.Union(bounds);
+		// TODO: Uncomment when we implement SfShadow
+		// if v.GetState(SfShadow) {
+		//     clearRect.Union(v.bounds)
+		//     clearRect.B.X += shadowSize.X
+		//     clearRect.B.Y += shadowSize.Y
+		// }
+
+		// Redraw background/other views in the old area to clear it
+		LogDebug("locateHelper: %T calling DrawUnderRect to clear old area %v", actual, clearRect)
+		actual.DrawUnderRect(clearRect, nil)
+	} else {
+		LogDebug("locateHelper: %T NOT calling DrawUnderRect (owner=%v, visible=%v)",
+			actual, v.owner != nil, v.GetState(SfVisible))
 	}
 }
 
@@ -889,15 +951,6 @@ func (v *TViewCore) GetDragMode() byte {
 	return byte(v.dragMode)
 }
 
-// CalcBounds is a helper function that ensures polymorphic CalcBounds calls work correctly
-// Similar to DrawView, this ensures the correct CalcBounds implementation is called
-func CalcBounds(v TView, bounds *TRect, delta TPoint) {
-	if v == nil || bounds == nil {
-		return
-	}
-	// Interface dispatch ensures correct CalcBounds() is called
-	v.CalcBounds(bounds, delta)
-}
 
 // drawViewHelper is a helper method that draws a view if it's exposed and connected to a program
 // This matches the C++ TView::drawView() behavior but works correctly with Go interfaces
@@ -922,6 +975,51 @@ func (v *TViewCore) drawViewHelper(actual TView) {
 	LogDebug("DrawView: Drawing %T (SfExposed=true)", actual)
 	actual.Draw()  // Interface dispatch ensures correct Draw() is called
 	// TODO: Add drawCursor equivalent if needed
+}
+
+// drawUnderRectHelper redraws the area under this view within the specified rectangle
+// Matches C++ TView::drawUnderRect (tview.cpp:387-392)
+// This is used to clear old window positions when a view moves
+func (v *TViewCore) drawUnderRectHelper(actual TView, rect TRect, lastView TView) {
+	LogDebug("drawUnderRectHelper: Called for %T, rect=%v, lastView=%T", actual, rect, lastView)
+
+	if v.owner == nil {
+		LogDebug("drawUnderRectHelper: No owner, returning")
+		return
+	}
+
+	// Owner must be a TGroup to have clip and DrawSubViews
+	ownerGroup, ok := v.owner.(TGroup)
+	if !ok {
+		LogDebug("drawUnderRectHelper: Owner %T is not a TGroup, returning", v.owner)
+		return
+	}
+
+	// Save owner's clip region
+	// Matches C++: (implicit - save old clip)
+	oldClip := ownerGroup.GetClip()
+	LogDebug("drawUnderRectHelper: Old clip=%v", oldClip)
+
+	// Intersect with specified rectangle
+	// Matches C++: owner->clip.intersect(r)
+	newClip := oldClip
+	newClip.Intersect(rect)
+	ownerGroup.SetClip(newClip)
+	LogDebug("drawUnderRectHelper: New clip=%v (after intersect with rect)", newClip)
+
+	// Redraw views AFTER this one in the clipped area to clear the old position
+	// Matches C++: owner->drawSubViews(nextView(), lastView)
+	// Note: Use GetNext() not NextView() - GetNext() returns the raw circular pointer
+	// When this window is last/topmost, GetNext() wraps to first view (background)
+	// This allows DrawSubViews to redraw background and other windows behind this one
+	nextView := actual.GetNext()
+	LogDebug("drawUnderRectHelper: Will redraw from nextView=%T to lastView=%T", nextView, lastView)
+	ownerGroup.DrawSubViews(nextView, lastView)
+
+	// Restore original clip
+	// Matches C++: owner->clip = owner->getExtent()
+	ownerGroup.SetClip(oldClip)
+	LogDebug("drawUnderRectHelper: Restored clip to %v", oldClip)
 }
 
 

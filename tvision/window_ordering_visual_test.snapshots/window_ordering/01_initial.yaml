@@ -3,7 +3,7 @@ metadata:
   test_name: TestWindowOrderingVisual
   step_name: window_ordering/01_initial
   snapshot_type: rgb_layered
-  created_at: 2025-09-18T16:00:54.032301033Z
+  created_at: 2025-10-01T09:12:39.549115036Z
   dimensions:
     width: 80
     height: 25

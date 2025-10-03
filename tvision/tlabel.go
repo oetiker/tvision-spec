@@ -46,11 +46,14 @@ func (l *TLabel) Draw() {
 		hotkeyColor = GetThemeColor(ThemeLabelShortcut)
 	}
 	
-	// Draw the text with hotkey highlighting
+	// Fill position 0 with space (C++ tlabel.cpp:62 - moveChar(0, ' ', color, size.x))
+	l.WriteChar(0, 0, ' ', normalColor)
+
+	// Draw the text starting at position 1 (C++ tlabel.cpp:64 - moveCStr(1, text, color))
 	text := l.Text
-	x := 0
+	x := 1  // Start at position 1, not 0
 	hotkeyFound := false
-	
+
 	for i := 0; i < len(text); i++ {
 		if text[i] == '~' && i+1 < len(text) && !hotkeyFound {
 			// This is the hotkey marker
@@ -69,7 +72,7 @@ func (l *TLabel) Draw() {
 			}
 		}
 	}
-	
+
 	// Fill remaining space
 	for ; x < size.X; x++ {
 		l.WriteChar(x, 0, ' ', normalColor)

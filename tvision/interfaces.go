@@ -20,8 +20,9 @@ type TView interface {
 	// Drawing
 	Draw()
 	DrawView()
+	DrawUnderRect(rect TRect, lastView TView)
 	Exposed() bool
-	
+
 	// State management
 	GetState(flag StateFlags) bool
 	SetState(flag StateFlags, enable bool)
@@ -80,7 +81,11 @@ type TGroup interface {
 	// Drawing
 	DrawSubViews(start, end TView)
 	Redraw()
-	
+
+	// Clipping
+	GetClip() TRect
+	SetClip(rect TRect)
+
 	// Focus management
 	SelectNext()
 	SelectPrev()

@@ -3,7 +3,7 @@ metadata:
   test_name: TestWindowMultipleVisual
   step_name: two_windows
   snapshot_type: rgb_layered
-  created_at: 2025-09-18T16:00:56.442384346Z
+  created_at: 2025-10-01T09:38:25.442097667Z
   dimensions:
     width: 80
     height: 25

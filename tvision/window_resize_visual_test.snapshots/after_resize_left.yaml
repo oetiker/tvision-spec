@@ -3,7 +3,7 @@ metadata:
   test_name: TestWindowResizeVisual
   step_name: after_resize_left
   snapshot_type: rgb_layered
-  created_at: 2025-09-18T16:00:55.237801149Z
+  created_at: 2025-10-01T09:12:40.295545638Z
   dimensions:
     width: 80
     height: 25

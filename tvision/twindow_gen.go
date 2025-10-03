@@ -8,6 +8,17 @@ func (w *TWindow) BlockCursor() {
     w.blockCursorHelper(w)
 }
 
+// CalcBounds implements TView interface
+func (w *TWindow) CalcBounds(bounds *TRect, delta TPoint) {
+    w.calcBoundsHelper(w, bounds, delta)
+}
+
+// ChangeBounds implements TView interface
+func (w *TWindow) ChangeBounds(bounds TRect) {
+    w.changeBoundsHelper(bounds)
+    w.DrawView()
+}
+
 // DragView implements TView interface
 func (w *TWindow) DragView(event *TEvent, mode byte, limits TRect, minSize, maxSize TPoint) {
     w.dragViewHelper(w, event, mode, limits, minSize, maxSize)
@@ -21,6 +32,11 @@ func (w *TWindow) Draw() {
 // DrawSubViews implements TView interface
 func (w *TWindow) DrawSubViews(start, end TView) {
     w.drawSubViewsHelper(w, start, end)
+}
+
+// DrawUnderRect implements TView interface
+func (w *TWindow) DrawUnderRect(rect TRect, lastView TView) {
+    w.drawUnderRectHelper(w, rect, lastView)
 }
 
 // DrawView implements TView interface
@@ -121,6 +137,11 @@ func (w *TWindow) Show() {
 // ShutDown implements TView interface
 func (w *TWindow) ShutDown() {
     w.shutDownHelper(w)
+}
+
+// SizeLimits implements TView interface
+func (w *TWindow) SizeLimits() (TPoint, TPoint) {
+    return w.sizeLimitsHelper()
 }
 
 // Unlock implements TView interface

@@ -3,6 +3,22 @@
 package tvision
 
 
+// CalcBounds implements TView interface
+func (rg *TRadioButtons) CalcBounds(bounds *TRect, delta TPoint) {
+    rg.calcBoundsHelper(rg, bounds, delta)
+}
+
+// ChangeBounds implements TView interface
+func (rg *TRadioButtons) ChangeBounds(bounds TRect) {
+    rg.changeBoundsHelper(bounds)
+    rg.DrawView()
+}
+
+// DrawUnderRect implements TView interface
+func (rg *TRadioButtons) DrawUnderRect(rect TRect, lastView TView) {
+    rg.drawUnderRectHelper(rg, rect, lastView)
+}
+
 // DrawView implements TView interface
 func (rg *TRadioButtons) DrawView() {
     rg.drawViewHelper(rg)
@@ -26,5 +42,10 @@ func (rg *TRadioButtons) NextView() TView {
 // PrevView implements TView interface
 func (rg *TRadioButtons) PrevView() TView {
     return rg.prevViewHelper(rg)
+}
+
+// SizeLimits implements TView interface
+func (rg *TRadioButtons) SizeLimits() (TPoint, TPoint) {
+    return rg.sizeLimitsHelper()
 }
 

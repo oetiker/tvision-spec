@@ -23,13 +23,17 @@ type TWindow struct {
 }
 
 func NewTWindow(bounds TRect, title string, number int) *TWindow {
+	LogDebug("NewTWindow: Creating window with bounds=%v, title=%s", bounds, title)
+	groupCore := NewTGroupCore(bounds)
+	LogDebug("NewTWindow: NewTGroupCore returned size=%v", groupCore.size)
 	w := &TWindow{
-		TGroupCore: NewTGroupCore(bounds),
+		TGroupCore: groupCore,
 		Flags:      WfMove | WfGrow | WfClose | WfZoom,
 		Number:     number,
 		Title:      title,
 		Palette:    WpBlueWindow,
 	}
+	LogDebug("NewTWindow: After struct creation, w.size=%v", w.size)
 	
 	w.state |= SfShadow | SfVisible
 	w.options |= OfSelectable | OfTopSelect
@@ -56,17 +60,17 @@ func (w *TWindow) SetTitle(title string) {
 }
 
 // SizeLimits overrides the base implementation to enforce minimum window size
-func (w *TWindow) SizeLimits() (TPoint, TPoint) {
-	min, max := w.TGroupCore.SizeLimits()
+func (w *TWindow) sizeLimitsHelper() (TPoint, TPoint) {
+	min, max := w.TGroupCore.sizeLimitsHelper()
 	// Enforce minimum window size like C++ TWindow
 	min = MinWinSize
 	LogDebug("TWindow.SizeLimits: Returning min=%dx%d, max=%dx%d", min.X, min.Y, max.X, max.Y)
 	return min, max
 }
 
-// CalcBounds overrides to apply minimum window size constraints
-func (w *TWindow) CalcBounds(bounds *TRect, delta TPoint) {
-	LogDebug("TWindow.CalcBounds: Called with bounds %v, delta %v", *bounds, delta)
+// calcBoundsHelper overrides to apply minimum window size constraints
+func (w *TWindow) calcBoundsHelper(actual TView, bounds *TRect, delta TPoint) {
+	LogDebug("TWindow.calcBoundsHelper: Called with bounds %v, delta %v", *bounds, delta)
 	// First apply the standard grow mode logic
 	newBounds := w.GetBounds()
 
@@ -94,8 +98,8 @@ func (w *TWindow) CalcBounds(bounds *TRect, delta TPoint) {
 		newBounds.B.Y = w.grow(newBounds.B.Y, oldOwnerSize.Y, delta.Y)
 	}
 
-	// Apply TWindow's size limits
-	minLim, maxLim := w.SizeLimits()
+	// Apply TWindow's size limits using polymorphic call
+	minLim, maxLim := actual.SizeLimits()
 	w.fitToLimits(&newBounds.A.X, &newBounds.B.X, minLim.X, maxLim.X, &w.resizeBalance.X)
 	w.fitToLimits(&newBounds.A.Y, &newBounds.B.Y, minLim.Y, maxLim.Y, &w.resizeBalance.Y)
 
@@ -168,14 +172,16 @@ func (w *TWindow) SetBounds(bounds TRect) {
 
 
 // locateHelper moves and resizes the window to the specified bounds
-func (w *TWindow) locateViewHelper(actual TView, bounds TRect) {
-	LogDebug("TWindow.locateViewHelper: Called with bounds %v", bounds)
+func (w *TWindow) locateHelper(actual TView, bounds TRect) {
+	LogDebug("TWindow.locateHelper: ENTRY with bounds %v, current w.bounds=%v", bounds, w.bounds)
 
-	// Call base implementation using helper
-	w.TViewCore.locateHelper(actual, bounds)
+	// Call immediate parent (TGroupCore), which delegates to TViewCore
+	w.TGroupCore.locateHelper(actual, bounds)
 
 	// Update frame to match new window size
+	LogDebug("TWindow.locateHelper: About to call updateFrameBounds(), w.bounds=%v", w.bounds)
 	w.updateFrameBounds()
+	LogDebug("TWindow.locateHelper: EXIT after updateFrameBounds()")
 }
 
 // updateFrameBounds updates the frame to match the window size
@@ -194,7 +200,7 @@ func (w *TWindow) updateFrameBounds() {
 }
 
 // dragViewHelper overrides to ensure the drag handler gets *TWindow, not *TViewCore
-func (w *TWindow) dragViewViewHelper(actual TView, event *TEvent, mode byte, limits TRect, minSize, maxSize TPoint) {
+func (w *TWindow) dragViewHelper(actual TView, event *TEvent, mode byte, limits TRect, minSize, maxSize TPoint) {
 	LogDebug("TWindow.DragView: Starting drag with mode %d, passing *TWindow to handler", mode)
 
 	// Set dragging state
@@ -247,17 +253,18 @@ func (w *TWindow) Zoom() {
 		// We're zoomed if our size equals maxSize (matching C++ logic)
 		currentSize := TPoint{X: w.bounds.B.X - w.bounds.A.X, Y: w.bounds.B.Y - w.bounds.A.Y}
 		isZoomed := currentSize.Equals(maxSize)
-		
+
 		LogDebug("TWindow.Zoom: Current size=%v, max size=%v, isZoomed=%v, saved ZoomRect=%v",
 			currentSize, maxSize, isZoomed, w.ZoomRect)
-		
-		if isZoomed && !w.ZoomRect.IsEmpty() {
-			// Currently zoomed and we have saved bounds - restore them
+
+		// Matches C++: if (size != maxSize) zoom else restore
+		// C++ does NOT check if zoomRect is empty before restoring
+		if isZoomed {
+			// Currently zoomed - restore to saved bounds
 			LogDebug("TWindow.Zoom: Restoring to saved bounds %v", w.ZoomRect)
 			w.Locate(w.ZoomRect)
 		} else {
-			// Not zoomed or no saved bounds - maximize
-			// Save current bounds before zooming
+			// Not zoomed - maximize (save current bounds first)
 			w.ZoomRect = w.bounds
 			
 			// Create maximized bounds (0,0 to maxSize)
@@ -269,16 +276,12 @@ func (w *TWindow) Zoom() {
 			LogDebug("TWindow.Zoom: Saving current bounds %v and zooming to %v", w.bounds, zoomBounds)
 			w.Locate(zoomBounds)
 		}
-		
-		// Force a full desktop redraw after zoom/unzoom to clear any artifacts
-		if w.owner != nil {
-			if ownerView, ok := w.owner.(TView); ok {
-				ownerView.DrawView()
-				// Screen will be flushed automatically in event loop
-			}
-		}
-		
+
+		// Note: Locate() now automatically clears old window position via DrawUnderRect
+		// (matches C++ TView::locate behavior)
+
 		// Ensure minimum size is respected
+		LogDebug("TWindow.Zoom: After Locate, w.size=%v, minSize=%v", w.size, minSize)
 		if w.size.X < minSize.X || w.size.Y < minSize.Y {
 			newBounds := w.bounds
 			if w.size.X < minSize.X {
@@ -287,6 +290,7 @@ func (w *TWindow) Zoom() {
 			if w.size.Y < minSize.Y {
 				newBounds.B.Y = newBounds.A.Y + minSize.Y
 			}
+			LogDebug("TWindow.Zoom: Size below minimum, calling Locate(%v)", newBounds)
 			w.Locate(newBounds)
 		}
 	}
@@ -409,10 +413,13 @@ func (w *TWindow) handleEventGroupHelper(actual TView, event *TEvent) bool {
 				return true
 			}
 		case CmZoom:
-			LogDebug("TWindow.HandleEvent: Received CmZoom command, WfZoom flag=%v", (w.Flags & WfZoom) != 0)
+			LogDebug("TWindow.handleEventGroupHelper: Received CmZoom command, event.What=%d, WfZoom flag=%v", event.What, (w.Flags & WfZoom) != 0)
 			if (w.Flags & WfZoom) != 0 {
+				LogDebug("TWindow.handleEventGroupHelper: Clearing event and calling Zoom()")
 				event.Clear()
+				LogDebug("TWindow.handleEventGroupHelper: After Clear(), event.What=%d", event.What)
 				w.Zoom()
+				return true  // Return true to indicate event was handled
 			}
 		}
 	}
@@ -489,8 +496,43 @@ func (w *TWindow) drawGroupHelper(actual TView) {
 }
 
 func (w *TWindow) DrawShadow() {
-	// In a real implementation, would draw shadow using platform
-	// For now, this is a placeholder
+	// Get shadow color using parent-query approach
+	shadowColor := GetShadowColorForView(w, ThemeWindowShadow)
+
+	// Get window bounds
+	bounds := w.GetBounds()
+	size := bounds.Size()
+
+	// Draw right edge shadow (vertical line)
+	// Starts at Y=ShadowSize.Y (skips top-right corner)
+	// Extends down the full height of the view
+	if ShadowSize.X > 0 {
+		buf := NewTDrawBuffer(ShadowSize.X)
+		for y := ShadowSize.Y; y < size.Y; y++ {
+			// Read existing cells and preserve characters
+			for x := 0; x < ShadowSize.X; x++ {
+				ch, _ := w.ReadScreenCell(size.X+x, y)
+				buf.MoveChar(x, ch, shadowColor, 1)
+			}
+			w.WriteBuf(size.X, y, ShadowSize.X, 1, buf)
+		}
+	}
+
+	// Draw bottom edge shadow (horizontal line)
+	// Starts at X=ShadowSize.X (skips bottom-left corner)
+	// Extends across the full width plus shadow width
+	if ShadowSize.Y > 0 {
+		width := size.X + ShadowSize.X - ShadowSize.X
+		buf := NewTDrawBuffer(width)
+		for y := 0; y < ShadowSize.Y; y++ {
+			// Read existing cells and preserve characters
+			for x := 0; x < width; x++ {
+				ch, _ := w.ReadScreenCell(ShadowSize.X+x, size.Y+y)
+				buf.MoveChar(x, ch, shadowColor, 1)
+			}
+			w.WriteBuf(ShadowSize.X, size.Y+y, width, 1, buf)
+		}
+	}
 }
 
 // StandardScrollBar creates and inserts a standard scroll bar

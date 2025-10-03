@@ -65,8 +65,9 @@ const (
 	ThemeWindowTitle         = "window.title"
 	ThemeWindowTitleActive   = "window.title.active"
 	ThemeWindowTitleDrag     = "window.title.drag"
+	ThemeWindowShadow        = "window.shadow"
 	// Note: Windows don't have their own background - they show the frame's background
-	
+
 	// Desktop colors
 	ThemeDesktopBackground   = "desktop.background"
 	ThemeDesktopPattern      = "desktop.pattern"
@@ -78,13 +79,15 @@ const (
 	ThemeMenuBar             = "menu.bar"
 	ThemeMenuBarSelected     = "menu.bar.selected"
 	ThemeMenuHotkey          = "menu.hotkey"
-	
+	ThemeMenuBoxShadow       = "menu.box.shadow"
+
 	// Dialog colors  
 	ThemeDialogBackground    = "dialog.background"
 	ThemeDialogFrame         = "dialog.frame"
 	ThemeDialogTitle         = "dialog.title"
 	ThemeDialogText          = "dialog.text"
-	
+	ThemeDialogShadow        = "dialog.shadow"
+
 	// Button colors
 	ThemeButtonNormal        = "button.normal"
 	ThemeButtonFocused       = "button.focused"
@@ -297,8 +300,13 @@ func CreateClassicTheme() *TTheme {
 		NewColorBIOS(0x05), // Magenta background
 		0,
 	))
+	theme.SetColor(ThemeWindowShadow, NewColorAttr(
+		NewColorBIOS(0x08), // Dark gray foreground (matches C++ shadowAttr)
+		NewColorBIOS(0x01), // Blue background (desktop color)
+		0,
+	))
 	// Note: No ThemeWindowBackground - windows show their frame's background
-	
+
 	// Desktop colors
 	theme.SetColor(ThemeDesktopBackground, NewColorAttr(
 		NewColorBIOS(0x07), // Light gray
@@ -342,7 +350,12 @@ func CreateClassicTheme() *TTheme {
 		NewColorBIOS(0x02), // Green
 		0,
 	))
-	
+	theme.SetColor(ThemeMenuBoxShadow, NewColorAttr(
+		NewColorBIOS(0x08), // Dark gray foreground (matches C++ shadowAttr)
+		NewColorBIOS(0x01), // Blue background (desktop color)
+		0,
+	))
+
 	// Dialog colors
 	theme.SetColor(ThemeDialogBackground, NewColorAttr(
 		NewColorBIOS(0x00), // Black
@@ -364,7 +377,12 @@ func CreateClassicTheme() *TTheme {
 		NewColorBIOS(0x07), // Light gray
 		0,
 	))
-	
+	theme.SetColor(ThemeDialogShadow, NewColorAttr(
+		NewColorBIOS(0x08), // Dark gray foreground (matches C++ shadowAttr)
+		NewColorBIOS(0x01), // Blue background (desktop color)
+		0,
+	))
+
 	// Button colors
 	theme.SetColor(ThemeButtonNormal, NewColorAttr(
 		NewColorBIOS(0x00), // Black
@@ -754,7 +772,26 @@ func CreateDarkTheme() *TTheme {
 		NewColorRGB(0, 0, 0),       // Black
 		0,
 	))
-	
+	theme.SetColor(ThemeWindowShadow, NewColorAttr(
+		NewColorRGB(64, 64, 64),    // Medium gray foreground (visible on black)
+		NewColorRGB(0, 0, 0),       // Black background (desktop color)
+		0,
+	))
+
+	// Menu colors
+	theme.SetColor(ThemeMenuBoxShadow, NewColorAttr(
+		NewColorRGB(64, 64, 64),    // Medium gray foreground (visible on black)
+		NewColorRGB(0, 0, 0),       // Black background (desktop color)
+		0,
+	))
+
+	// Dialog colors
+	theme.SetColor(ThemeDialogShadow, NewColorAttr(
+		NewColorRGB(64, 64, 64),    // Medium gray foreground (visible on black)
+		NewColorRGB(0, 0, 0),       // Black background (desktop color)
+		0,
+	))
+
 	// Add more dark theme colors...
 	// This is a starting point - you can expand this
 	

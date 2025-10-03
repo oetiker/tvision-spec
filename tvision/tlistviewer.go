@@ -98,11 +98,16 @@ func (lv *TListViewer) drawHelper(actual TView) {
 			}
 			
 			// Create draw buffer
+			// First fill entire width with background (matches C++ tlistviw.cpp:132)
 			buf := NewTDrawBuffer(lv.size.X)
-			for i := 0; i < lv.size.X; i++ {
-				buf.MoveChar(i, rune(text[i]), attr, 1)
+			buf.MoveChar(0, ' ', attr, lv.size.X)
+
+			// Then draw text starting at position 1 (not 0) to create left margin
+			// This matches C++ behavior at tlistviw.cpp:139 (curCol+1)
+			for i := 0; i < lv.size.X-1 && i < len(text); i++ {
+				buf.MoveChar(i+1, rune(text[i]), attr, 1)
 			}
-			
+
 			lv.WriteBuf(0, y, lv.size.X, 1, buf)
 		} else {
 			// Clear empty rows
@@ -122,7 +127,7 @@ func (lv *TListViewer) drawHelper(actual TView) {
 	}
 }
 
-// GetText retrieves the text for a list item (to be overridden)
+// GetText retrieves the text for a list item (to be overridden by derived types)
 func (lv *TListViewer) GetText(dest []byte, item int, maxLen int) {
 	// Default implementation - shows item number
 	text := ""
@@ -130,7 +135,7 @@ func (lv *TListViewer) GetText(dest []byte, item int, maxLen int) {
 		// Format as "Item %d"
 		text = "Item " + formatInt(item)
 	}
-	
+
 	// Copy to destination buffer
 	for i := 0; i < maxLen; i++ {
 		if i < len(text) {
@@ -423,8 +428,8 @@ func (lv *TListViewer) updateScrollBars() {
 }
 
 // ChangeBounds handles bounds changes
-func (lv *TListViewer) ChangeBounds(bounds TRect) {
-	lv.TViewCore.ChangeBounds(bounds)
+func (lv *TListViewer) changeBoundsHelper(bounds TRect) {
+	lv.TViewCore.changeBoundsHelper(bounds)
 	
 	// Adjust top item if needed
 	visibleRows := lv.bounds.Size().Y

@@ -3,7 +3,7 @@ metadata:
   test_name: TestDemoWindowVisual
   step_name: demo_window_active
   snapshot_type: rgb_layered
-  created_at: 2025-09-30T18:37:33.772440974Z
+  created_at: 2025-09-30T21:38:54.727555031Z
   dimensions:
     width: 80
     height: 25

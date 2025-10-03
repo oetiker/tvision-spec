@@ -8,9 +8,25 @@ func (l *TLabel) BlockCursor() {
     l.blockCursorHelper(l)
 }
 
+// CalcBounds implements TView interface
+func (l *TLabel) CalcBounds(bounds *TRect, delta TPoint) {
+    l.calcBoundsHelper(l, bounds, delta)
+}
+
+// ChangeBounds implements TView interface
+func (l *TLabel) ChangeBounds(bounds TRect) {
+    l.changeBoundsHelper(bounds)
+    l.DrawView()
+}
+
 // DragView implements TView interface
 func (l *TLabel) DragView(event *TEvent, mode byte, limits TRect, minSize, maxSize TPoint) {
     l.dragViewHelper(l, event, mode, limits, minSize, maxSize)
+}
+
+// DrawUnderRect implements TView interface
+func (l *TLabel) DrawUnderRect(rect TRect, lastView TView) {
+    l.drawUnderRectHelper(l, rect, lastView)
 }
 
 // DrawView implements TView interface
@@ -66,5 +82,10 @@ func (l *TLabel) SetState(flags StateFlags, enable bool) {
 // Show implements TView interface
 func (l *TLabel) Show() {
     l.showHelper(l)
+}
+
+// SizeLimits implements TView interface
+func (l *TLabel) SizeLimits() (TPoint, TPoint) {
+    return l.sizeLimitsHelper()
 }
 

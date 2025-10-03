@@ -8,9 +8,25 @@ func (m *TMemo) BlockCursor() {
     m.blockCursorHelper(m)
 }
 
+// CalcBounds implements TView interface
+func (m *TMemo) CalcBounds(bounds *TRect, delta TPoint) {
+    m.calcBoundsHelper(m, bounds, delta)
+}
+
+// ChangeBounds implements TView interface
+func (m *TMemo) ChangeBounds(bounds TRect) {
+    m.changeBoundsHelper(bounds)
+    m.DrawView()
+}
+
 // DragView implements TView interface
 func (m *TMemo) DragView(event *TEvent, mode byte, limits TRect, minSize, maxSize TPoint) {
     m.dragViewHelper(m, event, mode, limits, minSize, maxSize)
+}
+
+// DrawUnderRect implements TView interface
+func (m *TMemo) DrawUnderRect(rect TRect, lastView TView) {
+    m.drawUnderRectHelper(m, rect, lastView)
 }
 
 // DrawView implements TView interface
@@ -76,5 +92,10 @@ func (m *TMemo) Show() {
 // ShutDown implements TView interface
 func (m *TMemo) ShutDown() {
     m.shutDownHelper(m)
+}
+
+// SizeLimits implements TView interface
+func (m *TMemo) SizeLimits() (TPoint, TPoint) {
+    return m.sizeLimitsHelper()
 }
 

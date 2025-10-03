@@ -8,6 +8,17 @@ func (f *TFileInputLine) BlockCursor() {
     f.blockCursorHelper(f)
 }
 
+// CalcBounds implements TView interface
+func (f *TFileInputLine) CalcBounds(bounds *TRect, delta TPoint) {
+    f.calcBoundsHelper(f, bounds, delta)
+}
+
+// ChangeBounds implements TView interface
+func (f *TFileInputLine) ChangeBounds(bounds TRect) {
+    f.changeBoundsHelper(bounds)
+    f.DrawView()
+}
+
 // DragView implements TView interface
 func (f *TFileInputLine) DragView(event *TEvent, mode byte, limits TRect, minSize, maxSize TPoint) {
     f.dragViewHelper(f, event, mode, limits, minSize, maxSize)
@@ -18,6 +29,11 @@ func (f *TFileInputLine) Draw() {
     f.drawHelper(f)
 }
 
+// DrawUnderRect implements TView interface
+func (f *TFileInputLine) DrawUnderRect(rect TRect, lastView TView) {
+    f.drawUnderRectHelper(f, rect, lastView)
+}
+
 // DrawView implements TView interface
 func (f *TFileInputLine) DrawView() {
     f.drawViewHelper(f)
@@ -26,6 +42,11 @@ func (f *TFileInputLine) DrawView() {
 // Focus implements TView interface
 func (f *TFileInputLine) Focus() bool {
     return f.focusHelper(f)
+}
+
+// HandleEvent implements TView interface
+func (f *TFileInputLine) HandleEvent(event *TEvent) bool {
+    return f.handleEventViewHelper(f, event)
 }
 
 // Hide implements TView interface
@@ -81,5 +102,10 @@ func (f *TFileInputLine) Show() {
 // ShutDown implements TView interface
 func (f *TFileInputLine) ShutDown() {
     f.shutDownHelper(f)
+}
+
+// SizeLimits implements TView interface
+func (f *TFileInputLine) SizeLimits() (TPoint, TPoint) {
+    return f.sizeLimitsHelper()
 }
 

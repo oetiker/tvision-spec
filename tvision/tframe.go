@@ -395,6 +395,14 @@ func (f *TFrame) dragWindow(event *TEvent, mode uint8) {
 		return
 	}
 
+	// Activate the window BEFORE starting drag (matches C++ behavior)
+	// In C++, clicking the title bar activates the window via the normal event flow,
+	// then the drag starts. We need to do the same here.
+	if ownerView, ok := f.owner.(interface{ Select(SelectMode) }); ok {
+		LogDebug("TFrame.dragWindow: Selecting owner to activate before drag")
+		ownerView.Select(SelectEnable)
+	}
+
 	// Get limits from the owner's owner (grandparent, usually the desktop)
 	var limits TRect
 	if f.owner.GetOwner() != nil {

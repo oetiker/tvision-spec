@@ -1030,6 +1030,11 @@ func (m *TMenuBox) prevViewViewHelper(actual TView) TView {
 
 // drawHelper draws the menu box
 func (m *TMenuBox) drawHelper(actual TView) {
+	// Draw shadow if enabled
+	if m.GetState(SfShadow) && m.GetState(SfVisible) {
+		m.DrawShadow()
+	}
+
 	// Draw frame
 	m.drawFrame()
 
@@ -1051,6 +1056,47 @@ func (m *TMenuBox) drawHelper(actual TView) {
 	}
 
 	// Screen will be flushed automatically in event loop
+}
+
+// DrawShadow draws the shadow for the menu box
+func (m *TMenuBox) DrawShadow() {
+	// Get shadow color using parent-query approach
+	shadowColor := GetShadowColorForView(m, ThemeMenuBoxShadow)
+
+	// Get menu box bounds
+	bounds := m.GetBounds()
+	size := bounds.Size()
+
+	// Draw right edge shadow (vertical line)
+	// Starts at Y=ShadowSize.Y (skips top-right corner)
+	// Extends down the full height of the view
+	if ShadowSize.X > 0 {
+		buf := NewTDrawBuffer(ShadowSize.X)
+		for y := ShadowSize.Y; y < size.Y; y++ {
+			// Read existing cells and preserve characters
+			for x := 0; x < ShadowSize.X; x++ {
+				ch, _ := m.ReadScreenCell(size.X+x, y)
+				buf.MoveChar(x, ch, shadowColor, 1)
+			}
+			m.WriteBuf(size.X, y, ShadowSize.X, 1, buf)
+		}
+	}
+
+	// Draw bottom edge shadow (horizontal line)
+	// Starts at X=ShadowSize.X (skips bottom-left corner)
+	// Extends across the full width plus shadow width
+	if ShadowSize.Y > 0 {
+		width := size.X + ShadowSize.X - ShadowSize.X
+		buf := NewTDrawBuffer(width)
+		for y := 0; y < ShadowSize.Y; y++ {
+			// Read existing cells and preserve characters
+			for x := 0; x < width; x++ {
+				ch, _ := m.ReadScreenCell(ShadowSize.X+x, size.Y+y)
+				buf.MoveChar(x, ch, shadowColor, 1)
+			}
+			m.WriteBuf(ShadowSize.X, size.Y+y, width, 1, buf)
+		}
+	}
 }
 
 // drawFrame draws the menu box frame

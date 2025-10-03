@@ -8,6 +8,17 @@ func (ov *TOutlineViewer) BlockCursor() {
     ov.blockCursorHelper(ov)
 }
 
+// CalcBounds implements TView interface
+func (ov *TOutlineViewer) CalcBounds(bounds *TRect, delta TPoint) {
+    ov.calcBoundsHelper(ov, bounds, delta)
+}
+
+// ChangeBounds implements TView interface
+func (ov *TOutlineViewer) ChangeBounds(bounds TRect) {
+    ov.changeBoundsHelper(bounds)
+    ov.DrawView()
+}
+
 // DragView implements TView interface
 func (ov *TOutlineViewer) DragView(event *TEvent, mode byte, limits TRect, minSize, maxSize TPoint) {
     ov.dragViewHelper(ov, event, mode, limits, minSize, maxSize)
@@ -16,6 +27,11 @@ func (ov *TOutlineViewer) DragView(event *TEvent, mode byte, limits TRect, minSi
 // Draw implements TView interface
 func (ov *TOutlineViewer) Draw() {
     ov.drawHelper(ov)
+}
+
+// DrawUnderRect implements TView interface
+func (ov *TOutlineViewer) DrawUnderRect(rect TRect, lastView TView) {
+    ov.drawUnderRectHelper(ov, rect, lastView)
 }
 
 // DrawView implements TView interface
@@ -86,5 +102,10 @@ func (ov *TOutlineViewer) Show() {
 // ShutDown implements TView interface
 func (ov *TOutlineViewer) ShutDown() {
     ov.shutDownHelper(ov)
+}
+
+// SizeLimits implements TView interface
+func (ov *TOutlineViewer) SizeLimits() (TPoint, TPoint) {
+    return ov.sizeLimitsHelper()
 }
 

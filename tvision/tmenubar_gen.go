@@ -3,13 +3,34 @@
 package tvision
 
 
+// CalcBounds implements TView interface
+func (m *TMenuBar) CalcBounds(bounds *TRect, delta TPoint) {
+    m.calcBoundsHelper(m, bounds, delta)
+}
+
+// ChangeBounds implements TView interface
+func (m *TMenuBar) ChangeBounds(bounds TRect) {
+    m.changeBoundsHelper(bounds)
+    m.DrawView()
+}
+
 // Draw implements TView interface
 func (m *TMenuBar) Draw() {
     m.drawHelper(m)
 }
 
+// DrawUnderRect implements TView interface
+func (m *TMenuBar) DrawUnderRect(rect TRect, lastView TView) {
+    m.drawUnderRectHelper(m, rect, lastView)
+}
+
 // DrawView implements TView interface
 func (m *TMenuBar) DrawView() {
     m.drawViewHelper(m)
+}
+
+// SizeLimits implements TView interface
+func (m *TMenuBar) SizeLimits() (TPoint, TPoint) {
+    return m.sizeLimitsHelper()
 }
 

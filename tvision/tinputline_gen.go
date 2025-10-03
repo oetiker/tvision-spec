@@ -8,6 +8,17 @@ func (il *TInputLine) BlockCursor() {
     il.blockCursorHelper(il)
 }
 
+// CalcBounds implements TView interface
+func (il *TInputLine) CalcBounds(bounds *TRect, delta TPoint) {
+    il.calcBoundsHelper(il, bounds, delta)
+}
+
+// ChangeBounds implements TView interface
+func (il *TInputLine) ChangeBounds(bounds TRect) {
+    il.changeBoundsHelper(bounds)
+    il.DrawView()
+}
+
 // DragView implements TView interface
 func (il *TInputLine) DragView(event *TEvent, mode byte, limits TRect, minSize, maxSize TPoint) {
     il.dragViewHelper(il, event, mode, limits, minSize, maxSize)
@@ -16,6 +27,11 @@ func (il *TInputLine) DragView(event *TEvent, mode byte, limits TRect, minSize, 
 // Draw implements TView interface
 func (il *TInputLine) Draw() {
     il.drawHelper(il)
+}
+
+// DrawUnderRect implements TView interface
+func (il *TInputLine) DrawUnderRect(rect TRect, lastView TView) {
+    il.drawUnderRectHelper(il, rect, lastView)
 }
 
 // DrawView implements TView interface
@@ -86,5 +102,10 @@ func (il *TInputLine) Show() {
 // ShutDown implements TView interface
 func (il *TInputLine) ShutDown() {
     il.shutDownHelper(il)
+}
+
+// SizeLimits implements TView interface
+func (il *TInputLine) SizeLimits() (TPoint, TPoint) {
+    return il.sizeLimitsHelper()
 }
 

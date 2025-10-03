@@ -3,7 +3,7 @@ metadata:
   test_name: TestTDeskTopMultipleVisual
   step_name: tdesktop_multiple/01_many_windows
   snapshot_type: rgb_layered
-  created_at: 2025-09-30T18:37:39.389811183Z
+  created_at: 2025-09-30T21:39:00.363651494Z
   dimensions:
     width: 80
     height: 25

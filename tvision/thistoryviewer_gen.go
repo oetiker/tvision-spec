@@ -8,6 +8,17 @@ func (hv *THistoryViewer) BlockCursor() {
     hv.blockCursorHelper(hv)
 }
 
+// CalcBounds implements TView interface
+func (hv *THistoryViewer) CalcBounds(bounds *TRect, delta TPoint) {
+    hv.calcBoundsHelper(hv, bounds, delta)
+}
+
+// ChangeBounds implements TView interface
+func (hv *THistoryViewer) ChangeBounds(bounds TRect) {
+    hv.changeBoundsHelper(bounds)
+    hv.DrawView()
+}
+
 // DragView implements TView interface
 func (hv *THistoryViewer) DragView(event *TEvent, mode byte, limits TRect, minSize, maxSize TPoint) {
     hv.dragViewHelper(hv, event, mode, limits, minSize, maxSize)
@@ -16,6 +27,11 @@ func (hv *THistoryViewer) DragView(event *TEvent, mode byte, limits TRect, minSi
 // Draw implements TView interface
 func (hv *THistoryViewer) Draw() {
     hv.drawHelper(hv)
+}
+
+// DrawUnderRect implements TView interface
+func (hv *THistoryViewer) DrawUnderRect(rect TRect, lastView TView) {
+    hv.drawUnderRectHelper(hv, rect, lastView)
 }
 
 // DrawView implements TView interface
@@ -81,5 +97,10 @@ func (hv *THistoryViewer) Show() {
 // ShutDown implements TView interface
 func (hv *THistoryViewer) ShutDown() {
     hv.shutDownHelper(hv)
+}
+
+// SizeLimits implements TView interface
+func (hv *THistoryViewer) SizeLimits() (TPoint, TPoint) {
+    return hv.sizeLimitsHelper()
 }
 

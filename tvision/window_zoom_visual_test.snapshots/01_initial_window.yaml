@@ -3,7 +3,7 @@ metadata:
   test_name: TestWindowZoomVisual
   step_name: 01_initial_window
   snapshot_type: rgb_layered
-  created_at: 2025-09-18T16:00:56.968805706Z
+  created_at: 2025-10-01T22:18:10.191749234Z
   dimensions:
     width: 80
     height: 25

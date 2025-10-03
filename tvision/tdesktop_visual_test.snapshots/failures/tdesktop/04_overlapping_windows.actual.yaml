@@ -3,7 +3,7 @@ metadata:
   test_name: TestTDeskTopVisual
   step_name: tdesktop/04_overlapping_windows
   snapshot_type: rgb_layered
-  created_at: 2025-09-30T18:37:38.707884885Z
+  created_at: 2025-09-30T21:38:59.682301043Z
   dimensions:
     width: 80
     height: 25

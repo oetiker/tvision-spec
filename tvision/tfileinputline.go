@@ -13,16 +13,48 @@ type TFileInputLine struct {
 }
 
 // NewTFileInputLine creates a new file input line
+// C++ reference: stddlg.cpp lines 69-73
 func NewTFileInputLine(bounds TRect, maxLen int) *TFileInputLine {
 	f := &TFileInputLine{
 		TInputLine: NewTInputLine(bounds, maxLen),
 	}
-	// No Self pointer needed!
+	// Add eventMask to listen to broadcasts (C++ line 72)
+	f.eventMask |= EvBroadcast
 	return f
 }
 
-// HandleEvent handles events with file-specific behavior
-func (f *TFileInputLine) HandleEvent(event *TEvent) bool {
+// handleEventViewHelper listens for cmFileFocused broadcasts to update the input line
+// C++ reference: stddlg.cpp lines 75-92
+func (f *TFileInputLine) handleEventViewHelper(actual TView, event *TEvent) bool {
+	// First let parent handle the event
+	handled := f.TInputLine.handleEventViewHelper(actual, event)
+
+	// Listen for cmFileFocused broadcasts (C++ lines 78-80)
+	if event.What == EvBroadcast &&
+		event.Message.Command == CmFileFocused &&
+		!f.GetState(SfSelected) { // Only if not currently editing (C++ line 80)
+
+		// Get the TSearchRec from the broadcast
+		if searchRec, ok := event.Message.InfoPtr.(*TSearchRec); ok && searchRec != nil {
+			// Set data to filename (C++ line 83)
+			newData := searchRec.Name
+
+			// If directory, append wildcard (C++ lines 84-88)
+			if searchRec.Attr&FaDirec != 0 {
+				if dialog, ok := f.GetOwner().(*TFileDialog); ok {
+					newData = searchRec.Name + "/" + dialog.wildCard
+				}
+			}
+
+			// Update the data
+			f.SetData(newData)
+
+			// Select all and redraw (C++ lines 89-90)
+			f.SelectAll(false)
+			f.DrawView()
+		}
+	}
+
 	// Handle Tab for auto-completion
 	if event.What == EvKeyDown && event.KeyDown.KeyCode == KbTab {
 		f.autoComplete()
@@ -30,9 +62,8 @@ func (f *TFileInputLine) HandleEvent(event *TEvent) bool {
 		f.DrawView()
 		return true
 	}
-	
-	// Let parent handle other events
-	return f.TInputLine.HandleEvent(event)
+
+	return handled
 }
 
 // autoComplete attempts to complete the file name

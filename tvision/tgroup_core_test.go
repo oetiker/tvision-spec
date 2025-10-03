@@ -18,6 +18,19 @@ func NewMockView(id string, bounds TRect) *MockView {
 	}
 }
 
+// TView interface methods for MockView
+func (m *MockView) ChangeBounds(bounds TRect) {
+	m.changeBoundsHelper(bounds)
+}
+
+func (m *MockView) SizeLimits() (TPoint, TPoint) {
+	return m.sizeLimitsHelper()
+}
+
+func (m *MockView) CalcBounds(bounds *TRect, delta TPoint) {
+	m.calcBoundsHelper(m, bounds, delta)
+}
+
 func (m *MockView) HandleEvent(event *TEvent) bool {
 	m.handled = true
 	return true
@@ -40,6 +53,7 @@ func (m *MockView) NormalCursor() { m.normalCursorHelper(m) }
 func (m *MockView) ResetCursor() { m.TViewCore.ResetCursor() }
 func (m *MockView) ShutDown() { m.shutDownHelper(m) }
 func (m *MockView) DrawView() { /* empty stub for testing */ }
+func (m *MockView) DrawUnderRect(rect TRect, lastView TView) { /* empty stub for testing */ }
 func (m *MockView) MakeFirst() { /* empty stub for testing */ }
 func (m *MockView) PutInFrontOf(target TView) { /* empty stub for testing */ }
 func (m *MockView) NextView() TView { return m.nextViewHelper(m) }
@@ -54,6 +68,19 @@ func NewMockGroup(bounds TRect) *MockGroup {
 	return &MockGroup{
 		TGroupCore: NewTGroupCore(bounds),
 	}
+}
+
+// TView/TGroup interface methods for MockGroup
+func (g *MockGroup) ChangeBounds(bounds TRect) {
+	g.changeBoundsHelper(bounds)
+}
+
+func (g *MockGroup) SizeLimits() (TPoint, TPoint) {
+	return g.sizeLimitsHelper()
+}
+
+func (g *MockGroup) CalcBounds(bounds *TRect, delta TPoint) {
+	g.calcBoundsHelper(g, bounds, delta)
 }
 
 func (g *MockGroup) getGroupCore() *TGroupCore {
@@ -84,6 +111,7 @@ func (g *MockGroup) Remove(view TView) { g.removeHelper(g, view) }
 func (g *MockGroup) InsertBefore(view, before TView) { g.insertBeforeHelper(g, view, before) }
 func (g *MockGroup) Unlock() { g.unlockHelper(g) }
 func (g *MockGroup) DrawView() { /* empty stub for testing */ }
+func (g *MockGroup) DrawUnderRect(rect TRect, lastView TView) { /* empty stub for testing */ }
 func (g *MockGroup) MakeFirst() { /* empty stub for testing */ }
 func (g *MockGroup) PutInFrontOf(target TView) { /* empty stub for testing */ }
 
@@ -106,7 +134,7 @@ func TestTGroupCore_Creation(t *testing.T) {
 	}
 
 	// Check children linked list is initialized
-	if group.first != nil {
+	if group.First() != nil {
 		t.Error("First child should be nil initially")
 	}
 

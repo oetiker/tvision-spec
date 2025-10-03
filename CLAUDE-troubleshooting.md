@@ -24,6 +24,53 @@
 
 ## Recently Resolved (Reference Only)
 
+### Circular List Corruption (FIXED - 2025-10-02)
+**Issue**: Window zoom/restore showed double windows, desktop reported 0 children with non-nil last pointer
+**Root Causes**:
+1. **Dual pointer synchronization**: Go had both `first` and `last` stored pointers, C++ only has `last` and calculates `first()` as `last->next`
+2. **NextView() vs GetNext() confusion**: Remove logic used `NextView()` which returns `nil` for last view instead of `GetNext()` which returns raw circular pointer
+**Solution**:
+- Removed `first` field from TGroupCore, made `First()` a calculated method: `return g.last.GetNext()`
+- Changed remove logic to use `GetNext()` instead of `NextView()` to get raw circular pointer
+- Matches C++ TGroup::removeView exactly (uses `p->next` not `nextView()` method)
+**Files**: tvision/tgroup_core.go, tvision/tgroup_core_test.go
+**Reference**: CLAUDE-patterns.md "Circular Linked List Management" section
+
+### CalcBounds Size Limits Panic (FIXED - 2025-10-01)
+**Issue**: Panic "makeslice: len out of range" in NewTDrawBuffer during resize operations
+**Root Cause**: TViewCore.CalcBounds missing size limits enforcement, causing child views to get negative dimensions during parent resize
+**Solution**:
+- Converted CalcBounds to boilerplate pattern with helper `calcBoundsHelper(actual TView, bounds *TRect, delta TPoint)`
+- Added size limits enforcement matching C++ TView::calcBounds (tview.cpp:145-148):
+  ```go
+  minSize, maxSize := actual.SizeLimits()
+  v.fitToLimits(&newBounds.A.X, &newBounds.B.X, minSize.X, maxSize.X, &v.resizeBalance.X)
+  v.fitToLimits(&newBounds.A.Y, &newBounds.B.Y, minSize.Y, maxSize.Y, &v.resizeBalance.Y)
+  ```
+- Updated TWindow.calcBoundsHelper to use polymorphic SizeLimits() call
+- Removed standalone CalcBounds function (now uses interface method)
+- Updated all mock types to implement CalcBounds
+**Result**: Child views now properly enforce size limits during resize, preventing negative dimensions
+**Files**: tvision/tview_core.go, tvision/twindow.go, tvision/tgroup_core.go, test files
+**Reference**: C++ tview.cpp lines 129-148 (TView::calcBounds)
+
+### TFileDialog C++ Port (COMPLETED - 2025-09-30)
+**Issue**: TFileDialog implementation had 12 critical gaps vs C++ original
+**Solution**:
+- Fixed file dialog constants (FdReplaceButton=0x0004, FdClearButton=0x0008, FdHelpButton=0x0010, FdNoLoadDir=0x0100)
+- Implemented TSearchRec struct with file attributes, size, and timestamps
+- Created file utility functions (isWild, validFileName, pathValid, fexpand, fnsplit, fnmerge)
+- Fixed TFileList with two-pass directory reading and broadcast events (cmFileFocused, cmFileDoubleClicked)
+- Fixed TFileInputLine to respond to cmFileFocused broadcasts
+- Implemented TFileInfoPane control showing file details
+- Fixed TFileDialog constructor layout (proper button positioning, TFileInfoPane on bottom)
+- Implemented complete GetFileName() with path expansion
+- Implemented complete Valid() with wildcard/directory handling
+- Fixed HandleEvent() to convert cmFileDoubleClicked to cmOK
+- Fixed incorrect boilerplate annotations on helper methods (removed from TFileInputLine, TFileList, TFileInfoPane)
+**Files**: tvision/tfiledialog.go, tvision/tfilelist.go, tvision/tfileinputline.go, tvision/tfileinfopane.go, tvision/file_utils.go, tvision/constants.go
+**Reference**: archive/tfiledialog-implementation-plan.md
+
 ### Menu System Event Handling (FIXED - 2025-09-28)
 **Issue**: Menu hotkeys didn't execute commands, autoSelect behavior broken, mouse events not reaching menubar after ESC
 **Solution**:
@@ -73,6 +120,12 @@ cd tvision && go generate
 
 ## Important Patterns to Remember
 
+**Boilerplate Annotations**:
+- `// boilerplate:MethodName` goes ONLY on public methods in base types
+- NEVER annotate helper methods (drawHelper, handleEventHelper, etc.)
+- Derived types override helpers WITHOUT annotations
+- Incorrect annotations prevent proper method generation
+
 **Circular List Termination**:
 - Always include termination condition in loops
 - Check `actual == start` to avoid infinite loops
@@ -82,3 +135,8 @@ cd tvision && go generate
 - Types embedding views must override NextView/PrevView
 - Pass correct receiver: `m.TMenuView.nextViewHelper(m)`
 - Prevents infinite loops in circular list iteration
+
+**Broadcast Events**:
+- Set `eventMask |= EvBroadcast` to listen for broadcasts
+- Send broadcasts with Message(owner, EvBroadcast, command, data)
+- Use for component communication (e.g., file list → input line, info pane)

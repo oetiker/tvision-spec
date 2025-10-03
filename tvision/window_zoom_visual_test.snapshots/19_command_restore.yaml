@@ -3,7 +3,7 @@ metadata:
   test_name: TestWindowZoomVisual
   step_name: 19_command_restore
   snapshot_type: rgb_layered
-  created_at: 2025-09-18T16:00:57.31871481Z
+  created_at: 2025-10-02T14:54:49.679209342Z
   dimensions:
     width: 80
     height: 25
@@ -11,7 +11,7 @@ metadata:
     x: 0
     "y": 0
     visible: false
-  expected_visual: Window restored via CmZoom command
+  expected_visual: Window restored via F5 zoom command
 content:
   type: rgb_layered
   text_layer:

@@ -3,7 +3,7 @@ metadata:
   test_name: TestWindowZOrderVisual
   step_name: zorder_initial
   snapshot_type: rgb_layered
-  created_at: 2025-09-20T11:54:45.371826054Z
+  created_at: 2025-10-01T09:12:40.663089117Z
   dimensions:
     width: 70
     height: 20

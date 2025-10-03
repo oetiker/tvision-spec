@@ -3,9 +3,25 @@
 package tvision
 
 
+// CalcBounds implements TView interface
+func (app *TApplication) CalcBounds(bounds *TRect, delta TPoint) {
+    app.calcBoundsHelper(app, bounds, delta)
+}
+
+// ChangeBounds implements TView interface
+func (app *TApplication) ChangeBounds(bounds TRect) {
+    app.changeBoundsHelper(bounds)
+    app.DrawView()
+}
+
 // ClearCapture implements TView interface
 func (app *TApplication) ClearCapture() {
     app.clearCaptureHelper(app)
+}
+
+// DrawUnderRect implements TView interface
+func (app *TApplication) DrawUnderRect(rect TRect, lastView TView) {
+    app.drawUnderRectHelper(app, rect, lastView)
 }
 
 // DrawView implements TView interface
@@ -111,5 +127,10 @@ func (app *TApplication) RouteToCapture(event *TEvent) bool {
 // Run implements TView interface
 func (app *TApplication) Run() {
     app.runHelper(app)
+}
+
+// SizeLimits implements TView interface
+func (app *TApplication) SizeLimits() (TPoint, TPoint) {
+    return app.sizeLimitsHelper()
 }
 

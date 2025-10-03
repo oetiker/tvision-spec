@@ -8,6 +8,17 @@ func (c *TCluster) BlockCursor() {
     c.blockCursorHelper(c)
 }
 
+// CalcBounds implements TView interface
+func (c *TCluster) CalcBounds(bounds *TRect, delta TPoint) {
+    c.calcBoundsHelper(c, bounds, delta)
+}
+
+// ChangeBounds implements TView interface
+func (c *TCluster) ChangeBounds(bounds TRect) {
+    c.changeBoundsHelper(bounds)
+    c.DrawView()
+}
+
 // DragView implements TView interface
 func (c *TCluster) DragView(event *TEvent, mode byte, limits TRect, minSize, maxSize TPoint) {
     c.dragViewHelper(c, event, mode, limits, minSize, maxSize)
@@ -16,6 +27,11 @@ func (c *TCluster) DragView(event *TEvent, mode byte, limits TRect, minSize, max
 // Draw implements TView interface
 func (c *TCluster) Draw() {
     c.drawHelper(c)
+}
+
+// DrawUnderRect implements TView interface
+func (c *TCluster) DrawUnderRect(rect TRect, lastView TView) {
+    c.drawUnderRectHelper(c, rect, lastView)
 }
 
 // DrawView implements TView interface
@@ -86,5 +102,10 @@ func (c *TCluster) Show() {
 // ShutDown implements TView interface
 func (c *TCluster) ShutDown() {
     c.shutDownHelper(c)
+}
+
+// SizeLimits implements TView interface
+func (c *TCluster) SizeLimits() (TPoint, TPoint) {
+    return c.sizeLimitsHelper()
 }
 

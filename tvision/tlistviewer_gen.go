@@ -8,6 +8,17 @@ func (lv *TListViewer) BlockCursor() {
     lv.blockCursorHelper(lv)
 }
 
+// CalcBounds implements TView interface
+func (lv *TListViewer) CalcBounds(bounds *TRect, delta TPoint) {
+    lv.calcBoundsHelper(lv, bounds, delta)
+}
+
+// ChangeBounds implements TView interface
+func (lv *TListViewer) ChangeBounds(bounds TRect) {
+    lv.changeBoundsHelper(bounds)
+    lv.DrawView()
+}
+
 // DragView implements TView interface
 func (lv *TListViewer) DragView(event *TEvent, mode byte, limits TRect, minSize, maxSize TPoint) {
     lv.dragViewHelper(lv, event, mode, limits, minSize, maxSize)
@@ -16,6 +27,11 @@ func (lv *TListViewer) DragView(event *TEvent, mode byte, limits TRect, minSize,
 // Draw implements TView interface
 func (lv *TListViewer) Draw() {
     lv.drawHelper(lv)
+}
+
+// DrawUnderRect implements TView interface
+func (lv *TListViewer) DrawUnderRect(rect TRect, lastView TView) {
+    lv.drawUnderRectHelper(lv, rect, lastView)
 }
 
 // DrawView implements TView interface
@@ -86,5 +102,10 @@ func (lv *TListViewer) Show() {
 // ShutDown implements TView interface
 func (lv *TListViewer) ShutDown() {
     lv.shutDownHelper(lv)
+}
+
+// SizeLimits implements TView interface
+func (lv *TListViewer) SizeLimits() (TPoint, TPoint) {
+    return lv.sizeLimitsHelper()
 }
 

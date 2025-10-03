@@ -8,6 +8,17 @@ func (p *TMenuPopup) BlockCursor() {
     p.blockCursorHelper(p)
 }
 
+// CalcBounds implements TView interface
+func (p *TMenuPopup) CalcBounds(bounds *TRect, delta TPoint) {
+    p.calcBoundsHelper(p, bounds, delta)
+}
+
+// ChangeBounds implements TView interface
+func (p *TMenuPopup) ChangeBounds(bounds TRect) {
+    p.changeBoundsHelper(bounds)
+    p.DrawView()
+}
+
 // DragView implements TView interface
 func (p *TMenuPopup) DragView(event *TEvent, mode byte, limits TRect, minSize, maxSize TPoint) {
     p.dragViewHelper(p, event, mode, limits, minSize, maxSize)
@@ -16,6 +27,11 @@ func (p *TMenuPopup) DragView(event *TEvent, mode byte, limits TRect, minSize, m
 // Draw implements TView interface
 func (p *TMenuPopup) Draw() {
     p.drawHelper(p)
+}
+
+// DrawUnderRect implements TView interface
+func (p *TMenuPopup) DrawUnderRect(rect TRect, lastView TView) {
+    p.drawUnderRectHelper(p, rect, lastView)
 }
 
 // DrawView implements TView interface
@@ -81,5 +97,10 @@ func (p *TMenuPopup) Show() {
 // ShutDown implements TView interface
 func (p *TMenuPopup) ShutDown() {
     p.shutDownHelper(p)
+}
+
+// SizeLimits implements TView interface
+func (p *TMenuPopup) SizeLimits() (TPoint, TPoint) {
+    return p.sizeLimitsHelper()
 }
 
