@@ -29,8 +29,28 @@ func (m *TMenuBar) DrawView() {
     m.drawViewHelper(m)
 }
 
+// GrowTo implements TView interface
+func (m *TMenuBar) GrowTo(x, y int) {
+    m.growToHelper(m, x, y)
+}
+
+// MoveTo implements TView interface
+func (m *TMenuBar) MoveTo(x, y int) {
+    m.moveToHelper(m, x, y)
+}
+
 // SizeLimits implements TView interface
 func (m *TMenuBar) SizeLimits() (TPoint, TPoint) {
     return m.sizeLimitsHelper()
+}
+
+// WriteBuf implements TView interface
+func (m *TMenuBar) WriteBuf(x, y, width, height int, buf *TDrawBuffer) {
+    m.writeBufHelper(m, x, y, width, height, buf)
+}
+
+// WriteChar implements TView interface
+func (m *TMenuBar) WriteChar(x, y int, ch rune, attr TColorAttr) {
+    m.writeCharHelper(m, x, y, ch, attr)
 }
 

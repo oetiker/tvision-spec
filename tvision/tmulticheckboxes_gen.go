@@ -39,6 +39,11 @@ func (m *TMultiCheckBoxes) Focus() bool {
     return m.focusHelper(m)
 }
 
+// GrowTo implements TView interface
+func (m *TMultiCheckBoxes) GrowTo(x, y int) {
+    m.growToHelper(m, x, y)
+}
+
 // Hide implements TView interface
 func (m *TMultiCheckBoxes) Hide() {
     m.hideHelper(m)
@@ -52,6 +57,11 @@ func (m *TMultiCheckBoxes) Locate(bounds TRect) {
 // MakeFirst implements TView interface
 func (m *TMultiCheckBoxes) MakeFirst() {
     m.makeFirstHelper(m)
+}
+
+// MoveTo implements TView interface
+func (m *TMultiCheckBoxes) MoveTo(x, y int) {
+    m.moveToHelper(m, x, y)
 }
 
 // NextView implements TView interface
@@ -97,5 +107,15 @@ func (m *TMultiCheckBoxes) ShutDown() {
 // SizeLimits implements TView interface
 func (m *TMultiCheckBoxes) SizeLimits() (TPoint, TPoint) {
     return m.sizeLimitsHelper()
+}
+
+// WriteBuf implements TView interface
+func (m *TMultiCheckBoxes) WriteBuf(x, y, width, height int, buf *TDrawBuffer) {
+    m.writeBufHelper(m, x, y, width, height, buf)
+}
+
+// WriteChar implements TView interface
+func (m *TMultiCheckBoxes) WriteChar(x, y int, ch rune, attr TColorAttr) {
+    m.writeCharHelper(m, x, y, ch, attr)
 }
 

@@ -1,8 +1,101 @@
 # Active Context - TVision Go Port
 
-## Current State (2025-10-02)
+## Current State (2025-10-07)
 
-**Status**: Circular list corruption bug fixed - window zoom/restore works correctly
+**Status**: ✅ Shadow system fully fixed! All shadow tests passing! Bottom-right corner now correct!
+
+### Recently Fixed: Shadow Bottom-Right Corner (2025-10-07)
+
+**Problem**: Bottom shadow was missing the bottom-right corner (2x1 area where right shadow meets bottom shadow)
+
+**Root Cause**:
+- Bottom shadow calculation in tvwrite.go was wrong
+- Was ending at `origin.x + size.x` instead of `origin.x + size.x + shadowSize.x`
+- This excluded the bottom-right corner from being shadowed
+
+**Fix Applied**:
+- tvwrite.go:300: Changed `tw.esi = bounds.B.X` to `tw.esi = bounds.B.X + ShadowSize.X`
+- Bottom shadow now spans `[origin.x + shadowSize.x, origin.x + size.x + shadowSize.x)`
+- This includes the bottom-right corner!
+
+**Additional Cleanup**:
+- Removed unused `DrawShadow()` methods from TWindow and TMenuBox
+- Shadows are handled entirely by tvwrite.go (matching C++ architecture)
+- C++ TWindow has no drawShadow method - all shadow rendering is in tvwrite.cpp
+
+**Results**:
+- ✅ Bottom-right corner now has shadow
+- ✅ All 7 shadow visual tests passing
+- ✅ Code matches C++ architecture (no DrawShadow in TWindow)
+
+### Previously Fixed: Window Exposure Bug (2025-10-07)
+
+**Problem**: Windows inserted into exposed parent weren't getting SfExposed flag, causing them to be skipped during rendering
+
+**Root Cause**:
+- Missing SfExposed propagation in SetState(SfVisible) handler
+- C++ tview.cpp:789-790 propagates SfExposed when SfVisible is set and owner is exposed
+- Our implementation was calling drawShow() but not propagating exposure first
+
+**Fix Applied** (exact C++ match):
+- Added SfExposed propagation in tview_core.go:328-331 in setStateViewHelper
+- When SetState(SfVisible) is called and owner is exposed, propagate SfExposed to child
+- Exact match to C++ tview.cpp:789-790
+
+**How it works**:
+1. `insertBeforeHelper` calls `hide()` (clears SfVisible)
+2. Does the linking and sets owner
+3. Calls `show()` which calls `SetState(SfVisible, true)`
+4. SetState handler checks if owner is exposed and sets SfExposed accordingly
+5. Then calls drawShow() to render
+
+This matches C++ TGroup::insertBefore flow exactly.
+
+**Results**:
+- ✅ Windows now appear and render correctly!
+- ✅ Shadow system working perfectly!
+- ✅ Circular list structure is correct
+- ✅ MoveTo() works correctly
+- ✅ All 7 shadow visual tests passing!
+
+**Files Modified**:
+- tview_core.go:328-331: Added SfExposed propagation in SetState(SfVisible) handler (exact C++ match)
+- Removed incorrect double exposure checks from tgroup_core.go (stayed with C++ approach)
+
+**Status Summary**:
+The window exposure bug is **COMPLETELY FIXED**!
+- Windows render correctly when inserted
+- Shadow system works perfectly
+- All shadow visual tests passing
+- Implementation matches C++ exactly (SfExposed propagates via SetState(SfVisible))
+
+**Test Results**:
+- ✅ TestShadowBasic (3 steps)
+- ✅ TestShadowOverlapping (3 steps)
+- ✅ TestShadowZOrder (3 steps)
+- ✅ TestShadowSizeVariations (4 steps)
+- ✅ TestShadowWithoutFlag (1 step)
+- ✅ TestShadowDesktopPattern (1 step)
+- ✅ TestShadowOnTextContent (3 steps)
+
+### Previously Completed: Shadow System Implementation (2025-10-03)
+- ✅ Implemented TVWrite system (L0-L50 chain from C++ tvwrite.cpp)
+- ✅ Added shadow detection and occlusion checking in L20
+- ✅ Implemented shadow attribute application in L50
+- ✅ Fixed critical z-order traversal bug: L10 must call L20(group.Last()) not L20(group.First())
+  - Matches C++ tvwrite.cpp line 133: `L20(owner->last)`
+  - L20 then gets `next = last->next` which wraps to first in circular list
+  - This ensures proper z-order traversal for shadow detection
+- ✅ Fixed critical coordinate/buffer offset bug in L30
+  - Problem: After writing partial buffer (occlusion), WOffset was restored instead of advanced
+  - Result: Same buffer cells written twice at different X positions (duplicate text)
+  - Fix: Calculate `cellsWritten = esi - savedX`, then advance both X and WOffset by that amount
+  - This matches C++ behavior where X advances but buffer reading position must also advance
+- ✅ All shadow visual tests passing including TestShadowOnTextContent (shadows on text labels)
+- **Root Causes**:
+  1. Incorrect z-order traversal start point prevented shadow detection
+  2. WOffset not advancing after partial writes caused text corruption with overlapping views
+- **Reference**: See implementation in tvwrite.go, L10 line 141 and L30 lines 293-322
 
 ### Recently Completed: Circular List Corruption Fix (2025-10-02)
 - ✅ Fixed dual pointer synchronization bug (removed `first` field, made `First()` calculated from `last->next`)

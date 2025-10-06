@@ -73,6 +73,16 @@ type TViewCore struct {
 //     receiver.locateHelper(receiver, bounds)
 // }
 //
+// boilerplate:MoveTo
+// func (receiver *Type) MoveTo(x, y int) {
+//     receiver.moveToHelper(receiver, x, y)
+// }
+//
+// boilerplate:GrowTo
+// func (receiver *Type) GrowTo(x, y int) {
+//     receiver.growToHelper(receiver, x, y)
+// }
+//
 // boilerplate:DragView
 // func (receiver *Type) DragView(event *TEvent, mode byte, limits TRect, minSize, maxSize TPoint) {
 //     receiver.dragViewHelper(receiver, event, mode, limits, minSize, maxSize)
@@ -96,6 +106,16 @@ type TViewCore struct {
 // boilerplate:NormalCursor
 // func (receiver *Type) NormalCursor() {
 //     receiver.normalCursorHelper(receiver)
+// }
+//
+// boilerplate:WriteBuf
+// func (receiver *Type) WriteBuf(x, y, width, height int, buf *TDrawBuffer) {
+//     receiver.writeBufHelper(receiver, x, y, width, height, buf)
+// }
+//
+// boilerplate:WriteChar
+// func (receiver *Type) WriteChar(x, y int, ch rune, attr TColorAttr) {
+//     receiver.writeCharHelper(receiver, x, y, ch, attr)
 // }
 //
 // boilerplate:ShutDown
@@ -298,15 +318,35 @@ func (v *TViewCore) setStateViewHelper(actual TView, flags StateFlags, enable bo
 	}
 
 	// Handle state change side effects with the actual view
-	// Note: Do NOT automatically redraw on SfVisible changes - this should be done
-	// explicitly by the application after all state changes are complete
-	// The automatic draw was causing issues where views were drawn before child exposure
+	// Match C++ TView::setState behavior
+	if v.owner == nil {
+		return
+	}
 
-	// if flags&SfVisible != 0 {
-	//	 actual.DrawView()
-	// }
-	if flags&SfFocused != 0 && enable {
-		v.ResetCursor()
+	switch flags {
+	case SfVisible:
+		// C++ line 789-790: If owner is exposed, propagate exposure to child
+		if v.owner.GetState(SfExposed) {
+			actual.SetState(SfExposed, enable)
+		}
+		// C++ calls drawShow/drawHide on sfVisible changes
+		// Matches C++ lines 791-796
+		if enable {
+			v.drawShow(actual, nil)
+		} else {
+			v.drawHide(actual, nil)
+		}
+		// Reset current if view is selectable
+		if (v.options & OfSelectable) != 0 {
+			v.owner.ResetCurrent()
+		}
+	case SfShadow:
+		// C++ redraws area under view when shadow flag changes
+		v.drawUnderView(actual, true, nil)
+	case SfFocused:
+		if enable {
+			v.ResetCursor()
+		}
 	}
 }
 
@@ -390,19 +430,23 @@ func (v *TViewCore) calcBoundsHelper(actual TView, bounds *TRect, delta TPoint) 
 	*bounds = newBounds
 }
 
-func (v *TViewCore) GrowTo(x, y int) {
-	bounds := v.bounds
-	bounds.B.X = bounds.A.X + x
-	bounds.B.Y = bounds.A.Y + y
-	v.SetBounds(bounds)
-}
-
-func (v *TViewCore) MoveTo(x, y int) {
+// moveToHelper is an internal helper for types implementing MoveTo
+// Matches C++ TView::moveTo (calls locate)
+func (v *TViewCore) moveToHelper(actual TView, x, y int) {
 	size := v.bounds.Size()
-	v.SetBounds(TRect{
+	actual.Locate(TRect{
 		A: TPoint{X: x, Y: y},
 		B: TPoint{X: x + size.X, Y: y + size.Y},
 	})
+}
+
+// growToHelper is an internal helper for types implementing GrowTo
+// Matches C++ TView::growTo (calls locate)
+func (v *TViewCore) growToHelper(actual TView, x, y int) {
+	bounds := v.bounds
+	bounds.B.X = bounds.A.X + x
+	bounds.B.Y = bounds.A.Y + y
+	actual.Locate(bounds)
 }
 
 // MakeGlobal converts local coordinates to global screen coordinates
@@ -536,6 +580,15 @@ func (v *TViewCore) Valid(command CommandCode) bool {
 	return true // Default: all commands valid
 }
 
+// DrawCursor updates the cursor position if the view is focused
+// Matches C++ TView::drawCursor (tview.cpp:368-372)
+// This is a non-virtual service method (NOT part of customization API)
+func (v *TViewCore) DrawCursor() {
+	if v.GetState(SfFocused) {
+		v.ResetCursor()
+	}
+}
+
 // ResetCursor resets the cursor position
 func (v *TViewCore) ResetCursor() {
 	if v.GetState(SfFocused) {
@@ -544,8 +597,6 @@ func (v *TViewCore) ResetCursor() {
 		_ = v.cursor.Add(v.origin)
 	}
 }
-
-
 
 // GetCursor returns the cursor position
 func (v *TViewCore) GetCursor() TPoint {
@@ -574,12 +625,15 @@ func (v *TViewCore) normalCursorHelper(actual TView) {
 }
 
 // WriteBuf writes a draw buffer at the specified position
+// Note: This is called by concrete types, not directly on TViewCore
+// The concrete type should pass itself as the actual view
 func (v *TViewCore) WriteBuf(x, y, w, h int, buf *TDrawBuffer) {
+	// This shouldn't be called directly - concrete types should call writeBufHelper
+	// For backwards compatibility, we'll do direct writes without shadow support
 	if buf == nil {
 		return
 	}
-	LogDebug("WriteBuf: view at (%d,%d), writing at offset (%d,%d) size (%d,%d)", 
-		v.origin.X, v.origin.Y, x, y, w, h)
+	LogDebug("WriteBuf: WARNING - called directly on TViewCore, shadows disabled")
 	data := buf.GetData()
 	for row := 0; row < h; row++ {
 		for col := 0; col < w && col < len(data); col++ {
@@ -591,8 +645,60 @@ func (v *TViewCore) WriteBuf(x, y, w, h int, buf *TDrawBuffer) {
 	}
 }
 
+// writeBufHelper is the internal helper that handles shadow-aware writing
+func (v *TViewCore) writeBufHelper(actual TView, x, y, w, h int, buf *TDrawBuffer) {
+	if buf == nil {
+		return
+	}
+	LogDebug("WriteBuf: view at (%d,%d), writing at offset (%d,%d) size (%d,%d)",
+		v.origin.X, v.origin.Y, x, y, w, h)
+
+	// Use the new write path with shadow/occlusion detection
+	// Process row by row
+	data := buf.GetData()
+	for row := 0; row < h; row++ {
+		if row*w >= len(data) {
+			break
+		}
+
+		// Create a temporary buffer for this row
+		rowBuf := NewTDrawBuffer(w)
+		rowData := rowBuf.GetData()
+		for col := 0; col < w && col < len(rowData); col++ {
+			idx := row*w + col
+			if idx < len(data) {
+				rowData[col] = data[idx]
+			}
+		}
+
+		// Write the row through the new TVWrite system
+		// This will handle shadows and occlusion
+		WriteView(x, y+row, w, rowBuf, actual)
+	}
+}
+
 // WriteChar writes a single character with attributes at the specified position
+// Note: Concrete types should call writeCharHelper to get shadow support
 func (v *TViewCore) WriteChar(x, y int, ch rune, attr TColorAttr) {
+	// This is the fallback that doesn't support shadows
+	// Concrete types will override this to call writeCharHelper
+	v.writeCharDirect(x, y, ch, attr)
+}
+
+// writeCharHelper uses the TVWrite system for shadow/occlusion support
+func (v *TViewCore) writeCharHelper(actual TView, x, y int, ch rune, attr TColorAttr) {
+	// Create a single-cell buffer and write through TVWrite system
+	buf := NewTDrawBuffer(1)
+	buf.GetData()[0] = TScreenCell{Ch: ch, Attr: attr}
+
+	// Use WriteView directly to avoid recursion
+	// This goes through the TVWrite system for shadow/occlusion checking
+	WriteView(x, y, 1, buf, actual)
+}
+
+// writeCharDirect writes directly without shadow checking (old behavior)
+func (v *TViewCore) writeCharDirect(x, y int, ch rune, attr TColorAttr) {
+	// OLD CODE - bypassed shadow system:
 	// Check if position is within clip rect
 	clipRect := v.GetClipRect()
 	localPos := TPoint{X: x, Y: y}
@@ -774,12 +880,11 @@ func (v *TViewCore) locateHelper(actual TView, bounds TRect) {
 
 		// Only union with new bounds if we have a shadow
 		// Matches C++: if( (state & sfShadow) != 0 ) r.Union(bounds);
-		// TODO: Uncomment when we implement SfShadow
-		// if v.GetState(SfShadow) {
-		//     clearRect.Union(v.bounds)
-		//     clearRect.B.X += shadowSize.X
-		//     clearRect.B.Y += shadowSize.Y
-		// }
+		if v.GetState(SfShadow) {
+			clearRect.Union(newBounds)
+			clearRect.B.X += ShadowSize.X
+			clearRect.B.Y += ShadowSize.Y
+		}
 
 		// Redraw background/other views in the old area to clear it
 		LogDebug("locateHelper: %T calling DrawUnderRect to clear old area %v", actual, clearRect)
@@ -972,9 +1077,14 @@ func (v *TViewCore) drawViewHelper(actual TView) {
 		return
 	}
 
-	LogDebug("DrawView: Drawing %T (SfExposed=true)", actual)
-	actual.Draw()  // Interface dispatch ensures correct Draw() is called
-	// TODO: Add drawCursor equivalent if needed
+	LogDebug("DrawView: Drawing %T at (%d,%d) size (%d,%d) (SfExposed=true, SfVisible=%v)",
+		actual, actual.GetOrigin().X, actual.GetOrigin().Y,
+		actual.GetBounds().Size().X, actual.GetBounds().Size().Y,
+		actual.GetState(SfVisible))
+
+	// Matches C++ TView::drawView (tview.cpp:409-416)
+	actual.Draw()        // Interface dispatch ensures correct Draw() is called
+	actual.DrawCursor()  // Update cursor position if focused
 }
 
 // drawUnderRectHelper redraws the area under this view within the specified rectangle
@@ -1022,6 +1132,56 @@ func (v *TViewCore) drawUnderRectHelper(actual TView, rect TRect, lastView TView
 	LogDebug("drawUnderRectHelper: Restored clip to %v", oldClip)
 }
 
+// drawShow implements the two-phase update when a view is shown
+// Phase 1: Draw the view itself (receives shadows from views in front)
+// Phase 2: Update views behind (apply our shadow to them)
+// Matches C++ TView::drawShow (tview.cpp:380-390)
+func (v *TViewCore) drawShow(actual TView, lastView TView) {
+	LogDebug("drawShow: Called for %T, lastView=%T", actual, lastView)
+
+	// Phase 1: Draw the view itself
+	// Matches C++: drawView()
+	actual.DrawView()
+
+	// Phase 2: If we cast a shadow, update views behind us
+	// Matches C++: if( (state & sfShadow) != 0 ) drawUnderView( True, lastView );
+	if actual.GetState(SfShadow) {
+		LogDebug("drawShow: Calling drawUnderView for shadowed view %T", actual)
+		v.drawUnderView(actual, true, lastView)
+	}
+}
+
+// drawHide redraws the area previously occupied by this view
+// Matches C++ TView::drawHide (tview.cpp:374-378)
+func (v *TViewCore) drawHide(actual TView, lastView TView) {
+	LogDebug("drawHide: Called for %T, lastView=%T", actual, lastView)
+
+	// Matches C++: drawCursor()
+	actual.DrawCursor()
+
+	// Matches C++: drawUnderView(Boolean(state & sfShadow), lastView)
+	v.drawUnderView(actual, actual.GetState(SfShadow), lastView)
+}
+
+// drawUnderView redraws the area under this view, optionally including shadow area
+// Matches C++ TView::drawUnderView (tview.cpp:399-407)
+func (v *TViewCore) drawUnderView(actual TView, doShadow bool, lastView TView) {
+	LogDebug("drawUnderView: Called for %T, doShadow=%v, lastView=%T", actual, doShadow, lastView)
+
+	// Get view's bounds
+	r := actual.GetBounds()
+
+	// If including shadow, extend bounds by shadow size
+	// Matches C++ lines 397-398: if (doShadow != False) r.b += shadowSize;
+	if doShadow {
+		r.B.X += ShadowSize.X
+		r.B.Y += ShadowSize.Y
+	}
+
+	// Redraw the area under the view
+	// Matches C++: drawUnderRect( r, lastView );
+	v.drawUnderRectHelper(actual, r, lastView)
+}
 
 // makeFirstHelper moves a view to be first in the owner's view list
 // Equivalent to C++ TView::makeFirst()

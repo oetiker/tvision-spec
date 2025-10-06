@@ -44,6 +44,11 @@ func (ov *TOutlineViewer) Focus() bool {
     return ov.focusHelper(ov)
 }
 
+// GrowTo implements TView interface
+func (ov *TOutlineViewer) GrowTo(x, y int) {
+    ov.growToHelper(ov, x, y)
+}
+
 // HandleEvent implements TView interface
 func (ov *TOutlineViewer) HandleEvent(event *TEvent) bool {
     return ov.handleEventViewHelper(ov, event)
@@ -62,6 +67,11 @@ func (ov *TOutlineViewer) Locate(bounds TRect) {
 // MakeFirst implements TView interface
 func (ov *TOutlineViewer) MakeFirst() {
     ov.makeFirstHelper(ov)
+}
+
+// MoveTo implements TView interface
+func (ov *TOutlineViewer) MoveTo(x, y int) {
+    ov.moveToHelper(ov, x, y)
 }
 
 // NextView implements TView interface
@@ -107,5 +117,15 @@ func (ov *TOutlineViewer) ShutDown() {
 // SizeLimits implements TView interface
 func (ov *TOutlineViewer) SizeLimits() (TPoint, TPoint) {
     return ov.sizeLimitsHelper()
+}
+
+// WriteBuf implements TView interface
+func (ov *TOutlineViewer) WriteBuf(x, y, width, height int, buf *TDrawBuffer) {
+    ov.writeBufHelper(ov, x, y, width, height, buf)
+}
+
+// WriteChar implements TView interface
+func (ov *TOutlineViewer) WriteChar(x, y int, ch rune, attr TColorAttr) {
+    ov.writeCharHelper(ov, x, y, ch, attr)
 }
 

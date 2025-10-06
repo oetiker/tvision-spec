@@ -34,9 +34,9 @@ func NewTWindow(bounds TRect, title string, number int) *TWindow {
 		Palette:    WpBlueWindow,
 	}
 	LogDebug("NewTWindow: After struct creation, w.size=%v", w.size)
-	
+
 	w.state |= SfShadow | SfVisible
-	w.options |= OfSelectable | OfTopSelect
+	w.options |= OfTopSelect  // OfSelectable and OfBuffered already set by NewTGroupCore
 	w.growMode = GfGrowAll | GfGrowRel
 	
 	// No Self pointer needed!
@@ -486,53 +486,11 @@ func (w *TWindow) setStateGroupHelper(actual TView, aState StateFlags, enable bo
 
 
 func (w *TWindow) drawGroupHelper(actual TView) {
-	// Draw shadow if enabled
-	if w.GetState(SfShadow) && w.GetState(SfVisible) {
-		w.DrawShadow()
-	}
+	// Shadows are now drawn automatically by the TVWrite system
+	// when SfShadow flag is set - no explicit drawing needed
 
 	// Draw child views (including frame)
 	w.TGroupCore.drawHelper(actual.(TGroup))
-}
-
-func (w *TWindow) DrawShadow() {
-	// Get shadow color using parent-query approach
-	shadowColor := GetShadowColorForView(w, ThemeWindowShadow)
-
-	// Get window bounds
-	bounds := w.GetBounds()
-	size := bounds.Size()
-
-	// Draw right edge shadow (vertical line)
-	// Starts at Y=ShadowSize.Y (skips top-right corner)
-	// Extends down the full height of the view
-	if ShadowSize.X > 0 {
-		buf := NewTDrawBuffer(ShadowSize.X)
-		for y := ShadowSize.Y; y < size.Y; y++ {
-			// Read existing cells and preserve characters
-			for x := 0; x < ShadowSize.X; x++ {
-				ch, _ := w.ReadScreenCell(size.X+x, y)
-				buf.MoveChar(x, ch, shadowColor, 1)
-			}
-			w.WriteBuf(size.X, y, ShadowSize.X, 1, buf)
-		}
-	}
-
-	// Draw bottom edge shadow (horizontal line)
-	// Starts at X=ShadowSize.X (skips bottom-left corner)
-	// Extends across the full width plus shadow width
-	if ShadowSize.Y > 0 {
-		width := size.X + ShadowSize.X - ShadowSize.X
-		buf := NewTDrawBuffer(width)
-		for y := 0; y < ShadowSize.Y; y++ {
-			// Read existing cells and preserve characters
-			for x := 0; x < width; x++ {
-				ch, _ := w.ReadScreenCell(ShadowSize.X+x, size.Y+y)
-				buf.MoveChar(x, ch, shadowColor, 1)
-			}
-			w.WriteBuf(ShadowSize.X, size.Y+y, width, 1, buf)
-		}
-	}
 }
 
 // StandardScrollBar creates and inserts a standard scroll bar

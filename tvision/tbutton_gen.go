@@ -39,6 +39,11 @@ func (b *TButton) Focus() bool {
     return b.focusHelper(b)
 }
 
+// GrowTo implements TView interface
+func (b *TButton) GrowTo(x, y int) {
+    b.growToHelper(b, x, y)
+}
+
 // Hide implements TView interface
 func (b *TButton) Hide() {
     b.hideHelper(b)
@@ -52,6 +57,11 @@ func (b *TButton) Locate(bounds TRect) {
 // MakeFirst implements TView interface
 func (b *TButton) MakeFirst() {
     b.makeFirstHelper(b)
+}
+
+// MoveTo implements TView interface
+func (b *TButton) MoveTo(x, y int) {
+    b.moveToHelper(b, x, y)
 }
 
 // NextView implements TView interface
@@ -87,5 +97,15 @@ func (b *TButton) Show() {
 // SizeLimits implements TView interface
 func (b *TButton) SizeLimits() (TPoint, TPoint) {
     return b.sizeLimitsHelper()
+}
+
+// WriteBuf implements TView interface
+func (b *TButton) WriteBuf(x, y, width, height int, buf *TDrawBuffer) {
+    b.writeBufHelper(b, x, y, width, height, buf)
+}
+
+// WriteChar implements TView interface
+func (b *TButton) WriteChar(x, y int, ch rune, attr TColorAttr) {
+    b.writeCharHelper(b, x, y, ch, attr)
 }
 

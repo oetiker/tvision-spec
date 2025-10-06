@@ -2,6 +2,54 @@
 
 ## Known Issues (Current)
 
+### Window Rendering Blocked by Background Z-Order (IN PROGRESS - 2025-10-06)
+**Status**: Root cause identified, investigating C++ implementation for solution
+**Issue**: TestShadowBasic shows only background, windows don't appear even though they're inserted and exposed
+**Symptoms**:
+- Windows inserted correctly: `last=Window, first=Background` ✓
+- Circular list correct: Window→Background→Window ✓
+- Windows exposed and visible ✓
+- But screen shows only background pattern ❌
+
+**Root Cause**: Incorrect z-order traversal in TVWrite L20
+```
+When Window writes:
+1. L10 calls L20(owner->last) where last=Window
+2. L20: next = Window->next = Background
+3. next != Target, so check if Background occludes Window
+4. Background (0,0)-(80,25) DOES occlude Window (5,3)-(35,15)
+5. Window content completely blocked!
+```
+
+**Key Finding**: C++ debug shows when Window writes, `dest=Background` not `dest=Window`
+- Implies C++ Desktop keeps Background as `last` even after windows inserted
+- Windows must be inserted BEFORE Background in circular list
+- OR Desktop overrides insert() to use different strategy
+
+**Investigation Needed**:
+1. Does C++ TDesktop override `insert()` or `insertView()`?
+2. If not, how does Background stay as `last` anchor after window insertions?
+3. Do windows use `insertBefore(window, background)` instead of `insert(window)`?
+
+**Files**:
+- tvision/tvwrite.go (L10:133-155 debug logging)
+- tvision/tdesktop.go (may need insertHelper override)
+- cpp-source/TVWRITE_ANALYSIS.md (line 1285 shows dest=Background when Window writes)
+
+**Workaround Attempted**: None yet, need C++ verification first
+
+### Shadow System Buffer Flush (RESOLVED - 2025-10-03)
+**Status**: Implementation nearly complete, fixing final routing issue
+**Issue**: Buffered groups (TDeskTop, TWindow) draw children to buffer but flush doesn't reach screen
+**Root Cause**: Using `writeCharDirect()` to flush buffers bypasses proper write path and virtual dispatch
+**Solution**:
+- Remove `writeCharDirect()` helper (wrong approach)
+- In `TGroupCore.drawHelper`, convert `screenBuffer` to `TDrawBuffer` and call `actual.(TView).WriteBuf()`
+- This matches C++ pattern where `TGroup::draw()` calls `this->writeBuf(buffer)` for virtual dispatch
+- WriteBuf → writeBufHelper → writeView → TVWrite system (proper shadow/occlusion handling)
+**Files**: tvision/tgroup_core.go:747-763, tvision/tvwrite.go
+**Next Steps**: Convert buffer to TDrawBuffer, call actual.WriteBuf() instead of writeCharDirect()
+
 ### ESC Key Event Chain
 **Failing Tests**: TestESCPropagationVisual, TestESCInNestedDialogsVisual, TestESCBlockedByModalVisual, TestESCDuringDragVisual
 **Symptoms**: ESC not closing dialogs/menus in correct order, modal blocking not working

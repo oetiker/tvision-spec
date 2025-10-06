@@ -79,9 +79,19 @@ func (app *TApplication) GetStatusLine() *TStatusLine {
     return app.getStatusLineHelper(app)
 }
 
+// GrowTo implements TView interface
+func (app *TApplication) GrowTo(x, y int) {
+    app.growToHelper(app, x, y)
+}
+
 // HasModalCapture implements TView interface
 func (app *TApplication) HasModalCapture() bool {
     return app.hasModalCaptureHelper(app)
+}
+
+// MoveTo implements TView interface
+func (app *TApplication) MoveTo(x, y int) {
+    app.moveToHelper(app, x, y)
 }
 
 // NextView implements TView interface
@@ -132,5 +142,15 @@ func (app *TApplication) Run() {
 // SizeLimits implements TView interface
 func (app *TApplication) SizeLimits() (TPoint, TPoint) {
     return app.sizeLimitsHelper()
+}
+
+// WriteBuf implements TView interface
+func (app *TApplication) WriteBuf(x, y, width, height int, buf *TDrawBuffer) {
+    app.writeBufHelper(app, x, y, width, height, buf)
+}
+
+// WriteChar implements TView interface
+func (app *TApplication) WriteChar(x, y int, ch rune, attr TColorAttr) {
+    app.writeCharHelper(app, x, y, ch, attr)
 }
 

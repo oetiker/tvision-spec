@@ -45,6 +45,8 @@ func (m *MockView) Select(mode SelectMode) { m.selectBasic(m, mode) }
 func (m *MockView) SetState(flags StateFlags, enable bool) { m.setStateViewHelper(m, flags, enable) }
 func (m *MockView) Focus() bool { return m.focusHelper(m) }
 func (m *MockView) Locate(bounds TRect) { m.locateHelper(m, bounds) }
+func (m *MockView) MoveTo(x, y int) { m.moveToHelper(m, x, y) }
+func (m *MockView) GrowTo(x, y int) { m.growToHelper(m, x, y) }
 func (m *MockView) DragView(event *TEvent, mode byte, limits TRect, minSize, maxSize TPoint) { m.dragViewHelper(m, event, mode, limits, minSize, maxSize) }
 func (m *MockView) Show() { m.showHelper(m) }
 func (m *MockView) Hide() { m.hideHelper(m) }
@@ -100,6 +102,8 @@ func (g *MockGroup) Select(mode SelectMode) { g.selectWithHierarchy(g, mode) }
 func (g *MockGroup) SetState(flags StateFlags, enable bool) { g.setStateViewHelper(g, flags, enable) }
 func (g *MockGroup) Focus() bool { return g.focusHelper(g) }
 func (g *MockGroup) Locate(bounds TRect) { g.locateHelper(g, bounds) }
+func (g *MockGroup) MoveTo(x, y int) { g.moveToHelper(g, x, y) }
+func (g *MockGroup) GrowTo(x, y int) { g.growToHelper(g, x, y) }
 func (g *MockGroup) DragView(event *TEvent, mode byte, limits TRect, minSize, maxSize TPoint) { g.dragViewHelper(g, event, mode, limits, minSize, maxSize) }
 func (g *MockGroup) Show() { g.showHelper(g) }
 func (g *MockGroup) Hide() { g.hideHelper(g) }

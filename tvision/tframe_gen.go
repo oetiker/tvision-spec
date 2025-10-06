@@ -39,6 +39,11 @@ func (f *TFrame) Focus() bool {
     return f.focusHelper(f)
 }
 
+// GrowTo implements TView interface
+func (f *TFrame) GrowTo(x, y int) {
+    f.growToHelper(f, x, y)
+}
+
 // Hide implements TView interface
 func (f *TFrame) Hide() {
     f.hideHelper(f)
@@ -52,6 +57,11 @@ func (f *TFrame) Locate(bounds TRect) {
 // MakeFirst implements TView interface
 func (f *TFrame) MakeFirst() {
     f.makeFirstHelper(f)
+}
+
+// MoveTo implements TView interface
+func (f *TFrame) MoveTo(x, y int) {
+    f.moveToHelper(f, x, y)
 }
 
 // NextView implements TView interface
@@ -87,5 +97,15 @@ func (f *TFrame) ShutDown() {
 // SizeLimits implements TView interface
 func (f *TFrame) SizeLimits() (TPoint, TPoint) {
     return f.sizeLimitsHelper()
+}
+
+// WriteBuf implements TView interface
+func (f *TFrame) WriteBuf(x, y, width, height int, buf *TDrawBuffer) {
+    f.writeBufHelper(f, x, y, width, height, buf)
+}
+
+// WriteChar implements TView interface
+func (f *TFrame) WriteChar(x, y int, ch rune, attr TColorAttr) {
+    f.writeCharHelper(f, x, y, ch, attr)
 }
 

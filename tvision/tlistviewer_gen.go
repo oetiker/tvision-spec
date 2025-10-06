@@ -44,6 +44,11 @@ func (lv *TListViewer) Focus() bool {
     return lv.focusHelper(lv)
 }
 
+// GrowTo implements TView interface
+func (lv *TListViewer) GrowTo(x, y int) {
+    lv.growToHelper(lv, x, y)
+}
+
 // HandleEvent implements TView interface
 func (lv *TListViewer) HandleEvent(event *TEvent) bool {
     return lv.handleEventViewHelper(lv, event)
@@ -62,6 +67,11 @@ func (lv *TListViewer) Locate(bounds TRect) {
 // MakeFirst implements TView interface
 func (lv *TListViewer) MakeFirst() {
     lv.makeFirstHelper(lv)
+}
+
+// MoveTo implements TView interface
+func (lv *TListViewer) MoveTo(x, y int) {
+    lv.moveToHelper(lv, x, y)
 }
 
 // NextView implements TView interface
@@ -107,5 +117,15 @@ func (lv *TListViewer) ShutDown() {
 // SizeLimits implements TView interface
 func (lv *TListViewer) SizeLimits() (TPoint, TPoint) {
     return lv.sizeLimitsHelper()
+}
+
+// WriteBuf implements TView interface
+func (lv *TListViewer) WriteBuf(x, y, width, height int, buf *TDrawBuffer) {
+    lv.writeBufHelper(lv, x, y, width, height, buf)
+}
+
+// WriteChar implements TView interface
+func (lv *TListViewer) WriteChar(x, y int, ch rune, attr TColorAttr) {
+    lv.writeCharHelper(lv, x, y, ch, attr)
 }
 

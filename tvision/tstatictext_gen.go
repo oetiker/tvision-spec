@@ -44,6 +44,11 @@ func (st *TStaticText) Focus() bool {
     return st.focusHelper(st)
 }
 
+// GrowTo implements TView interface
+func (st *TStaticText) GrowTo(x, y int) {
+    st.growToHelper(st, x, y)
+}
+
 // HandleEvent implements TView interface
 func (st *TStaticText) HandleEvent(event *TEvent) bool {
     return st.handleEventViewHelper(st, event)
@@ -62,6 +67,11 @@ func (st *TStaticText) Locate(bounds TRect) {
 // MakeFirst implements TView interface
 func (st *TStaticText) MakeFirst() {
     st.makeFirstHelper(st)
+}
+
+// MoveTo implements TView interface
+func (st *TStaticText) MoveTo(x, y int) {
+    st.moveToHelper(st, x, y)
 }
 
 // NextView implements TView interface
@@ -107,5 +117,15 @@ func (st *TStaticText) ShutDown() {
 // SizeLimits implements TView interface
 func (st *TStaticText) SizeLimits() (TPoint, TPoint) {
     return st.sizeLimitsHelper()
+}
+
+// WriteBuf implements TView interface
+func (st *TStaticText) WriteBuf(x, y, width, height int, buf *TDrawBuffer) {
+    st.writeBufHelper(st, x, y, width, height, buf)
+}
+
+// WriteChar implements TView interface
+func (st *TStaticText) WriteChar(x, y int, ch rune, attr TColorAttr) {
+    st.writeCharHelper(st, x, y, ch, attr)
 }
 

@@ -54,6 +54,11 @@ func (d *TFileDialog) Focus() bool {
     return d.focusHelper(d)
 }
 
+// GrowTo implements TView interface
+func (d *TFileDialog) GrowTo(x, y int) {
+    d.growToHelper(d, x, y)
+}
+
 // Hide implements TView interface
 func (d *TFileDialog) Hide() {
     d.hideHelper(d)
@@ -77,6 +82,11 @@ func (d *TFileDialog) Locate(bounds TRect) {
 // MakeFirst implements TView interface
 func (d *TFileDialog) MakeFirst() {
     d.makeFirstHelper(d)
+}
+
+// MoveTo implements TView interface
+func (d *TFileDialog) MoveTo(x, y int) {
+    d.moveToHelper(d, x, y)
 }
 
 // NormalCursor implements TView interface
@@ -132,5 +142,15 @@ func (d *TFileDialog) SizeLimits() (TPoint, TPoint) {
 // Unlock implements TView interface
 func (d *TFileDialog) Unlock() {
     d.unlockHelper(d)
+}
+
+// WriteBuf implements TView interface
+func (d *TFileDialog) WriteBuf(x, y, width, height int, buf *TDrawBuffer) {
+    d.writeBufHelper(d, x, y, width, height, buf)
+}
+
+// WriteChar implements TView interface
+func (d *TFileDialog) WriteChar(x, y int, ch rune, attr TColorAttr) {
+    d.writeCharHelper(d, x, y, ch, attr)
 }
 

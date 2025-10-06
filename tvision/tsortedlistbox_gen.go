@@ -44,6 +44,11 @@ func (s *TSortedListBox) Focus() bool {
     return s.focusHelper(s)
 }
 
+// GrowTo implements TView interface
+func (s *TSortedListBox) GrowTo(x, y int) {
+    s.growToHelper(s, x, y)
+}
+
 // HandleEvent implements TView interface
 func (s *TSortedListBox) HandleEvent(event *TEvent) bool {
     return s.handleEventViewHelper(s, event)
@@ -62,6 +67,11 @@ func (s *TSortedListBox) Locate(bounds TRect) {
 // MakeFirst implements TView interface
 func (s *TSortedListBox) MakeFirst() {
     s.makeFirstHelper(s)
+}
+
+// MoveTo implements TView interface
+func (s *TSortedListBox) MoveTo(x, y int) {
+    s.moveToHelper(s, x, y)
 }
 
 // NextView implements TView interface
@@ -107,5 +117,15 @@ func (s *TSortedListBox) ShutDown() {
 // SizeLimits implements TView interface
 func (s *TSortedListBox) SizeLimits() (TPoint, TPoint) {
     return s.sizeLimitsHelper()
+}
+
+// WriteBuf implements TView interface
+func (s *TSortedListBox) WriteBuf(x, y, width, height int, buf *TDrawBuffer) {
+    s.writeBufHelper(s, x, y, width, height, buf)
+}
+
+// WriteChar implements TView interface
+func (s *TSortedListBox) WriteChar(x, y int, ch rune, attr TColorAttr) {
+    s.writeCharHelper(s, x, y, ch, attr)
 }
 

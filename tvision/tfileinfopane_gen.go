@@ -44,6 +44,11 @@ func (p *TFileInfoPane) Focus() bool {
     return p.focusHelper(p)
 }
 
+// GrowTo implements TView interface
+func (p *TFileInfoPane) GrowTo(x, y int) {
+    p.growToHelper(p, x, y)
+}
+
 // HandleEvent implements TView interface
 func (p *TFileInfoPane) HandleEvent(event *TEvent) bool {
     return p.handleEventViewHelper(p, event)
@@ -62,6 +67,11 @@ func (p *TFileInfoPane) Locate(bounds TRect) {
 // MakeFirst implements TView interface
 func (p *TFileInfoPane) MakeFirst() {
     p.makeFirstHelper(p)
+}
+
+// MoveTo implements TView interface
+func (p *TFileInfoPane) MoveTo(x, y int) {
+    p.moveToHelper(p, x, y)
 }
 
 // NextView implements TView interface
@@ -97,5 +107,15 @@ func (p *TFileInfoPane) ShutDown() {
 // SizeLimits implements TView interface
 func (p *TFileInfoPane) SizeLimits() (TPoint, TPoint) {
     return p.sizeLimitsHelper()
+}
+
+// WriteBuf implements TView interface
+func (p *TFileInfoPane) WriteBuf(x, y, width, height int, buf *TDrawBuffer) {
+    p.writeBufHelper(p, x, y, width, height, buf)
+}
+
+// WriteChar implements TView interface
+func (p *TFileInfoPane) WriteChar(x, y int, ch rune, attr TColorAttr) {
+    p.writeCharHelper(p, x, y, ch, attr)
 }
 

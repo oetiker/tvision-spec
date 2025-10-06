@@ -29,6 +29,11 @@ func (pt *TParamText) DrawView() {
     pt.drawViewHelper(pt)
 }
 
+// GrowTo implements TView interface
+func (pt *TParamText) GrowTo(x, y int) {
+    pt.growToHelper(pt, x, y)
+}
+
 // HandleEvent implements TView interface
 func (pt *TParamText) HandleEvent(event *TEvent) bool {
     return pt.handleEventViewHelper(pt, event)
@@ -37,6 +42,11 @@ func (pt *TParamText) HandleEvent(event *TEvent) bool {
 // MakeFirst implements TView interface
 func (pt *TParamText) MakeFirst() {
     pt.makeFirstHelper(pt)
+}
+
+// MoveTo implements TView interface
+func (pt *TParamText) MoveTo(x, y int) {
+    pt.moveToHelper(pt, x, y)
 }
 
 // NextView implements TView interface
@@ -57,5 +67,15 @@ func (pt *TParamText) PutInFrontOf(target TView) {
 // SizeLimits implements TView interface
 func (pt *TParamText) SizeLimits() (TPoint, TPoint) {
     return pt.sizeLimitsHelper()
+}
+
+// WriteBuf implements TView interface
+func (pt *TParamText) WriteBuf(x, y, width, height int, buf *TDrawBuffer) {
+    pt.writeBufHelper(pt, x, y, width, height, buf)
+}
+
+// WriteChar implements TView interface
+func (pt *TParamText) WriteChar(x, y int, ch rune, attr TColorAttr) {
+    pt.writeCharHelper(pt, x, y, ch, attr)
 }
 

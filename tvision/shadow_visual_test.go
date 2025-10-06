@@ -27,7 +27,28 @@ func TestShadowBasic(t *testing.T) {
 
 	// Create a simple window with shadow
 	window := NewTWindow(NewTRect(5, 3, 35, 15), "Shadow Test", 1)
+
+	// Debug: Check desktop state before insert
+	t.Logf("Before insert: Desktop exposed=%v, visible=%v", desktop.GetState(SfExposed), desktop.GetState(SfVisible))
+
 	desktop.Insert(window)
+
+	// Debug: Check window state after insert
+	t.Logf("After insert: Window exposed=%v, visible=%v, shadow=%v",
+		window.GetState(SfExposed), window.GetState(SfVisible), window.GetState(SfShadow))
+
+	// Debug: Check if window is in desktop's child list
+	childCount := 0
+	for child := desktop.First(); child != nil; child = child.NextView() {
+		childCount++
+		t.Logf("Desktop child %d: %T at (%d,%d), exposed=%v, visible=%v",
+			childCount, child, child.GetOrigin().X, child.GetOrigin().Y,
+			child.GetState(SfExposed), child.GetState(SfVisible))
+	}
+
+	// Force a redraw after insert
+	app.DrawView()
+
 	vt.AssertSnapshot("shadow_basic/01_window_with_shadow", "Window with shadow")
 
 	// Move window to see shadow in different position
@@ -167,4 +188,35 @@ func TestShadowDesktopPattern(t *testing.T) {
 	desktop.Insert(window1)
 	desktop.Insert(window2)
 	vt.AssertSnapshot("shadow_desktop/01_shadows_on_desktop", "Shadows on desktop pattern")
+}
+
+// TestShadowOnTextContent tests shadows falling on actual text content (labels, buttons, etc.)
+func TestShadowOnTextContent(t *testing.T) {
+	vt := NewVisualTest(t, 80, 25)
+
+	initDeskTop := func(bounds TRect) *TDeskTop {
+		return NewTDeskTop(bounds)
+	}
+
+	app := vt.NewTApplication(nil, nil, initDeskTop)
+	desktop := GetDeskTop(app)
+
+	// Create first window with text content
+	window1 := NewTWindow(NewTRect(5, 5, 45, 15), "Window with Text", 1)
+	// Add static text that will be shadowed
+	label1 := NewTStaticText(NewTRect(2, 2, 35, 3), "This text will be shadowed")
+	label2 := NewTStaticText(NewTRect(2, 4, 35, 5), "by the window above it")
+	window1.Insert(label1)
+	window1.Insert(label2)
+	desktop.Insert(window1)
+
+	// Create second window positioned so its shadow falls on window1's text
+	// Window at (10, 1) with size (30, 8) will cast shadow at (12, 2)
+	// which overlaps window1's text at (7, 7) through (42, 8)
+	window2 := NewTWindow(NewTRect(10, 1, 40, 9), "Shadow Caster", 2)
+	label3 := NewTStaticText(NewTRect(2, 2, 25, 3), "This casts a shadow")
+	window2.Insert(label3)
+	desktop.Insert(window2)
+
+	vt.AssertSnapshot("shadow_on_text/01_shadow_on_label", "Shadow falling on text content")
 }

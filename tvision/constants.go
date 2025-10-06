@@ -568,3 +568,12 @@ const (
 	MenuDoReturn         // Exit menu
 )
 
+// Global shadow configuration
+// These match the C++ defaults from tview.cpp:35-36
+var (
+	// ShadowAttr is the color attribute used for shadow areas
+	// Default is 0x08 (dark gray on black) matching C++ shadowAttr
+	// Note: ShadowSize is already defined in globals.go
+	ShadowAttr uint8 = 0x08
+)
+

@@ -86,9 +86,7 @@ func NewTDeskTop(bounds TRect) *TDeskTop {
 		TileColumnsFirst: false,
 	}
 	d.growMode = GfGrowHiX | GfGrowHiY
-	// C++ TGroup sets ofSelectable | ofBuffered by default
-	// TDeskTop inherits these flags
-	d.options |= OfSelectable | OfBuffered
+	// C++ TGroup sets ofSelectable | ofBuffered by default (done in NewTGroupCore)
 	// No Self pointer needed!
 
 	// Create and insert background

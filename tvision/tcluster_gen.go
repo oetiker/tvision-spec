@@ -44,6 +44,11 @@ func (c *TCluster) Focus() bool {
     return c.focusHelper(c)
 }
 
+// GrowTo implements TView interface
+func (c *TCluster) GrowTo(x, y int) {
+    c.growToHelper(c, x, y)
+}
+
 // HandleEvent implements TView interface
 func (c *TCluster) HandleEvent(event *TEvent) bool {
     return c.handleEventViewHelper(c, event)
@@ -62,6 +67,11 @@ func (c *TCluster) Locate(bounds TRect) {
 // MakeFirst implements TView interface
 func (c *TCluster) MakeFirst() {
     c.makeFirstHelper(c)
+}
+
+// MoveTo implements TView interface
+func (c *TCluster) MoveTo(x, y int) {
+    c.moveToHelper(c, x, y)
 }
 
 // NextView implements TView interface
@@ -107,5 +117,15 @@ func (c *TCluster) ShutDown() {
 // SizeLimits implements TView interface
 func (c *TCluster) SizeLimits() (TPoint, TPoint) {
     return c.sizeLimitsHelper()
+}
+
+// WriteBuf implements TView interface
+func (c *TCluster) WriteBuf(x, y, width, height int, buf *TDrawBuffer) {
+    c.writeBufHelper(c, x, y, width, height, buf)
+}
+
+// WriteChar implements TView interface
+func (c *TCluster) WriteChar(x, y int, ch rune, attr TColorAttr) {
+    c.writeCharHelper(c, x, y, ch, attr)
 }
 

@@ -39,6 +39,11 @@ func (h *THistory) Focus() bool {
     return h.focusHelper(h)
 }
 
+// GrowTo implements TView interface
+func (h *THistory) GrowTo(x, y int) {
+    h.growToHelper(h, x, y)
+}
+
 // Hide implements TView interface
 func (h *THistory) Hide() {
     h.hideHelper(h)
@@ -52,6 +57,11 @@ func (h *THistory) Locate(bounds TRect) {
 // MakeFirst implements TView interface
 func (h *THistory) MakeFirst() {
     h.makeFirstHelper(h)
+}
+
+// MoveTo implements TView interface
+func (h *THistory) MoveTo(x, y int) {
+    h.moveToHelper(h, x, y)
 }
 
 // NextView implements TView interface
@@ -97,5 +107,15 @@ func (h *THistory) ShutDown() {
 // SizeLimits implements TView interface
 func (h *THistory) SizeLimits() (TPoint, TPoint) {
     return h.sizeLimitsHelper()
+}
+
+// WriteBuf implements TView interface
+func (h *THistory) WriteBuf(x, y, width, height int, buf *TDrawBuffer) {
+    h.writeBufHelper(h, x, y, width, height, buf)
+}
+
+// WriteChar implements TView interface
+func (h *THistory) WriteChar(x, y int, ch rune, attr TColorAttr) {
+    h.writeCharHelper(h, x, y, ch, attr)
 }
 

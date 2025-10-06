@@ -29,9 +29,19 @@ func (rg *TRadioButtons) ExecView(view TView) <-chan CommandCode {
     return rg.execViewHelper(rg, view)
 }
 
+// GrowTo implements TView interface
+func (rg *TRadioButtons) GrowTo(x, y int) {
+    rg.growToHelper(rg, x, y)
+}
+
 // HandleEvent implements TView interface
 func (rg *TRadioButtons) HandleEvent(event *TEvent) bool {
     return rg.handleEventGroupHelper(rg, event)
+}
+
+// MoveTo implements TView interface
+func (rg *TRadioButtons) MoveTo(x, y int) {
+    rg.moveToHelper(rg, x, y)
 }
 
 // NextView implements TView interface
@@ -47,5 +57,15 @@ func (rg *TRadioButtons) PrevView() TView {
 // SizeLimits implements TView interface
 func (rg *TRadioButtons) SizeLimits() (TPoint, TPoint) {
     return rg.sizeLimitsHelper()
+}
+
+// WriteBuf implements TView interface
+func (rg *TRadioButtons) WriteBuf(x, y, width, height int, buf *TDrawBuffer) {
+    rg.writeBufHelper(rg, x, y, width, height, buf)
+}
+
+// WriteChar implements TView interface
+func (rg *TRadioButtons) WriteChar(x, y int, ch rune, attr TColorAttr) {
+    rg.writeCharHelper(rg, x, y, ch, attr)
 }
 

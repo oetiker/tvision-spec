@@ -39,6 +39,11 @@ func (cb *TCheckBox) Focus() bool {
     return cb.focusHelper(cb)
 }
 
+// GrowTo implements TView interface
+func (cb *TCheckBox) GrowTo(x, y int) {
+    cb.growToHelper(cb, x, y)
+}
+
 // Hide implements TView interface
 func (cb *TCheckBox) Hide() {
     cb.hideHelper(cb)
@@ -52,6 +57,11 @@ func (cb *TCheckBox) Locate(bounds TRect) {
 // MakeFirst implements TView interface
 func (cb *TCheckBox) MakeFirst() {
     cb.makeFirstHelper(cb)
+}
+
+// MoveTo implements TView interface
+func (cb *TCheckBox) MoveTo(x, y int) {
+    cb.moveToHelper(cb, x, y)
 }
 
 // NextView implements TView interface
@@ -92,5 +102,15 @@ func (cb *TCheckBox) ShutDown() {
 // SizeLimits implements TView interface
 func (cb *TCheckBox) SizeLimits() (TPoint, TPoint) {
     return cb.sizeLimitsHelper()
+}
+
+// WriteBuf implements TView interface
+func (cb *TCheckBox) WriteBuf(x, y, width, height int, buf *TDrawBuffer) {
+    cb.writeBufHelper(cb, x, y, width, height, buf)
+}
+
+// WriteChar implements TView interface
+func (cb *TCheckBox) WriteChar(x, y int, ch rune, attr TColorAttr) {
+    cb.writeCharHelper(cb, x, y, ch, attr)
 }
 

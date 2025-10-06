@@ -32,6 +32,8 @@ func (m *MockCoreView) Select(mode SelectMode) { m.selectBasic(m, mode) }
 func (m *MockCoreView) SetState(flags StateFlags, enable bool) { m.setStateViewHelper(m, flags, enable) }
 func (m *MockCoreView) Focus() bool { return m.focusHelper(m) }
 func (m *MockCoreView) Locate(bounds TRect) { m.locateHelper(m, bounds) }
+func (m *MockCoreView) MoveTo(x, y int) { m.moveToHelper(m, x, y) }
+func (m *MockCoreView) GrowTo(x, y int) { m.growToHelper(m, x, y) }
 func (m *MockCoreView) DragView(event *TEvent, mode byte, limits TRect, minSize, maxSize TPoint) { m.dragViewHelper(m, event, mode, limits, minSize, maxSize) }
 func (m *MockCoreView) Show() { m.showHelper(m) }
 func (m *MockCoreView) Hide() { m.hideHelper(m) }

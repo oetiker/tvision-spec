@@ -24,6 +24,16 @@ func (m *ModalDialogHandler) DrawView() {
     m.drawViewHelper(m)
 }
 
+// GrowTo implements TView interface
+func (m *ModalDialogHandler) GrowTo(x, y int) {
+    m.growToHelper(m, x, y)
+}
+
+// MoveTo implements TView interface
+func (m *ModalDialogHandler) MoveTo(x, y int) {
+    m.moveToHelper(m, x, y)
+}
+
 // NextView implements TView interface
 func (m *ModalDialogHandler) NextView() TView {
     return m.nextViewHelper(m)
@@ -37,5 +47,15 @@ func (m *ModalDialogHandler) PrevView() TView {
 // SizeLimits implements TView interface
 func (m *ModalDialogHandler) SizeLimits() (TPoint, TPoint) {
     return m.sizeLimitsHelper()
+}
+
+// WriteBuf implements TView interface
+func (m *ModalDialogHandler) WriteBuf(x, y, width, height int, buf *TDrawBuffer) {
+    m.writeBufHelper(m, x, y, width, height, buf)
+}
+
+// WriteChar implements TView interface
+func (m *ModalDialogHandler) WriteChar(x, y int, ch rune, attr TColorAttr) {
+    m.writeCharHelper(m, x, y, ch, attr)
 }
 

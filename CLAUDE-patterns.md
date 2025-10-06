@@ -1,5 +1,63 @@
 # TVision Go Port - Code Patterns and Conventions
 
+## Shadow System Architecture (✅ IMPLEMENTED - 2025-10-03)
+
+### Overview
+The shadow system replicates C++ TVision's attribute-based shadow rendering through the write path. Shadows are NOT drawn explicitly - they're applied automatically during any write operation by checking z-order and view flags.
+
+### Key Components
+
+#### 1. TVWrite System (tvwrite.go)
+Port of C++ tvwrite.cpp with L0-L50 function chain:
+- **L0**: Validates coordinates and clips to target bounds
+- **L10**: Transforms to owner coordinates and clips to owner's clip rect
+- **L20**: Z-order traversal for visibility/shadow detection (heart of the system)
+- **L30**: Saves state for recursive traversal
+- **L40**: Routes to appropriate buffer write
+- **L50**: Performs actual write with shadow application
+
+#### 2. Shadow Detection (L20)
+For each write position, traverse views in front (z-order) to check:
+- **Occlusion**: Is cell hidden by view in front?
+- **Shadow**: Is cell in shadow region of view with SfShadow flag?
+
+Shadow regions:
+- Right edge: 2 cells wide extending down from view's right edge
+- Bottom edge: 1 cell tall starting 2 cells from left edge
+
+#### 3. Buffer Flush Pattern
+**CRITICAL**: Buffered groups (TDeskTop, TWindow with OfBuffered flag) must flush buffers using virtual dispatch:
+
+```go
+// In TGroupCore.drawHelper() after drawing children:
+if buffer := actual.GetBuffer(); buffer != nil {
+    size := actual.GetBounds().Size()
+    // Convert screenBuffer to TDrawBuffer
+    db := NewTDrawBuffer(size.X * size.Y)
+    copy(db.GetData(), buffer)
+
+    // Use virtual dispatch (matches C++ TGroup::draw calling this->writeBuf)
+    actual.(TView).WriteBuf(0, 0, size.X, size.Y, db)
+}
+```
+
+This ensures: WriteBuf → writeBufHelper → writeView → TVWrite (proper shadow/occlusion)
+
+**Anti-pattern**: Direct buffer writes bypass shadow system and cause routing issues.
+
+### Write Path Flow
+1. View calls WriteBuf/WriteChar (generated method)
+2. → writeBufHelper/writeCharHelper (uses writeView)
+3. → writeView creates TVWrite struct
+4. → L0-L50 chain with shadow detection
+5. → Final write to parent buffer or screen
+
+### Integration Points
+- **WriteBuf/WriteChar**: Modified to use writeView (tview_core.go:607-671)
+- **GetBuffer()**: Added to TGroupCore for buffered groups (tgroup_core.go:488-505)
+- **drawHelper**: Flushes buffer after drawing children (tgroup_core.go:747-763)
+- **Shadow constants**: ShadowSize, ThemeWindowShadow (constants.go, ttheme.go)
+
 ## Boilerplate Generation System (✅ IMPLEMENTED)
 
 ### Template Definition

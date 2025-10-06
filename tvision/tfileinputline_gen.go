@@ -44,6 +44,11 @@ func (f *TFileInputLine) Focus() bool {
     return f.focusHelper(f)
 }
 
+// GrowTo implements TView interface
+func (f *TFileInputLine) GrowTo(x, y int) {
+    f.growToHelper(f, x, y)
+}
+
 // HandleEvent implements TView interface
 func (f *TFileInputLine) HandleEvent(event *TEvent) bool {
     return f.handleEventViewHelper(f, event)
@@ -62,6 +67,11 @@ func (f *TFileInputLine) Locate(bounds TRect) {
 // MakeFirst implements TView interface
 func (f *TFileInputLine) MakeFirst() {
     f.makeFirstHelper(f)
+}
+
+// MoveTo implements TView interface
+func (f *TFileInputLine) MoveTo(x, y int) {
+    f.moveToHelper(f, x, y)
 }
 
 // NextView implements TView interface
@@ -107,5 +117,15 @@ func (f *TFileInputLine) ShutDown() {
 // SizeLimits implements TView interface
 func (f *TFileInputLine) SizeLimits() (TPoint, TPoint) {
     return f.sizeLimitsHelper()
+}
+
+// WriteBuf implements TView interface
+func (f *TFileInputLine) WriteBuf(x, y, width, height int, buf *TDrawBuffer) {
+    f.writeBufHelper(f, x, y, width, height, buf)
+}
+
+// WriteChar implements TView interface
+func (f *TFileInputLine) WriteChar(x, y int, ch rune, attr TColorAttr) {
+    f.writeCharHelper(f, x, y, ch, attr)
 }
 

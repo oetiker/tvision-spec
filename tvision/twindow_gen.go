@@ -54,6 +54,11 @@ func (w *TWindow) Focus() bool {
     return w.focusHelper(w)
 }
 
+// GrowTo implements TView interface
+func (w *TWindow) GrowTo(x, y int) {
+    w.growToHelper(w, x, y)
+}
+
 // HandleEvent implements TView interface
 func (w *TWindow) HandleEvent(event *TEvent) bool {
     return w.handleEventGroupHelper(w, event)
@@ -82,6 +87,11 @@ func (w *TWindow) Locate(bounds TRect) {
 // MakeFirst implements TView interface
 func (w *TWindow) MakeFirst() {
     w.makeFirstHelper(w)
+}
+
+// MoveTo implements TView interface
+func (w *TWindow) MoveTo(x, y int) {
+    w.moveToHelper(w, x, y)
 }
 
 // NextView implements TView interface
@@ -147,5 +157,15 @@ func (w *TWindow) SizeLimits() (TPoint, TPoint) {
 // Unlock implements TView interface
 func (w *TWindow) Unlock() {
     w.unlockHelper(w)
+}
+
+// WriteBuf implements TView interface
+func (w *TWindow) WriteBuf(x, y, width, height int, buf *TDrawBuffer) {
+    w.writeBufHelper(w, x, y, width, height, buf)
+}
+
+// WriteChar implements TView interface
+func (w *TWindow) WriteChar(x, y int, ch rune, attr TColorAttr) {
+    w.writeCharHelper(w, x, y, ch, attr)
 }
 

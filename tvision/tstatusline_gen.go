@@ -24,6 +24,16 @@ func (s *TStatusLine) DrawView() {
     s.drawViewHelper(s)
 }
 
+// GrowTo implements TView interface
+func (s *TStatusLine) GrowTo(x, y int) {
+    s.growToHelper(s, x, y)
+}
+
+// MoveTo implements TView interface
+func (s *TStatusLine) MoveTo(x, y int) {
+    s.moveToHelper(s, x, y)
+}
+
 // NextView implements TView interface
 func (s *TStatusLine) NextView() TView {
     return s.nextViewHelper(s)
@@ -37,5 +47,15 @@ func (s *TStatusLine) PrevView() TView {
 // SizeLimits implements TView interface
 func (s *TStatusLine) SizeLimits() (TPoint, TPoint) {
     return s.sizeLimitsHelper()
+}
+
+// WriteBuf implements TView interface
+func (s *TStatusLine) WriteBuf(x, y, width, height int, buf *TDrawBuffer) {
+    s.writeBufHelper(s, x, y, width, height, buf)
+}
+
+// WriteChar implements TView interface
+func (s *TStatusLine) WriteChar(x, y int, ch rune, attr TColorAttr) {
+    s.writeCharHelper(s, x, y, ch, attr)
 }
 

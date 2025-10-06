@@ -21,6 +21,10 @@ type TGroupCore struct {
 	EndState CommandCode // Command that ended modal state (CmOK, CmCancel, etc.)
 	lockFlag uint8       // Lock counter for batch operations (prevents redraws)
 	removing bool        // Flag to prevent recursive removes
+
+	// Buffer for off-screen composition (used when OfBuffered is set)
+	// This matches C++ TGroup::buffer functionality for modal dialogs
+	screenBuffer []TScreenCell
 }
 
 // EventPhase represents the phase of event processing
@@ -99,12 +103,15 @@ const (
 // NewTGroupCore creates a new TGroupCore with the given bounds
 func NewTGroupCore(bounds TRect) TGroupCore {
 	viewCore := NewTViewCore(bounds)
-	return TGroupCore{
+	g := TGroupCore{
 		TViewCore: viewCore,
 		last:      nil,
 		phase:     PhaseNone,
 		clip:      viewCore.GetExtent(), // Matches C++ TGroup::TGroup line 32: clip = getExtent()
 	}
+	// Matches C++ TGroup::TGroup line 31: options |= ofSelectable | ofBuffered
+	g.options |= OfSelectable | OfBuffered
+	return g
 }
 
 // Select is NOT implemented by TGroupCore - each group type must implement it
@@ -188,12 +195,6 @@ func (g *TGroupCore) insertCore(view TView) {
 	}
 
 	// Note: Owner is NOT set here - that's handled by InsertView
-	
-	// If parent is exposed, expose the child
-	if g.GetState(SfExposed) {
-		LogDebug("insertCore: Parent is exposed, exposing newly inserted view %T", view)
-		view.SetState(SfExposed, true)
-	}
 
 	// Don't automatically select/focus/draw views during insertCore
 	// The C++ insertBefore() calls hide() then show() which triggers resetCurrent()
@@ -343,10 +344,13 @@ func (g *TGroupCore) insertBeforeHelper(actual TGroup, view, before TView) {
 	// Insert view before 'before' in the circular singly-linked list
 	// Find predecessor by traversing the list using GetNext() which maintains the circle
 	var prev TView = g.last // Start from last
+	LogDebug("insertBeforeHelper: Finding predecessor, starting from last=%T, looking for before=%T", g.last, before)
 	if prev != nil {
+		LogDebug("insertBeforeHelper: last.GetNext()=%T", prev.GetNext())
 		// Traverse the circular list to find the predecessor
 		for prev.GetNext() != before {
 			prev = prev.GetNext()
+			LogDebug("insertBeforeHelper: Traversing, prev=%T, prev.GetNext()=%T", prev, prev.GetNext())
 			if prev == g.last {
 				// We've gone full circle without finding 'before'
 				LogDebug("insertBeforeHelper: 'before' view %T not found in list", before)
@@ -360,8 +364,20 @@ func (g *TGroupCore) insertBeforeHelper(actual TGroup, view, before TView) {
 		return
 	}
 
+	LogDebug("insertBeforeHelper: Found predecessor=%T for before=%T", prev, before)
+	LogDebug("insertBeforeHelper: Setting view.next=%T, prev.next=%T", before, view)
 	view.SetNext(before)
 	prev.SetNext(view)
+	LogDebug("insertBeforeHelper: After linking, view.GetNext()=%T, prev.GetNext()=%T", view.GetNext(), prev.GetNext())
+
+	// IMPORTANT: Do NOT update 'last' when inserting before an existing view!
+	// C++ only updates 'last' when Target==0 (inserting at very end, nil)
+	// When inserting before first(), 'last' stays pointing to the oldest view (bottom/back)
+	// The newly inserted view goes between 'last' and 'first()', becoming the NEW first() (top/front)
+	// Example: Background alone, insert Window before first():
+	//   Before: last=Background, first()=Background
+	//   After:  last=Background (unchanged), first()=last.next=Window (NEW top!)
+	//   Result: Window is on TOP, Background stays at BOTTOM ✓
 
 	// Note: We don't need to update g.first - it's calculated from last->next
 	// The circular list is now: ... -> prev -> view -> before -> ...
@@ -477,6 +493,27 @@ func (g *TGroupCore) Last() TView {
 // GetCurrent returns the currently focused child
 func (g *TGroupCore) GetCurrent() TView {
 	return g.current
+}
+
+// GetBuffer returns the group's screen buffer for off-screen composition
+// Returns nil if the group doesn't have the OfBuffered option set
+func (g *TGroupCore) GetBuffer() []TScreenCell {
+	// Check if group has OfBuffered option
+	if (g.options & OfBuffered) == 0 {
+		return nil
+	}
+
+	// Allocate buffer if needed
+	if g.screenBuffer == nil {
+		size := g.bounds.Size()
+		LogDebug("GetBuffer: Allocating buffer for group, bounds=%v, size=%v", g.bounds, size)
+		if size.X > 0 && size.Y > 0 {
+			g.screenBuffer = make([]TScreenCell, size.X*size.Y)
+			LogDebug("GetBuffer: Allocated buffer of size %d", len(g.screenBuffer))
+		}
+	}
+
+	return g.screenBuffer
 }
 
 // SetCurrent sets the currently focused child
@@ -681,39 +718,74 @@ func (g *TGroupCore) handleEventGroupHelper(actual TGroup, event *TEvent) bool {
 
 // drawHelper renders the group and its children for group types
 // The actual parameter must be the concrete group type for proper behavior
+// This matches C++ TGroup::draw() behavior exactly
 func (g *TGroupCore) drawHelper(actual TGroup) {
-	// Check lockFlag first - matches C++ TGroup::draw() behavior
-	if g.lockFlag != 0 {
-		return
-	}
-
 	LogDebug("TGroupCore.drawHelper: Drawing group %T with %d children, first=%T, last=%T",
 		actual, g.Count(), g.First(), g.last)
 
-	// Debug: Print the order of windows if this is a TDeskTop
-	if _, isDesktop := actual.(*TDeskTop); isDesktop && g.First() != nil {
-		var order []string
-		g.forEachChild(func(child TView) {
-			if window, ok := child.(*TWindow); ok {
-				order = append(order, fmt.Sprintf("Window%d", window.Number))
-			}
-		})
-		LogDebug("TGroupCore.drawHelper: Window drawing order (bottom to top): %v", order)
+	// Match C++ TGroup::draw() logic exactly
+	buffer := actual.GetBuffer()
+
+	if buffer == nil {
+		// Try to allocate buffer (C++ lines 130-139)
+		// For now, we don't auto-allocate buffers like C++ does
+		// TDeskTop allocates its own buffer in NewTDeskTop
 	}
 
-	// Use forEachChild to properly iterate the circular list without infinite loops
-	// This method handles the circular list termination correctly
-	g.forEachChild(func(child TView) {
-		LogDebug("TGroupCore.drawHelper: Checking child %T", child)
-		if child.GetState(SfVisible) {
-			LogDebug("TGroupCore.drawHelper: Drawing child %T at (%d,%d)", child,
-				child.GetBounds().A.X, child.GetBounds().A.Y)
-			child.DrawView()
-			LogDebug("TGroupCore.drawHelper: Finished drawing child %T", child)
-		} else {
-			LogDebug("TGroupCore.drawHelper: Skipping invisible child %T", child)
+	if buffer != nil {
+		// Has buffer: draw children into buffer then flush it (C++ lines 140-141)
+		LogDebug("TGroupCore.drawHelper: Group has buffer, drawing children into it")
+
+		// Debug: Print the order of windows if this is a TDeskTop
+		if _, isDesktop := actual.(*TDeskTop); isDesktop && g.First() != nil {
+			var order []string
+			g.forEachChild(func(child TView) {
+				if window, ok := child.(*TWindow); ok {
+					order = append(order, fmt.Sprintf("Window%d", window.Number))
+				}
+			})
+			LogDebug("TGroupCore.drawHelper: Window drawing order (bottom to top): %v", order)
 		}
-	})
+
+		// Draw all children (they will write to our buffer)
+		g.lockFlag++
+		g.redrawHelper(actual) // Calls drawSubViewsHelper
+		g.lockFlag--
+
+		// Flush buffer using WriteBuf (C++ line 141)
+		size := actual.GetBounds().Size()
+		LogDebug("TGroupCore.drawHelper: Flushing buffer for %T, size=%v", actual, size)
+
+		// Process row by row to match C++ writeBuf behavior
+		for y := 0; y < size.Y; y++ {
+			// Create a TDrawBuffer for this row
+			db := NewTDrawBuffer(size.X)
+			for x := 0; x < size.X; x++ {
+				idx := y*size.X + x
+				if idx < len(buffer) {
+					db.MoveChar(x, buffer[idx].Ch, buffer[idx].Attr, 1)
+				}
+			}
+
+			// Use writeBufHelper directly since we're in TGroupCore
+			g.writeBufHelper(actual, 0, y, size.X, 1, db)
+		}
+		LogDebug("TGroupCore.drawHelper: Finished flushing buffer for %T", actual)
+	} else {
+		// No buffer: draw children directly with clipping (C++ lines 142-147)
+		LogDebug("TGroupCore.drawHelper: Group has no buffer, drawing children directly")
+
+		// Save current clip, set to our clip rect
+		oldClip := g.clip
+		g.clip = actual.GetClipRect()
+
+		// Draw all children directly (they will write through us to parent)
+		g.redrawHelper(actual) // Calls drawSubViewsHelper
+
+		// Restore clip
+		g.clip = actual.GetExtent()
+		_ = oldClip // We don't actually use nested clips in Go version yet
+	}
 }
 
 // drawSubViewsHelper draws child views from start to end (exclusive) for group types
@@ -816,6 +888,11 @@ func (g *TGroupCore) Lock() {
 	g.lockFlag++
 }
 
+// IsLocked returns true if the group is currently locked
+func (g *TGroupCore) IsLocked() bool {
+	return g.lockFlag != 0
+}
+
 // unlockHelper is an internal helper for types implementing Unlock
 // The actual parameter should be the concrete type (TWindow, TDialog, etc.)
 // NOTE: There is deliberately NO Unlock method on TGroupCore to force all embedders
@@ -862,13 +939,16 @@ func (g *TGroupCore) insertHelper(actual TGroup, view TView) {
 	}
 
 	// C++ TGroup::insert() simply calls: insertBefore(p, first())
-	// This ensures all the hide/show logic and resetCurrent() are triggered
-	// We do the same here - delegate to insertBeforeHelper with nil target
-	// (nil target means insert at end, which is what we want)
+	// This inserts BEFORE first, which keeps the first view as last (e.g., Background stays at top in Desktop)
+	// This is critical for tvwrite L20 traversal - it starts from last and checks siblings in front
+	// IMPORTANT: Must pass First(), not nil! nil would insert at end and update last pointer
 
 	// Note: We don't need to set owner or update cache here, insertBeforeHelper does it
-	g.insertBeforeHelper(actual, view, nil)
+	firstView := actual.First()
+	LogDebug("insertHelper: Inserting %T before First()=%T, last=%T", view, firstView, g.last)
+	g.insertBeforeHelper(actual, view, firstView)
 
+	LogDebug("insertHelper: After insert, last=%T, First()=%T", g.last, actual.First())
 	LogDebug("Insert: Inserted %T into %T via insertBeforeHelper", view, actual)
 }
 

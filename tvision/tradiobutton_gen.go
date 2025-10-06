@@ -24,6 +24,16 @@ func (rb *TRadioButton) DrawView() {
     rb.drawViewHelper(rb)
 }
 
+// GrowTo implements TView interface
+func (rb *TRadioButton) GrowTo(x, y int) {
+    rb.growToHelper(rb, x, y)
+}
+
+// MoveTo implements TView interface
+func (rb *TRadioButton) MoveTo(x, y int) {
+    rb.moveToHelper(rb, x, y)
+}
+
 // NextView implements TView interface
 func (rb *TRadioButton) NextView() TView {
     return rb.nextViewHelper(rb)
@@ -37,5 +47,15 @@ func (rb *TRadioButton) PrevView() TView {
 // SizeLimits implements TView interface
 func (rb *TRadioButton) SizeLimits() (TPoint, TPoint) {
     return rb.sizeLimitsHelper()
+}
+
+// WriteBuf implements TView interface
+func (rb *TRadioButton) WriteBuf(x, y, width, height int, buf *TDrawBuffer) {
+    rb.writeBufHelper(rb, x, y, width, height, buf)
+}
+
+// WriteChar implements TView interface
+func (rb *TRadioButton) WriteChar(x, y int, ch rune, attr TColorAttr) {
+    rb.writeCharHelper(rb, x, y, ch, attr)
 }
 

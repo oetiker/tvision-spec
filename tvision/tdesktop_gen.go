@@ -49,6 +49,11 @@ func (d *TDeskTop) Focus() bool {
     return d.focusHelper(d)
 }
 
+// GrowTo implements TView interface
+func (d *TDeskTop) GrowTo(x, y int) {
+    d.growToHelper(d, x, y)
+}
+
 // HandleEvent implements TView interface
 func (d *TDeskTop) HandleEvent(event *TEvent) bool {
     return d.handleEventGroupHelper(d, event)
@@ -77,6 +82,11 @@ func (d *TDeskTop) Locate(bounds TRect) {
 // MakeFirst implements TView interface
 func (d *TDeskTop) MakeFirst() {
     d.makeFirstHelper(d)
+}
+
+// MoveTo implements TView interface
+func (d *TDeskTop) MoveTo(x, y int) {
+    d.moveToHelper(d, x, y)
 }
 
 // NextView implements TView interface
@@ -132,5 +142,15 @@ func (d *TDeskTop) SizeLimits() (TPoint, TPoint) {
 // Unlock implements TView interface
 func (d *TDeskTop) Unlock() {
     d.unlockHelper(d)
+}
+
+// WriteBuf implements TView interface
+func (d *TDeskTop) WriteBuf(x, y, width, height int, buf *TDrawBuffer) {
+    d.writeBufHelper(d, x, y, width, height, buf)
+}
+
+// WriteChar implements TView interface
+func (d *TDeskTop) WriteChar(x, y int, ch rune, attr TColorAttr) {
+    d.writeCharHelper(d, x, y, ch, attr)
 }
 

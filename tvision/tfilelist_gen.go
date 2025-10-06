@@ -44,6 +44,11 @@ func (f *TFileList) Focus() bool {
     return f.focusHelper(f)
 }
 
+// GrowTo implements TView interface
+func (f *TFileList) GrowTo(x, y int) {
+    f.growToHelper(f, x, y)
+}
+
 // Hide implements TView interface
 func (f *TFileList) Hide() {
     f.hideHelper(f)
@@ -57,6 +62,11 @@ func (f *TFileList) Locate(bounds TRect) {
 // MakeFirst implements TView interface
 func (f *TFileList) MakeFirst() {
     f.makeFirstHelper(f)
+}
+
+// MoveTo implements TView interface
+func (f *TFileList) MoveTo(x, y int) {
+    f.moveToHelper(f, x, y)
 }
 
 // NextView implements TView interface
@@ -102,5 +112,15 @@ func (f *TFileList) ShutDown() {
 // SizeLimits implements TView interface
 func (f *TFileList) SizeLimits() (TPoint, TPoint) {
     return f.sizeLimitsHelper()
+}
+
+// WriteBuf implements TView interface
+func (f *TFileList) WriteBuf(x, y, width, height int, buf *TDrawBuffer) {
+    f.writeBufHelper(f, x, y, width, height, buf)
+}
+
+// WriteChar implements TView interface
+func (f *TFileList) WriteChar(x, y int, ch rune, attr TColorAttr) {
+    f.writeCharHelper(f, x, y, ch, attr)
 }
 

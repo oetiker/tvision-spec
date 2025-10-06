@@ -54,6 +54,11 @@ func (d *TDialog) Focus() bool {
     return d.focusHelper(d)
 }
 
+// GrowTo implements TView interface
+func (d *TDialog) GrowTo(x, y int) {
+    d.growToHelper(d, x, y)
+}
+
 // HandleEvent implements TView interface
 func (d *TDialog) HandleEvent(event *TEvent) bool {
     return d.handleEventGroupHelper(d, event)
@@ -82,6 +87,11 @@ func (d *TDialog) Locate(bounds TRect) {
 // MakeFirst implements TView interface
 func (d *TDialog) MakeFirst() {
     d.makeFirstHelper(d)
+}
+
+// MoveTo implements TView interface
+func (d *TDialog) MoveTo(x, y int) {
+    d.moveToHelper(d, x, y)
 }
 
 // NextView implements TView interface
@@ -147,5 +157,15 @@ func (d *TDialog) SizeLimits() (TPoint, TPoint) {
 // Unlock implements TView interface
 func (d *TDialog) Unlock() {
     d.unlockHelper(d)
+}
+
+// WriteBuf implements TView interface
+func (d *TDialog) WriteBuf(x, y, width, height int, buf *TDrawBuffer) {
+    d.writeBufHelper(d, x, y, width, height, buf)
+}
+
+// WriteChar implements TView interface
+func (d *TDialog) WriteChar(x, y int, ch rune, attr TColorAttr) {
+    d.writeCharHelper(d, x, y, ch, attr)
 }
 

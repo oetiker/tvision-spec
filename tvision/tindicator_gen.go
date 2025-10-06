@@ -39,6 +39,11 @@ func (i *TIndicator) Focus() bool {
     return i.focusHelper(i)
 }
 
+// GrowTo implements TView interface
+func (i *TIndicator) GrowTo(x, y int) {
+    i.growToHelper(i, x, y)
+}
+
 // HandleEvent implements TView interface
 func (i *TIndicator) HandleEvent(event *TEvent) bool {
     return i.handleEventViewHelper(i, event)
@@ -57,6 +62,11 @@ func (i *TIndicator) Locate(bounds TRect) {
 // MakeFirst implements TView interface
 func (i *TIndicator) MakeFirst() {
     i.makeFirstHelper(i)
+}
+
+// MoveTo implements TView interface
+func (i *TIndicator) MoveTo(x, y int) {
+    i.moveToHelper(i, x, y)
 }
 
 // NextView implements TView interface
@@ -102,5 +112,15 @@ func (i *TIndicator) ShutDown() {
 // SizeLimits implements TView interface
 func (i *TIndicator) SizeLimits() (TPoint, TPoint) {
     return i.sizeLimitsHelper()
+}
+
+// WriteBuf implements TView interface
+func (i *TIndicator) WriteBuf(x, y, width, height int, buf *TDrawBuffer) {
+    i.writeBufHelper(i, x, y, width, height, buf)
+}
+
+// WriteChar implements TView interface
+func (i *TIndicator) WriteChar(x, y int, ch rune, attr TColorAttr) {
+    i.writeCharHelper(i, x, y, ch, attr)
 }
 

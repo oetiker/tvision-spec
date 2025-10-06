@@ -24,6 +24,16 @@ func (sb *TScrollBar) DrawView() {
     sb.drawViewHelper(sb)
 }
 
+// GrowTo implements TView interface
+func (sb *TScrollBar) GrowTo(x, y int) {
+    sb.growToHelper(sb, x, y)
+}
+
+// MoveTo implements TView interface
+func (sb *TScrollBar) MoveTo(x, y int) {
+    sb.moveToHelper(sb, x, y)
+}
+
 // NextView implements TView interface
 func (sb *TScrollBar) NextView() TView {
     return sb.nextViewHelper(sb)
@@ -37,5 +47,15 @@ func (sb *TScrollBar) PrevView() TView {
 // SizeLimits implements TView interface
 func (sb *TScrollBar) SizeLimits() (TPoint, TPoint) {
     return sb.sizeLimitsHelper()
+}
+
+// WriteBuf implements TView interface
+func (sb *TScrollBar) WriteBuf(x, y, width, height int, buf *TDrawBuffer) {
+    sb.writeBufHelper(sb, x, y, width, height, buf)
+}
+
+// WriteChar implements TView interface
+func (sb *TScrollBar) WriteChar(x, y int, ch rune, attr TColorAttr) {
+    sb.writeCharHelper(sb, x, y, ch, attr)
 }
 

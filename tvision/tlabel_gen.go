@@ -39,6 +39,11 @@ func (l *TLabel) Focus() bool {
     return l.focusHelper(l)
 }
 
+// GrowTo implements TView interface
+func (l *TLabel) GrowTo(x, y int) {
+    l.growToHelper(l, x, y)
+}
+
 // Hide implements TView interface
 func (l *TLabel) Hide() {
     l.hideHelper(l)
@@ -52,6 +57,11 @@ func (l *TLabel) Locate(bounds TRect) {
 // MakeFirst implements TView interface
 func (l *TLabel) MakeFirst() {
     l.makeFirstHelper(l)
+}
+
+// MoveTo implements TView interface
+func (l *TLabel) MoveTo(x, y int) {
+    l.moveToHelper(l, x, y)
 }
 
 // NextView implements TView interface
@@ -87,5 +97,15 @@ func (l *TLabel) Show() {
 // SizeLimits implements TView interface
 func (l *TLabel) SizeLimits() (TPoint, TPoint) {
     return l.sizeLimitsHelper()
+}
+
+// WriteBuf implements TView interface
+func (l *TLabel) WriteBuf(x, y, width, height int, buf *TDrawBuffer) {
+    l.writeBufHelper(l, x, y, width, height, buf)
+}
+
+// WriteChar implements TView interface
+func (l *TLabel) WriteChar(x, y int, ch rune, attr TColorAttr) {
+    l.writeCharHelper(l, x, y, ch, attr)
 }
 

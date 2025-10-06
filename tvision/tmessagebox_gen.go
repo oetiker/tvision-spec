@@ -54,6 +54,11 @@ func (mb *TMessageBox) Focus() bool {
     return mb.focusHelper(mb)
 }
 
+// GrowTo implements TView interface
+func (mb *TMessageBox) GrowTo(x, y int) {
+    mb.growToHelper(mb, x, y)
+}
+
 // HandleEvent implements TView interface
 func (mb *TMessageBox) HandleEvent(event *TEvent) bool {
     return mb.handleEventGroupHelper(mb, event)
@@ -82,6 +87,11 @@ func (mb *TMessageBox) Locate(bounds TRect) {
 // MakeFirst implements TView interface
 func (mb *TMessageBox) MakeFirst() {
     mb.makeFirstHelper(mb)
+}
+
+// MoveTo implements TView interface
+func (mb *TMessageBox) MoveTo(x, y int) {
+    mb.moveToHelper(mb, x, y)
 }
 
 // NextView implements TView interface
@@ -147,5 +157,15 @@ func (mb *TMessageBox) SizeLimits() (TPoint, TPoint) {
 // Unlock implements TView interface
 func (mb *TMessageBox) Unlock() {
     mb.unlockHelper(mb)
+}
+
+// WriteBuf implements TView interface
+func (mb *TMessageBox) WriteBuf(x, y, width, height int, buf *TDrawBuffer) {
+    mb.writeBufHelper(mb, x, y, width, height, buf)
+}
+
+// WriteChar implements TView interface
+func (mb *TMessageBox) WriteChar(x, y int, ch rune, attr TColorAttr) {
+    mb.writeCharHelper(mb, x, y, ch, attr)
 }
 

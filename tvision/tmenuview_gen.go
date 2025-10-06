@@ -44,6 +44,11 @@ func (m *TMenuView) Focus() bool {
     return m.focusHelper(m)
 }
 
+// GrowTo implements TView interface
+func (m *TMenuView) GrowTo(x, y int) {
+    m.growToHelper(m, x, y)
+}
+
 // HandleEvent implements TView interface
 func (m *TMenuView) HandleEvent(event *TEvent) bool {
     return m.handleEventViewHelper(m, event)
@@ -62,6 +67,11 @@ func (m *TMenuView) Locate(bounds TRect) {
 // MakeFirst implements TView interface
 func (m *TMenuView) MakeFirst() {
     m.makeFirstHelper(m)
+}
+
+// MoveTo implements TView interface
+func (m *TMenuView) MoveTo(x, y int) {
+    m.moveToHelper(m, x, y)
 }
 
 // NextView implements TView interface
@@ -107,5 +117,15 @@ func (m *TMenuView) ShutDown() {
 // SizeLimits implements TView interface
 func (m *TMenuView) SizeLimits() (TPoint, TPoint) {
     return m.sizeLimitsHelper()
+}
+
+// WriteBuf implements TView interface
+func (m *TMenuView) WriteBuf(x, y, width, height int, buf *TDrawBuffer) {
+    m.writeBufHelper(m, x, y, width, height, buf)
+}
+
+// WriteChar implements TView interface
+func (m *TMenuView) WriteChar(x, y int, ch rune, attr TColorAttr) {
+    m.writeCharHelper(m, x, y, ch, attr)
 }
 

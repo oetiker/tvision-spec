@@ -20,6 +20,7 @@ type TView interface {
 	// Drawing
 	Draw()
 	DrawView()
+	DrawCursor()
 	DrawUnderRect(rect TRect, lastView TView)
 	Exposed() bool
 
@@ -96,9 +97,13 @@ type TGroup interface {
 	// Search
 	FindByPoint(p TPoint) TView
 
+	// Buffer management
+	GetBuffer() []TScreenCell
+
 	// Lock management
 	Lock()
 	Unlock()
+	IsLocked() bool
 }
 
 // TProgram is the interface for program components

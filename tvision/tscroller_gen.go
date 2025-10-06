@@ -44,6 +44,11 @@ func (s *TScroller) Focus() bool {
     return s.focusHelper(s)
 }
 
+// GrowTo implements TView interface
+func (s *TScroller) GrowTo(x, y int) {
+    s.growToHelper(s, x, y)
+}
+
 // HandleEvent implements TView interface
 func (s *TScroller) HandleEvent(event *TEvent) bool {
     return s.handleEventViewHelper(s, event)
@@ -62,6 +67,11 @@ func (s *TScroller) Locate(bounds TRect) {
 // MakeFirst implements TView interface
 func (s *TScroller) MakeFirst() {
     s.makeFirstHelper(s)
+}
+
+// MoveTo implements TView interface
+func (s *TScroller) MoveTo(x, y int) {
+    s.moveToHelper(s, x, y)
 }
 
 // NextView implements TView interface
@@ -107,5 +117,15 @@ func (s *TScroller) ShutDown() {
 // SizeLimits implements TView interface
 func (s *TScroller) SizeLimits() (TPoint, TPoint) {
     return s.sizeLimitsHelper()
+}
+
+// WriteBuf implements TView interface
+func (s *TScroller) WriteBuf(x, y, width, height int, buf *TDrawBuffer) {
+    s.writeBufHelper(s, x, y, width, height, buf)
+}
+
+// WriteChar implements TView interface
+func (s *TScroller) WriteChar(x, y int, ch rune, attr TColorAttr) {
+    s.writeCharHelper(s, x, y, ch, attr)
 }
 

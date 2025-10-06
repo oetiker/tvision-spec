@@ -39,6 +39,11 @@ func (m *TMemo) Focus() bool {
     return m.focusHelper(m)
 }
 
+// GrowTo implements TView interface
+func (m *TMemo) GrowTo(x, y int) {
+    m.growToHelper(m, x, y)
+}
+
 // Hide implements TView interface
 func (m *TMemo) Hide() {
     m.hideHelper(m)
@@ -52,6 +57,11 @@ func (m *TMemo) Locate(bounds TRect) {
 // MakeFirst implements TView interface
 func (m *TMemo) MakeFirst() {
     m.makeFirstHelper(m)
+}
+
+// MoveTo implements TView interface
+func (m *TMemo) MoveTo(x, y int) {
+    m.moveToHelper(m, x, y)
 }
 
 // NextView implements TView interface
@@ -97,5 +107,15 @@ func (m *TMemo) ShutDown() {
 // SizeLimits implements TView interface
 func (m *TMemo) SizeLimits() (TPoint, TPoint) {
     return m.sizeLimitsHelper()
+}
+
+// WriteBuf implements TView interface
+func (m *TMemo) WriteBuf(x, y, width, height int, buf *TDrawBuffer) {
+    m.writeBufHelper(m, x, y, width, height, buf)
+}
+
+// WriteChar implements TView interface
+func (m *TMemo) WriteChar(x, y int, ch rune, attr TColorAttr) {
+    m.writeCharHelper(m, x, y, ch, attr)
 }
 
