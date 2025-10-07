@@ -1,9 +1,12 @@
 # TVision Go Port - Code Patterns and Conventions
 
-## Shadow System Architecture (✅ IMPLEMENTED - 2025-10-03)
+## Shadow System Architecture (✅ COMPLETE - 2025-10-07)
 
 ### Overview
-The shadow system replicates C++ TVision's attribute-based shadow rendering through the write path. Shadows are NOT drawn explicitly - they're applied automatically during any write operation by checking z-order and view flags.
+The shadow system replicates C++ TVision's attribute-based shadow rendering through the write path. Shadows are NOT drawn explicitly by views - they're applied automatically during write operations by the TVWrite system checking z-order and view flags.
+
+### Key Architectural Principle
+**CRITICAL**: Views do NOT draw their own shadows. C++ TWindow has no `drawShadow()` method. All shadow rendering happens in tvwrite.cpp during write operations. Any `DrawShadow()` methods in view classes are architectural errors.
 
 ### Key Components
 
@@ -22,8 +25,14 @@ For each write position, traverse views in front (z-order) to check:
 - **Shadow**: Is cell in shadow region of view with SfShadow flag?
 
 Shadow regions:
-- Right edge: 2 cells wide extending down from view's right edge
-- Bottom edge: 1 cell tall starting 2 cells from left edge
+- **Right edge**: Y ∈ [origin.y + shadowSize.y, origin.y + size.y), X ∈ [origin.x + size.x, origin.x + size.x + shadowSize.x)
+  - Skips top-right corner (first shadowSize.y rows)
+  - Extends down the full height of the view
+- **Bottom edge**: Y ∈ [origin.y + size.y, origin.y + size.y + shadowSize.y), X ∈ [origin.x + shadowSize.x, origin.x + size.x + shadowSize.x)
+  - Skips bottom-left corner (first shadowSize.x columns)
+  - **INCLUDES bottom-right corner** (last shadowSize.x columns)
+
+**Critical Fix (2025-10-07)**: Bottom shadow must extend to `origin.x + size.x + shadowSize.x` to include the bottom-right corner where right and bottom shadows meet (tvwrite.go:300)
 
 #### 3. Buffer Flush Pattern
 **CRITICAL**: Buffered groups (TDeskTop, TWindow with OfBuffered flag) must flush buffers using virtual dispatch:

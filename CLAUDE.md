@@ -12,14 +12,17 @@ The Go port lives in `/tvision/` and the original C++ source is in
 * Boilerplate generation via `go generate` (pattern-based, handles multi-level inheritance)
 * Modernizations: Unicode, theme system, async I/O, visual testing
 
-### Boilerplate System
+### Boilerplate System (tvgen Tool)
+* **Standalone tool**: `cmd/tvgen/` - package-agnostic boilerplate generator
 * **Pattern-based detection**: Any type with `// boilerplate:MethodName` defines templates
+* **AST-based qualification**: Generic type qualification, no hardcoded type lists
 * **Multi-level chains**: Automatic inheritance tracking via first embedded field
 * **Type preservation**: Generated code passes actual type through entire chain
-* **Zero hardcoding**: No type names in generator - fully convention-driven
-* **Helper pattern validation**: Enforces that non-leaf types override helpers, not public methods
+* **Strict validation**: ALL non-core types must override helpers, not public methods (no leaf exemption)
 * **CRITICAL**: Boilerplate annotations ONLY on public methods in base types, NEVER on helper methods
-* **Run**: `cd tvision && go generate` or `go run gen_boilerplate_auto.go`
+* **Run (tvision)**: `cd tvision && go generate`
+* **Run (external)**: `tvgen .` or `//go:generate tvgen .`
+* **Limitation**: External packages blocked - helpers are unexported (design decision needed)
 
 #### Critical Embedding Rules
 * **First embedded field defines inheritance chain**: Generator follows the chain of the FIRST embedded field only
@@ -51,18 +54,6 @@ The Go port lives in `/tvision/` and the original C++ source is in
 * **Focused view gets priority**: TGroupCore routes to `current` (focused child) in PhaseFocusing
 * **Return semantics**: Return `true` if handled (stops propagation), `false` if not (allows parent to try)
 * See **CLAUDE-patterns.md** for complete event routing architecture and **CLAUDE-decisions.md** for rationale
-
-## AI Guidance
-
-### Working Principle: Oversight Model
-
-**Main session = Oversight and coordination. Task agents = Actual work.**
-
-* **Task agents for substantive work** - Reading code, implementing features, debugging, testing, analysis
-* **Main session maintains oversight** - Planning, coordination, reviewing results, updating memory bank
-* **Preserve main context** - Keep main session context for high-level understanding, not implementation details
-* **Delegate deeply** - Give task agents full context and authority to complete work autonomously
-* **IMPORTANT: When you ARE a Task agent do not try to SUB-DELEGATE! One level is perfect
 
 ### When to Use Task Agents
 

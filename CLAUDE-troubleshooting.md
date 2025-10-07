@@ -2,41 +2,28 @@
 
 ## Known Issues (Current)
 
-### Window Rendering Blocked by Background Z-Order (IN PROGRESS - 2025-10-06)
-**Status**: Root cause identified, investigating C++ implementation for solution
-**Issue**: TestShadowBasic shows only background, windows don't appear even though they're inserted and exposed
-**Symptoms**:
-- Windows inserted correctly: `last=Window, first=Background` ✓
-- Circular list correct: Window→Background→Window ✓
-- Windows exposed and visible ✓
-- But screen shows only background pattern ❌
+### Window Exposure and Shadow Rendering (FIXED - 2025-10-07)
+**Status**: ✅ RESOLVED - All shadow tests passing
 
-**Root Cause**: Incorrect z-order traversal in TVWrite L20
-```
-When Window writes:
-1. L10 calls L20(owner->last) where last=Window
-2. L20: next = Window->next = Background
-3. next != Target, so check if Background occludes Window
-4. Background (0,0)-(80,25) DOES occlude Window (5,3)-(35,15)
-5. Window content completely blocked!
-```
+**Issue 1: Windows Not Rendering After Insertion**
+- **Problem**: Windows inserted but skipped during draw (SfExposed flag not set)
+- **Root Cause**: Missing SfExposed propagation in SetState(SfVisible) handler
+- **Fix**: Added propagation in tview_core.go:328-331 (exact match to C++ tview.cpp:789-790)
+- **Result**: Windows now render correctly when shown
 
-**Key Finding**: C++ debug shows when Window writes, `dest=Background` not `dest=Window`
-- Implies C++ Desktop keeps Background as `last` even after windows inserted
-- Windows must be inserted BEFORE Background in circular list
-- OR Desktop overrides insert() to use different strategy
+**Issue 2: Shadow Bottom-Right Corner Missing**
+- **Problem**: Bottom shadow ended 2 characters short, missing bottom-right corner
+- **Root Cause**: Bottom shadow calculation ended at `origin.x + size.x` instead of `origin.x + size.x + shadowSize.x`
+- **Fix**: Changed tvwrite.go:300 to extend shadow to include corner
+- **Result**: Shadow geometry now matches C++ exactly
 
-**Investigation Needed**:
-1. Does C++ TDesktop override `insert()` or `insertView()`?
-2. If not, how does Background stay as `last` anchor after window insertions?
-3. Do windows use `insertBefore(window, background)` instead of `insert(window)`?
+**Issue 3: Architectural Error - DrawShadow() Methods**
+- **Problem**: TWindow and TMenuBox had DrawShadow() methods (not in C++)
+- **Root Cause**: Misunderstanding of shadow architecture - shadows rendered by tvwrite, not views
+- **Fix**: Removed DrawShadow() from TWindow (lines 496-534) and TMenuBox (lines 1060-1098)
+- **Result**: Code matches C++ architecture (shadows via tvwrite only)
 
-**Files**:
-- tvision/tvwrite.go (L10:133-155 debug logging)
-- tvision/tdesktop.go (may need insertHelper override)
-- cpp-source/TVWRITE_ANALYSIS.md (line 1285 shows dest=Background when Window writes)
-
-**Workaround Attempted**: None yet, need C++ verification first
+**Test Results**: All 7 shadow visual tests passing (18 total test steps)
 
 ### Shadow System Buffer Flush (RESOLVED - 2025-10-03)
 **Status**: Implementation nearly complete, fixing final routing issue
@@ -143,6 +130,31 @@ When Window writes:
 **Issue**: TProgramCore wasn't routing EvKeyDown to desktop
 **Solution**: Added keyboard event routing in tprogram_core.go:1071-1080
 **Files**: tprogram_core.go, twindow.go (removed duplicate call)
+
+## Common Pitfalls and Solutions
+
+### View State Flag Propagation
+**Problem**: Views not rendering after insertion even though inserted correctly
+**Diagnosis**: Check if view has SfExposed flag set
+```go
+t.Logf("View exposed=%v, visible=%v", view.GetState(SfExposed), view.GetState(SfVisible))
+```
+**Solution**: Ensure SetState(SfVisible) propagates SfExposed from parent (see tview_core.go:328-331)
+
+### Shadow Architecture Error
+**Problem**: Shadows not rendering or rendering incorrectly
+**Wrong Approach**: Adding DrawShadow() methods to view types
+**Correct Approach**: Shadows rendered automatically by TVWrite system during write operations
+- Views just need SfShadow flag set
+- Shadow geometry calculated in tvwrite.go L20
+- No explicit shadow drawing in view classes
+
+### Shadow Geometry
+**Key Points**:
+- Right shadow: Skips top-right corner, extends down full height
+- Bottom shadow: Skips bottom-left corner, **INCLUDES bottom-right corner**
+- Bottom shadow must extend to `origin.x + size.x + shadowSize.x`
+- Common bug: Ending at `origin.x + size.x` (missing 2 chars on right)
 
 ## Common Solutions
 

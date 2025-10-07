@@ -2,143 +2,113 @@
 
 ## Current State (2025-10-07)
 
+**Status**: ✅ tvgen tool implemented with AST-based type qualification and strict validation
+
+### Recently Completed: tvgen - Package-Agnostic Boilerplate Generator (2025-10-07)
+
+**Implementation Complete:**
+1. **Standalone tool** - `cmd/tvgen/` can be used in any Go project
+2. **AST-based type qualification** - Generic, no hardcoded type lists
+3. **Template extraction** - Discovers boilerplate templates from tvision package via `go/packages`
+4. **Type discovery** - Scans target package for types needing boilerplate
+5. **Strict validation** - Enforces helper pattern for ALL non-core types (no leaf exemption)
+6. **Import management** - Automatically adds `import "github.com/oetiker/tvision-go/tvision"` for external packages
+
+**Architecture:**
+- `cmd/tvgen/main.go` - CLI interface and workflow coordination
+- `cmd/tvgen/template.go` - Extract templates from tvision package
+- `cmd/tvgen/scanner.go` - Discover types in target package
+- `cmd/tvgen/generator.go` - Generate boilerplate with imports
+- `cmd/tvgen/ast_qualify.go` - AST-based type qualification (no fallback!)
+- `cmd/tvgen/util.go` - Shared utilities and data structures
+
+**How It Works:**
+1. Load tvision package using `go/packages` (syntax-only, no type-checking needed)
+2. Find types with `// boilerplate:MethodName` annotations
+3. Extract template signatures and bodies from comments
+4. Scan target package for types embedding tvision types
+5. Build inheritance chains following first embedded field
+6. Validate helper pattern (ALL types must override helpers, not public methods)
+7. Generate `*_gen.go` files with qualified types for external packages
+
+**Type Qualification:**
+- Parse signatures and bodies into AST
+- Identify type names (uppercase identifiers, excluding builtins)
+- Qualify with `tvision.` prefix using word boundary matching
+- No hardcoded type list - completely generic!
+
+**Validation:**
+- Removed leaf type exemption
+- ALL non-core types must follow helper pattern
+- Found 162 violations in existing tvision code
+- Clear error messages showing violations and fix suggestions
+
+**Known Limitation - External Package Support:**
+- Helpers are unexported (drawHelper, handleEventHelper, etc.)
+- External packages can't call tvision helpers
+- Two options:
+  1. Export helpers (breaking change)
+  2. Allow external leaf types to override public methods directly
+- Currently BLOCKED pending design decision
+
+**Usage:**
+```bash
+# Install
+go install github.com/oetiker/tvision-go/cmd/tvgen@latest
+
+# In target package
+tvgen .
+
+# Or via go generate
+//go:generate tvgen .
+```
+
+**Testing:**
+- ✅ Successfully generates boilerplate for tvision package (39 types, 300+ methods)
+- ✅ AST qualification works correctly (TRect → tvision.TRect, etc.)
+- ✅ Strict validation catches all 162 helper pattern violations
+- ⚠️ External package support blocked by unexported helpers
+
+**Files Modified:**
+- Created `cmd/tvgen/` directory with 6 source files
+- Modified `cmd/tvgen/go.mod` with `golang.org/x/tools` dependency
+- No changes to tvision package yet (violations remain)
+
+**Next Steps (Blocked):**
+1. Decide on external package support strategy
+2. Either export helpers OR document leaf-type exception
+3. Update TVISION_GO_GUIDE.md with tvgen usage and limitations
+4. Consider migration plan for 162 existing violations
+
+### Previously Completed: Shadow System (2025-10-07)
+
 **Status**: ✅ Shadow system fully fixed! All shadow tests passing! Bottom-right corner now correct!
 
-### Recently Fixed: Shadow Bottom-Right Corner (2025-10-07)
+**Issues Fixed:**
+1. Window Exposure Bug - Windows weren't being rendered after insertion
+2. Shadow Bottom-Right Corner - Missing 2x1 corner area where shadows meet
 
-**Problem**: Bottom shadow was missing the bottom-right corner (2x1 area where right shadow meets bottom shadow)
+**Window Exposure Fix:**
+- Added SfExposed propagation in SetState(SfVisible) handler (tview_core.go:328-331)
+- Exact match to C++ tview.cpp:789-790
+- When view becomes visible and owner is exposed, child gets SfExposed flag
 
-**Root Cause**:
-- Bottom shadow calculation in tvwrite.go was wrong
-- Was ending at `origin.x + size.x` instead of `origin.x + size.x + shadowSize.x`
-- This excluded the bottom-right corner from being shadowed
+**Shadow Corner Fix:**
+- Bottom shadow was ending at `origin.x + size.x` (excluding corner)
+- Changed tvwrite.go:300 to `tw.esi = bounds.B.X + ShadowSize.X`
+- Bottom shadow now correctly spans `[origin.x + shadowSize.x, origin.x + size.x + shadowSize.x)`
+- Includes the bottom-right corner where right and bottom shadows meet
 
-**Fix Applied**:
-- tvwrite.go:300: Changed `tw.esi = bounds.B.X` to `tw.esi = bounds.B.X + ShadowSize.X`
-- Bottom shadow now spans `[origin.x + shadowSize.x, origin.x + size.x + shadowSize.x)`
-- This includes the bottom-right corner!
-
-**Additional Cleanup**:
+**Architecture Cleanup:**
 - Removed unused `DrawShadow()` methods from TWindow and TMenuBox
-- Shadows are handled entirely by tvwrite.go (matching C++ architecture)
+- Shadows handled entirely by tvwrite.go (matching C++ architecture)
 - C++ TWindow has no drawShadow method - all shadow rendering is in tvwrite.cpp
 
-**Results**:
-- ✅ Bottom-right corner now has shadow
-- ✅ All 7 shadow visual tests passing
-- ✅ Code matches C++ architecture (no DrawShadow in TWindow)
-
-### Previously Fixed: Window Exposure Bug (2025-10-07)
-
-**Problem**: Windows inserted into exposed parent weren't getting SfExposed flag, causing them to be skipped during rendering
-
-**Root Cause**:
-- Missing SfExposed propagation in SetState(SfVisible) handler
-- C++ tview.cpp:789-790 propagates SfExposed when SfVisible is set and owner is exposed
-- Our implementation was calling drawShow() but not propagating exposure first
-
-**Fix Applied** (exact C++ match):
-- Added SfExposed propagation in tview_core.go:328-331 in setStateViewHelper
-- When SetState(SfVisible) is called and owner is exposed, propagate SfExposed to child
-- Exact match to C++ tview.cpp:789-790
-
-**How it works**:
-1. `insertBeforeHelper` calls `hide()` (clears SfVisible)
-2. Does the linking and sets owner
-3. Calls `show()` which calls `SetState(SfVisible, true)`
-4. SetState handler checks if owner is exposed and sets SfExposed accordingly
-5. Then calls drawShow() to render
-
-This matches C++ TGroup::insertBefore flow exactly.
-
-**Results**:
-- ✅ Windows now appear and render correctly!
-- ✅ Shadow system working perfectly!
-- ✅ Circular list structure is correct
-- ✅ MoveTo() works correctly
-- ✅ All 7 shadow visual tests passing!
-
-**Files Modified**:
-- tview_core.go:328-331: Added SfExposed propagation in SetState(SfVisible) handler (exact C++ match)
-- Removed incorrect double exposure checks from tgroup_core.go (stayed with C++ approach)
-
-**Status Summary**:
-The window exposure bug is **COMPLETELY FIXED**!
-- Windows render correctly when inserted
-- Shadow system works perfectly
-- All shadow visual tests passing
-- Implementation matches C++ exactly (SfExposed propagates via SetState(SfVisible))
-
-**Test Results**:
-- ✅ TestShadowBasic (3 steps)
-- ✅ TestShadowOverlapping (3 steps)
-- ✅ TestShadowZOrder (3 steps)
-- ✅ TestShadowSizeVariations (4 steps)
-- ✅ TestShadowWithoutFlag (1 step)
-- ✅ TestShadowDesktopPattern (1 step)
-- ✅ TestShadowOnTextContent (3 steps)
-
-### Previously Completed: Shadow System Implementation (2025-10-03)
-- ✅ Implemented TVWrite system (L0-L50 chain from C++ tvwrite.cpp)
-- ✅ Added shadow detection and occlusion checking in L20
-- ✅ Implemented shadow attribute application in L50
-- ✅ Fixed critical z-order traversal bug: L10 must call L20(group.Last()) not L20(group.First())
-  - Matches C++ tvwrite.cpp line 133: `L20(owner->last)`
-  - L20 then gets `next = last->next` which wraps to first in circular list
-  - This ensures proper z-order traversal for shadow detection
-- ✅ Fixed critical coordinate/buffer offset bug in L30
-  - Problem: After writing partial buffer (occlusion), WOffset was restored instead of advanced
-  - Result: Same buffer cells written twice at different X positions (duplicate text)
-  - Fix: Calculate `cellsWritten = esi - savedX`, then advance both X and WOffset by that amount
-  - This matches C++ behavior where X advances but buffer reading position must also advance
-- ✅ All shadow visual tests passing including TestShadowOnTextContent (shadows on text labels)
-- **Root Causes**:
-  1. Incorrect z-order traversal start point prevented shadow detection
-  2. WOffset not advancing after partial writes caused text corruption with overlapping views
-- **Reference**: See implementation in tvwrite.go, L10 line 141 and L30 lines 293-322
-
-### Recently Completed: Circular List Corruption Fix (2025-10-02)
-- ✅ Fixed dual pointer synchronization bug (removed `first` field, made `First()` calculated from `last->next`)
-- ✅ Fixed NextView() vs GetNext() confusion in remove logic (use GetNext() for raw circular pointer)
-- ✅ Matched C++ TGroup implementation exactly (only store `last`, calculate `first()`)
-- ✅ Window zoom/restore now works correctly (no more double-window redraw artifacts)
-- ✅ All TestWindowZoomVisual tests passing
-- **Root Causes**:
-  1. Go had both `first` and `last` stored pointers, C++ only has `last`
-  2. Remove logic used `NextView()` (nil for last) instead of `GetNext()` (raw circular pointer)
-- **Reference**: CLAUDE-patterns.md for circular list implementation details
-
-### Recently Completed: CalcBounds Size Limits Fix (2025-10-01)
-- ✅ Fixed panic "makeslice: len out of range" in NewTDrawBuffer during resize
-- ✅ Added missing size limits enforcement to TViewCore.CalcBounds (matches C++ TView::calcBounds)
-- ✅ Converted CalcBounds to boilerplate pattern with helper for polymorphic SizeLimits() calls
-- ✅ Updated TWindow.calcBoundsHelper to use polymorphic dispatch
-- ✅ Removed standalone CalcBounds function (now uses interface method)
-- ✅ Updated all mock types (MockView, MockGroup, MockCaptureView, MockCoreView)
-- **Result**: Child views now properly enforce size limits during parent resize, preventing negative dimensions
-- **Note**: ChangeBounds doesn't enforce limits (matches C++ behavior) - limits only in CalcBounds and dragView
-
-### Recently Completed: TFileDialog C++ Port (2025-09-30)
-- ✅ Fixed file dialog constants (FdReplaceButton, FdClearButton, FdHelpButton, FdNoLoadDir)
-- ✅ Implemented TSearchRec struct with file attributes, size, and timestamps
-- ✅ Created file utility functions (isWild, validFileName, pathValid, fexpand, fnsplit, fnmerge)
-- ✅ Fixed TFileList with two-pass directory reading and broadcast events
-- ✅ Fixed TFileInputLine to respond to cmFileFocused broadcasts
-- ✅ Implemented TFileInfoPane control showing file details
-- ✅ Fixed TFileDialog constructor layout (proper button positioning, TFileInfoPane)
-- ✅ Implemented complete GetFileName() with path expansion
-- ✅ Implemented complete Valid() with wildcard/directory handling
-- ✅ Fixed HandleEvent() to convert cmFileDoubleClicked to cmOK
-- ✅ All visual tests passing
-- **Reference**: archive/tfiledialog-implementation-plan.md for full implementation details
-
-### Recently Completed: Menu System Corrections (2025-09-28)
-- ✅ Fixed TMenuPopup HandleEvent hotkey execution (added GetCtrlChar, proper command execution)
-- ✅ Fixed autoSelect behavior in menu bar (mouseDown and mouseMove logic)
-- ✅ Added trackMouse method to TMenuView for C++ API compatibility
-- ✅ Verified other systems (doASelect, GetItemRect, UpdateMenu) already correct
-- ✅ Rewrote menu_capture_integration_test.go with proper unit tests (all passing)
-- **Reference**: archive/menu-implementation-fixes.md for full analysis
+**Results:**
+- ✅ All 7 shadow visual tests passing (18 total test steps)
+- ✅ Windows render correctly with proper exposure
+- ✅ Shadow geometry matches C++ exactly (including bottom-right corner)
+- ✅ Code architecture matches C++ (shadows via tvwrite, not TWindow)
 
 ## Recent Completions
 
@@ -174,9 +144,19 @@ The window exposure bug is **COMPLETELY FIXED**!
 
 ## Quick Reference
 
-### Generate Boilerplate
+### Generate Boilerplate (tvision package)
 ```bash
 cd tvision && go generate
+```
+
+### Generate Boilerplate (external package)
+```bash
+cd mypackage && tvgen .
+```
+
+### Build tvgen Tool
+```bash
+cd cmd/tvgen && go build
 ```
 
 ### Debug Tests
@@ -195,7 +175,8 @@ go test ./tvision -run TestName -update-snapshots
 - **Lists**: Circular singly-linked (only `next` pointers)
 - **Events**: TApplication → TProgramCore → TDeskTop → TWindow → TGroupCore → focused control
 - **Testing**: Snapshot-based visual regression with synchronization
-- **Boilerplate**: Generated via `go generate`, template-defining types auto-detected
+- **Boilerplate**: Generated via `tvgen` tool (AST-based, package-agnostic)
+- **External Packages**: BLOCKED - helpers are unexported, need design decision
 
 ## Memory Bank Files
 
