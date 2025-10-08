@@ -85,8 +85,26 @@ func main() {
 
 	// Step 3: Validate helper pattern (non-leaf types must override helpers)
 	fmt.Printf("\nStep 3: Validating helper pattern...\n")
-	if err := ValidateHelperPattern(types, templates); err != nil {
-		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+	violations, err := ValidateHelperPattern(types, templates)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error validating helper pattern: %v\n", err)
+		os.Exit(1)
+	}
+
+	if len(violations) > 0 {
+		// Print error message
+		fmt.Fprintf(os.Stderr, "Error: Found %d helper pattern violations:\n\n", len(violations))
+		fmt.Fprintf(os.Stderr, "All non-core types must override helpers, not public methods.\n")
+		fmt.Fprintf(os.Stderr, "This ensures consistency and future compatibility.\n\n")
+
+		for _, v := range violations {
+			if len(v.Children) > 0 {
+				fmt.Fprintf(os.Stderr, "%s (%s) - embedded by: %v\n", v.TypeName, v.SourceFile, v.Children)
+			} else {
+				fmt.Fprintf(os.Stderr, "%s (%s) - leaf type\n", v.TypeName, v.SourceFile)
+			}
+			fmt.Fprintf(os.Stderr, "  - %s() should be %s()\n", v.MethodName, v.HelperName)
+		}
 		os.Exit(1)
 	}
 	fmt.Printf("  Validation passed.\n")

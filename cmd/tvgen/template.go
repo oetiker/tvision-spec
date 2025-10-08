@@ -55,12 +55,18 @@ func ExtractTemplates(tvisionPkgPath string) (map[string]*CoreTemplates, error) 
 		})
 
 		// Extract templates from file for types with helpers
+		// BUT only include them as template providers if they have boilerplate annotations
+		// AND the corresponding helper methods
 		for typeName := range typesWithHelpers {
-			fileTemplates, err := extractTemplatesFromFile(filename, typeName)
+			// Get list of helper methods for this type
+			typeHelpers := getHelpersForType(file, typeName)
+
+			fileTemplates, err := extractTemplatesFromFile(filename, typeName, typeHelpers)
 			if err != nil {
 				return nil, fmt.Errorf("extracting templates from %s: %w", filename, err)
 			}
 
+			// Only treat as template provider if it has actual boilerplate annotations
 			if len(fileTemplates.Templates) > 0 {
 				templates[typeName] = fileTemplates
 			}
@@ -70,8 +76,26 @@ func ExtractTemplates(tvisionPkgPath string) (map[string]*CoreTemplates, error) 
 	return templates, nil
 }
 
+// getHelpersForType returns the set of helper methods for a specific type
+func getHelpersForType(file *ast.File, typeName string) map[string]bool {
+	helpers := make(map[string]bool)
+	ast.Inspect(file, func(n ast.Node) bool {
+		if fn, ok := n.(*ast.FuncDecl); ok && fn.Recv != nil {
+			if len(fn.Recv.List) > 0 {
+				recvType := getReceiverTypeName(fn.Recv.List[0])
+				if recvType == typeName && strings.HasSuffix(fn.Name.Name, "Helper") {
+					helpers[fn.Name.Name] = true
+				}
+			}
+		}
+		return true
+	})
+	return helpers
+}
+
 // extractTemplatesFromFile extracts boilerplate templates for a specific type
-func extractTemplatesFromFile(filename string, typeName string) (*CoreTemplates, error) {
+// Only includes templates where the type has the corresponding helper method
+func extractTemplatesFromFile(filename string, typeName string, typeHelpers map[string]bool) (*CoreTemplates, error) {
 	file, err := os.Open(filename)
 	if err != nil {
 		return nil, err
@@ -100,6 +124,12 @@ func extractTemplatesFromFile(filename string, typeName string) (*CoreTemplates,
 		// Look for "// boilerplate:MethodName"
 		if strings.HasPrefix(line, "// boilerplate:") {
 			methodName := strings.TrimSpace(strings.TrimPrefix(line, "// boilerplate:"))
+
+			// Check if this type has the corresponding helper method
+			helperName := strings.ToLower(methodName[:1]) + methodName[1:] + "Helper"
+			if !typeHelpers[helperName] {
+				continue // Skip this template - type doesn't implement the helper
+			}
 
 			// Extract the template
 			tmpl := extractTemplateAt(lines, i+1)
@@ -141,6 +171,12 @@ func extractTemplateAt(lines []string, start int) *BoilerplateTemplate {
 		// Remove comment prefix and keep the content
 		content := strings.TrimPrefix(trimmed, "//")
 		content = strings.TrimSpace(content)
+
+		// Skip blank lines (e.g., "//")
+		if content == "" {
+			continue
+		}
+
 		templateLines = append(templateLines, content)
 	}
 

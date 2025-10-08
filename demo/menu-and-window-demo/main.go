@@ -129,13 +129,13 @@ func main() {
 				"Desktop background should be visible.")
 
 		if staticText != nil {
-			tvision.Insert(sampleWindow, staticText)
+			sampleWindow.Insert(staticText)
 		}
 
 		// Get desktop from application and insert window
 		deskTop := tvision.GetDeskTop(app)
 		if deskTop != nil {
-			tvision.Insert(deskTop, sampleWindow)
+			deskTop.Insert(sampleWindow)
 		}
 	}
 

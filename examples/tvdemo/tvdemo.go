@@ -122,7 +122,7 @@ func (app *TVDemo) initMenuBar(r tvision.TRect) *tvision.TMenuBar {
 }
 
 // handleEventHelper handles application-specific events
-func (app *TVDemo) handleEventHelper(event *tvision.TEvent) {
+func (app *TVDemo) handleEventHelper(acutal tvision.TView, event *tvision.TEvent) {
 	// Let parent handle first
 	app.TApplication.HandleEvent(event)
 

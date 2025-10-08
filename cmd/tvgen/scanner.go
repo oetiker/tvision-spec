@@ -252,8 +252,18 @@ func detectTypeAliases(file *ast.File) map[string]string {
 	return aliases
 }
 
+// Violation represents a helper pattern violation
+type Violation struct {
+	TypeName   string
+	MethodName string
+	HelperName string
+	SourceFile string
+	Children   []string
+}
+
 // ValidateHelperPattern checks that derived types override helpers, not public methods
-func ValidateHelperPattern(types []TypeInfo, coreTemplates map[string]*CoreTemplates) error {
+// Returns violations and error
+func ValidateHelperPattern(types []TypeInfo, coreTemplates map[string]*CoreTemplates) ([]Violation, error) {
 	// Core types that are allowed to define public methods
 	coreTypes := map[string]bool{
 		"TViewCore":    true,
@@ -265,13 +275,6 @@ func ValidateHelperPattern(types []TypeInfo, coreTemplates map[string]*CoreTempl
 	embeddingMap := buildEmbeddingMap(types)
 
 	// Collect violations
-	type Violation struct {
-		TypeName   string
-		MethodName string
-		HelperName string
-		SourceFile string
-		Children   []string
-	}
 	var violations []Violation
 
 	// Check each non-core type
@@ -310,25 +313,7 @@ func ValidateHelperPattern(types []TypeInfo, coreTemplates map[string]*CoreTempl
 		}
 	}
 
-	if len(violations) > 0 {
-		var msg strings.Builder
-		msg.WriteString(fmt.Sprintf("Found %d helper pattern violations:\n\n", len(violations)))
-		msg.WriteString("All non-core types must override helpers, not public methods.\n")
-		msg.WriteString("This ensures consistency and future compatibility.\n\n")
-
-		for _, v := range violations {
-			if len(v.Children) > 0 {
-				msg.WriteString(fmt.Sprintf("%s (%s) - embedded by: %v\n", v.TypeName, v.SourceFile, v.Children))
-			} else {
-				msg.WriteString(fmt.Sprintf("%s (%s) - leaf type\n", v.TypeName, v.SourceFile))
-			}
-			msg.WriteString(fmt.Sprintf("  - %s() should be %s()\n", v.MethodName, v.HelperName))
-		}
-
-		return fmt.Errorf("%s", msg.String())
-	}
-
-	return nil
+	return violations, nil
 }
 
 // getApplicableTemplates returns templates for a core type
