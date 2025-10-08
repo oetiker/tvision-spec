@@ -6,7 +6,7 @@ import "strings"
 type TMenuItem struct {
 	Name     string
 	Command  uint16
-	KeyCode  uint32  // Changed to uint32 for new key encoding
+	KeyCode  uint32 // Changed to uint32 for new key encoding
 	HelpCtx  uint16
 	Disabled bool
 	Next     *TMenuItem
@@ -111,11 +111,11 @@ func NewTMenuWithDefault(items *TMenuItem, deflt *TMenuItem) *TMenu {
 
 // TMenuView is the base class for menu views
 type TMenuView struct {
-	TViewCore  // Value embedding, no pointer
-	Menu               *TMenu
-	ParentMenu         *TMenuView
-	Current            *TMenuItem
-	putClickEventOnExit bool   // C++ line 169: Whether to put click event on exit
+	TViewCore           // Value embedding, no pointer
+	Menu                *TMenu
+	ParentMenu          *TMenuView
+	Current             *TMenuItem
+	putClickEventOnExit bool // C++ line 169: Whether to put click event on exit
 }
 
 // NewTMenuView creates a new menu view
@@ -124,18 +124,12 @@ func NewTMenuView(bounds TRect, menu *TMenu, parent *TMenuView) *TMenuView {
 		TViewCore:           NewTViewCore(bounds),
 		Menu:                menu,
 		ParentMenu:          parent,
-		putClickEventOnExit: true,  // C++ default
+		putClickEventOnExit: true, // C++ default
 	}
 	m.eventMask |= EvBroadcast
 	// No Self pointer needed!
-	
-	return m
-}
 
-// Select implements TView interface
-// selectHelper - Menu views don't participate in selection
-func (m *TMenuView) selectViewHelper(actual TView, mode SelectMode) {
-	m.selectBasic(m, mode)
+	return m
 }
 
 // drawViewHelper passes through to TViewCore (will be overridden by TMenuBar and TMenuBox)
@@ -145,16 +139,16 @@ func (m *TMenuView) FindItem(ch byte) *TMenuItem {
 	if m.Menu == nil {
 		return nil
 	}
-	
+
 	for item := m.Menu.Items; item != nil; item = item.Next {
 		if item.Name != "" {
 			// Find the shortcut character (marked with ~)
 			if idx := strings.Index(item.Name, "~"); idx != -1 && idx+1 < len(item.Name) {
 				shortcut := item.Name[idx+1]
 				// Case insensitive comparison
-				if shortcut == ch || 
-				   (shortcut >= 'A' && shortcut <= 'Z' && shortcut+32 == ch) ||
-				   (shortcut >= 'a' && shortcut <= 'z' && shortcut-32 == ch) {
+				if shortcut == ch ||
+					(shortcut >= 'A' && shortcut <= 'Z' && shortcut+32 == ch) ||
+					(shortcut >= 'a' && shortcut <= 'z' && shortcut-32 == ch) {
 					return item
 				}
 			}
@@ -168,7 +162,7 @@ func (m *TMenuView) HotKey(key uint32) *TMenuItem {
 	if m.Menu == nil {
 		return nil
 	}
-	
+
 	for item := m.Menu.Items; item != nil; item = item.Next {
 		if item.KeyCode == key && !item.Disabled {
 			return item
@@ -280,7 +274,7 @@ func CommandEnabled(command uint16) bool {
 	if command == 0 {
 		return false
 	}
-	
+
 	// Get the application's command state
 	// This would normally check with TView::commandEnabled
 	// which broadcasts to the application
@@ -300,7 +294,7 @@ func defaultCommandEnabled(command uint16) bool {
 	if disabled, exists := disabledCommands[command]; exists && disabled {
 		return false
 	}
-	
+
 	// Standard commands that might be disabled
 	switch command {
 	case CmUndo, CmCut, CmCopy, CmPaste, CmClear:
@@ -341,7 +335,7 @@ func (m *TMenuView) UpdateMenu() {
 	if m.Menu == nil {
 		return
 	}
-	
+
 	changed := false
 	for item := m.Menu.Items; item != nil; item = item.Next {
 		if item.Command != 0 {
@@ -352,7 +346,7 @@ func (m *TMenuView) UpdateMenu() {
 				changed = true
 			}
 		}
-		
+
 		// Recursively update submenus
 		if item.SubMenu != nil {
 			// Create a temporary menu view to update the submenu
@@ -360,7 +354,7 @@ func (m *TMenuView) UpdateMenu() {
 			tempView.UpdateMenu()
 		}
 	}
-	
+
 	// Redraw if anything changed
 	if changed {
 		m.DrawView()
@@ -368,7 +362,7 @@ func (m *TMenuView) UpdateMenu() {
 }
 
 // handleEventHelper handles events for TMenuView (matching C++ lines 501-536)
-func (m *TMenuView) handleEventViewHelper(actual TView, event *TEvent) bool {
+func (m *TMenuView) handleEventHelper(actual TView, event *TEvent) bool {
 	if m.Menu == nil {
 		return false
 	}
@@ -379,12 +373,12 @@ func (m *TMenuView) handleEventViewHelper(actual TView, event *TEvent) bool {
 		LogDebug("TMenuView.HandleEvent: MouseDown at global %v, local %v",
 			event.Mouse.Where, MakeLocal(event.Mouse.Where, m.origin))
 	}
-	
+
 	switch event.What {
 	case EvMouseDown:
 		m.doASelect(event)
 		return true
-		
+
 	case EvKeyDown:
 		// C++ lines 509-523
 		altChar := GetAltChar(event.KeyDown.KeyCode)
@@ -402,13 +396,13 @@ func (m *TMenuView) handleEventViewHelper(actual TView, event *TEvent) bool {
 			if p != nil && CommandEnabled(p.Command) {
 				event.What = EvCommand
 				event.Message.Command = p.Command
-				event.Message.InfoPtr = nil  // C++ line 519
+				event.Message.InfoPtr = nil // C++ line 519
 				m.PutEvent(event)
 				ClearEvent(event)
 				return true
 			}
 		}
-		
+
 	case EvCommand:
 		LogDebug("TMenuView.HandleEvent: Got command %d (CmMenu=%d)", event.Message.Command, CmMenu)
 		if event.Message.Command == CmMenu {
@@ -416,13 +410,13 @@ func (m *TMenuView) handleEventViewHelper(actual TView, event *TEvent) bool {
 			m.doASelect(event)
 			return true
 		}
-		
+
 	case EvBroadcast:
 		if event.Message.Command == CmCommandSetChanged {
 			m.UpdateMenu()
 		}
 	}
-	
+
 	return false
 }
 
@@ -432,11 +426,11 @@ func (m *TMenuView) doASelect(event *TEvent) {
 
 	// Find which menu item was clicked/activated
 	var targetItem *TMenuItem
-	var itemRect TRect  // Store the calculated item rectangle for later use
+	var itemRect TRect // Store the calculated item rectangle for later use
 
 	// Get the program early so we can use it throughout
 	prog := GetProgram(m)
-	
+
 	if event.What == EvCommand && event.Message.Command == CmMenu {
 		// F10 pressed - select first menu item if none selected
 		LogDebug("TMenuView.doASelect: CmMenu command - selecting first item")
@@ -468,13 +462,12 @@ func (m *TMenuView) doASelect(event *TEvent) {
 		LogDebug("TMenuView.doASelect: Mouse click at global %v, origin %v", event.Mouse.Where, m.origin)
 		localMouse := MakeLocal(event.Mouse.Where, m.origin)
 		LogDebug("TMenuView.doASelect: Local mouse position %v", localMouse)
-		
+
 		// We need to call the correct GetItemRect method based on the actual type
 		// Since this doASelect method is called from TMenuBar.HandleEvent but runs on the embedded TMenuView,
 		// we need to walk up to find the containing TMenuBar
 		LogDebug("TMenuView.doASelect: receiver m is type %T", m)
-		
-		
+
 		// Check if this TMenuView is embedded in a TMenuBar by looking at the bounds
 		// Menu bars have height 1, menu boxes have height > 1
 		if m.bounds.Size().Y == 1 {
@@ -489,7 +482,7 @@ func (m *TMenuView) doASelect(event *TEvent) {
 				LogDebug("TMenuView.doASelect: Checking item %s at rect %v", item.Name, r)
 				if r.Contains(localMouse) {
 					targetItem = item
-					itemRect = r  // Save the rectangle for later use
+					itemRect = r // Save the rectangle for later use
 					LogDebug("TMenuView.doASelect: Found target item %s at rect %v", item.Name, r)
 					break
 				}
@@ -513,9 +506,15 @@ func (m *TMenuView) doASelect(event *TEvent) {
 		}
 		if targetItem == nil {
 			LogDebug("TMenuView.doASelect: No item found at local position %v", localMouse)
+			// If no item found at mouse position (e.g., dummy coordinates from keyboard navigation),
+			// use the current item as fallback (C++ equivalent behavior)
+			if m.Current != nil {
+				targetItem = m.Current
+				LogDebug("TMenuView.doASelect: Using m.Current as fallback: %s", targetItem.Name)
+			}
 		}
 	}
-	
+
 	// Only create capture handler if we're opening a submenu
 	if targetItem != nil && targetItem.SubMenu != nil {
 		LogDebug("TMenuView.doASelect: Opening submenu for %s", targetItem.Name)
@@ -605,38 +604,38 @@ func (m *TMenuView) doASelect(event *TEvent) {
 		}
 		LogDebug("TMenuView.doASelect: Using item rect %v", r)
 		LogDebug("TMenuView.doASelect: origin=%v, bounds=%v", m.origin, m.bounds)
-		
+
 		// C++: r.a.x = r.a.x + origin.x;
 		r.A.X = r.A.X + m.origin.X
-		
+
 		// C++: r.a.y = r.b.y + origin.y;
 		r.A.Y = r.B.Y + m.origin.Y
-		
+
 		// C++: r.b = owner->size;
 		if m.owner != nil {
 			ownerSize := m.owner.GetExtent().Size()
 			r.B = ownerSize
 		}
-		
+
 		// C++: if( size.y == 1 ) r.a.x--;
 		if m.bounds.Size().Y == 1 {
 			r.A.X--
 		}
-		
+
 		LogDebug("TMenuView.doASelect: Final submenu bounds=%v", r)
-		
+
 		// Create the submenu view
 		submenuView := m.newSubView(r, targetItem.SubMenu, m)
-		
+
 		// Insert the submenu into the application so it gets drawn
 		if m.owner != nil {
 			m.owner.Insert(submenuView)
-			submenuView.SetState(SfVisible|SfExposed, true)  // Ensure the menu is visible and exposed for drawing
-			submenuView.DrawView()  // Draw immediately to ensure it's visible
+			submenuView.SetState(SfVisible|SfExposed, true) // Ensure the menu is visible and exposed for drawing
+			submenuView.DrawView()                          // Draw immediately to ensure it's visible
 			LogDebug("TMenuView.doASelect: Inserted submenu into owner, visible=%v, exposed=%v",
 				submenuView.GetState(SfVisible), submenuView.GetState(SfExposed))
 		}
-		
+
 		// Get the menu view to work with - keep the actual view type intact
 		var menuView *TMenuView
 		if box, ok := submenuView.(*TMenuBox); ok {
@@ -673,9 +672,9 @@ func (m *TMenuView) doASelect(event *TEvent) {
 		// NOW create capture handler for the submenu - use menuView for menu logic
 		// but the handler will draw through menuBox which has the proper drawHelper
 		handler := NewTMenuCaptureHandler(menuView, false)
-		handler.menuBox = submenuView // Store reference to the actual view for removal and drawing
+		handler.menuBox = submenuView      // Store reference to the actual view for removal and drawing
 		handler.current = menuView.Current // Set handler's current to match menu view
-		
+
 		// Log whether this is a nested submenu or top-level dropdown
 		if m.ParentMenu != nil {
 			LogDebug("TMenuView.doASelect: Pushing nested submenu handler")
@@ -687,7 +686,7 @@ func (m *TMenuView) doASelect(event *TEvent) {
 			prog.PushCaptureHandler(handler)
 		}
 		LogDebug("TMenuView.doASelect: Created capture handler for submenu")
-		
+
 	} else if targetItem != nil && targetItem.Command != 0 {
 		// Direct command - execute it
 		LogDebug("TMenuView.doASelect: Executing command %d for %s", targetItem.Command, targetItem.Name)
@@ -697,7 +696,7 @@ func (m *TMenuView) doASelect(event *TEvent) {
 	} else {
 		LogDebug("TMenuView.doASelect: No valid target item found")
 	}
-	
+
 	ClearEvent(event)
 }
 
@@ -731,6 +730,7 @@ func (m *TMenuView) Execute() <-chan CommandCode {
 	// ExecView will call our CreateCaptureHandler method
 	return group.ExecView(m)
 }
+
 // Menu action enumeration
 type menuAction int
 
@@ -743,12 +743,12 @@ const (
 // newSubView creates a new submenu view
 func (m *TMenuView) newSubView(bounds TRect, menu *TMenu, parent *TMenuView) TView {
 	LogDebug("TMenuView.newSubView: Input bounds=%v, Owner=%T", bounds, m.owner)
-	
+
 	// Get owner's extent for bounds checking
 	if m.owner != nil {
 		ownerExtent := m.owner.GetExtent()
 		LogDebug("TMenuView.newSubView: Owner extent=%v", ownerExtent)
-		
+
 		// Calculate proper bounds for the submenu
 		if bounds.B.X > ownerExtent.B.X {
 			width := bounds.B.X - bounds.A.X
@@ -760,7 +760,7 @@ func (m *TMenuView) newSubView(bounds TRect, menu *TMenu, parent *TMenuView) TVi
 		}
 	}
 	LogDebug("TMenuView.newSubView: Adjusted bounds=%v", bounds)
-	
+
 	// Create menu box for the submenu
 	box := NewTMenuBox(bounds, menu, parent)
 	return box
@@ -772,13 +772,13 @@ type TMenuBar struct {
 }
 
 // NextView implements TView interface with proper receiver
-func (m *TMenuBar) NextView() TView {
-	return m.TMenuView.nextViewHelper(m)
+func (m *TMenuBar) nextViewHelper(actual TView) TView {
+	return m.TMenuView.nextViewHelper(actual)
 }
 
 // PrevView implements TView interface with proper receiver
-func (m *TMenuBar) PrevView() TView {
-	return m.TMenuView.prevViewHelper(m)
+func (m *TMenuBar) prevViewHelper(actual TView) TView {
+	return m.TMenuView.prevViewHelper(actual)
 }
 
 // NewTMenuBar creates a new menu bar
@@ -790,13 +790,8 @@ func NewTMenuBar(bounds TRect, menu *TMenu) *TMenuBar {
 	m.eventMask = EvMouseDown | EvKeyDown | EvCommand | EvBroadcast
 	m.growMode = GfGrowHiX
 	// No Self pointer needed!
-	
-	return m
-}
 
-// Select implements TView interface
-func (m *TMenuBar) Select(mode SelectMode) {
-	m.selectBasic(m, mode)
+	return m
 }
 
 // drawHelper implements the helper pattern for TMenuBar drawing
@@ -848,19 +843,18 @@ func (m *TMenuBar) drawHelper(actual TView) {
 	}
 }
 
-
 // GetItemRect returns the rectangle for a menu item in the menu bar
 func (m *TMenuBar) GetItemRect(item *TMenuItem) TRect {
 	if m.Menu == nil {
 		LogDebug("TMenuBar.GetItemRect: m.Menu is nil")
 		return NewTRect(0, 0, 0, 0)
 	}
-	
+
 	LogDebug("TMenuBar.GetItemRect: Looking for item %p with name %s", item, item.Name)
-	
+
 	// Match C++ implementation which starts at (1,0,1,1)
 	r := NewTRect(1, 0, 1, 1)
-	
+
 	for current := m.Menu.Items; current != nil; current = current.Next {
 		r.A.X = r.B.X
 		if current.Name != "" {
@@ -872,13 +866,13 @@ func (m *TMenuBar) GetItemRect(item *TMenuItem) TRect {
 			return r
 		}
 	}
-	
+
 	LogDebug("TMenuBar.GetItemRect: No match found, returning zero rect")
 	return NewTRect(0, 0, 0, 0)
 }
 
 // HandleEvent handles menu bar events
-func (m *TMenuBar) HandleEvent(event *TEvent) bool {
+func (m *TMenuBar) handleEventHelper(actual TView, event *TEvent) bool {
 	// TMenuBar doesn't override HandleEvent in C++
 	// Just call the base class
 	return m.TMenuView.HandleEvent(event)
@@ -889,62 +883,6 @@ func (m *TMenuBar) Execute() <-chan CommandCode {
 	// TMenuBar uses the base TMenuView.Execute implementation
 	// which handles horizontal navigation and submenu opening
 	return m.TMenuView.Execute()
-}
-
-// SetState implements TView interface
-func (m *TMenuBar) SetState(flags StateFlags, enable bool) {
-	m.setStateViewHelper(m, flags, enable)
-}
-
-// Focus implements TView interface
-func (m *TMenuBar) Focus() bool {
-	return m.focusHelper(m)
-}
-
-// Locate implements TView interface
-func (m *TMenuBar) Locate(bounds TRect) {
-	m.locateHelper(m, bounds)
-}
-
-// DragView implements TView interface
-func (m *TMenuBar) DragView(event *TEvent, mode byte, limits TRect, minSize, maxSize TPoint) {
-	m.dragViewHelper(m, event, mode, limits, minSize, maxSize)
-}
-
-// Show implements TView interface
-func (m *TMenuBar) Show() {
-	m.showHelper(m)
-}
-
-// Hide implements TView interface
-func (m *TMenuBar) Hide() {
-	m.hideHelper(m)
-}
-
-// BlockCursor implements TView interface
-func (m *TMenuBar) BlockCursor() {
-	m.blockCursorHelper(m)
-}
-
-// NormalCursor implements TView interface
-func (m *TMenuBar) NormalCursor() {
-	m.normalCursorHelper(m)
-}
-
-// ShutDown implements TView interface
-func (m *TMenuBar) ShutDown() {
-	m.shutDownHelper(m)
-}
-
-
-// MakeFirst implements TView interface
-func (m *TMenuBar) MakeFirst() {
-	m.makeFirstHelper(m)
-}
-
-// PutInFrontOf implements TView interface
-func (m *TMenuBar) PutInFrontOf(target TView) {
-	m.putInFrontOfHelper(m, target)
 }
 
 // TMenuBox represents a dropdown menu box
@@ -996,18 +934,19 @@ func getMenuBoxBounds(bounds TRect, menu *TMenu) TRect {
 func NewTMenuBox(bounds TRect, menu *TMenu, parentMenu *TMenuView) *TMenuBox {
 	// Auto-size the menu box based on content
 	bounds = getMenuBoxBounds(bounds, menu)
-	
+
 	m := &TMenuBox{
 		TMenuView: NewTMenuView(bounds, menu, parentMenu),
 	}
 	m.state |= SfShadow // Menu boxes have shadows
 	m.options = OfPreProcess
 	m.eventMask = EvMouseDown | EvMouseUp | EvMouseMove | EvKeyDown
-	
+
 	// No Self pointer needed!
-	
+
 	return m
 }
+
 // prevViewHelper implements TView interface
 func (m *TMenuBox) prevViewViewHelper(actual TView) TView {
 	if m.next == nil {
@@ -1026,7 +965,6 @@ func (m *TMenuBox) prevViewViewHelper(actual TView) TView {
 	}
 	return prev
 }
-
 
 // drawHelper draws the menu box
 func (m *TMenuBox) drawHelper(actual TView) {
@@ -1061,22 +999,22 @@ func (m *TMenuBox) drawHelper(actual TView) {
 func (m *TMenuBox) drawFrame() {
 	size := m.bounds.Size()
 	color := GetThemeColor(ThemeMenuNormal)
-	
+
 	// Get frame characters from theme
 	frameChars := GetCurrentTheme().Chars.FrameSingle
-	
+
 	// Top border
 	buf := NewTDrawBuffer(size.X)
-	buf.MoveChar(0, frameChars.TopLeft, color, 1)  // Top-left corner
-	buf.MoveChar(1, frameChars.Horizontal, color, size.X-2)  // Horizontal line
-	buf.MoveChar(size.X-1, frameChars.TopRight, color, 1)  // Top-right corner
+	buf.MoveChar(0, frameChars.TopLeft, color, 1)           // Top-left corner
+	buf.MoveChar(1, frameChars.Horizontal, color, size.X-2) // Horizontal line
+	buf.MoveChar(size.X-1, frameChars.TopRight, color, 1)   // Top-right corner
 	m.WriteBuf(0, 0, size.X, 1, buf)
-	
+
 	// Bottom border
 	bottomBuf := NewTDrawBuffer(size.X)
-	bottomBuf.MoveChar(0, frameChars.BottomLeft, color, 1)  // Bottom-left corner
+	bottomBuf.MoveChar(0, frameChars.BottomLeft, color, 1)         // Bottom-left corner
 	bottomBuf.MoveChar(1, frameChars.Horizontal, color, size.X-2)  // Horizontal line
-	bottomBuf.MoveChar(size.X-1, frameChars.BottomRight, color, 1)  // Bottom-right corner
+	bottomBuf.MoveChar(size.X-1, frameChars.BottomRight, color, 1) // Bottom-right corner
 	m.WriteBuf(0, m.bounds.Size().Y-1, size.X, 1, bottomBuf)
 }
 
@@ -1084,13 +1022,13 @@ func (m *TMenuBox) drawFrame() {
 func (m *TMenuBox) drawSeparator(y int) {
 	size := m.bounds.Size()
 	color := GetThemeColor(ThemeMenuNormal)
-	
+
 	// Get frame characters from theme
 	frameChars := GetCurrentTheme().Chars.FrameSingle
-	
+
 	buf := NewTDrawBuffer(size.X)
-	buf.MoveChar(0, frameChars.LeftConnect, color, 1)          // Left tee
-	buf.MoveChar(1, frameChars.Horizontal, color, size.X-2)  // Horizontal line
+	buf.MoveChar(0, frameChars.LeftConnect, color, 1)         // Left tee
+	buf.MoveChar(1, frameChars.Horizontal, color, size.X-2)   // Horizontal line
 	buf.MoveChar(size.X-1, frameChars.RightConnect, color, 1) // Right tee
 	m.WriteBuf(0, y, size.X, 1, buf)
 }
@@ -1106,19 +1044,19 @@ func (m *TMenuBox) drawItem(y int, item *TMenuItem) {
 	} else {
 		attr = GetThemeColor(ThemeMenuNormal)
 	}
-	
+
 	// Get frame characters from theme
 	frameChars := GetCurrentTheme().Chars.FrameSingle
-	
+
 	// Create draw buffer for entire line
 	buf := NewTDrawBuffer(size.X)
-	
+
 	// Draw left border
 	buf.MoveChar(0, frameChars.Vertical, GetThemeColor(ThemeMenuNormal), 1)
-	
+
 	// Fill content area with spaces
 	buf.MoveChar(1, ' ', attr, size.X-2)
-	
+
 	// Add the menu item text with hotkey support
 	// Hotkeys should always be visible with a different color
 	hotkeyAttr := GetThemeColor(ThemeMenuHotkey)
@@ -1126,25 +1064,25 @@ func (m *TMenuBox) drawItem(y int, item *TMenuItem) {
 		// For disabled items, use the same color for both text and hotkey
 		hotkeyAttr = attr
 	}
-	
+
 	// Use MoveCStr to handle tilde-marked hotkeys
 	buf.MoveCStr(2, item.Name, attr, hotkeyAttr)
-	
+
 	// Add submenu arrow or parameter text
 	if item.Command == 0 && item.SubMenu != nil {
 		// Draw submenu arrow from theme
 		buf.MoveChar(size.X-3, GetCurrentTheme().Chars.MenuSubmenuArrow, attr, 1)
 	} else if item.Param != "" {
-		// Draw parameter text (e.g., "Alt-X") right-aligned  
+		// Draw parameter text (e.g., "Alt-X") right-aligned
 		paramStart := size.X - 3 - len(item.Param)
 		if paramStart > 2+CStrLen(item.Name)+1 {
 			buf.MoveStr(paramStart, item.Param, attr)
 		}
 	}
-	
+
 	// Draw right border
 	buf.MoveChar(size.X-1, frameChars.Vertical, GetThemeColor(ThemeMenuNormal), 1)
-	
+
 	m.WriteBuf(0, y, size.X, 1, buf)
 }
 
@@ -1153,7 +1091,7 @@ func (m *TMenuBox) GetItemRect(item *TMenuItem) TRect {
 	if m.Menu == nil {
 		return NewTRect(0, 0, 0, 0)
 	}
-	
+
 	size := m.bounds.Size()
 	y := 1
 	for current := m.Menu.Items; current != nil; current = current.Next {
@@ -1162,7 +1100,7 @@ func (m *TMenuBox) GetItemRect(item *TMenuItem) TRect {
 		}
 		y++
 	}
-	
+
 	return NewTRect(0, 0, 0, 0)
 }
 
@@ -1175,17 +1113,17 @@ type TMenuPopup struct {
 func NewTMenuPopup(bounds TRect, menu *TMenu) *TMenuPopup {
 	// Auto-size the popup based on content
 	bounds = getMenuBoxBounds(bounds, menu)
-	
+
 	p := &TMenuPopup{
 		TMenuBox: NewTMenuBox(bounds, menu, nil),
 	}
-	
+
 	// Popup menus should be topmost and modal
 	p.state |= SfModal
 	p.options |= OfCentered
-	
+
 	// No Self pointer needed!
-	
+
 	return p
 }
 
@@ -1196,7 +1134,7 @@ func (p *TMenuPopup) Execute() <-chan CommandCode {
 }
 
 // HandleEvent handles popup menu events
-func (p *TMenuPopup) HandleEvent(event *TEvent) bool {
+func (p *TMenuPopup) handleEventHelper(actual TView, event *TEvent) bool {
 	// Special handling for popup menus
 	switch event.What {
 	case EvMouseDown:
@@ -1208,7 +1146,7 @@ func (p *TMenuPopup) HandleEvent(event *TEvent) bool {
 			ClearEvent(event)
 			return true
 		}
-		
+
 	case EvKeyDown:
 		// Check for direct hotkey selection (C++ tmenupop.cpp:42-55)
 		var item *TMenuItem
@@ -1256,7 +1194,7 @@ func (p *TMenuPopup) HandleEvent(event *TEvent) bool {
 			}
 		}
 	}
-	
+
 	// Let base class handle the event
 	return p.TMenuBox.HandleEvent(event)
 }
@@ -1284,39 +1222,39 @@ type TMenuCaptureHandler struct {
 	TCaptureHandlerCore
 
 	// View references
-	menuView      *TMenuView             // The menu view being handled
-	menuBox       TView                  // The actual menu box view (for removal)
-	parentHandler TCaptureHandler        // Parent menu (if submenu)
+	menuView      *TMenuView      // The menu view being handled
+	menuBox       TView           // The actual menu box view (for removal)
+	parentHandler TCaptureHandler // Parent menu (if submenu)
 
 	// Result handling
-	resultChan chan CommandCode          // Channel to return selected command
-	result     CommandCode               // The selected command code
+	resultChan chan CommandCode // Channel to return selected command
+	result     CommandCode      // The selected command code
 
 	// State machine - preserves C++ logic exactly
-	action         MenuAction            // Current action (doNothing, doSelect, doReturn)
-	current        *TMenuItem            // Currently highlighted item
-	lastTargetItem *TMenuItem            // Last opened submenu (prevents immediate reopen)
-	itemShown      *TMenuItem            // Last drawn item (for redraw optimization)
+	action         MenuAction // Current action (doNothing, doSelect, doReturn)
+	current        *TMenuItem // Currently highlighted item
+	lastTargetItem *TMenuItem // Last opened submenu (prevents immediate reopen)
+	itemShown      *TMenuItem // Last drawn item (for redraw optimization)
 
 	// Behavior flags - from C++ implementation
-	autoSelect  bool                    // Auto-open submenus on hover
-	firstEvent  bool                    // First event protection flag
-	mouseActive bool                    // Mouse interaction occurred
+	autoSelect  bool // Auto-open submenus on hover
+	firstEvent  bool // First event protection flag
+	mouseActive bool // Mouse interaction occurred
 
 	// Configuration
-	isMenuBar bool                      // Horizontal menu bar vs vertical popup
+	isMenuBar bool // Horizontal menu bar vs vertical popup
 }
 
 // NewTMenuCaptureHandler creates a new menu capture handler
 func NewTMenuCaptureHandler(menuView *TMenuView, isMenuBar bool) *TMenuCaptureHandler {
 	h := &TMenuCaptureHandler{
 		TCaptureHandlerCore: NewTCaptureHandlerCore(menuView),
-		menuView:           menuView,
-		isMenuBar:          isMenuBar,
-		resultChan:         make(chan CommandCode, 1),
-		action:             MenuDoNothing,
-		firstEvent:         true,  // Protect against immediate close
-		autoSelect:         false, // Disabled initially, enabled after first interaction
+		menuView:            menuView,
+		isMenuBar:           isMenuBar,
+		resultChan:          make(chan CommandCode, 1),
+		action:              MenuDoNothing,
+		firstEvent:          true,  // Protect against immediate close
+		autoSelect:          false, // Disabled initially, enabled after first interaction
 	}
 
 	// FIX 1: Initialize current from menu.Default (C++ tmnuview.cpp:193)
@@ -1342,9 +1280,9 @@ func NewTMenuCaptureHandler(menuView *TMenuView, isMenuBar bool) *TMenuCaptureHa
 func (h *TMenuCaptureHandler) HandleEvent(event *TEvent) bool {
 	LogDebug("TMenuCaptureHandler.HandleEvent: Handler %s got event What=%d",
 		h.GetID(), event.What)
-	
+
 	// Preserve exact C++ menu logic from TMenuView::execute()
-	
+
 	switch event.What {
 	case EvKeyDown:
 		LogDebug("TMenuCaptureHandler.HandleEvent: Calling handleKeyDown for handler %s", h.GetID())
@@ -1359,16 +1297,16 @@ func (h *TMenuCaptureHandler) HandleEvent(event *TEvent) bool {
 	case EvCommand:
 		return h.handleCommand(event)
 	}
-	
+
 	return false
 }
 
 // handleKeyDown processes keyboard navigation
 func (h *TMenuCaptureHandler) handleKeyDown(event *TEvent) bool {
 	key := event.KeyDown.KeyCode
-	LogDebug("TMenuCaptureHandler.handleKeyDown: Handler %s got key %d (KbUp=%d, KbDown=%d, KbLeft=%d, KbRight=%d)", 
+	LogDebug("TMenuCaptureHandler.handleKeyDown: Handler %s got key %d (KbUp=%d, KbDown=%d, KbLeft=%d, KbRight=%d)",
 		h.GetID(), key, KbUp, KbDown, KbLeft, KbRight)
-	
+
 	switch key {
 	case KbEsc:
 		// ESC closes menu
@@ -1377,20 +1315,20 @@ func (h *TMenuCaptureHandler) handleKeyDown(event *TEvent) bool {
 		LogDebug("TMenuCaptureHandler.handleKeyDown: closeMenu() completed, action=%v", h.action)
 		// The handler will be popped from the stack when action == MenuDoReturn
 		return true
-		
+
 	case KbEnter:
 		// Select current item
 		if h.current != nil && !h.current.Disabled {
 			h.selectItem(h.current)
 			return true
 		}
-		
+
 	case KbUp:
 		if !h.isMenuBar {
 			h.navigateUp()
 			return true
 		}
-		
+
 	case KbDown:
 		if h.isMenuBar {
 			// Down opens submenu in menu bar
@@ -1402,7 +1340,7 @@ func (h *TMenuCaptureHandler) handleKeyDown(event *TEvent) bool {
 			h.navigateDown()
 			return true
 		}
-		
+
 	case KbLeft:
 		LogDebug("TMenuCaptureHandler.handleKeyDown: KbLeft pressed, isMenuBar=%v", h.isMenuBar)
 		if h.isMenuBar {
@@ -1549,12 +1487,12 @@ func (h *TMenuCaptureHandler) handleKeyDown(event *TEvent) bool {
 			}
 		}
 	}
-	
+
 	// Check for hotkey
 	if h.checkHotkey(event) {
 		return true
 	}
-	
+
 	return false
 }
 
@@ -1564,10 +1502,10 @@ func (h *TMenuCaptureHandler) handleMouseDown(event *TEvent) bool {
 		LogDebug("TMenuCaptureHandler.handleMouseDown: menuView is nil")
 		return false
 	}
-	
+
 	LogDebug("TMenuCaptureHandler.handleMouseDown: mouse at %v, menuView bounds=%v", event.Mouse.Where, h.menuView.GetBounds())
 	h.mouseActive = true
-	
+
 	// Check if click is within menu bounds
 	if !h.menuView.MouseInView(event.Mouse.Where) {
 		LogDebug("TMenuCaptureHandler.handleMouseDown: Click outside menu bounds")
@@ -1600,7 +1538,13 @@ func (h *TMenuCaptureHandler) handleMouseDown(event *TEvent) bool {
 					currentMenuItem := h.menuView.ParentMenu.Current
 					LogDebug("TMenuCaptureHandler.handleMouseDown: Clicked item: %s (%p), Current item: %s (%p)",
 						clickedItem.Name, clickedItem,
-						func() string { if currentMenuItem != nil { return currentMenuItem.Name } else { return "nil" } }(),
+						func() string {
+							if currentMenuItem != nil {
+								return currentMenuItem.Name
+							} else {
+								return "nil"
+							}
+						}(),
 						currentMenuItem)
 					if currentMenuItem == clickedItem {
 						LogDebug("TMenuCaptureHandler.handleMouseDown: Click on current menu header %s, keeping menu open", clickedItem.Name)
@@ -1628,7 +1572,7 @@ func (h *TMenuCaptureHandler) handleMouseDown(event *TEvent) bool {
 			return true
 		}
 	}
-	
+
 	// Find item under mouse
 	item := h.findItemAtPoint(event.Mouse.Where)
 	LogDebug("TMenuCaptureHandler.handleMouseDown: Found item: %v", item)
@@ -1641,7 +1585,7 @@ func (h *TMenuCaptureHandler) handleMouseDown(event *TEvent) bool {
 		}
 
 		h.current = item
-		h.menuView.Current = item  // Update menu's current item for highlighting
+		h.menuView.Current = item // Update menu's current item for highlighting
 		LogDebug("TMenuCaptureHandler.handleMouseDown: Set current to %s", item.Name)
 
 		// Don't call DrawView directly during event processing - let the main loop handle it
@@ -1653,7 +1597,7 @@ func (h *TMenuCaptureHandler) handleMouseDown(event *TEvent) bool {
 		}
 		return true
 	}
-	
+
 	// Clear first event flag after processing
 	h.firstEvent = false
 	return true // Event was processed
@@ -1820,35 +1764,35 @@ func (h *TMenuCaptureHandler) openSubmenu(item *TMenuItem) {
 	if item == nil || item.SubMenu == nil || h.menuView == nil {
 		return
 	}
-	
+
 	// Check if this submenu is already open by comparing with lastTargetItem
 	if h.lastTargetItem == item {
 		LogDebug("TMenuCaptureHandler.openSubmenu: Submenu for %s already open, skipping", item.Name)
 		return
 	}
-	
+
 	LogDebug("TMenuCaptureHandler.openSubmenu: Opening submenu for %s", item.Name)
-	
+
 	// Calculate submenu position using the same logic as doASelect
 	itemRect := GetMenuItemRect(h.menuBox, item)
 	if itemRect.IsEmpty() {
 		LogDebug("TMenuCaptureHandler.openSubmenu: Could not get item rect for %s", item.Name)
 		return
 	}
-	
+
 	// Position submenu to the right of the item (for cascade menus)
 	r := itemRect
 	r.A.X = r.B.X + h.menuView.origin.X // Position to the right of the item
 	r.A.Y = r.A.Y + h.menuView.origin.Y // Align with the item's top
-	
+
 	if h.menuView.owner != nil {
 		ownerSize := h.menuView.owner.GetExtent().Size()
 		r.B = ownerSize
 	}
-	
+
 	// Create the submenu view
 	submenuView := h.menuView.newSubView(r, item.SubMenu, h.menuView)
-	
+
 	// Insert the submenu into the application so it gets drawn
 	if h.menuView.owner != nil {
 		h.menuView.owner.Insert(submenuView)
@@ -1856,7 +1800,7 @@ func (h *TMenuCaptureHandler) openSubmenu(item *TMenuItem) {
 		// Don't call DrawView directly during event processing - let the main loop handle it
 		LogDebug("TMenuCaptureHandler.openSubmenu: Inserted submenu into owner")
 	}
-	
+
 	// Extract the embedded TMenuView from the returned view
 	var submenuMenuView *TMenuView
 	if box, ok := submenuView.(*TMenuBox); ok {
@@ -1867,7 +1811,7 @@ func (h *TMenuCaptureHandler) openSubmenu(item *TMenuItem) {
 		LogDebug("TMenuCaptureHandler.openSubmenu: ERROR - submenuView is neither *TMenuBox nor *TMenuView, got %T", submenuView)
 		return
 	}
-	
+
 	// FIX 3: UNCONDITIONALLY initialize current from menu.Default (C++ tmnuview.cpp:193)
 	if submenuMenuView.Menu != nil {
 		submenuMenuView.Current = submenuMenuView.Menu.Default
@@ -1885,22 +1829,22 @@ func (h *TMenuCaptureHandler) openSubmenu(item *TMenuItem) {
 		}
 		// Don't call DrawView directly during event processing - let the main loop handle it
 	}
-	
+
 	// Create submenu handler with the actual menu view
 	submenuHandler := NewTMenuCaptureHandler(submenuMenuView, false)
 	submenuHandler.parentHandler = h
-	submenuHandler.autoSelect = h.autoSelect // Inherit auto-select
-	submenuHandler.menuBox = submenuView     // Store reference for removal
+	submenuHandler.autoSelect = h.autoSelect         // Inherit auto-select
+	submenuHandler.menuBox = submenuView             // Store reference for removal
 	submenuHandler.current = submenuMenuView.Current // Set handler's current to match menu view
-	
+
 	// Log that we're pushing a cascade submenu
 	LogDebug("TMenuCaptureHandler.openSubmenu: Pushing cascade submenu handler")
-	
+
 	// Push submenu handler
 	if h.stack != nil {
 		h.stack.Push(submenuHandler)
 	}
-	
+
 	h.lastTargetItem = item
 }
 
@@ -1932,7 +1876,7 @@ func (h *TMenuCaptureHandler) closeMenu() {
 		// Parent is a menubar, clear its current selection
 		LogDebug("TMenuCaptureHandler.closeMenu: Clearing menubar current selection (was %v)", h.menuView.ParentMenu.Current)
 		h.menuView.ParentMenu.Current = nil
-		
+
 		// Need to redraw the actual TMenuBar, not just the embedded TMenuView
 		if h.menuView.ParentMenu.owner != nil {
 			if _, ok := h.menuView.ParentMenu.owner.(*TApplication); ok {
@@ -1945,7 +1889,7 @@ func (h *TMenuCaptureHandler) closeMenu() {
 			}
 		}
 	}
-	
+
 	// Remove the menu box from the view hierarchy if it exists
 	if h.menuBox != nil {
 		// Get the actual owner of the menuBox (not menuView)
@@ -1960,7 +1904,7 @@ func (h *TMenuCaptureHandler) closeMenu() {
 			LogDebug("TMenuCaptureHandler.closeMenu: No owner found for menu box")
 		}
 	}
-	
+
 	// First, close all child menus that might be on the stack above us
 	if h.stack != nil {
 		LogDebug("TMenuCaptureHandler.closeMenu: Stack depth before cleanup: %d", h.stack.Depth())
@@ -2001,7 +1945,7 @@ func (h *TMenuCaptureHandler) closeMenu() {
 // closeMenuInternal closes just this menu without recursively closing parents
 func (h *TMenuCaptureHandler) closeMenuInternal() {
 	h.action = MenuDoReturn
-	
+
 	// Remove the menu box from the view hierarchy if it exists
 	if h.menuBox != nil {
 		// Get the actual owner of the menuBox (not menuView)
@@ -2025,21 +1969,21 @@ func (h *TMenuCaptureHandler) navigateUp() {
 		LogDebug("TMenuCaptureHandler.navigateUp: No menu items found")
 		return
 	}
-	
+
 	currentIdx := h.findItemIndex(h.current)
 	if currentIdx < 0 {
 		h.current = h.findFirstEnabled(items)
 		return
 	}
-	
+
 	// Find previous enabled item (with wrapping)
 	for i := 1; i <= len(items); i++ {
 		idx := (currentIdx - i + len(items)) % len(items)
 		if !items[idx].Disabled && items[idx].Name != "" { // Skip separators and disabled items
 			h.current = items[idx]
-			h.menuView.Current = items[idx]  // Update menu's current for proper drawing
+			h.menuView.Current = items[idx] // Update menu's current for proper drawing
 			LogDebug("TMenuCaptureHandler.navigateUp: Moved to item %s", items[idx].Name)
-			// Don't call DrawView directly during event processing - let the main loop handle it
+			h.menuBox.DrawView() // Redraw to show selection
 			break
 		}
 	}
@@ -2053,21 +1997,21 @@ func (h *TMenuCaptureHandler) navigateDown() {
 		LogDebug("TMenuCaptureHandler.navigateDown: No menu items found")
 		return
 	}
-	
+
 	currentIdx := h.findItemIndex(h.current)
 	if currentIdx < 0 {
 		h.current = h.findFirstEnabled(items)
 		return
 	}
-	
+
 	// Find next enabled item (with wrapping)
 	for i := 1; i <= len(items); i++ {
 		idx := (currentIdx + i) % len(items)
 		if !items[idx].Disabled && items[idx].Name != "" { // Skip separators and disabled items
 			h.current = items[idx]
-			h.menuView.Current = items[idx]  // Update menu's current for proper drawing
+			h.menuView.Current = items[idx] // Update menu's current for proper drawing
 			LogDebug("TMenuCaptureHandler.navigateDown: Moved to item %s", items[idx].Name)
-			h.menuBox.DrawView()  // Redraw to show selection
+			h.menuBox.DrawView() // Redraw to show selection
 			break
 		}
 	}
@@ -2086,7 +2030,7 @@ func (h *TMenuCaptureHandler) navigateLeft() {
 				h.current = items[prevIdx]
 				h.menuView.Current = items[prevIdx]
 				LogDebug("TMenuCaptureHandler.navigateLeft: Moved to menu item %s", h.current.Name)
-				
+
 				// Close current menu and open the new one
 				h.closeCurrentMenu()
 				if h.autoSelect {
@@ -2095,7 +2039,7 @@ func (h *TMenuCaptureHandler) navigateLeft() {
 				h.updateDisplay()
 			}
 		}
-		
+
 		// Enable auto-select after navigation
 		h.autoSelect = true
 	}
@@ -2114,7 +2058,7 @@ func (h *TMenuCaptureHandler) navigateRight() {
 				h.current = items[nextIdx]
 				h.menuView.Current = items[nextIdx]
 				LogDebug("TMenuCaptureHandler.navigateRight: Moved to menu item %s", h.current.Name)
-				
+
 				// Close current menu and open the new one
 				h.closeCurrentMenu()
 				if h.autoSelect {
@@ -2123,7 +2067,7 @@ func (h *TMenuCaptureHandler) navigateRight() {
 				h.updateDisplay()
 			}
 		}
-		
+
 		// Enable auto-select after navigation
 		h.autoSelect = true
 	}
@@ -2134,7 +2078,7 @@ func (h *TMenuCaptureHandler) getMenuBarItems() []*TMenuItem {
 	if h.menuView == nil || h.menuView.Menu == nil {
 		return []*TMenuItem{}
 	}
-	
+
 	var items []*TMenuItem
 	for item := h.menuView.Menu.Items; item != nil; item = item.Next {
 		if item.Name != "" && !item.Disabled { // Only include named, enabled items (skip separators and disabled)
@@ -2181,7 +2125,7 @@ func (h *TMenuCaptureHandler) openMenu(item *TMenuItem) {
 	if item == nil || item.SubMenu == nil {
 		return
 	}
-	
+
 	LogDebug("TMenuCaptureHandler.openMenu: Opening submenu for %s", item.Name)
 	h.openSubmenu(item)
 }
@@ -2216,7 +2160,7 @@ func (h *TMenuCaptureHandler) findItemAtPoint(p TPoint) *TMenuItem {
 	if h.menuView == nil || h.menuView.Menu == nil {
 		return nil
 	}
-	
+
 	// Check each menu item's rectangle
 	for item := h.menuView.Menu.Items; item != nil; item = item.Next {
 		if item.Name == "" {
@@ -2265,7 +2209,7 @@ func (h *TMenuCaptureHandler) getMenuItems() []*TMenuItem {
 	if h.menuView == nil || h.menuView.Menu == nil {
 		return []*TMenuItem{}
 	}
-	
+
 	var items []*TMenuItem
 	for item := h.menuView.Menu.Items; item != nil; item = item.Next {
 		items = append(items, item)
@@ -2283,10 +2227,10 @@ func (h *TMenuCaptureHandler) checkHotkey(event *TEvent) bool {
 	if event.What != EvKeyDown {
 		return false
 	}
-	
+
 	key := event.KeyDown.KeyCode
 	var ch byte
-	
+
 	// Check if it's an Alt+letter combination
 	altChar := GetAltChar(key)
 	if altChar != 0 {
@@ -2301,7 +2245,7 @@ func (h *TMenuCaptureHandler) checkHotkey(event *TEvent) bool {
 		ch = byte(key - 32)
 		LogDebug("TMenuCaptureHandler.checkHotkey: Letter %c pressed", ch)
 	}
-	
+
 	// Find and select item with this hotkey
 	if ch != 0 && h.menuView != nil {
 		item := h.menuView.FindItem(ch)
@@ -2320,7 +2264,7 @@ func (h *TMenuCaptureHandler) checkHotkey(event *TEvent) bool {
 			return true
 		}
 	}
-	
+
 	return false
 }
 
@@ -2361,7 +2305,7 @@ func (h *TMenuCaptureHandler) OnPop(stack *TCaptureStack) {
 			parentMenu.lastTargetItem = nil // Clear submenu tracking
 		}
 	}
-	
+
 	h.stack = nil
 }
 

@@ -59,6 +59,11 @@ func (d *TFileDialog) GrowTo(x, y int) {
     d.growToHelper(d, x, y)
 }
 
+// HandleEvent implements TView interface
+func (d *TFileDialog) HandleEvent(event *TEvent) bool {
+    return d.handleEventHelper(d, event)
+}
+
 // Hide implements TView interface
 func (d *TFileDialog) Hide() {
     d.hideHelper(d)
@@ -89,9 +94,19 @@ func (d *TFileDialog) MoveTo(x, y int) {
     d.moveToHelper(d, x, y)
 }
 
+// NextView implements TView interface
+func (d *TFileDialog) NextView() TView {
+    return d.nextViewHelper(d)
+}
+
 // NormalCursor implements TView interface
 func (d *TFileDialog) NormalCursor() {
     d.normalCursorHelper(d)
+}
+
+// PrevView implements TView interface
+func (d *TFileDialog) PrevView() TView {
+    return d.prevViewHelper(d)
 }
 
 // PutInFrontOf implements TView interface
@@ -116,12 +131,12 @@ func (d *TFileDialog) ResetCurrent() {
 
 // Select implements TView interface
 func (d *TFileDialog) Select(mode SelectMode) {
-    d.selectWithHierarchy(d, mode)
+    d.selectHelper(d, mode)
 }
 
 // SetState implements TView interface
 func (d *TFileDialog) SetState(flags StateFlags, enable bool) {
-    d.setStateGroupHelper(d, flags, enable)
+    d.setStateHelper(d, flags, enable)
 }
 
 // Show implements TView interface

@@ -24,6 +24,11 @@ func (m *TMemo) DragView(event *TEvent, mode byte, limits TRect, minSize, maxSiz
     m.dragViewHelper(m, event, mode, limits, minSize, maxSize)
 }
 
+// Draw implements TView interface
+func (m *TMemo) Draw() {
+    m.drawHelper(m)
+}
+
 // DrawUnderRect implements TView interface
 func (m *TMemo) DrawUnderRect(rect TRect, lastView TView) {
     m.drawUnderRectHelper(m, rect, lastView)
@@ -42,6 +47,11 @@ func (m *TMemo) Focus() bool {
 // GrowTo implements TView interface
 func (m *TMemo) GrowTo(x, y int) {
     m.growToHelper(m, x, y)
+}
+
+// HandleEvent implements TView interface
+func (m *TMemo) HandleEvent(event *TEvent) bool {
+    return m.handleEventHelper(m, event)
 }
 
 // Hide implements TView interface
@@ -86,12 +96,12 @@ func (m *TMemo) PutInFrontOf(target TView) {
 
 // Select implements TView interface
 func (m *TMemo) Select(mode SelectMode) {
-    m.selectBasic(m, mode)
+    m.selectHelper(m, mode)
 }
 
 // SetState implements TView interface
 func (m *TMemo) SetState(flags StateFlags, enable bool) {
-    m.setStateViewHelper(m, flags, enable)
+    m.setStateHelper(m, flags, enable)
 }
 
 // Show implements TView interface

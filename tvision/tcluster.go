@@ -17,7 +17,7 @@ func NewTSItem(value string, next *TSItem) *TSItem {
 // TCluster is the abstract base class for clustered controls like
 // radio buttons and check boxes
 type TCluster struct {
-	TViewCore  // Value embedding, no pointer
+	TViewCore           // Value embedding, no pointer
 	Value      uint32   // Bit field of selected items
 	Sel        int      // Currently focused item
 	Strings    []string // Item labels
@@ -32,20 +32,19 @@ func NewTCluster(bounds TRect, strings *TSItem) *TCluster {
 		Sel:        0,
 		EnableMask: 0xFFFFFFFF, // All items enabled by default
 	}
-	
+
 	// Convert TSItem linked list to string slice
 	c.Strings = make([]string, 0)
 	for item := strings; item != nil; item = item.Next {
 		c.Strings = append(c.Strings, item.Value)
 	}
-	
+
 	// Set up cluster options
 	c.options |= OfSelectable | OfFirstClick
 	c.eventMask = EvMouseDown | EvKeyDown | EvBroadcast
-	
+
 	return c
 }
-
 
 // DataSize returns the size of the cluster's data
 func (c *TCluster) DataSize() uint16 {
@@ -91,14 +90,13 @@ func (c *TCluster) GetHelpCtx() uint16 {
 	return 0
 }
 
-
-// handleEventViewHelper processes cluster events
-func (c *TCluster) handleEventViewHelper(actual TView, event *TEvent) bool {
+// handleEventHelper processes cluster events
+func (c *TCluster) handleEventHelper(actual TView, event *TEvent) bool {
 	// TViewCore doesn't need base handler
 	if event.What == EvNothing {
 		return false
 	}
-	
+
 	switch event.What {
 	case EvMouseDown:
 		local := MakeLocal(event.Mouse.Where, c.origin)
@@ -110,7 +108,7 @@ func (c *TCluster) handleEventViewHelper(actual TView, event *TEvent) bool {
 			ClearEvent(event)
 			return true
 		}
-		
+
 	case EvKeyDown:
 		s := c.Sel
 		switch event.KeyDown.KeyCode {
@@ -132,7 +130,7 @@ func (c *TCluster) handleEventViewHelper(actual TView, event *TEvent) bool {
 					}
 				}
 			}
-			
+
 		case KbDown:
 			if c.GetState(SfFocused) {
 				i := s
@@ -151,7 +149,7 @@ func (c *TCluster) handleEventViewHelper(actual TView, event *TEvent) bool {
 					}
 				}
 			}
-			
+
 		case KbHome:
 			if c.GetState(SfFocused) {
 				for i := 0; i < len(c.Strings); i++ {
@@ -162,7 +160,7 @@ func (c *TCluster) handleEventViewHelper(actual TView, event *TEvent) bool {
 					}
 				}
 			}
-			
+
 		case KbEnd:
 			if c.GetState(SfFocused) {
 				for i := len(c.Strings) - 1; i >= 0; i-- {
@@ -173,7 +171,7 @@ func (c *TCluster) handleEventViewHelper(actual TView, event *TEvent) bool {
 					}
 				}
 			}
-			
+
 		default:
 			// Check for hotkeys (Alt+letter)
 			// Note: Alt key handling would be implemented with proper keyboard constants
@@ -240,10 +238,10 @@ func (c *TCluster) SetData(rec interface{}) {
 	c.DrawView()
 }
 
-// setStateViewHelper handles state changes
-func (c *TCluster) setStateViewHelper(actual TView, aState StateFlags, enable bool) {
+// setStateHelper handles state changes
+func (c *TCluster) setStateHelper(actual TView, aState StateFlags, enable bool) {
 	// Call parent helper to update state
-	c.TViewCore.setStateViewHelper(actual, aState, enable)
+	c.TViewCore.setStateHelper(actual, aState, enable)
 
 	// TCluster-specific behavior
 	if aState == SfFocused {
@@ -300,7 +298,7 @@ func (c *TCluster) Row(item int) int {
 	return item
 }
 
-// Column returns the column for an item index (for multi-column layouts)  
+// Column returns the column for an item index (for multi-column layouts)
 func (c *TCluster) Column(item int) int {
 	// Override in derived classes for multi-column support
 	return 0

@@ -4,13 +4,13 @@ package tvision
 
 // TScrollBar represents a scroll bar control
 type TScrollBar struct {
-	TViewCore  // Value embedding, no pointer
-	Value    int     // Current scroll position
-	Min      int     // Minimum value
-	Max      int     // Maximum value
-	PgStep   int     // Page step size
-	ArStep   int     // Arrow step size
-	pressed  int     // Part being pressed (-1 if none)
+	TViewCore     // Value embedding, no pointer
+	Value     int // Current scroll position
+	Min       int // Minimum value
+	Max       int // Maximum value
+	PgStep    int // Page step size
+	ArStep    int // Arrow step size
+	pressed   int // Part being pressed (-1 if none)
 }
 
 // NewTScrollBar creates a new scroll bar
@@ -24,84 +24,23 @@ func NewTScrollBar(bounds TRect) *TScrollBar {
 		ArStep:    1,
 		pressed:   -1,
 	}
-	
+
 	// Set orientation-specific grow mode
-	if bounds.B.X - bounds.A.X == 1 {
+	if bounds.B.X-bounds.A.X == 1 {
 		// Vertical scrollbar
 		sb.growMode = GfGrowLoX | GfGrowHiX | GfGrowHiY
 	} else {
 		// Horizontal scrollbar
 		sb.growMode = GfGrowLoY | GfGrowHiX | GfGrowHiY
 	}
-	
+
 	// Set options
 	sb.eventMask = EvMouseDown | EvMouseAuto | EvMouseUp | EvMouseMove | EvKeyDown | EvMouseWheel
 	sb.options = OfSelectable | OfFirstClick
-	
+
 	// No Self pointer needed!
-	
+
 	return sb
-}
-
-// Select implements TView interface
-func (sb *TScrollBar) Select(mode SelectMode) {
-	sb.selectBasic(sb, mode)
-}
-
-// SetState implements TView interface
-func (sb *TScrollBar) SetState(flags StateFlags, enable bool) {
-	sb.setStateViewHelper(sb, flags, enable)
-}
-
-// Focus implements TView interface
-func (sb *TScrollBar) Focus() bool {
-	return sb.focusHelper(sb)
-}
-
-// Locate implements TView interface
-func (sb *TScrollBar) Locate(bounds TRect) {
-	sb.locateHelper(sb, bounds)
-}
-
-// DragView implements TView interface
-func (sb *TScrollBar) DragView(event *TEvent, mode byte, limits TRect, minSize, maxSize TPoint) {
-	sb.dragViewHelper(sb, event, mode, limits, minSize, maxSize)
-}
-
-// Show implements TView interface
-func (sb *TScrollBar) Show() {
-	sb.showHelper(sb)
-}
-
-// Hide implements TView interface
-func (sb *TScrollBar) Hide() {
-	sb.hideHelper(sb)
-}
-
-// BlockCursor implements TView interface
-func (sb *TScrollBar) BlockCursor() {
-	sb.blockCursorHelper(sb)
-}
-
-// NormalCursor implements TView interface
-func (sb *TScrollBar) NormalCursor() {
-	sb.normalCursorHelper(sb)
-}
-
-// ShutDown implements TView interface
-func (sb *TScrollBar) ShutDown() {
-	sb.shutDownHelper(sb)
-}
-
-
-// MakeFirst implements TView interface
-func (sb *TScrollBar) MakeFirst() {
-	sb.makeFirstHelper(sb)
-}
-
-// PutInFrontOf implements TView interface
-func (sb *TScrollBar) PutInFrontOf(target TView) {
-	sb.putInFrontOfHelper(sb, target)
 }
 
 // SetParams sets all scroll bar parameters
@@ -110,7 +49,7 @@ func (sb *TScrollBar) SetParams(value, min, max, pgStep, arStep int) {
 	if max < min {
 		max = min
 	}
-	
+
 	// Clamp value to valid range
 	if value < min {
 		value = min
@@ -118,17 +57,17 @@ func (sb *TScrollBar) SetParams(value, min, max, pgStep, arStep int) {
 	if value > max {
 		value = max
 	}
-	
+
 	// Store old value to check if changed
 	oldValue := sb.Value
-	
+
 	// Only update and redraw if something changed
 	if oldValue != value || sb.Min != min || sb.Max != max {
 		sb.Value = value
 		sb.Min = min
 		sb.Max = max
 		sb.DrawView()
-		
+
 		// Notify owner if value changed
 		if oldValue != value && sb.GetOwner() != nil {
 			// Send scroll message to owner
@@ -143,7 +82,7 @@ func (sb *TScrollBar) SetParams(value, min, max, pgStep, arStep int) {
 			sb.GetOwner().HandleEvent(&ev)
 		}
 	}
-	
+
 	sb.PgStep = pgStep
 	sb.ArStep = arStep
 }
@@ -165,7 +104,7 @@ func (sb *TScrollBar) SetValue(value int) {
 }
 
 // Draw renders the scroll bar
-func (sb *TScrollBar) Draw() {
+func (sb *TScrollBar) drawHelper(actual TView) {
 	sb.DrawScrollBar()
 }
 
@@ -184,35 +123,35 @@ func (sb *TScrollBar) DrawScrollBar() {
 // drawVertical draws a vertical scroll bar
 func (sb *TScrollBar) drawVertical() {
 	size := sb.bounds.Size()
-	
+
 	// Get colors from theme
 	pageColor := GetThemeColor(ThemeScrollbarPage)
 	controlsColor := GetThemeColor(ThemeScrollbarControls)
 	indicatorColor := GetThemeColor(ThemeScrollbarIndicator)
-	
+
 	// Get characters from theme
 	chars := GetCurrentTheme().Chars.ScrollbarVertical
-	
+
 	// Draw top arrow
 	topBuf := NewTDrawBuffer(1)
 	topBuf.MoveChar(0, chars[0], controlsColor, 1)
 	sb.WriteBuf(0, 0, 1, 1, topBuf)
-	
+
 	// Draw bottom arrow
 	if size.Y > 1 {
 		bottomBuf := NewTDrawBuffer(1)
 		bottomBuf.MoveChar(0, chars[1], controlsColor, 1)
 		sb.WriteBuf(0, size.Y-1, 1, 1, bottomBuf)
 	}
-	
+
 	// Page areas and indicator
 	if size.Y > 2 {
 		// Calculate indicator position
 		pos := sb.getPos()
-		
+
 		// Check if scrollbar is inactive (nothing to scroll)
 		isInactive := sb.Max <= sb.Min
-		
+
 		// Draw page areas and indicator
 		for i := 1; i < size.Y-1; i++ {
 			lineBuf := NewTDrawBuffer(1)
@@ -237,29 +176,29 @@ func (sb *TScrollBar) drawHorizontal() {
 	pageColor := GetThemeColor(ThemeScrollbarPage)
 	controlsColor := GetThemeColor(ThemeScrollbarControls)
 	indicatorColor := GetThemeColor(ThemeScrollbarIndicator)
-	
+
 	// Get characters from theme
 	chars := GetCurrentTheme().Chars.ScrollbarHorizontal
-	
+
 	size := sb.bounds.Size()
 	buf := NewTDrawBuffer(size.X)
-	
+
 	// Left arrow
 	buf.MoveChar(0, chars[0], controlsColor, 1)
-	
+
 	// Right arrow
 	if size.X > 1 {
 		buf.MoveChar(size.X-1, chars[1], controlsColor, 1)
 	}
-	
+
 	// Page areas and indicator
 	if size.X > 2 {
 		// Calculate indicator position
 		pos := sb.getPos()
-		
+
 		// Check if scrollbar is inactive (nothing to scroll)
 		isInactive := sb.Max <= sb.Min
-		
+
 		// Fill page areas
 		for i := 1; i < size.X-1; i++ {
 			if isInactive {
@@ -274,7 +213,7 @@ func (sb *TScrollBar) drawHorizontal() {
 			}
 		}
 	}
-	
+
 	// Write the buffer
 	sb.WriteBuf(0, 0, size.X, 1, buf)
 }
@@ -286,17 +225,17 @@ func (sb *TScrollBar) getPos() int {
 	if r == 0 {
 		return 1
 	}
-	
+
 	// Match C++ rounding: add r/2 before division
-	pos := ((sb.Value - sb.Min) * (size - 3) + r/2) / r + 1
-	
+	pos := ((sb.Value-sb.Min)*(size-3)+r/2)/r + 1
+
 	if pos < 1 {
 		pos = 1
 	}
 	if pos > size-2 {
 		pos = size - 2
 	}
-	
+
 	LogDebug("ScrollBar getPos: value=%d, min=%d, max=%d, size=%d, pos=%d", sb.Value, sb.Min, sb.Max, size, pos)
 	return pos
 }
@@ -311,32 +250,32 @@ func (sb *TScrollBar) getSize() int {
 }
 
 // HandleEvent processes scroll bar events
-func (sb *TScrollBar) HandleEvent(event *TEvent) bool {
+func (sb *TScrollBar) handleEventHelper(actual TView, event *TEvent) bool {
 	// Base handler not needed for view core
-	
+
 	switch event.What {
 	case EvMouseWheel:
 		return sb.handleMouseWheel(event)
-		
+
 	case EvMouseDown:
 		return sb.handleMouseDown(event)
-		
+
 	case EvMouseAuto:
 		return sb.handleMouseAuto(event)
-		
+
 	case EvMouseMove:
 		return sb.handleMouseMove(event)
-		
+
 	case EvMouseUp:
 		sb.pressed = -1
 		sb.DrawView()
 		ClearEvent(event)
 		return true
-		
+
 	case EvKeyDown:
 		return sb.handleKeyDown(event)
 	}
-	
+
 	return false
 }
 
@@ -345,7 +284,7 @@ func (sb *TScrollBar) handleMouseWheel(event *TEvent) bool {
 	if !sb.GetState(SfVisible) {
 		return false
 	}
-	
+
 	step := 0
 	size := sb.bounds.Size()
 	if size.X == 1 {
@@ -363,7 +302,7 @@ func (sb *TScrollBar) handleMouseWheel(event *TEvent) bool {
 			step = sb.ArStep
 		}
 	}
-	
+
 	if step != 0 {
 		// Send clicked message to owner (like C++)
 		if sb.GetOwner() != nil {
@@ -399,17 +338,17 @@ func (sb *TScrollBar) handleMouseDown(event *TEvent) bool {
 		}
 		sb.GetOwner().HandleEvent(&ev)
 	}
-	
+
 	mouse := MakeLocal(event.Mouse.Where, sb.origin)
 	extent := sb.getSize()
-	
+
 	size := sb.bounds.Size()
 	LogDebug("ScrollBar MouseDown: mouse=%v, extent=%d, vertical=%v", mouse, extent, size.X == 1)
-	
+
 	// Determine which part was clicked
 	part := sb.getPartCode(mouse, extent)
 	LogDebug("ScrollBar Part clicked: %d (0=LeftArr,1=RightArr,4=UpArr,5=DownArr)", part)
-	
+
 	if part != -1 {
 		// Handle the click based on part
 		switch part {
@@ -421,16 +360,16 @@ func (sb *TScrollBar) handleMouseDown(event *TEvent) bool {
 			LogDebug("ScrollBar Arrow: oldValue=%d, step=%d, min=%d, max=%d", oldValue, step, sb.Min, sb.Max)
 			sb.SetValue(sb.Value + step)
 			LogDebug("ScrollBar Arrow: newValue=%d", sb.Value)
-			
+
 		case SbPageUp, SbPageDown, SbPageLeft, SbPageRight:
 			// Page areas - jump indicator to mouse position
 			sb.jumpToMouse(mouse)
-			
+
 		case SbIndicator:
 			// Start dragging - store pressed state
 			sb.pressed = part
 		}
-		
+
 		ClearEvent(event)
 		return true
 	}
@@ -443,10 +382,10 @@ func (sb *TScrollBar) handleMouseAuto(event *TEvent) bool {
 	if sb.pressed < 0 {
 		return false
 	}
-	
+
 	mouse := MakeLocal(event.Mouse.Where, sb.origin)
 	currentPart := sb.getPartCode(mouse, sb.getSize())
-	
+
 	// Only auto-repeat if mouse is still over the same arrow
 	if currentPart == sb.pressed {
 		switch sb.pressed {
@@ -456,7 +395,7 @@ func (sb *TScrollBar) handleMouseAuto(event *TEvent) bool {
 			LogDebug("ScrollBar AutoRepeat: oldValue=%d, newValue=%d", oldValue, sb.Value)
 		}
 	}
-	
+
 	ClearEvent(event)
 	return true
 }
@@ -467,13 +406,13 @@ func (sb *TScrollBar) handleMouseMove(event *TEvent) bool {
 	if sb.pressed != SbIndicator {
 		return false
 	}
-	
+
 	// Only drag if button is still pressed
 	if (event.Mouse.Buttons & (MbLeftButton | MbRightButton)) == 0 {
 		sb.pressed = -1
 		return false
 	}
-	
+
 	// Handle indicator dragging
 	mouse := MakeLocal(event.Mouse.Where, sb.origin)
 	sb.handleIndicatorDrag(mouse)
@@ -487,7 +426,7 @@ func (sb *TScrollBar) handleKeyDown(event *TEvent) bool {
 	if !sb.GetState(SfVisible) {
 		return false
 	}
-	
+
 	// Send clicked message to owner (matching C++ behavior)
 	if sb.GetOwner() != nil {
 		msg := MessageEvent{
@@ -509,23 +448,23 @@ func (sb *TScrollBar) handleKeyDown(event *TEvent) bool {
 		case KbUp:
 			sb.SetValue(sb.Value - sb.ArStep)
 			handled = true
-			
+
 		case KbDown:
 			sb.SetValue(sb.Value + sb.ArStep)
 			handled = true
-			
+
 		case KbPgUp:
 			sb.SetValue(sb.Value - sb.PgStep)
 			handled = true
-			
+
 		case KbPgDn:
 			sb.SetValue(sb.Value + sb.PgStep)
 			handled = true
-			
+
 		case KbHome:
 			sb.SetValue(sb.Min)
 			handled = true
-			
+
 		case KbEnd:
 			sb.SetValue(sb.Max)
 			handled = true
@@ -536,21 +475,21 @@ func (sb *TScrollBar) handleKeyDown(event *TEvent) bool {
 		case KbLeft:
 			sb.SetValue(sb.Value - sb.ArStep)
 			handled = true
-			
+
 		case KbRight:
 			sb.SetValue(sb.Value + sb.ArStep)
 			handled = true
-			
+
 		case KbHome:
 			sb.SetValue(sb.Min)
 			handled = true
-			
+
 		case KbEnd:
 			sb.SetValue(sb.Max)
 			handled = true
 		}
 	}
-	
+
 	if handled {
 		ClearEvent(event)
 	}
@@ -568,7 +507,7 @@ func (sb *TScrollBar) getPartCode(mouse TPoint, extent int) int {
 		if mouse.Y == extent-1 {
 			return SbDownArrow
 		}
-		
+
 		pos := sb.getPos()
 		if mouse.Y == pos {
 			return SbIndicator
@@ -585,7 +524,7 @@ func (sb *TScrollBar) getPartCode(mouse TPoint, extent int) int {
 		if mouse.X == extent-1 {
 			return SbRightArrow
 		}
-		
+
 		pos := sb.getPos()
 		if mouse.X == pos {
 			return SbIndicator
@@ -603,7 +542,7 @@ func (sb *TScrollBar) jumpToMouse(mouse TPoint) {
 	if size <= 3 || sb.Max <= sb.Min {
 		return
 	}
-	
+
 	boundsSize := sb.bounds.Size()
 	var mousePos int
 	if boundsSize.X == 1 {
@@ -611,7 +550,7 @@ func (sb *TScrollBar) jumpToMouse(mouse TPoint) {
 	} else {
 		mousePos = mouse.X
 	}
-	
+
 	// Calculate new value based on mouse position
 	// The indicator should center on the mouse position
 	if mousePos <= 1 {
@@ -620,7 +559,7 @@ func (sb *TScrollBar) jumpToMouse(mouse TPoint) {
 		sb.SetValue(sb.Max)
 	} else {
 		range_ := sb.Max - sb.Min
-		newValue := ((mousePos - 1) * range_) / (size - 3) + sb.Min
+		newValue := ((mousePos-1)*range_)/(size-3) + sb.Min
 		sb.SetValue(newValue)
 	}
 }
@@ -649,11 +588,10 @@ func (sb *TScrollBar) scrollDraw() {
 	}
 }
 
-
 // scrollStep calculates the step size for a given part
 func (sb *TScrollBar) scrollStep(part int) int {
 	var step int
-	
+
 	// Determine step size based on part
 	// Pages: 2, 3, 6, 7 (bit 1 is set, except for 6 which is special)
 	// Arrows: 0, 1, 4, 5 (bit 1 is clear for 0,1,4,5 when looking at bit pattern)
@@ -664,7 +602,7 @@ func (sb *TScrollBar) scrollStep(part int) int {
 	default:
 		step = sb.ArStep
 	}
-	
+
 	// Determine direction based on part
 	// Left/Up are negative: 0, 2, 4, 6 (even)
 	// Right/Down are positive: 1, 3, 5, 7 (odd)

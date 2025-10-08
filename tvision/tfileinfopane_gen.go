@@ -51,7 +51,7 @@ func (p *TFileInfoPane) GrowTo(x, y int) {
 
 // HandleEvent implements TView interface
 func (p *TFileInfoPane) HandleEvent(event *TEvent) bool {
-    return p.handleEventViewHelper(p, event)
+    return p.handleEventHelper(p, event)
 }
 
 // Hide implements TView interface
@@ -92,6 +92,16 @@ func (p *TFileInfoPane) PrevView() TView {
 // PutInFrontOf implements TView interface
 func (p *TFileInfoPane) PutInFrontOf(target TView) {
     p.putInFrontOfHelper(p, target)
+}
+
+// Select implements TView interface
+func (p *TFileInfoPane) Select(mode SelectMode) {
+    p.selectHelper(p, mode)
+}
+
+// SetState implements TView interface
+func (p *TFileInfoPane) SetState(flags StateFlags, enable bool) {
+    p.setStateHelper(p, flags, enable)
 }
 
 // Show implements TView interface

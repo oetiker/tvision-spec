@@ -3,6 +3,11 @@
 package tvision
 
 
+// BlockCursor implements TView interface
+func (rb *TRadioButton) BlockCursor() {
+    rb.blockCursorHelper(rb)
+}
+
 // CalcBounds implements TView interface
 func (rb *TRadioButton) CalcBounds(bounds *TRect, delta TPoint) {
     rb.calcBoundsHelper(rb, bounds, delta)
@@ -12,6 +17,16 @@ func (rb *TRadioButton) CalcBounds(bounds *TRect, delta TPoint) {
 func (rb *TRadioButton) ChangeBounds(bounds TRect) {
     rb.changeBoundsHelper(bounds)
     rb.DrawView()
+}
+
+// DragView implements TView interface
+func (rb *TRadioButton) DragView(event *TEvent, mode byte, limits TRect, minSize, maxSize TPoint) {
+    rb.dragViewHelper(rb, event, mode, limits, minSize, maxSize)
+}
+
+// Draw implements TView interface
+func (rb *TRadioButton) Draw() {
+    rb.drawHelper(rb)
 }
 
 // DrawUnderRect implements TView interface
@@ -24,9 +39,34 @@ func (rb *TRadioButton) DrawView() {
     rb.drawViewHelper(rb)
 }
 
+// Focus implements TView interface
+func (rb *TRadioButton) Focus() bool {
+    return rb.focusHelper(rb)
+}
+
 // GrowTo implements TView interface
 func (rb *TRadioButton) GrowTo(x, y int) {
     rb.growToHelper(rb, x, y)
+}
+
+// HandleEvent implements TView interface
+func (rb *TRadioButton) HandleEvent(event *TEvent) bool {
+    return rb.handleEventHelper(rb, event)
+}
+
+// Hide implements TView interface
+func (rb *TRadioButton) Hide() {
+    rb.hideHelper(rb)
+}
+
+// Locate implements TView interface
+func (rb *TRadioButton) Locate(bounds TRect) {
+    rb.locateHelper(rb, bounds)
+}
+
+// MakeFirst implements TView interface
+func (rb *TRadioButton) MakeFirst() {
+    rb.makeFirstHelper(rb)
 }
 
 // MoveTo implements TView interface
@@ -39,9 +79,39 @@ func (rb *TRadioButton) NextView() TView {
     return rb.nextViewHelper(rb)
 }
 
+// NormalCursor implements TView interface
+func (rb *TRadioButton) NormalCursor() {
+    rb.normalCursorHelper(rb)
+}
+
 // PrevView implements TView interface
 func (rb *TRadioButton) PrevView() TView {
     return rb.prevViewHelper(rb)
+}
+
+// PutInFrontOf implements TView interface
+func (rb *TRadioButton) PutInFrontOf(target TView) {
+    rb.putInFrontOfHelper(rb, target)
+}
+
+// Select implements TView interface
+func (rb *TRadioButton) Select(mode SelectMode) {
+    rb.selectHelper(rb, mode)
+}
+
+// SetState implements TView interface
+func (rb *TRadioButton) SetState(flags StateFlags, enable bool) {
+    rb.setStateHelper(rb, flags, enable)
+}
+
+// Show implements TView interface
+func (rb *TRadioButton) Show() {
+    rb.showHelper(rb)
+}
+
+// ShutDown implements TView interface
+func (rb *TRadioButton) ShutDown() {
+    rb.shutDownHelper(rb)
 }
 
 // SizeLimits implements TView interface

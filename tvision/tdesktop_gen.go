@@ -24,6 +24,11 @@ func (d *TDeskTop) DragView(event *TEvent, mode byte, limits TRect, minSize, max
     d.dragViewHelper(d, event, mode, limits, minSize, maxSize)
 }
 
+// Draw implements TView interface
+func (d *TDeskTop) Draw() {
+    d.drawHelper(d)
+}
+
 // DrawSubViews implements TView interface
 func (d *TDeskTop) DrawSubViews(start, end TView) {
     d.drawSubViewsHelper(d, start, end)
@@ -56,7 +61,7 @@ func (d *TDeskTop) GrowTo(x, y int) {
 
 // HandleEvent implements TView interface
 func (d *TDeskTop) HandleEvent(event *TEvent) bool {
-    return d.handleEventGroupHelper(d, event)
+    return d.handleEventHelper(d, event)
 }
 
 // Hide implements TView interface
@@ -124,14 +129,24 @@ func (d *TDeskTop) ResetCurrent() {
     d.resetCurrentHelper(d)
 }
 
+// Select implements TView interface
+func (d *TDeskTop) Select(mode SelectMode) {
+    d.selectHelper(d, mode)
+}
+
 // SetState implements TView interface
 func (d *TDeskTop) SetState(flags StateFlags, enable bool) {
-    d.setStateGroupHelper(d, flags, enable)
+    d.setStateHelper(d, flags, enable)
 }
 
 // Show implements TView interface
 func (d *TDeskTop) Show() {
     d.showHelper(d)
+}
+
+// ShutDown implements TView interface
+func (d *TDeskTop) ShutDown() {
+    d.shutDownHelper(d)
 }
 
 // SizeLimits implements TView interface

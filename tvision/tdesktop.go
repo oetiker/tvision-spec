@@ -2,8 +2,8 @@ package tvision
 
 // TBackground represents a desktop background pattern view
 type TBackground struct {
-	TViewCore  // Value embedding, no pointer
-	Pattern rune
+	TViewCore // Value embedding, no pointer
+	Pattern   rune
 }
 
 // NewTBackground creates a new background view
@@ -14,24 +14,12 @@ func NewTBackground(bounds TRect, pattern rune) *TBackground {
 	}
 	b.growMode = GfGrowHiX | GfGrowHiY
 	// No Self pointer needed!
-	
+
 	return b
 }
 
-// Select implements TView interface
-func (b *TBackground) Select(mode SelectMode) {
-	b.selectBasic(b, mode)
-}
-
-// SetState implements TView interface
-func (b *TBackground) SetState(flags StateFlags, enable bool) {
-	LogDebug("TBackground.SetState: flags=%d, enable=%v, current state before=%d", flags, enable, b.state)
-	b.setStateViewHelper(b, flags, enable)
-	LogDebug("TBackground.SetState: state after=%d, exposed=%v", b.state, b.GetState(SfExposed))
-}
-
 // PrevView implements TView interface - traverses circular list to find predecessor
-func (b *TBackground) PrevView() TView {
+func (b *TBackground) prevViewHelper(actual TView) TView {
 	if b.next == nil {
 		return nil
 	}
@@ -41,7 +29,7 @@ func (b *TBackground) PrevView() TView {
 		return nil
 	}
 
-	res := TView(b)
+	res := actual
 	next := res.NextView()
 	for next != b && next != nil {
 		res = next
@@ -51,16 +39,16 @@ func (b *TBackground) PrevView() TView {
 }
 
 // Draw renders the background pattern
-func (b *TBackground) Draw() {
+func (b *TBackground) drawHelper(actual TView) {
 	// Get background color from theme
 	color := GetThemeColor(ThemeDesktopBackground)
-	
+
 	// Get size from bounds
 	size := b.bounds.Size()
-	
-	LogDebug("TBackground.Draw: Drawing background at (%d,%d) size (%d,%d) with pattern '%c'", 
+
+	LogDebug("TBackground.Draw: Drawing background at (%d,%d) size (%d,%d) with pattern '%c'",
 		b.origin.X, b.origin.Y, size.X, size.Y, b.Pattern)
-	
+
 	// Draw each row
 	for y := 0; y < size.Y; y++ {
 		for x := 0; x < size.X; x++ {
@@ -71,7 +59,7 @@ func (b *TBackground) Draw() {
 
 // TDeskTop represents the desktop container for application windows
 type TDeskTop struct {
-	TGroupCore  // Value embedding, no pointer
+	TGroupCore       // Value embedding, no pointer
 	Background       *TBackground
 	TileColumnsFirst bool
 }
@@ -94,21 +82,21 @@ func NewTDeskTop(bounds TRect) *TDeskTop {
 	if d.Background != nil {
 		d.Insert(d.Background)
 	}
-	
+
 	return d
 }
 
 // Select implements TView interface for desktop
-func (d *TDeskTop) Select(mode SelectMode) {
-	d.selectWithHierarchy(d, mode)
+func (d *TDeskTop) selectHelper(actual TView, mode SelectMode) {
+	d.TViewCore.selectWithHierarchy(actual, mode)
 }
 
 // HandleEvent processes desktop events
 // Matches C++ TDeskTop::handleEvent: base class first, then handle specific commands
-func (d *TDeskTop) handleEventGroupHelper(actual TView, event *TEvent) bool {
+func (d *TDeskTop) handleEventHelper(actual TView, event *TEvent) bool {
 	// Let TGroupCore handle it first - routes commands to focused window
 	// Matches C++: TGroup::handleEvent(event);
-	if d.TGroupCore.handleEventGroupHelper(actual.(TGroup), event) {
+	if d.TGroupCore.handleEventHelper(actual.(TGroup), event) {
 		return true
 	}
 
@@ -128,8 +116,8 @@ func (d *TDeskTop) handleEventGroupHelper(actual TView, event *TEvent) bool {
 			}
 			event.Clear()
 			return true
-		// No default case - unhandled commands were already routed by TGroupCore
-		// Matches C++: default: return;
+			// No default case - unhandled commands were already routed by TGroupCore
+			// Matches C++: default: return;
 		}
 	}
 
@@ -140,11 +128,11 @@ func (d *TDeskTop) handleEventGroupHelper(actual TView, event *TEvent) bool {
 func (d *TDeskTop) Cascade(r TRect) {
 	tileable := d.getTileableViews()
 	count := len(tileable)
-	
+
 	if count == 0 {
 		return
 	}
-	
+
 	// Check if there's enough space
 	lastView := tileable[count-1]
 	min, _ := lastView.SizeLimits()
@@ -152,11 +140,11 @@ func (d *TDeskTop) Cascade(r TRect) {
 		d.TileError()
 		return
 	}
-	
+
 	// Cascade the windows
 	d.Lock()
 	defer d.Unlock()
-	
+
 	for i, view := range tileable {
 		offset := count - i - 1
 		newBounds := TRect{
@@ -171,27 +159,27 @@ func (d *TDeskTop) Cascade(r TRect) {
 func (d *TDeskTop) Tile(r TRect) {
 	tileable := d.getTileableViews()
 	count := len(tileable)
-	
+
 	if count == 0 {
 		return
 	}
-	
+
 	// Calculate optimal grid dimensions
 	cols, rows := d.mostEqualDivisors(count, d.TileColumnsFirst)
-	
+
 	// Check if tiles would be too small
 	if (r.B.X-r.A.X)/cols == 0 || (r.B.Y-r.A.Y)/rows == 0 {
 		d.TileError()
 		return
 	}
-	
+
 	// Tile the windows
 	d.Lock()
 	defer d.Unlock()
-	
+
 	leftOver := count % cols
 	regularCols := cols - leftOver
-	
+
 	for i, view := range tileable {
 		tileRect := d.calcTileRect(i, r, cols, rows, regularCols, leftOver)
 		view.Locate(tileRect)
@@ -204,30 +192,23 @@ func (d *TDeskTop) TileError() {
 }
 
 // ShutDown performs cleanup when the desktop is destroyed
-func (d *TDeskTop) ShutDown() {
+func (d *TDeskTop) shutDownHelper(actual TView) {
 	d.Background = nil
-	d.shutDownHelper(d)
-}
-
-
-// Draw implements TView interface
-func (d *TDeskTop) Draw() {
-	LogDebug("TDeskTop.Draw: Called, exposed=%v, visible=%v", d.GetState(SfExposed), d.GetState(SfVisible))
-	d.drawHelper(d)
+	d.TViewCore.shutDownHelper(actual)
 }
 
 // getTileableViews returns a slice of all tileable views in the desktop
 func (d *TDeskTop) getTileableViews() []TView {
 	var tileable []TView
-	
+
 	d.ForEach(func(view TView) {
-		if view != d.Background && 
-		   (view.GetOptions()&OfTileable) != 0 && 
-		   view.GetState(SfVisible) {
+		if view != d.Background &&
+			(view.GetOptions()&OfTileable) != 0 &&
+			view.GetState(SfVisible) {
 			tileable = append(tileable, view)
 		}
 	})
-	
+
 	return tileable
 }
 
@@ -235,19 +216,19 @@ func (d *TDeskTop) getTileableViews() []TView {
 func (d *TDeskTop) mostEqualDivisors(n int, favorY bool) (x, y int) {
 	// Find the square root (or closest divisor)
 	i := d.iSqr(n)
-	
+
 	// Adjust to find exact divisor
 	if n%i != 0 {
 		if n%(i+1) == 0 {
 			i++
 		}
 	}
-	
+
 	// Ensure i is the larger divisor
 	if i < n/i {
 		i = n / i
 	}
-	
+
 	if favorY {
 		x = n / i
 		y = i
@@ -255,7 +236,7 @@ func (d *TDeskTop) mostEqualDivisors(n int, favorY bool) (x, y int) {
 		y = n / i
 		x = i
 	}
-	
+
 	return x, y
 }
 
@@ -264,15 +245,15 @@ func (d *TDeskTop) iSqr(n int) int {
 	if n <= 0 {
 		return 0
 	}
-	
+
 	res1 := 2
 	res2 := n / res1
-	
+
 	for abs(res1-res2) > 1 {
 		res1 = (res1 + res2) / 2
 		res2 = n / res1
 	}
-	
+
 	if res1 < res2 {
 		return res1
 	}
@@ -283,7 +264,7 @@ func (d *TDeskTop) iSqr(n int) int {
 func (d *TDeskTop) calcTileRect(pos int, r TRect, cols, rows, regularCols, leftOver int) TRect {
 	var x, y int
 	regularTiles := regularCols * rows
-	
+
 	if pos < regularTiles {
 		// Regular tiles
 		x = pos / rows
@@ -294,12 +275,12 @@ func (d *TDeskTop) calcTileRect(pos int, r TRect, cols, rows, regularCols, leftO
 		x = adjustedPos/(rows+1) + regularCols
 		y = adjustedPos % (rows + 1)
 	}
-	
+
 	// Calculate the actual rectangle
 	rect := TRect{}
 	rect.A.X = d.dividerLoc(r.A.X, r.B.X, cols, x)
 	rect.B.X = d.dividerLoc(r.A.X, r.B.X, cols, x+1)
-	
+
 	if pos >= regularTiles {
 		// Extra row in this column
 		rect.A.Y = d.dividerLoc(r.A.Y, r.B.Y, rows+1, y)
@@ -309,7 +290,7 @@ func (d *TDeskTop) calcTileRect(pos int, r TRect, cols, rows, regularCols, leftO
 		rect.A.Y = d.dividerLoc(r.A.Y, r.B.Y, rows, y)
 		rect.B.Y = d.dividerLoc(r.A.Y, r.B.Y, rows, y+1)
 	}
-	
+
 	return rect
 }
 

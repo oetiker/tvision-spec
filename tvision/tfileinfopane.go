@@ -23,11 +23,11 @@ func NewTFileInfoPane(bounds TRect) *TFileInfoPane {
 	return pane
 }
 
-// handleEventViewHelper listens for cmFileFocused broadcasts
+// handleEventHelper listens for cmFileFocused broadcasts
 // C++ reference: stddlg.cpp lines 307-318
-func (p *TFileInfoPane) handleEventViewHelper(actual TView, event *TEvent) bool {
+func (p *TFileInfoPane) handleEventHelper(actual TView, event *TEvent) bool {
 	// First let parent handle the event
-	handled := p.TViewCore.handleEventViewHelper(actual, event)
+	handled := p.TViewCore.handleEventHelper(actual, event)
 
 	// Listen for cmFileFocused broadcasts (C++ lines 310-313)
 	if event.What == EvBroadcast && event.Message.Command == CmFileFocused {
@@ -120,16 +120,6 @@ func (p *TFileInfoPane) drawViewHelper(actual TView) {
 	// Line 3: Empty line (C++ lines 297-298)
 	b.MoveChar(0, ' ', color, size.X)
 	p.WriteBuf(0, 2, size.X, size.Y-2, b)
-}
-
-// Select implements TView.Select
-func (p *TFileInfoPane) Select(mode SelectMode) {
-	p.selectBasic(p, mode)
-}
-
-// SetState implements TView.SetState
-func (p *TFileInfoPane) SetState(flags StateFlags, enable bool) {
-	p.setStateViewHelper(p, flags, enable)
 }
 
 // GetPalette returns the palette for the file info pane

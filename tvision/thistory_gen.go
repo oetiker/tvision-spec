@@ -24,6 +24,11 @@ func (h *THistory) DragView(event *TEvent, mode byte, limits TRect, minSize, max
     h.dragViewHelper(h, event, mode, limits, minSize, maxSize)
 }
 
+// Draw implements TView interface
+func (h *THistory) Draw() {
+    h.drawHelper(h)
+}
+
 // DrawUnderRect implements TView interface
 func (h *THistory) DrawUnderRect(rect TRect, lastView TView) {
     h.drawUnderRectHelper(h, rect, lastView)
@@ -42,6 +47,11 @@ func (h *THistory) Focus() bool {
 // GrowTo implements TView interface
 func (h *THistory) GrowTo(x, y int) {
     h.growToHelper(h, x, y)
+}
+
+// HandleEvent implements TView interface
+func (h *THistory) HandleEvent(event *TEvent) bool {
+    return h.handleEventHelper(h, event)
 }
 
 // Hide implements TView interface
@@ -86,12 +96,12 @@ func (h *THistory) PutInFrontOf(target TView) {
 
 // Select implements TView interface
 func (h *THistory) Select(mode SelectMode) {
-    h.selectBasic(h, mode)
+    h.selectHelper(h, mode)
 }
 
 // SetState implements TView interface
 func (h *THistory) SetState(flags StateFlags, enable bool) {
-    h.setStateViewHelper(h, flags, enable)
+    h.setStateHelper(h, flags, enable)
 }
 
 // Show implements TView interface

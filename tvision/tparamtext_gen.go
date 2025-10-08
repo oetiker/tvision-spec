@@ -3,6 +3,11 @@
 package tvision
 
 
+// BlockCursor implements TView interface
+func (pt *TParamText) BlockCursor() {
+    pt.blockCursorHelper(pt)
+}
+
 // CalcBounds implements TView interface
 func (pt *TParamText) CalcBounds(bounds *TRect, delta TPoint) {
     pt.calcBoundsHelper(pt, bounds, delta)
@@ -12,6 +17,11 @@ func (pt *TParamText) CalcBounds(bounds *TRect, delta TPoint) {
 func (pt *TParamText) ChangeBounds(bounds TRect) {
     pt.changeBoundsHelper(bounds)
     pt.DrawView()
+}
+
+// DragView implements TView interface
+func (pt *TParamText) DragView(event *TEvent, mode byte, limits TRect, minSize, maxSize TPoint) {
+    pt.dragViewHelper(pt, event, mode, limits, minSize, maxSize)
 }
 
 // Draw implements TView interface
@@ -29,6 +39,11 @@ func (pt *TParamText) DrawView() {
     pt.drawViewHelper(pt)
 }
 
+// Focus implements TView interface
+func (pt *TParamText) Focus() bool {
+    return pt.focusHelper(pt)
+}
+
 // GrowTo implements TView interface
 func (pt *TParamText) GrowTo(x, y int) {
     pt.growToHelper(pt, x, y)
@@ -36,7 +51,17 @@ func (pt *TParamText) GrowTo(x, y int) {
 
 // HandleEvent implements TView interface
 func (pt *TParamText) HandleEvent(event *TEvent) bool {
-    return pt.handleEventViewHelper(pt, event)
+    return pt.handleEventHelper(pt, event)
+}
+
+// Hide implements TView interface
+func (pt *TParamText) Hide() {
+    pt.hideHelper(pt)
+}
+
+// Locate implements TView interface
+func (pt *TParamText) Locate(bounds TRect) {
+    pt.locateHelper(pt, bounds)
 }
 
 // MakeFirst implements TView interface
@@ -54,6 +79,11 @@ func (pt *TParamText) NextView() TView {
     return pt.nextViewHelper(pt)
 }
 
+// NormalCursor implements TView interface
+func (pt *TParamText) NormalCursor() {
+    pt.normalCursorHelper(pt)
+}
+
 // PrevView implements TView interface
 func (pt *TParamText) PrevView() TView {
     return pt.prevViewHelper(pt)
@@ -62,6 +92,26 @@ func (pt *TParamText) PrevView() TView {
 // PutInFrontOf implements TView interface
 func (pt *TParamText) PutInFrontOf(target TView) {
     pt.putInFrontOfHelper(pt, target)
+}
+
+// Select implements TView interface
+func (pt *TParamText) Select(mode SelectMode) {
+    pt.selectHelper(pt, mode)
+}
+
+// SetState implements TView interface
+func (pt *TParamText) SetState(flags StateFlags, enable bool) {
+    pt.setStateHelper(pt, flags, enable)
+}
+
+// Show implements TView interface
+func (pt *TParamText) Show() {
+    pt.showHelper(pt)
+}
+
+// ShutDown implements TView interface
+func (pt *TParamText) ShutDown() {
+    pt.shutDownHelper(pt)
 }
 
 // SizeLimits implements TView interface

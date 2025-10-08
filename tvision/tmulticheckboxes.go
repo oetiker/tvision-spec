@@ -4,7 +4,7 @@ package tvision
 // Unlike TCheckBoxes which uses bit flags, TMultiCheckBoxes supports more items
 type TMultiCheckBoxes struct {
 	*TCluster
-	states []bool  // Individual state for each checkbox
+	states []bool // Individual state for each checkbox
 }
 
 // NewTMultiCheckBoxes creates a new multi-checkbox group
@@ -12,20 +12,20 @@ func NewTMultiCheckBoxes(bounds TRect, items *TSItem) *TMultiCheckBoxes {
 	m := &TMultiCheckBoxes{
 		TCluster: NewTCluster(bounds, items),
 	}
-	
+
 	// Count items and initialize states
 	count := 0
 	for item := items; item != nil; item = item.Next {
 		count++
 	}
 	m.states = make([]bool, count)
-	
+
 	// No Self pointer needed!
 	return m
 }
 
 // Draw renders the multi-checkboxes
-func (m *TMultiCheckBoxes) Draw() {
+func (m *TMultiCheckBoxes) drawHelper(actual TView) {
 	m.drawMultiBox(" [ ] ", "X")
 }
 
@@ -34,10 +34,10 @@ func (m *TMultiCheckBoxes) drawMultiBox(box, marker string) {
 	normalColor := GetThemeColor(ThemeMultiCheckNormal)
 	selectedColor := GetThemeColor(ThemeMultiCheckSelected)
 	disabledColor := GetThemeColor(ThemeMultiCheckDisabled)
-	
+
 	for i := 0; i < len(m.Strings) && i < m.size.Y; i++ {
 		buf := NewTDrawBuffer(m.size.X)
-		
+
 		// Determine color
 		color := normalColor
 		if i == m.Sel { // Sel is the currently focused item
@@ -46,7 +46,7 @@ func (m *TMultiCheckBoxes) drawMultiBox(box, marker string) {
 		if !m.GetState(SfActive) {
 			color = disabledColor
 		}
-		
+
 		// Build the checkbox string
 		checkStr := box
 		if m.states[i] {
@@ -58,18 +58,18 @@ func (m *TMultiCheckBoxes) drawMultiBox(box, marker string) {
 			}
 			checkStr = string(checkRunes)
 		}
-		
+
 		// Move checkbox and label to buffer
 		buf.MoveStr(0, checkStr, color)
 		hotkeyColor := GetThemeColor(ThemeCheckboxHotkey)
 		buf.MoveCStr(len(checkStr), m.Strings[i], color, hotkeyColor)
-		
+
 		// Fill the rest with spaces
 		itemLen := len(checkStr) + len(m.Strings[i])
 		if itemLen < m.size.X {
 			buf.MoveChar(itemLen, ' ', color, m.size.X-itemLen)
 		}
-		
+
 		// Write the buffer to screen
 		m.writeLine(0, i, m.size.X, 1, buf)
 	}
@@ -84,11 +84,11 @@ func (m *TMultiCheckBoxes) writeLine(x, y, width, height int, buf *TDrawBuffer) 
 }
 
 // HandleEvent handles events for multi-checkboxes
-func (m *TMultiCheckBoxes) HandleEvent(event *TEvent) bool {
+func (m *TMultiCheckBoxes) handleEventHelper(actual TView, event *TEvent) bool {
 	if m.TCluster.HandleEvent(event) {
 		return true
 	}
-	
+
 	if event.What == EvKeyDown {
 		switch event.KeyDown.KeyCode {
 		case KbSpace:

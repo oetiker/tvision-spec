@@ -12,22 +12,22 @@ const (
 
 // TButton represents a push button control
 type TButton struct {
-	TViewCore  // Value embedding, no pointer
-	Title      string
-	Command    uint16
-	Flags      uint16
-	AmDefault  bool
+	TViewCore // Value embedding, no pointer
+	Title     string
+	Command   uint16
+	Flags     uint16
+	AmDefault bool
 
 	// Animation state using visual update registry
 	// WHY: Non-blocking animation allows event loop to remain responsive
 	// Previously used time.Sleep which blocked entire event processing
-	releaseTime     time.Time           // When button should visually release
-	animationHandle VisualUpdateHandle  // Handle to cancel if button destroyed
+	releaseTime     time.Time          // When button should visually release
+	animationHandle VisualUpdateHandle // Handle to cancel if button destroyed
 
-	isTracking bool  // Track mouse down state
-	UseScreenSampling bool  // EXPERIMENTAL: If true, use screen-sampling for shadows; if false, use parent query method
-	                        // NOTE: Screen sampling has drawing order issues - background may not be ready when sampled
-	                        // This remains as an experiment for future improvement
+	isTracking        bool // Track mouse down state
+	UseScreenSampling bool // EXPERIMENTAL: If true, use screen-sampling for shadows; if false, use parent query method
+	// NOTE: Screen sampling has drawing order issues - background may not be ready when sampled
+	// This remains as an experiment for future improvement
 }
 
 // NewTButton creates a new button
@@ -41,22 +41,22 @@ func NewTButton(bounds TRect, title string, command uint16, flags uint16) *TButt
 		// Animation fields initialized to zero values
 	}
 	// No Self pointer needed!
-	
+
 	// Button options
 	// Only use OfPostProcess for broadcast handling (not OfPreProcess)
 	// This prevents receiving broadcasts twice
 	b.options |= OfSelectable | OfFirstClick | OfPostProcess
-	
+
 	// If default button, set focus
 	if b.AmDefault {
 		b.options |= OfCenterX
 	}
-	
+
 	return b
 }
 
 // Draw renders the button
-func (b *TButton) Draw() {
+func (b *TButton) drawHelper(actual TView) {
 	// Draw in pressed state if currently tracking mouse or animating
 	// WHY: releaseTime indicates animation is active until time.AfterFunc clears it
 	pressed := b.isTracking || (!b.releaseTime.IsZero() && time.Now().Before(b.releaseTime))
@@ -100,10 +100,10 @@ func (b *TButton) DrawState(down bool) {
 	} else {
 		// Parent query approach: get parent's background color statically
 		baseShadow := GetThemeColor(ThemeButtonShadow)
-		
+
 		// Try to get parent's background color
 		var parentBg TColorDesired
-		
+
 		// Walk up the owner chain to find the actual container (window/dialog)
 		// since buttons are often in a TGroupCore which doesn't draw itself
 		owner := b.owner
@@ -137,12 +137,12 @@ func (b *TButton) DrawState(down bool) {
 				owner = nil // Stop walking
 			}
 		}
-		
+
 		// If we didn't find anything, default to dialog background
 		if parentBg == (TColorDesired{}) {
 			parentBg = GetThemeColor(ThemeDialogBackground).Background
 		}
-		
+
 		// Create shadow color with theme's foreground but parent's background
 		cShadow = NewColorAttr(
 			baseShadow.Foreground, // Use shadow foreground from theme
@@ -150,23 +150,23 @@ func (b *TButton) DrawState(down bool) {
 			baseShadow.Style,      // Preserve any style attributes
 		)
 	}
-	
+
 	// Draw button body (all lines except the bottom shadow line)
 	var ch rune = ' '
 	for y := 0; y <= size.Y-2; y++ {
 		buf := NewTDrawBuffer(size.X)
 		buf.MoveChar(0, ' ', cButton, size.X)
-		
+
 		var i int
-		
+
 		// Handle shadow drawing based on sampling method
 		if b.UseScreenSampling {
 			// Screen-sampling: we'll draw shadows after writing the buffer
 			// For now, just mark shadow positions but don't set shadow color yet
 			buf.PutAttribute(0, cButton, 1) // Left edge uses button color initially
-			
+
 			if down {
-				// When pressed, add shadow on position 1 too (indent effect) 
+				// When pressed, add shadow on position 1 too (indent effect)
 				buf.PutAttribute(1, cButton, 1) // Will be updated after sampling
 				ch = ' '
 				i = 2
@@ -189,7 +189,7 @@ func (b *TButton) DrawState(down bool) {
 		} else {
 			// Parent query method: use pre-calculated shadow color
 			buf.PutAttribute(0, cShadow, 1) // Left edge always has shadow attribute
-			
+
 			if down {
 				// When pressed, add shadow on position 1 too (indent effect)
 				buf.PutAttribute(1, cShadow, 1)
@@ -212,43 +212,43 @@ func (b *TButton) DrawState(down bool) {
 				i = 1
 			}
 		}
-		
+
 		// Draw title on middle line
 		if y == T && b.Title != "" {
 			b.drawTitle(buf, s, i, cButton, down)
-			
+
 			// In monochrome mode, add special markers
 			if ShowMarkers && !down {
 				var scOff int
 				if b.GetState(SfSelected) {
-					scOff = 0  // [ ] for selected
+					scOff = 0 // [ ] for selected
 				} else if b.AmDefault {
-					scOff = 2  // < > for default
+					scOff = 2 // < > for default
 				} else {
-					scOff = 4  // spaces for normal
+					scOff = 4 // spaces for normal
 				}
 				buf.PutChar(1, SpecialChars[scOff])
 				buf.PutChar(s-1, SpecialChars[scOff+1])
 			}
 		}
-		
+
 		b.WriteBuf(0, y, size.X, 1, buf)
 	}
-	
+
 	// Draw bottom shadow line
 	if b.UseScreenSampling {
 		// Screen-sampling approach: sample background for each shadow cell
 		shadowBuf := NewTDrawBuffer(size.X)
-		
+
 		// First 2 positions are spaces - sample from the background behind them
 		for x := 0; x < 2 && x < size.X; x++ {
 			// Sample from the line above to get the underlying background
 			sampledChar, sampledAttr := b.ReadScreenCell(x, size.Y-2)
-			
+
 			// EXPERIMENTAL: Screen sampling - has drawing order issues
 			// The background may not be ready when we try to sample it
 			_ = sampledChar // Avoid unused variable
-			
+
 			shadowColor := NewColorAttr(
 				cShadow.Foreground,     // Use theme shadow foreground
 				sampledAttr.Background, // Use sampled background
@@ -256,7 +256,7 @@ func (b *TButton) DrawState(down bool) {
 			)
 			shadowBuf.MoveChar(x, ' ', shadowColor, 1)
 		}
-		
+
 		// Rest is the shadow character with sampled backgrounds
 		for x := 2; x < s+1 && x < size.X; x++ {
 			// Sample from the line above to get the underlying background
@@ -268,9 +268,9 @@ func (b *TButton) DrawState(down bool) {
 			)
 			shadowBuf.MoveChar(x, ch, shadowColor, 1)
 		}
-		
+
 		b.WriteBuf(0, size.Y-1, size.X, 1, shadowBuf)
-		
+
 		// Now go back and fix the right-edge shadows on each line
 		if !down {
 			for y := 0; y <= size.Y-2; y++ {
@@ -281,7 +281,7 @@ func (b *TButton) DrawState(down bool) {
 					sampledAttr.Background, // Use sampled background
 					cShadow.Style,
 				)
-				
+
 				// Get the current shadow character for this line
 				var shadowChar rune
 				if !ShowMarkers {
@@ -293,7 +293,7 @@ func (b *TButton) DrawState(down bool) {
 				} else {
 					shadowChar = ' '
 				}
-				
+
 				// Write the shadow character with sampled background
 				singleBuf := NewTDrawBuffer(1)
 				singleBuf.MoveChar(0, shadowChar, shadowColor, 1)
@@ -314,7 +314,7 @@ func (b *TButton) DrawState(down bool) {
 					singleBuf.MoveChar(0, ' ', shadowColor, 1)
 					b.WriteBuf(0, y, 1, 1, singleBuf)
 				}
-				
+
 				// Sample and fix position 1 if size allows
 				if size.X > 1 && y > 0 {
 					_, sampledAttr := b.ReadScreenCell(1, y-1)
@@ -332,7 +332,7 @@ func (b *TButton) DrawState(down bool) {
 	} else {
 		// Parent query method: use pre-calculated shadow color
 		shadowBuf := NewTDrawBuffer(size.X)
-		shadowBuf.MoveChar(0, ' ', cShadow, 2) // First 2 positions are spaces
+		shadowBuf.MoveChar(0, ' ', cShadow, 2)  // First 2 positions are spaces
 		shadowBuf.MoveChar(2, ch, cShadow, s-1) // Rest is the shadow character
 		b.WriteBuf(0, size.Y-1, size.X, 1, shadowBuf)
 	}
@@ -359,30 +359,28 @@ func (b *TButton) drawTitle(buf *TDrawBuffer, s, i int, cButton TColorAttr, down
 	if b.Title == "" {
 		return
 	}
-	
+
 	titleLen := len([]rune(b.Title))
-	
+
 	// Calculate position
 	x := (s - titleLen) / 2
 	if x < i {
 		x = i
 	}
-	
+
 	// Adjust for button press
 	if down {
 		x++
 	}
-	
+
 	// Write the title with hotkey support (~ marks the hotkey)
 	// Use theme colors for button hotkey
 	cHotkey := GetThemeColor(ThemeButtonHotkey)
 	buf.MoveCStr(x, b.Title, cButton, cHotkey)
 }
 
-
-
 // ShutDown implements TView interface
-func (b *TButton) ShutDown() {
+func (b *TButton) shutDownHelper(actual TView) {
 	// Clean up any pending animation
 	// WHY: Button may be destroyed while animation is pending
 	// GOTCHA: Must cancel to prevent registry from accumulating stale entries
@@ -394,11 +392,11 @@ func (b *TButton) ShutDown() {
 	}
 
 	// Call base shutdown
-	b.shutDownHelper(b)
+	b.TViewCore.shutDownHelper(actual)
 }
 
 // HandleEvent handles button events
-func (b *TButton) HandleEvent(event *TEvent) bool {
+func (b *TButton) handleEventHelper(actual TView, event *TEvent) bool {
 	LogDebug("TButton.HandleEvent: ENTER - button='%s' (ptr=%p), event.What=%v (0x%x)", b.Title, b, event.What, event.What)
 
 	// Get active rectangle for mouse handling
@@ -408,7 +406,7 @@ func (b *TButton) HandleEvent(event *TEvent) bool {
 	if event.What != EvNothing {
 		LogDebug("TButton '%s': HandleEvent %v", b.Title, event.What)
 	}
-	
+
 	switch event.What {
 	case EvMouseDown:
 		// Check if mouse is in button area
@@ -418,7 +416,7 @@ func (b *TButton) HandleEvent(event *TEvent) bool {
 			if (b.Flags & BfGrabFocus) != 0 {
 				// If button has BfGrabFocus flag, it should grab focus when clicked
 				// This matches C++ TView::handleEvent behavior for selectable views
-				if !b.GetState(SfSelected) && (b.options & OfSelectable) != 0 {
+				if !b.GetState(SfSelected) && (b.options&OfSelectable) != 0 {
 					b.Focus()
 				}
 			}
@@ -432,7 +430,7 @@ func (b *TButton) HandleEvent(event *TEvent) bool {
 			handler := NewTButtonCaptureHandler(b)
 			handler.clickRect = clickRect
 			handler.isPressed = true // Start with button pressed
-			b.DrawState(true) // Show button as pressed
+			b.DrawState(true)        // Show button as pressed
 
 			// Push to capture stack
 			if prog := GetProgram(b); prog != nil {
@@ -442,7 +440,7 @@ func (b *TButton) HandleEvent(event *TEvent) bool {
 			ClearEvent(event)
 			return true
 		}
-		
+
 	case EvMouseMove:
 		// Mouse move during button tracking is handled by TButtonCaptureHandler
 		// This case is for mouse moves when not tracking
@@ -455,7 +453,7 @@ func (b *TButton) HandleEvent(event *TEvent) bool {
 			b.isTracking = false
 			b.DrawState(false) // Show normal state
 		}
-		
+
 	case EvKeyDown:
 		// Log all key events to debug Enter handling
 		LogDebug("TButton '%s': EvKeyDown received, KeyCode=%d (KbEnter=%d), focused=%v, disabled=%v",
@@ -482,12 +480,12 @@ func (b *TButton) HandleEvent(event *TEvent) bool {
 			// Also check for direct hotkey press in post-process phase
 			// (when the button's owner is in post-process phase)
 			if b.owner != nil && c != 0 && event.KeyDown.CharCode < 256 &&
-			   uint16(UpCase(byte(event.KeyDown.CharCode))) == c {
+				uint16(UpCase(byte(event.KeyDown.CharCode))) == c {
 				// TODO: Check if owner is in post-process phase
 				// For now, allow direct character match
 				shouldActivate = true
 			}
-			
+
 			if shouldActivate {
 				LogDebug("Button '%s' activated! Starting animation", b.Title)
 				// Show pressed state animation with NON-BLOCKING visual feedback
@@ -530,7 +528,7 @@ func (b *TButton) HandleEvent(event *TEvent) bool {
 			}
 		}
 		// Let other keys pass through to base handler for focus management, etc.
-		
+
 	case EvBroadcast:
 		LogDebug("TButton '%s': EvBroadcast received, Command=%v", b.Title, event.Message.Command)
 		switch event.Message.Command {
@@ -573,14 +571,14 @@ func (b *TButton) HandleEvent(event *TEvent) bool {
 				// But clear the event so it doesn't trigger again
 				return false
 			}
-			
+
 		case CmGrabDefault, CmReleaseDefault:
 			// Handle default button changes
 			if b.Flags&BfDefault != 0 {
 				b.AmDefault = event.Message.Command == CmGrabDefault
 				b.DrawView()
 			}
-			
+
 		case CmTimerExpired:
 			// TODO: Handle animation timer expiration when timer system is complete
 			// if b.animationTimer != -1 && event.Message.InfoPtr != nil {
@@ -592,7 +590,7 @@ func (b *TButton) HandleEvent(event *TEvent) bool {
 			// }
 		}
 	}
-	
+
 	// Event not handled
 	return false
 }
@@ -604,7 +602,7 @@ func (b *TButton) Press() {
 		Command: b.Command,
 		InfoPtr: b,
 	}
-	
+
 	// Broadcast or put event based on flags
 	if b.Flags&BfBroadcast != 0 {
 		message.Command = CmRecordHistory
@@ -616,7 +614,7 @@ func (b *TButton) Press() {
 			}
 			b.owner.HandleEvent(&ev)
 		}
-		
+
 		message.Command = b.Command
 		ev := TEvent{
 			What:    EvBroadcast,
@@ -636,13 +634,13 @@ func (b *TButton) Press() {
 }
 
 // SetState handles state changes
-func (b *TButton) SetState(state StateFlags, enable bool) {
-	b.setStateViewHelper(b, state, enable)
-	
+func (b *TButton) setStateHelper(actual TView, state StateFlags, enable bool) {
+	b.TViewCore.setStateHelper(actual, state, enable)
+
 	if state == SfSelected || state == SfActive || state == SfFocused {
-		b.DrawView()
+		actual.DrawView()
 	}
-	
+
 	// Handle default button state
 	if state == SfFocused && enable {
 		b.MakeDefault(enable)
@@ -654,14 +652,14 @@ func (b *TButton) MakeDefault(enable bool) {
 	if b.Flags&BfDefault == 0 {
 		return
 	}
-	
+
 	var command uint16
 	if enable {
 		command = CmGrabDefault
 	} else {
 		command = CmReleaseDefault
 	}
-	
+
 	// Notify about default button change
 	message := MessageEvent{
 		Command: command,
@@ -670,7 +668,7 @@ func (b *TButton) MakeDefault(enable bool) {
 		What:    EvBroadcast,
 		Message: message,
 	}
-	
+
 	if b.owner != nil {
 		b.owner.HandleEvent(&ev)
 	}
@@ -680,10 +678,10 @@ func (b *TButton) MakeDefault(enable bool) {
 func (b *TButton) getActiveRect() TRect {
 	size := b.bounds.Size()
 	rect := NewTRect(0, 0, size.X, size.Y)
-	
+
 	// Don't adjust for shadow - the entire button area should be clickable
 	// Shadow is just visual, not part of the active area calculation
-	
+
 	return rect
 }
 
@@ -695,14 +693,13 @@ func (b *TButton) Valid(command uint16) bool {
 	return b.TViewCore.Valid(command)
 }
 
-
 // TButtonCaptureHandler handles mouse tracking for button press/release
 // This replaces the C++ blocking mouse tracking pattern with Go's event-driven approach
 type TButtonCaptureHandler struct {
 	TCaptureHandlerCore
-	button       *TButton
-	isPressed    bool    // Whether button is currently shown as pressed
-	clickRect    TRect   // Area where mouse up will trigger button
+	button    *TButton
+	isPressed bool  // Whether button is currently shown as pressed
+	clickRect TRect // Area where mouse up will trigger button
 }
 
 // NewTButtonCaptureHandler creates a capture handler for button mouse tracking

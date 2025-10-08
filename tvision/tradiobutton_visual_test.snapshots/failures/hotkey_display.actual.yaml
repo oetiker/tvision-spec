@@ -3,7 +3,7 @@ metadata:
   test_name: TestTRadioButtonHotkeyVisual
   step_name: hotkey_display
   snapshot_type: rgb_layered
-  created_at: 2025-10-01T16:05:46.114986832Z
+  created_at: 2025-10-08T22:00:06.009002002Z
   dimensions:
     width: 80
     height: 25

@@ -51,7 +51,7 @@ func (s *TScroller) GrowTo(x, y int) {
 
 // HandleEvent implements TView interface
 func (s *TScroller) HandleEvent(event *TEvent) bool {
-    return s.handleEventViewHelper(s, event)
+    return s.handleEventHelper(s, event)
 }
 
 // Hide implements TView interface
@@ -96,12 +96,12 @@ func (s *TScroller) PutInFrontOf(target TView) {
 
 // Select implements TView interface
 func (s *TScroller) Select(mode SelectMode) {
-    s.selectBasic(s, mode)
+    s.selectHelper(s, mode)
 }
 
 // SetState implements TView interface
 func (s *TScroller) SetState(flags StateFlags, enable bool) {
-    s.setStateViewHelper(s, flags, enable)
+    s.setStateHelper(s, flags, enable)
 }
 
 // Show implements TView interface

@@ -3,6 +3,11 @@
 package tvision
 
 
+// BlockCursor implements TView interface
+func (sb *TScrollBar) BlockCursor() {
+    sb.blockCursorHelper(sb)
+}
+
 // CalcBounds implements TView interface
 func (sb *TScrollBar) CalcBounds(bounds *TRect, delta TPoint) {
     sb.calcBoundsHelper(sb, bounds, delta)
@@ -12,6 +17,16 @@ func (sb *TScrollBar) CalcBounds(bounds *TRect, delta TPoint) {
 func (sb *TScrollBar) ChangeBounds(bounds TRect) {
     sb.changeBoundsHelper(bounds)
     sb.DrawView()
+}
+
+// DragView implements TView interface
+func (sb *TScrollBar) DragView(event *TEvent, mode byte, limits TRect, minSize, maxSize TPoint) {
+    sb.dragViewHelper(sb, event, mode, limits, minSize, maxSize)
+}
+
+// Draw implements TView interface
+func (sb *TScrollBar) Draw() {
+    sb.drawHelper(sb)
 }
 
 // DrawUnderRect implements TView interface
@@ -24,9 +39,34 @@ func (sb *TScrollBar) DrawView() {
     sb.drawViewHelper(sb)
 }
 
+// Focus implements TView interface
+func (sb *TScrollBar) Focus() bool {
+    return sb.focusHelper(sb)
+}
+
 // GrowTo implements TView interface
 func (sb *TScrollBar) GrowTo(x, y int) {
     sb.growToHelper(sb, x, y)
+}
+
+// HandleEvent implements TView interface
+func (sb *TScrollBar) HandleEvent(event *TEvent) bool {
+    return sb.handleEventHelper(sb, event)
+}
+
+// Hide implements TView interface
+func (sb *TScrollBar) Hide() {
+    sb.hideHelper(sb)
+}
+
+// Locate implements TView interface
+func (sb *TScrollBar) Locate(bounds TRect) {
+    sb.locateHelper(sb, bounds)
+}
+
+// MakeFirst implements TView interface
+func (sb *TScrollBar) MakeFirst() {
+    sb.makeFirstHelper(sb)
 }
 
 // MoveTo implements TView interface
@@ -39,9 +79,39 @@ func (sb *TScrollBar) NextView() TView {
     return sb.nextViewHelper(sb)
 }
 
+// NormalCursor implements TView interface
+func (sb *TScrollBar) NormalCursor() {
+    sb.normalCursorHelper(sb)
+}
+
 // PrevView implements TView interface
 func (sb *TScrollBar) PrevView() TView {
     return sb.prevViewHelper(sb)
+}
+
+// PutInFrontOf implements TView interface
+func (sb *TScrollBar) PutInFrontOf(target TView) {
+    sb.putInFrontOfHelper(sb, target)
+}
+
+// Select implements TView interface
+func (sb *TScrollBar) Select(mode SelectMode) {
+    sb.selectHelper(sb, mode)
+}
+
+// SetState implements TView interface
+func (sb *TScrollBar) SetState(flags StateFlags, enable bool) {
+    sb.setStateHelper(sb, flags, enable)
+}
+
+// Show implements TView interface
+func (sb *TScrollBar) Show() {
+    sb.showHelper(sb)
+}
+
+// ShutDown implements TView interface
+func (sb *TScrollBar) ShutDown() {
+    sb.shutDownHelper(sb)
 }
 
 // SizeLimits implements TView interface

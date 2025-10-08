@@ -18,13 +18,8 @@ func NewTFrame(bounds TRect) *TFrame {
 	return f
 }
 
-// Select implements TView interface
-func (f *TFrame) Select(mode SelectMode) {
-	f.selectBasic(f, mode)
-}
-
 // Draw renders the frame
-func (f *TFrame) Draw() {
+func (f *TFrame) drawHelper(actual TView) {
 	// Get frame dimensions
 	size := f.bounds.Size()
 	LogDebug("TFrame.Draw: Drawing frame at origin (%d,%d) size (%d,%d)", f.origin.X, f.origin.Y, size.X, size.Y)
@@ -248,7 +243,7 @@ func (f *TFrame) writeLine(x, y, width, height int, buf *TDrawBuffer) {
 }
 
 // HandleEvent handles frame events
-func (f *TFrame) HandleEvent(event *TEvent) bool {
+func (f *TFrame) handleEventHelper(actual TView, event *TEvent) bool {
 	LogDebug("TFrame.HandleEvent: Received event.What=%d", event.What)
 	// Frame doesn't handle any events directly
 	// TViewCore doesn't need base handler call
@@ -438,7 +433,7 @@ func (f *TFrame) dragWindow(event *TEvent, mode uint8) {
 }
 
 // SetState handles state changes
-func (f *TFrame) SetState(aState uint16, enable bool) {
+func (f *TFrame) setStateHelper(actual TView, aState uint16, enable bool) {
 	// Update state in TViewCore
 	if enable {
 		f.state |= aState
@@ -454,7 +449,7 @@ func (f *TFrame) SetState(aState uint16, enable bool) {
 		if f.owner != nil {
 			f.owner.DrawView()
 		} else {
-			f.DrawView()
+			actual.DrawView()
 		}
 		// Screen will be flushed automatically in event loop
 	}

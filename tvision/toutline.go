@@ -219,7 +219,7 @@ func (ov *TOutlineViewer) Selected(i int) {
 }
 
 // handleEventHelper processes outline events
-func (ov *TOutlineViewer) handleEventViewHelper(actual TView, event *TEvent) bool {
+func (ov *TOutlineViewer) handleEventHelper(actual TView, event *TEvent) bool {
 	if ov.TScroller.HandleEvent(event) {
 		return true
 	}

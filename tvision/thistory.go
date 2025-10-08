@@ -11,7 +11,7 @@ var (
 
 // THistory represents a history dropdown button for input lines
 type THistory struct {
-	TViewCore  // Value embedding, no pointer
+	TViewCore             // Value embedding, no pointer
 	Link      *TInputLine // Linked input line
 	HistoryID uint16      // History list ID
 }
@@ -23,31 +23,31 @@ func NewTHistory(bounds TRect, link *TInputLine, historyID uint16) *THistory {
 		Link:      link,
 		HistoryID: historyID,
 	}
-	
+
 	// History button is selectable
 	h.options |= OfSelectable | OfFirstClick
 	h.eventMask = EvMouseDown | EvKeyDown | EvBroadcast
-	
+
 	return h
 }
 
 // Draw renders the history button (down arrow icon)
-func (h *THistory) Draw() {
+func (h *THistory) drawHelper(actual TView) {
 	// Get color based on state
 	// var color byte = 0x17 // Default history arrow color
 	// if h.GetState(SfFocused) {
 	// 	color = 0x1F // Focused color
 	// }
-	
+
 	// Draw the dropdown arrow
 	// In full implementation, would use WriteChar
 	// For now, just a placeholder
 }
 
 // HandleEvent processes history events
-func (h *THistory) HandleEvent(event *TEvent) bool {
+func (h *THistory) handleEventHelper(actual TView, event *TEvent) bool {
 	// Base handler not needed for view core
-	
+
 	switch event.What {
 	case EvMouseDown:
 		// Check if mouse click is on the button
@@ -59,7 +59,7 @@ func (h *THistory) HandleEvent(event *TEvent) bool {
 			ClearEvent(event)
 			return true
 		}
-		
+
 	case EvKeyDown:
 		// Handle keyboard activation
 		if event.KeyDown.KeyCode == KbDown ||
@@ -68,7 +68,7 @@ func (h *THistory) HandleEvent(event *TEvent) bool {
 			ClearEvent(event)
 			return true
 		}
-		
+
 	case EvBroadcast:
 		// Handle history recording
 		if event.Message.Command == CmRecordHistory {
@@ -76,7 +76,7 @@ func (h *THistory) HandleEvent(event *TEvent) bool {
 			return true
 		}
 	}
-	
+
 	return false
 }
 
@@ -85,13 +85,13 @@ func (h *THistory) ShowHistoryWindow() {
 	if h.Link == nil {
 		return
 	}
-	
+
 	// Get history list
 	list := h.GetHistoryList()
 	if len(list) == 0 {
 		return // No history to show
 	}
-	
+
 	// Create history window
 	r := h.Link.GetBounds()
 	r.A.Y = r.B.Y
@@ -99,10 +99,10 @@ func (h *THistory) ShowHistoryWindow() {
 	if r.B.Y-r.A.Y > len(list) {
 		r.B.Y = r.A.Y + len(list)
 	}
-	
+
 	// histWindow := NewTHistoryWindow(r, h.HistoryID)
 	_ = r // Suppress unused variable warning
-	
+
 	// Execute the window modally
 	if h.owner != nil {
 		// Note: In full implementation, this would show a modal window
@@ -119,12 +119,12 @@ func (h *THistory) RecordHistory(text string) {
 	if text == "" {
 		return
 	}
-	
+
 	historyMutex.Lock()
 	defer historyMutex.Unlock()
-	
+
 	list := historyData[h.HistoryID]
-	
+
 	// Remove duplicate if exists
 	for i, item := range list {
 		if item == text {
@@ -132,15 +132,15 @@ func (h *THistory) RecordHistory(text string) {
 			break
 		}
 	}
-	
+
 	// Add to front
 	list = append([]string{text}, list...)
-	
+
 	// Limit size
 	if len(list) > historyMax {
 		list = list[:historyMax]
 	}
-	
+
 	historyData[h.HistoryID] = list
 }
 
@@ -148,7 +148,7 @@ func (h *THistory) RecordHistory(text string) {
 func (h *THistory) GetHistoryList() []string {
 	historyMutex.RLock()
 	defer historyMutex.RUnlock()
-	
+
 	list := historyData[h.HistoryID]
 	result := make([]string, len(list))
 	copy(result, list)
@@ -157,8 +157,8 @@ func (h *THistory) GetHistoryList() []string {
 
 // THistoryViewer displays a list of history items
 type THistoryViewer struct {
-	TListViewer  // Value embedding, no pointer
-	HistoryID uint16
+	TListViewer // Value embedding, no pointer
+	HistoryID   uint16
 }
 
 // NewTHistoryViewer creates a new history viewer
@@ -167,12 +167,12 @@ func NewTHistoryViewer(bounds TRect, hScrollBar, vScrollBar *TScrollBar, history
 		TListViewer: *NewTListViewer(bounds, 1, hScrollBar, vScrollBar),
 		HistoryID:   historyID,
 	}
-	
+
 	// Load history items
 	hv.LoadHistory()
-	
+
 	// No Self pointer needed!
-	
+
 	return hv
 }
 
@@ -180,7 +180,7 @@ func NewTHistoryViewer(bounds TRect, hScrollBar, vScrollBar *TScrollBar, history
 func (hv *THistoryViewer) LoadHistory() {
 	historyMutex.RLock()
 	defer historyMutex.RUnlock()
-	
+
 	list := historyData[hv.HistoryID]
 	hv.SetRange(len(list))
 }
@@ -189,7 +189,7 @@ func (hv *THistoryViewer) LoadHistory() {
 func (hv *THistoryViewer) GetText(dest []byte, item int, maxLen int) {
 	historyMutex.RLock()
 	defer historyMutex.RUnlock()
-	
+
 	list := historyData[hv.HistoryID]
 	if item >= 0 && item < len(list) {
 		text := list[item]
@@ -198,12 +198,12 @@ func (hv *THistoryViewer) GetText(dest []byte, item int, maxLen int) {
 }
 
 // HandleEvent processes history viewer events
-func (hv *THistoryViewer) HandleEvent(event *TEvent) bool {
+func (hv *THistoryViewer) handleEventHelper(actual TView, event *TEvent) bool {
 	handled := hv.TListViewer.HandleEvent(event)
 	if handled {
 		return true
 	}
-	
+
 	if event.What == EvKeyDown && event.KeyDown.KeyCode == KbEnter {
 		// End modal with selection
 		// In full implementation, would call EndModal
@@ -211,14 +211,14 @@ func (hv *THistoryViewer) HandleEvent(event *TEvent) bool {
 		ClearEvent(event)
 		return true
 	}
-	
+
 	return false
 }
 
 // THistoryWindow is a window for selecting history items
 type THistoryWindow struct {
-	TWindow  // Value embedding, no pointer
-	Viewer *THistoryViewer
+	TWindow // Value embedding, no pointer
+	Viewer  *THistoryViewer
 }
 
 // NewTHistoryWindow creates a new history window
@@ -226,24 +226,24 @@ func NewTHistoryWindow(bounds TRect, historyID uint16) *THistoryWindow {
 	hw := &THistoryWindow{
 		TWindow: *NewTWindow(bounds, "", 0),
 	}
-	
+
 	// Remove title bar and resize corner
 	hw.Flags = 0
-	
+
 	// Create viewer that fills the window
 	r := hw.GetExtent()
 	r.Grow(-1, -1) // Leave space for frame
 	hw.Viewer = NewTHistoryViewer(r, nil, nil, historyID)
 	hw.Insert(hw.Viewer)
-	
+
 	// No Self pointer needed!
-	
+
 	return hw
 }
 
 // Select implements TView interface
-func (hw *THistoryWindow) Select(mode SelectMode) {
-	hw.selectWithHierarchy(hw, mode)
+func (hw *THistoryWindow) selectHelper(actual TView, mode SelectMode) {
+	hw.selectWithHierarchy(actual, mode)
 }
 
 // GetSelection returns the selected history item
@@ -251,25 +251,25 @@ func (hw *THistoryWindow) GetSelection() string {
 	if hw.Viewer == nil {
 		return ""
 	}
-	
+
 	historyMutex.RLock()
 	defer historyMutex.RUnlock()
-	
+
 	list := historyData[hw.Viewer.HistoryID]
 	if hw.Viewer.Focused >= 0 && hw.Viewer.Focused < len(list) {
 		return list[hw.Viewer.Focused]
 	}
-	
+
 	return ""
 }
 
 // HandleEvent processes history window events
-func (hw *THistoryWindow) HandleEvent(event *TEvent) bool {
+func (hw *THistoryWindow) handleEventHelper(actual TView, event *TEvent) bool {
 	handled := hw.TWindow.HandleEvent(event)
 	if handled {
 		return true
 	}
-	
+
 	// Handle double-click selection
 	// Note: DoubleClick detection would be implemented in full version
 	// if event.What == EvMouseDown && event.Mouse.DoubleClick {
@@ -277,22 +277,21 @@ func (hw *THistoryWindow) HandleEvent(event *TEvent) bool {
 	// 	ClearEvent(event)
 	// 	return true
 	// }
-	
+
 	return false
 }
-
 
 // AddToHistory is a global function to add an item to a history list
 func AddToHistory(historyID uint16, text string) {
 	if text == "" {
 		return
 	}
-	
+
 	historyMutex.Lock()
 	defer historyMutex.Unlock()
-	
+
 	list := historyData[historyID]
-	
+
 	// Remove duplicate if exists
 	for i, item := range list {
 		if item == text {
@@ -300,15 +299,15 @@ func AddToHistory(historyID uint16, text string) {
 			break
 		}
 	}
-	
+
 	// Add to front
 	list = append([]string{text}, list...)
-	
+
 	// Limit size
 	if len(list) > historyMax {
 		list = list[:historyMax]
 	}
-	
+
 	historyData[historyID] = list
 }
 
@@ -316,7 +315,7 @@ func AddToHistory(historyID uint16, text string) {
 func GetHistory(historyID uint16) []string {
 	historyMutex.RLock()
 	defer historyMutex.RUnlock()
-	
+
 	list := historyData[historyID]
 	result := make([]string, len(list))
 	copy(result, list)
@@ -327,7 +326,7 @@ func GetHistory(historyID uint16) []string {
 func ClearHistory(historyID uint16) {
 	historyMutex.Lock()
 	defer historyMutex.Unlock()
-	
+
 	delete(historyData, historyID)
 }
 
@@ -335,11 +334,11 @@ func ClearHistory(historyID uint16) {
 func SetHistoryMax(max int) {
 	if max > 0 {
 		historyMax = max
-		
+
 		// Trim existing lists if needed
 		historyMutex.Lock()
 		defer historyMutex.Unlock()
-		
+
 		for id, list := range historyData {
 			if len(list) > historyMax {
 				historyData[id] = list[:historyMax]

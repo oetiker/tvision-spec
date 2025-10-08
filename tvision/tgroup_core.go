@@ -17,7 +17,7 @@ type TGroupCore struct {
 	buffer []rune     // Drawing buffer for optimization
 
 	// Layout management
-	clip     TRect        // Clipping rectangle for drawing (matches C++ TGroup::clip)
+	clip     TRect       // Clipping rectangle for drawing (matches C++ TGroup::clip)
 	EndState CommandCode // Command that ended modal state (CmOK, CmCancel, etc.)
 	lockFlag uint8       // Lock counter for batch operations (prevents redraws)
 	removing bool        // Flag to prevent recursive removes
@@ -40,11 +40,7 @@ const (
 // These templates are used by gen_boilerplate_auto.go to generate interface methods
 // Note: TGroupCore types inherit all TViewCore templates plus these overrides/additions
 //
-// boilerplate:SetState
-// func (receiver *Type) SetState(flags StateFlags, enable bool) {
-//     receiver.setStateGroupHelper(receiver, flags, enable)
-// }
-//
+
 // boilerplate:Remove
 // func (receiver *Type) Remove(view TView) {
 //     receiver.removeHelper(receiver, view)
@@ -85,19 +81,9 @@ const (
 //     receiver.resetCurrentHelper(receiver)
 // }
 //
-// boilerplate:Draw
-// func (receiver *Type) Draw() {
-//     receiver.drawHelper(receiver)
-// }
-//
 // boilerplate:Select
 // func (receiver *Type) Select(mode SelectMode) {
 //     receiver.selectWithHierarchy(receiver, mode)
-// }
-//
-// boilerplate:HandleEvent
-// func (receiver *Type) HandleEvent(event *TEvent) bool {
-//     return receiver.handleEventGroupHelper(receiver, event)
 // }
 
 // NewTGroupCore creates a new TGroupCore with the given bounds
@@ -218,14 +204,14 @@ func (g *TGroupCore) removeHelper(actual TGroup, view TView) {
 	}
 	g.removing = true
 	defer func() { g.removing = false }()
-	// Note: We can't reliably check ownership because the owner is set to the 
+	// Note: We can't reliably check ownership because the owner is set to the
 	// containing interface (e.g., *TApplication) while g is the embedded TGroupCore.
 	// Just verify the view is actually in our list by checking if it has proper links
 	if view.GetOwner() == nil {
 		LogDebug("TGroupCore.Remove: View has no owner")
 		return
 	}
-	
+
 	// Additional safety: verify this view is actually in our list
 	found := false
 	for v := g.First(); v != nil; v = v.NextView() {
@@ -238,9 +224,9 @@ func (g *TGroupCore) removeHelper(actual TGroup, view TView) {
 		LogDebug("TGroupCore.Remove: View %T not found in this group's children", view)
 		return
 	}
-	
+
 	LogDebug("TGroupCore.Remove: Removing view %T from group", view)
-	
+
 	// If removing current, need to update current
 	// But only if this is a permanent removal, not a temporary one for reordering
 	wasCurrent := g.current == view
@@ -249,12 +235,25 @@ func (g *TGroupCore) removeHelper(actual TGroup, view TView) {
 		// Temporarily clear current to avoid issues during removal
 		g.current = nil
 	}
-	
+
 	// Update circular singly-linked list pointers
 	// Matches C++ TGroup::removeView exactly
 	if g.last != nil {
-		// Find predecessor by traversing the list
-		prev := view.PrevView() // This traverses the entire list
+		// Find predecessor by traversing the circular list
+		// CRITICAL: Must traverse the circular list manually, NOT use PrevView()
+		// PrevView() returns nil for first view (line 976 in tview_core.go), but we need
+		// the actual predecessor to update the circular list properly!
+		// This matches C++ prev() behavior which always returns the predecessor.
+		prev := view
+		for prev.GetNext() != view {
+			prev = prev.GetNext()
+			if prev == nil {
+				// Safety: broken list
+				LogDebug("removeHelper: ERROR - encountered nil during prev traversal")
+				return
+			}
+		}
+
 		// CRITICAL: Use GetNext() not NextView() - we need the raw circular pointer!
 		// C++ uses p->next directly (line 30, 32), not nextView() method
 		// NextView() returns nil for last view, breaking the circular list logic
@@ -283,7 +282,7 @@ func (g *TGroupCore) removeHelper(actual TGroup, view TView) {
 	view.SetNext(nil)
 	view.SetOwner(nil)
 	view.SetState(SfFocused, false)
-	
+
 	// Redraw area where view was (DrawView will check if connected to program)
 	if actual.GetState(SfVisible) {
 		actual.DrawView()
@@ -435,7 +434,6 @@ func (g *TGroupCore) ForEach(fn func(TView)) {
 	g.forEachChild(fn)
 }
 
-
 // IndexOf returns the index of a child view, or -1 if not found
 func (g *TGroupCore) IndexOf(view TView) int {
 	i := 0
@@ -503,13 +501,25 @@ func (g *TGroupCore) GetBuffer() []TScreenCell {
 		return nil
 	}
 
-	// Allocate buffer if needed
-	if g.screenBuffer == nil {
-		size := g.bounds.Size()
-		LogDebug("GetBuffer: Allocating buffer for group, bounds=%v, size=%v", g.bounds, size)
-		if size.X > 0 && size.Y > 0 {
-			g.screenBuffer = make([]TScreenCell, size.X*size.Y)
+	// Calculate required buffer size based on current bounds
+	size := g.bounds.Size()
+	requiredSize := size.X * size.Y
+
+	// Allocate or reallocate buffer if size changed
+	if g.screenBuffer == nil || len(g.screenBuffer) != requiredSize {
+		if g.screenBuffer == nil {
+			LogDebug("GetBuffer: Allocating buffer for group, bounds=%v, size=%v", g.bounds, size)
+		} else {
+			LogDebug("GetBuffer: Reallocating buffer for group, old size=%d, new size=%d (bounds=%v)",
+				len(g.screenBuffer), requiredSize, g.bounds)
+		}
+
+		if requiredSize > 0 {
+			// Allocate new buffer
+			g.screenBuffer = make([]TScreenCell, requiredSize)
 			LogDebug("GetBuffer: Allocated buffer of size %d", len(g.screenBuffer))
+		} else {
+			g.screenBuffer = nil
 		}
 	}
 
@@ -523,7 +533,7 @@ func (g *TGroupCore) SetCurrent(view TView) {
 		LogDebug("SetCurrent: View %T (ptr=%p) is already current", view, view)
 		// Even if it's already current, make sure it's selected if selectable
 		// This fixes the issue where a window can be current but not selected
-		if view != nil && (view.GetOptions() & OfSelectable) != 0 && !view.GetState(SfSelected) {
+		if view != nil && (view.GetOptions()&OfSelectable) != 0 && !view.GetState(SfSelected) {
 			LogDebug("SetCurrent: Current view is not selected, selecting it now")
 			view.SetState(SfSelected, true)
 		}
@@ -556,7 +566,7 @@ func (g *TGroupCore) SetCurrent(view TView) {
 
 	// For selectable views (like windows), also select the new current
 	// This ensures the new window becomes active and shows double-line frame
-	if view != nil && (view.GetOptions() & OfSelectable) != 0 {
+	if view != nil && (view.GetOptions()&OfSelectable) != 0 {
 		LogDebug("SetCurrent: New current is selectable, setting SfSelected")
 		view.SetState(SfSelected, true)
 	}
@@ -605,7 +615,7 @@ func (g *TGroupCore) SelectPrev() {
 	if g.First() == nil {
 		return
 	}
-	
+
 	// Start from current or last
 	start := g.current
 	if start == nil {
@@ -616,7 +626,7 @@ func (g *TGroupCore) SelectPrev() {
 			start = g.last // Wrap around
 		}
 	}
-	
+
 	// Look for previous selectable view
 	// Need to handle circular list properly - iterate until we come back to start
 	// C++ checks: (sfVisible && !sfDisabled) && ofSelectable
@@ -637,9 +647,9 @@ func (g *TGroupCore) SelectPrev() {
 	}
 }
 
-// handleEventGroupHelper routes events to children for group types
+// handleEventHelper routes events to children for group types
 // The actual parameter must be the concrete group type for proper behavior
-func (g *TGroupCore) handleEventGroupHelper(actual TGroup, event *TEvent) bool {
+func (g *TGroupCore) handleEventHelper(actual TView, event *TEvent) bool {
 	// Matches C++ TGroup::handleEvent behavior:
 	// 1. Route focusedEvents (keyboard & command) to current child
 	// 2. Route positional events (mouse) to child under mouse
@@ -648,7 +658,7 @@ func (g *TGroupCore) handleEventGroupHelper(actual TGroup, event *TEvent) bool {
 	// Handle focusedEvents (EvKeyboard | EvCommand) - route to current (focused) child
 	// WHY: This is how commands from status line reach the active window
 	// Matches C++: if (event.what & focusedEvents) { phase=phFocused; doHandleEvent(current); }
-	if event.What & FocusedEvents != 0 {
+	if event.What&FocusedEvents != 0 {
 		// Handle special navigation keys first (Tab/Shift-Tab)
 		if event.What == EvKeyDown {
 			if event.KeyDown.KeyCode == KbTab {
@@ -806,23 +816,22 @@ func (g *TGroupCore) redrawHelper(actual TGroup) {
 	g.drawSubViewsHelper(actual, g.First(), nil)
 }
 
-
-// setStateGroupHelper handles state changes for groups
+// setStateHelper handles state changes for groups
 // When a group becomes exposed, all its children should also become exposed
-func (g *TGroupCore) setStateGroupHelper(actual TGroup, flags StateFlags, enable bool) {
-	LogDebug("TGroupCore.setStateGroupHelper: Called for %T with flags=%d, enable=%v", actual, flags, enable)
+func (g *TGroupCore) setStateHelper(actual TGroup, flags StateFlags, enable bool) {
+	LogDebug("TGroupCore.setStateHelper: Called for %T with flags=%d, enable=%v", actual, flags, enable)
 
 	// First update our own state using the base view helper
-	g.TViewCore.setStateViewHelper(actual, flags, enable)
+	g.TViewCore.setStateHelper(actual, flags, enable)
 
 	// If we're becoming exposed, expose all children
-	LogDebug("TGroupCore.setStateGroupHelper: Checking exposure: flags=%d, SfExposed=%d, flags&SfExposed=%d, enable=%v",
+	LogDebug("TGroupCore.setStateHelper: Checking exposure: flags=%d, SfExposed=%d, flags&SfExposed=%d, enable=%v",
 		flags, SfExposed, flags&SfExposed, enable)
 	if (flags&SfExposed) != 0 && enable {
-		LogDebug("TGroupCore.setStateGroupHelper: Group is becoming exposed, exposing children")
+		LogDebug("TGroupCore.setStateHelper: Group is becoming exposed, exposing children")
 		// Expose all child views using proper circular list iteration
 		g.forEachChild(func(child TView) {
-			LogDebug("TGroupCore.setStateGroupHelper: Exposing child %T", child)
+			LogDebug("TGroupCore.setStateHelper: Exposing child %T", child)
 			child.SetState(SfExposed, true)
 		})
 	}
@@ -830,13 +839,13 @@ func (g *TGroupCore) setStateGroupHelper(actual TGroup, flags StateFlags, enable
 	// C++ TGroup::setState propagates focus to current child
 	// This creates the focus chain: when a group gets focus, its current child gets focus too
 	if (flags&SfFocused) != 0 && g.current != nil {
-		LogDebug("TGroupCore.setStateGroupHelper: Propagating SfFocused to current child %T, enable=%v", g.current, enable)
+		LogDebug("TGroupCore.setStateHelper: Propagating SfFocused to current child %T, enable=%v", g.current, enable)
 		g.current.SetState(SfFocused, enable)
 	}
 }
 
 // NOTE: SetState must be implemented by concrete types (TWindow, TDesktop, etc.)
-// to pass the correct receiver to setStateGroupHelper
+// to pass the correct receiver to setStateHelper
 
 // NOTE: Select must be implemented by concrete types
 
@@ -855,8 +864,6 @@ func (g *TGroupCore) setStateGroupHelper(actual TGroup, flags StateFlags, enable
 // NOTE: NormalCursor must be implemented by concrete types
 
 // NOTE: ShutDown must be implemented by concrete types
-
-
 
 // FindByPoint returns the child view at the given point
 func (g *TGroupCore) FindByPoint(p TPoint) TView {
@@ -906,7 +913,6 @@ func (g *TGroupCore) unlockHelper(actual TGroup) {
 	}
 }
 
-
 // getGroupCore returns the TGroupCore for internal use
 func (g *TGroupCore) getGroupCore() *TGroupCore {
 	return g
@@ -924,7 +930,8 @@ func (g *TGroupCore) getGroupCore() *TGroupCore {
 // - Drawing order: first → last (bottom to top of window stack)
 //
 // Example: InsertView(desktop, windowA), then InsertView(desktop, windowB)
-//          Results in: windowA at bottom, windowB on top (covering windowA)
+//
+//	Results in: windowA at bottom, windowB on top (covering windowA)
 //
 // This follows the same pattern as DrawView for proper interface dispatch.
 // insertHelper adds a view to a group with proper owner setting
@@ -951,7 +958,6 @@ func (g *TGroupCore) insertHelper(actual TGroup, view TView) {
 	LogDebug("insertHelper: After insert, last=%T, First()=%T", g.last, actual.First())
 	LogDebug("Insert: Inserted %T into %T via insertBeforeHelper", view, actual)
 }
-
 
 // execViewHelper executes a view modally using the capture stack, returning a result channel.
 // This is the idiomatic Go version of C++ TGroup::execView(), using channels for async results.
@@ -1078,7 +1084,7 @@ func (g *TGroupCore) firstMatch(state StateFlags, options OptionFlags) TView {
 	current := g.last
 	for {
 		if current.GetState(state) &&
-		   (current.GetOptions() & uint16(options)) == uint16(options) {
+			(current.GetOptions()&uint16(options)) == uint16(options) {
 			LogDebug("TGroupCore.firstMatch: Found match %T with state=%v, options=%v",
 				current, current.GetState(state), current.GetOptions())
 			return current

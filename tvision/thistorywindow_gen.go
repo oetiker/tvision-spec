@@ -59,6 +59,11 @@ func (hw *THistoryWindow) GrowTo(x, y int) {
     hw.growToHelper(hw, x, y)
 }
 
+// HandleEvent implements TView interface
+func (hw *THistoryWindow) HandleEvent(event *TEvent) bool {
+    return hw.handleEventHelper(hw, event)
+}
+
 // Hide implements TView interface
 func (hw *THistoryWindow) Hide() {
     hw.hideHelper(hw)
@@ -124,9 +129,14 @@ func (hw *THistoryWindow) ResetCurrent() {
     hw.resetCurrentHelper(hw)
 }
 
+// Select implements TView interface
+func (hw *THistoryWindow) Select(mode SelectMode) {
+    hw.selectHelper(hw, mode)
+}
+
 // SetState implements TView interface
 func (hw *THistoryWindow) SetState(flags StateFlags, enable bool) {
-    hw.setStateGroupHelper(hw, flags, enable)
+    hw.setStateHelper(hw, flags, enable)
 }
 
 // Show implements TView interface

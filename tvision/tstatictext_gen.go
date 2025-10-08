@@ -51,7 +51,7 @@ func (st *TStaticText) GrowTo(x, y int) {
 
 // HandleEvent implements TView interface
 func (st *TStaticText) HandleEvent(event *TEvent) bool {
-    return st.handleEventViewHelper(st, event)
+    return st.handleEventHelper(st, event)
 }
 
 // Hide implements TView interface
@@ -96,12 +96,12 @@ func (st *TStaticText) PutInFrontOf(target TView) {
 
 // Select implements TView interface
 func (st *TStaticText) Select(mode SelectMode) {
-    st.selectBasic(st, mode)
+    st.selectHelper(st, mode)
 }
 
 // SetState implements TView interface
 func (st *TStaticText) SetState(flags StateFlags, enable bool) {
-    st.setStateViewHelper(st, flags, enable)
+    st.setStateHelper(st, flags, enable)
 }
 
 // Show implements TView interface

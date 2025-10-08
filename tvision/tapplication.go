@@ -45,30 +45,30 @@ func NewTApplication(
 	return app
 }
 
-// Suspend suspends the application (switches away from terminal)
-func (app *TApplication) Suspend() {
+// suspendHelper suspends the application (switches away from terminal)
+// Overrides TProgramCore.suspendHelper to handle terminal state
+func (app *TApplication) suspendHelper(actual TProgram) {
 	// Save terminal state
 	// Clear screen
 	// Restore original terminal mode
 	// This will be implemented with platform layer
-	
-	// Call base implementation
-	app.TProgramCore.Suspend()
+
+	// Base implementation is empty (no need to call)
 }
 
-// Resume resumes the application (switches back to terminal)
-func (app *TApplication) Resume() {
+// resumeHelper resumes the application (switches back to terminal)
+// Overrides TProgramCore.resumeHelper to handle terminal state
+func (app *TApplication) resumeHelper(actual TProgram) {
 	// Restore terminal state
 	// Redraw screen
 	// This will be implemented with platform layer
-	
-	// Call base implementation
-	app.TProgramCore.Resume()
-	
+
 	// Redraw everything
 	if app.deskTop != nil {
 		app.deskTop.DrawView()
 	}
+
+	// Base implementation is empty (no need to call)
 }
 
 // Cascade arranges windows in cascade layout
@@ -83,13 +83,13 @@ func (app *TApplication) Cascade() {
 func (app *TApplication) DosShell() {
 	// Suspend application
 	app.Suspend()
-	
+
 	// Write shell message
 	app.WriteShellMsg()
-	
+
 	// Execute shell
 	// This would spawn a shell process in a real implementation
-	
+
 	// Resume application
 	app.Resume()
 }
@@ -100,17 +100,16 @@ func (app *TApplication) GetTileRect() TRect {
 	if app.deskTop != nil {
 		return app.deskTop.GetExtent()
 	}
-	
+
 	// Default to screen bounds minus menu and status line
 	r := app.GetBounds()
-	r.A.Y = 1                  // Skip menu bar
-	r.B.Y = r.B.Y - 1          // Skip status line
+	r.A.Y = 1         // Skip menu bar
+	r.B.Y = r.B.Y - 1 // Skip status line
 	return r
 }
 
-
 // HandleEvent handles application-level events
-func (app *TApplication) HandleEvent(event *TEvent) bool {
+func (app *TApplication) handleEventHelper(actual TView, event *TEvent) bool {
 	LogDebug("TApplication.HandleEvent: Got event What=%d", event.What)
 	if event.What == EvKeyDown {
 		LogDebug("TApplication.HandleEvent: EvKeyDown, KeyCode=%d, about to call handleEventHelper",
@@ -149,7 +148,7 @@ func (app *TApplication) HandleEvent(event *TEvent) bool {
 			return true
 		}
 	}
-	
+
 	// Delegate to TProgramCore for remaining events
 	return app.TProgramCore.handleEventHelper(app, event)
 }
@@ -194,7 +193,6 @@ func GetScreen(v TView) *TScreen {
 	return nil
 }
 
-
 // Helper function to create a message event
 func NewMessage(command uint16, infoPtr interface{}) TEvent {
 	event := TEvent{
@@ -207,50 +205,8 @@ func NewMessage(command uint16, infoPtr interface{}) TEvent {
 	return event
 }
 
-// ============ TApplication forced implementations ============
-
-// SetState implements TView interface
-func (app *TApplication) SetState(flags StateFlags, enable bool) {
-	app.setStateGroupHelper(app, flags, enable)
-}
-
-// Focus implements TView interface
-func (app *TApplication) Focus() bool {
-	return app.focusHelper(app)
-}
-
-// Locate implements TView interface
-func (app *TApplication) Locate(bounds TRect) {
-	app.locateHelper(app, bounds)
-}
-
-// DragView implements TView interface
-func (app *TApplication) DragView(event *TEvent, mode byte, limits TRect, minSize, maxSize TPoint) {
-	app.dragViewHelper(app, event, mode, limits, minSize, maxSize)
-}
-
-// Show implements TView interface
-func (app *TApplication) Show() {
-	app.showHelper(app)
-}
-
-// Hide implements TView interface
-func (app *TApplication) Hide() {
-	app.hideHelper(app)
-}
-
-// BlockCursor implements TView interface
-func (app *TApplication) BlockCursor() {
-	app.blockCursorHelper(app)
-}
-
-// NormalCursor implements TView interface
-func (app *TApplication) NormalCursor() {
-	app.normalCursorHelper(app)
-}
-
 // ShutDown implements TView interface
-func (app *TApplication) ShutDown() {
+func (app *TApplication) shutDownHelper(actual TView) {
 	// Remove components in reverse order
 	if app.statusLine != nil {
 		app.Remove(app.statusLine)
@@ -266,66 +222,5 @@ func (app *TApplication) ShutDown() {
 	app.shutDownCore()
 
 	// Call helper
-	app.shutDownHelper(app)
-}
-
-// Remove implements TGroup interface
-func (app *TApplication) Remove(view TView) {
-	app.removeHelper(app, view)
-}
-
-// InsertBefore implements TGroup interface
-func (app *TApplication) InsertBefore(view, before TView) {
-	app.insertBeforeHelper(app, view, before)
-}
-
-// Unlock implements TGroup interface
-func (app *TApplication) Unlock() {
-	app.unlockHelper(app)
-}
-
-
-// MakeFirst implements TView interface
-func (app *TApplication) MakeFirst() {
-	app.makeFirstHelper(app)
-}
-
-// PutInFrontOf implements TView interface
-func (app *TApplication) PutInFrontOf(target TView) {
-	app.putInFrontOfHelper(app, target)
-}
-
-// Insert implements TGroup interface
-func (app *TApplication) Insert(view TView) {
-	app.insertHelper(app, view)
-}
-
-// Select implements TView interface
-func (app *TApplication) Select(mode SelectMode) {
-	app.selectWithHierarchy(app, mode)
-}
-
-// Draw implements TView interface
-func (app *TApplication) Draw() {
-	app.drawHelper(app)
-}
-
-// DrawSubViews implements TGroup interface
-func (app *TApplication) DrawSubViews(start, end TView) {
-	app.drawSubViewsHelper(app, start, end)
-}
-
-// Redraw implements TGroup interface
-func (app *TApplication) Redraw() {
-	app.redrawHelper(app)
-}
-
-// ResetCurrent implements TGroup interface
-func (app *TApplication) ResetCurrent() {
-	app.resetCurrentHelper(app)
-}
-
-// PrevView implements TView interface
-func (app *TApplication) PrevView() TView {
-	return app.prevViewHelper(app)
+	app.TViewCore.shutDownHelper(app)
 }

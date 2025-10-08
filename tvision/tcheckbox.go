@@ -9,10 +9,10 @@ const (
 
 // TCheckBox represents a checkbox control
 type TCheckBox struct {
-	TViewCore  // Value embedding, no pointer
-	Value    int    // Current state (CbUnchecked, CbChecked, CbPartial)
-	Text     string // Label text
-	TriState bool   // Whether this is a tri-state checkbox
+	TViewCore        // Value embedding, no pointer
+	Value     int    // Current state (CbUnchecked, CbChecked, CbPartial)
+	Text      string // Label text
+	TriState  bool   // Whether this is a tri-state checkbox
 }
 
 // NewTCheckBox creates a new checkbox
@@ -23,12 +23,12 @@ func NewTCheckBox(bounds TRect, text string) *TCheckBox {
 		Text:      text,
 		TriState:  false,
 	}
-	
+
 	// Set view options
 	cb.options |= OfSelectable | OfFirstClick
 	cb.eventMask = EvMouseDown | EvKeyDown | EvBroadcast
 	// No Self pointer needed!
-	
+
 	return cb
 }
 
@@ -36,16 +36,16 @@ func NewTCheckBox(bounds TRect, text string) *TCheckBox {
 func NewTCheckBoxTriState(bounds TRect, text string) *TCheckBox {
 	cb := NewTCheckBox(bounds, text)
 	cb.TriState = true
-	
+
 	return cb
 }
 
 // Draw renders the checkbox
-func (cb *TCheckBox) Draw() {
+func (cb *TCheckBox) drawHelper(actual TView) {
 	// Create draw buffer
 	size := cb.bounds.Size()
 	buf := NewTDrawBuffer(size.X)
-	
+
 	// Get color from theme based on state
 	var color TColorAttr
 	if cb.GetState(SfDisabled) {
@@ -55,10 +55,10 @@ func (cb *TCheckBox) Draw() {
 	} else {
 		color = GetThemeColor(ThemeCheckboxNormal)
 	}
-	
+
 	// Fill with spaces
 	buf.MoveChar(0, ' ', color, size.X)
-	
+
 	// Build checkbox string
 	var checkChar rune
 	switch cb.Value {
@@ -69,27 +69,26 @@ func (cb *TCheckBox) Draw() {
 	default:
 		checkChar = ' '
 	}
-	
+
 	// Draw checkbox icon
 	buf.MoveStr(0, "[ ] ", color)
 	buf.PutChar(1, checkChar)
-	
+
 	// Draw label with hotkey support
 	hotkeyColor := GetThemeColor(ThemeCheckboxHotkey)
 	buf.MoveCStr(4, cb.Text, color, hotkeyColor)
-	
+
 	// Write the buffer
 	cb.WriteBuf(0, 0, size.X, 1, buf)
-	
+
 	// Set cursor position if focused
 	if cb.GetState(SfFocused) {
 		cb.SetCursor(1, 0)
 	}
 }
 
-
 // HandleEvent processes checkbox events
-func (cb *TCheckBox) HandleEvent(event *TEvent) bool {
+func (cb *TCheckBox) handleEventHelper(actual TView, event *TEvent) bool {
 	// Don't process input events if disabled
 	if cb.GetState(SfDisabled) {
 		return false
@@ -148,7 +147,7 @@ func (cb *TCheckBox) Toggle() {
 			cb.Value = CbUnchecked
 		}
 	}
-	
+
 	// Send state change notification
 	cb.notifyChange()
 }
@@ -233,9 +232,8 @@ func (cb *TCheckBox) SetValue(value int) {
 	}
 }
 
-
 // SetState handles state changes
-func (cb *TCheckBox) SetState(aState uint16, enable bool) {
+func (cb *TCheckBox) setStateHelper(actual TView, aState uint16, enable bool) {
 	// Update state in TViewCore
 	if enable {
 		cb.state |= aState
@@ -243,7 +241,7 @@ func (cb *TCheckBox) SetState(aState uint16, enable bool) {
 		cb.state &^= aState
 	}
 	if aState == SfFocused {
-		cb.drawViewHelper(cb)
+		cb.drawViewHelper(actual)
 	}
 }
 

@@ -4,8 +4,8 @@ package tvision
 // and supports hotkeys (using ~ to mark the hotkey character)
 type TLabel struct {
 	*TStaticText
-	Link  TView  // The linked control
-	Light bool   // Whether the label is highlighted
+	Link   TView // The linked control
+	Light  bool  // Whether the label is highlighted
 	Hotkey rune  // The hotkey character
 }
 
@@ -16,25 +16,20 @@ func NewTLabel(bounds TRect, text string, link TView) *TLabel {
 		Link:        link,
 		Light:       false,
 	}
-	
+
 	// Labels can receive keyboard events for hotkeys
 	l.eventMask = EvKeyDown | EvBroadcast
-	
+
 	// Extract hotkey from text (marked with ~)
 	l.Hotkey = l.extractHotkey()
-	
+
 	// No Self pointer needed!
-	
+
 	return l
 }
 
-// Select implements TView interface
-func (l *TLabel) Select(mode SelectMode) {
-	l.selectBasic(l, mode)
-}
-
 // Draw renders the label with hotkey highlighting
-func (l *TLabel) Draw() {
+func (l *TLabel) drawHelper(actual TView) {
 	size := l.bounds.Size()
 	// Get theme colors
 	var normalColor, hotkeyColor TColorAttr
@@ -45,13 +40,13 @@ func (l *TLabel) Draw() {
 		normalColor = GetThemeColor(ThemeLabelNormal)
 		hotkeyColor = GetThemeColor(ThemeLabelShortcut)
 	}
-	
+
 	// Fill position 0 with space (C++ tlabel.cpp:62 - moveChar(0, ' ', color, size.x))
 	l.WriteChar(0, 0, ' ', normalColor)
 
 	// Draw the text starting at position 1 (C++ tlabel.cpp:64 - moveCStr(1, text, color))
 	text := l.Text
-	x := 1  // Start at position 1, not 0
+	x := 1 // Start at position 1, not 0
 	hotkeyFound := false
 
 	for i := 0; i < len(text); i++ {
@@ -80,11 +75,11 @@ func (l *TLabel) Draw() {
 }
 
 // HandleEvent processes label events
-func (l *TLabel) HandleEvent(event *TEvent) bool {
+func (l *TLabel) handleEventHelper(actual TView, event *TEvent) bool {
 	if l.TStaticText.HandleEvent(event) {
 		return true
 	}
-	
+
 	switch event.What {
 	case EvKeyDown:
 		// Check for Alt+hotkey
@@ -92,7 +87,7 @@ func (l *TLabel) HandleEvent(event *TEvent) bool {
 		if false && l.Hotkey != 0 {
 			// Check if the character matches our hotkey (case-insensitive)
 			ch := event.KeyDown.CharCode
-			if ch < 256 {  // Only process ASCII characters
+			if ch < 256 { // Only process ASCII characters
 				chByte := byte(ch)
 				if chByte >= 'A' && chByte <= 'Z' {
 					chByte = chByte - 'A' + 'a' // Convert to lowercase
@@ -101,14 +96,14 @@ func (l *TLabel) HandleEvent(event *TEvent) bool {
 				if hk >= 'A' && hk <= 'Z' {
 					hk = hk - 'A' + 'a' // Convert to lowercase
 				}
-				
+
 				if chByte == hk {
 					l.focusLink()
 					ClearEvent(event)
 				}
 			}
 		}
-		
+
 	case EvBroadcast:
 		// Handle color commands
 		if event.Message.Command == CmOK && l.Link != nil { // Placeholder for proper focus command
@@ -148,9 +143,8 @@ func (l *TLabel) extractHotkey() rune {
 	return 0
 }
 
-
 // ShutDown handles cleanup
-func (l *TLabel) ShutDown() {
+func (l *TLabel) shutDownHelper(actual TView) {
 	l.Link = nil
-	l.TStaticText.ShutDown()
+	l.TStaticText.shutDownHelper(actual)
 }

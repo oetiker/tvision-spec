@@ -23,11 +23,11 @@ func NewTFileInputLine(bounds TRect, maxLen int) *TFileInputLine {
 	return f
 }
 
-// handleEventViewHelper listens for cmFileFocused broadcasts to update the input line
+// handleEventHelper listens for cmFileFocused broadcasts to update the input line
 // C++ reference: stddlg.cpp lines 75-92
-func (f *TFileInputLine) handleEventViewHelper(actual TView, event *TEvent) bool {
+func (f *TFileInputLine) handleEventHelper(actual TView, event *TEvent) bool {
 	// First let parent handle the event
-	handled := f.TInputLine.handleEventViewHelper(actual, event)
+	handled := f.TInputLine.handleEventHelper(actual, event)
 
 	// Listen for cmFileFocused broadcasts (C++ lines 78-80)
 	if event.What == EvBroadcast &&
@@ -72,22 +72,22 @@ func (f *TFileInputLine) autoComplete() {
 	if current == "" {
 		return
 	}
-	
+
 	// Split into directory and file parts
 	dir := filepath.Dir(current)
 	base := filepath.Base(current)
-	
+
 	// If no directory specified, use current directory
 	if dir == "." && !strings.Contains(current, string(os.PathSeparator)) {
 		dir = "."
 	}
-	
+
 	// Read directory entries
 	entries, err := os.ReadDir(dir)
 	if err != nil {
 		return
 	}
-	
+
 	// Find matching entries
 	var matches []string
 	for _, entry := range entries {
@@ -99,7 +99,7 @@ func (f *TFileInputLine) autoComplete() {
 			matches = append(matches, name)
 		}
 	}
-	
+
 	// Handle matches
 	if len(matches) == 1 {
 		// Single match - complete it
@@ -134,10 +134,10 @@ func (f *TFileInputLine) findCommonPrefix(strs []string) string {
 	if len(strs) == 1 {
 		return strs[0]
 	}
-	
+
 	// Start with the first string
 	prefix := strs[0]
-	
+
 	// Compare with each other string
 	for _, s := range strs[1:] {
 		// Reduce prefix until it matches
@@ -148,7 +148,7 @@ func (f *TFileInputLine) findCommonPrefix(strs []string) string {
 			break
 		}
 	}
-	
+
 	return prefix
 }
 
@@ -157,9 +157,9 @@ func (f *TFileInputLine) Valid(command uint16) bool {
 	if !f.TInputLine.Valid(command) {
 		return false
 	}
-	
+
 	// Additional file-specific validation could go here
 	// For example, checking if file exists when required
-	
+
 	return true
 }

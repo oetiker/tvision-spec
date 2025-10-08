@@ -49,6 +49,11 @@ func (p *TMenuPopup) GrowTo(x, y int) {
     p.growToHelper(p, x, y)
 }
 
+// HandleEvent implements TView interface
+func (p *TMenuPopup) HandleEvent(event *TEvent) bool {
+    return p.handleEventHelper(p, event)
+}
+
 // Hide implements TView interface
 func (p *TMenuPopup) Hide() {
     p.hideHelper(p)
@@ -91,12 +96,12 @@ func (p *TMenuPopup) PutInFrontOf(target TView) {
 
 // Select implements TView interface
 func (p *TMenuPopup) Select(mode SelectMode) {
-    p.selectBasic(p, mode)
+    p.selectHelper(p, mode)
 }
 
 // SetState implements TView interface
 func (p *TMenuPopup) SetState(flags StateFlags, enable bool) {
-    p.setStateViewHelper(p, flags, enable)
+    p.setStateHelper(p, flags, enable)
 }
 
 // Show implements TView interface

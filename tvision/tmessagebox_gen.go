@@ -61,7 +61,7 @@ func (mb *TMessageBox) GrowTo(x, y int) {
 
 // HandleEvent implements TView interface
 func (mb *TMessageBox) HandleEvent(event *TEvent) bool {
-    return mb.handleEventGroupHelper(mb, event)
+    return mb.handleEventHelper(mb, event)
 }
 
 // Hide implements TView interface
@@ -131,12 +131,12 @@ func (mb *TMessageBox) ResetCurrent() {
 
 // Select implements TView interface
 func (mb *TMessageBox) Select(mode SelectMode) {
-    mb.selectWithHierarchy(mb, mode)
+    mb.selectHelper(mb, mode)
 }
 
 // SetState implements TView interface
 func (mb *TMessageBox) SetState(flags StateFlags, enable bool) {
-    mb.setStateGroupHelper(mb, flags, enable)
+    mb.setStateHelper(mb, flags, enable)
 }
 
 // Show implements TView interface

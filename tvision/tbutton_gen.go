@@ -24,6 +24,11 @@ func (b *TButton) DragView(event *TEvent, mode byte, limits TRect, minSize, maxS
     b.dragViewHelper(b, event, mode, limits, minSize, maxSize)
 }
 
+// Draw implements TView interface
+func (b *TButton) Draw() {
+    b.drawHelper(b)
+}
+
 // DrawUnderRect implements TView interface
 func (b *TButton) DrawUnderRect(rect TRect, lastView TView) {
     b.drawUnderRectHelper(b, rect, lastView)
@@ -42,6 +47,11 @@ func (b *TButton) Focus() bool {
 // GrowTo implements TView interface
 func (b *TButton) GrowTo(x, y int) {
     b.growToHelper(b, x, y)
+}
+
+// HandleEvent implements TView interface
+func (b *TButton) HandleEvent(event *TEvent) bool {
+    return b.handleEventHelper(b, event)
 }
 
 // Hide implements TView interface
@@ -86,12 +96,22 @@ func (b *TButton) PutInFrontOf(target TView) {
 
 // Select implements TView interface
 func (b *TButton) Select(mode SelectMode) {
-    b.selectBasic(b, mode)
+    b.selectHelper(b, mode)
+}
+
+// SetState implements TView interface
+func (b *TButton) SetState(flags StateFlags, enable bool) {
+    b.setStateHelper(b, flags, enable)
 }
 
 // Show implements TView interface
 func (b *TButton) Show() {
     b.showHelper(b)
+}
+
+// ShutDown implements TView interface
+func (b *TButton) ShutDown() {
+    b.shutDownHelper(b)
 }
 
 // SizeLimits implements TView interface

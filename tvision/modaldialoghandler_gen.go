@@ -3,6 +3,11 @@
 package tvision
 
 
+// BlockCursor implements TView interface
+func (m *ModalDialogHandler) BlockCursor() {
+    m.blockCursorHelper(m)
+}
+
 // CalcBounds implements TView interface
 func (m *ModalDialogHandler) CalcBounds(bounds *TRect, delta TPoint) {
     m.calcBoundsHelper(m, bounds, delta)
@@ -12,6 +17,16 @@ func (m *ModalDialogHandler) CalcBounds(bounds *TRect, delta TPoint) {
 func (m *ModalDialogHandler) ChangeBounds(bounds TRect) {
     m.changeBoundsHelper(bounds)
     m.DrawView()
+}
+
+// DragView implements TView interface
+func (m *ModalDialogHandler) DragView(event *TEvent, mode byte, limits TRect, minSize, maxSize TPoint) {
+    m.dragViewHelper(m, event, mode, limits, minSize, maxSize)
+}
+
+// Draw implements TView interface
+func (m *ModalDialogHandler) Draw() {
+    m.drawHelper(m)
 }
 
 // DrawUnderRect implements TView interface
@@ -24,9 +39,34 @@ func (m *ModalDialogHandler) DrawView() {
     m.drawViewHelper(m)
 }
 
+// Focus implements TView interface
+func (m *ModalDialogHandler) Focus() bool {
+    return m.focusHelper(m)
+}
+
 // GrowTo implements TView interface
 func (m *ModalDialogHandler) GrowTo(x, y int) {
     m.growToHelper(m, x, y)
+}
+
+// HandleEvent implements TView interface
+func (m *ModalDialogHandler) HandleEvent(event *TEvent) bool {
+    return m.handleEventHelper(m, event)
+}
+
+// Hide implements TView interface
+func (m *ModalDialogHandler) Hide() {
+    m.hideHelper(m)
+}
+
+// Locate implements TView interface
+func (m *ModalDialogHandler) Locate(bounds TRect) {
+    m.locateHelper(m, bounds)
+}
+
+// MakeFirst implements TView interface
+func (m *ModalDialogHandler) MakeFirst() {
+    m.makeFirstHelper(m)
 }
 
 // MoveTo implements TView interface
@@ -39,9 +79,39 @@ func (m *ModalDialogHandler) NextView() TView {
     return m.nextViewHelper(m)
 }
 
+// NormalCursor implements TView interface
+func (m *ModalDialogHandler) NormalCursor() {
+    m.normalCursorHelper(m)
+}
+
 // PrevView implements TView interface
 func (m *ModalDialogHandler) PrevView() TView {
     return m.prevViewHelper(m)
+}
+
+// PutInFrontOf implements TView interface
+func (m *ModalDialogHandler) PutInFrontOf(target TView) {
+    m.putInFrontOfHelper(m, target)
+}
+
+// Select implements TView interface
+func (m *ModalDialogHandler) Select(mode SelectMode) {
+    m.selectHelper(m, mode)
+}
+
+// SetState implements TView interface
+func (m *ModalDialogHandler) SetState(flags StateFlags, enable bool) {
+    m.setStateHelper(m, flags, enable)
+}
+
+// Show implements TView interface
+func (m *ModalDialogHandler) Show() {
+    m.showHelper(m)
+}
+
+// ShutDown implements TView interface
+func (m *ModalDialogHandler) ShutDown() {
+    m.shutDownHelper(m)
 }
 
 // SizeLimits implements TView interface

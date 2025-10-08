@@ -51,7 +51,7 @@ func (f *TFileInputLine) GrowTo(x, y int) {
 
 // HandleEvent implements TView interface
 func (f *TFileInputLine) HandleEvent(event *TEvent) bool {
-    return f.handleEventViewHelper(f, event)
+    return f.handleEventHelper(f, event)
 }
 
 // Hide implements TView interface
@@ -96,12 +96,12 @@ func (f *TFileInputLine) PutInFrontOf(target TView) {
 
 // Select implements TView interface
 func (f *TFileInputLine) Select(mode SelectMode) {
-    f.selectBasic(f, mode)
+    f.selectHelper(f, mode)
 }
 
 // SetState implements TView interface
 func (f *TFileInputLine) SetState(flags StateFlags, enable bool) {
-    f.setStateViewHelper(f, flags, enable)
+    f.setStateHelper(f, flags, enable)
 }
 
 // Show implements TView interface

@@ -61,7 +61,7 @@ func (d *TDialog) GrowTo(x, y int) {
 
 // HandleEvent implements TView interface
 func (d *TDialog) HandleEvent(event *TEvent) bool {
-    return d.handleEventGroupHelper(d, event)
+    return d.handleEventHelper(d, event)
 }
 
 // Hide implements TView interface
@@ -131,12 +131,12 @@ func (d *TDialog) ResetCurrent() {
 
 // Select implements TView interface
 func (d *TDialog) Select(mode SelectMode) {
-    d.selectWithHierarchy(d, mode)
+    d.selectHelper(d, mode)
 }
 
 // SetState implements TView interface
 func (d *TDialog) SetState(flags StateFlags, enable bool) {
-    d.setStateGroupHelper(d, flags, enable)
+    d.setStateHelper(d, flags, enable)
 }
 
 // Show implements TView interface

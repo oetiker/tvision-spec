@@ -24,6 +24,11 @@ func (b *TBackground) DragView(event *TEvent, mode byte, limits TRect, minSize, 
     b.dragViewHelper(b, event, mode, limits, minSize, maxSize)
 }
 
+// Draw implements TView interface
+func (b *TBackground) Draw() {
+    b.drawHelper(b)
+}
+
 // DrawUnderRect implements TView interface
 func (b *TBackground) DrawUnderRect(rect TRect, lastView TView) {
     b.drawUnderRectHelper(b, rect, lastView)
@@ -46,7 +51,7 @@ func (b *TBackground) GrowTo(x, y int) {
 
 // HandleEvent implements TView interface
 func (b *TBackground) HandleEvent(event *TEvent) bool {
-    return b.handleEventViewHelper(b, event)
+    return b.handleEventHelper(b, event)
 }
 
 // Hide implements TView interface
@@ -79,9 +84,24 @@ func (b *TBackground) NormalCursor() {
     b.normalCursorHelper(b)
 }
 
+// PrevView implements TView interface
+func (b *TBackground) PrevView() TView {
+    return b.prevViewHelper(b)
+}
+
 // PutInFrontOf implements TView interface
 func (b *TBackground) PutInFrontOf(target TView) {
     b.putInFrontOfHelper(b, target)
+}
+
+// Select implements TView interface
+func (b *TBackground) Select(mode SelectMode) {
+    b.selectHelper(b, mode)
+}
+
+// SetState implements TView interface
+func (b *TBackground) SetState(flags StateFlags, enable bool) {
+    b.setStateHelper(b, flags, enable)
 }
 
 // Show implements TView interface

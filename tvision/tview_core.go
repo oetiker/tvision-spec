@@ -2,6 +2,7 @@ package tvision
 
 import (
 	"fmt"
+
 	"github.com/gdamore/tcell/v2"
 )
 
@@ -9,18 +10,18 @@ import (
 // It uses value embedding instead of pointer embedding and has no Self pointer
 type TViewCore struct {
 	// Geometry
-	bounds   TRect  // View bounds relative to owner
-	origin   TPoint // Top-left corner for drawing
-	size     TPoint // Cached size for quick access
-	cursor   TPoint // Cursor position within view
+	bounds TRect  // View bounds relative to owner
+	origin TPoint // Top-left corner for drawing
+	size   TPoint // Cached size for quick access
+	cursor TPoint // Cursor position within view
 
 	// Behavior flags
-	growMode  GrowModeFlags  // How view resizes with owner (Gf* constants)
-	dragMode  DragModeFlags  // How view can be dragged (Dm* constants)
-	helpCtx   HelpCtx        // Context-sensitive help ID
-	state     StateFlags     // Current state flags (Sf* constants)
-	options   OptionFlags    // View options (Of* constants)
-	eventMask EventMask      // Which events this view wants
+	growMode  GrowModeFlags // How view resizes with owner (Gf* constants)
+	dragMode  DragModeFlags // How view can be dragged (Dm* constants)
+	helpCtx   HelpCtx       // Context-sensitive help ID
+	state     StateFlags    // Current state flags (Sf* constants)
+	options   OptionFlags   // View options (Of* constants)
+	eventMask EventMask     // Which events this view wants
 
 	// Hierarchy (using interfaces, not concrete types)
 	owner TGroup // Parent container
@@ -65,7 +66,7 @@ type TViewCore struct {
 //
 // boilerplate:SetState
 // func (receiver *Type) SetState(flags StateFlags, enable bool) {
-//     receiver.setStateViewHelper(receiver, flags, enable)
+//     receiver.setStateHelper(receiver, flags, enable)
 // }
 //
 // boilerplate:Locate
@@ -135,7 +136,7 @@ type TViewCore struct {
 //
 // boilerplate:Select
 // func (receiver *Type) Select(mode SelectMode) {
-//     receiver.selectBasic(receiver, mode)
+//     receiver.selectHelper(receiver, mode)
 // }
 //
 // boilerplate:Draw
@@ -145,7 +146,21 @@ type TViewCore struct {
 //
 // boilerplate:HandleEvent
 // func (receiver *Type) HandleEvent(event *TEvent) bool {
-//     return receiver.handleEventViewHelper(receiver, event)
+//     return receiver.handleEventHelper(receiver, event)
+// }
+//
+// boilerplate:CalcBounds
+// func (receiver *Type) CalcBounds(bounds *TRect, delta TPoint) {
+//     receiver.calcBoundsHelper(receiver, bounds, delta)
+// }
+
+// ChangeBounds is called when bounds change (for derived types to override)
+// Matches C++ TView::changeBounds - calls setBounds then drawView
+//
+// boilerplate:ChangeBounds
+// func (receiver *Type) ChangeBounds(bounds TRect) {
+//    receiver.changeBoundsHelper(bounds)
+//    receiver.DrawView()
 // }
 
 // NewTViewCore creates a new TViewCore with the given bounds
@@ -188,7 +203,7 @@ func (v *TViewCore) drawHelper(actual TView) {
 
 // handleEventHelper processes an event, returns true if handled
 // The actual parameter should be the concrete type (TWindow, TButton, etc.)
-func (v *TViewCore) handleEventViewHelper(actual TView, event *TEvent) bool {
+func (v *TViewCore) handleEventHelper(actual TView, event *TEvent) bool {
 	// Base implementation - derived types override
 	return false
 }
@@ -208,13 +223,6 @@ func (v *TViewCore) SetBounds(bounds TRect) {
 	v.size = bounds.Size()
 }
 
-// ChangeBounds is called when bounds change (for derived types to override)
-// Matches C++ TView::changeBounds - calls setBounds then drawView
-// boilerplate:ChangeBounds
-// func (receiver *Type) ChangeBounds(bounds TRect) {
-//     receiver.changeBoundsHelper(bounds)
-//     receiver.DrawView()
-// }
 func (v *TViewCore) changeBoundsHelper(bounds TRect) {
 	LogDebug("TViewCore.changeBoundsHelper: Called, current bounds=%v, new bounds=%v", v.bounds, bounds)
 	// Base implementation matches C++ TView::changeBounds
@@ -244,9 +252,10 @@ func (v *TViewCore) grow(pos int, newSize int, delta int) int {
 // SizeLimits returns the minimum and maximum size for this view
 // Base implementation from C++ TView::sizeLimits
 // boilerplate:SizeLimits
-// func (receiver *Type) SizeLimits() (TPoint, TPoint) {
-//     return receiver.sizeLimitsHelper()
-// }
+//
+//	func (receiver *Type) SizeLimits() (TPoint, TPoint) {
+//	    return receiver.sizeLimitsHelper()
+//	}
 func (v *TViewCore) sizeLimitsHelper() (TPoint, TPoint) {
 	min := TPoint{X: 0, Y: 0}
 	max := TPoint{X: 32767, Y: 32767} // INT_MAX equivalent
@@ -288,7 +297,7 @@ func balancedRange(val, min, max int, balance *int) int {
 		return max
 	} else {
 		// Apply balance back when possible using range function like C++
-		offset := rangeClamp(val + *balance, min, max) - val
+		offset := rangeClamp(val+*balance, min, max) - val
 		*balance -= offset
 		return val + offset
 	}
@@ -296,9 +305,8 @@ func balancedRange(val, min, max int, balance *int) int {
 
 // fitToLimits adjusts bounds to fit within size limits (from C++ TurboVision)
 func (v *TViewCore) fitToLimits(a, b *int, min, max int, balance *int) {
-	*b = *a + balancedRange(*b - *a, min, max, balance)
+	*b = *a + balancedRange(*b-*a, min, max, balance)
 }
-
 
 // GetState checks if the given state flags are set
 func (v *TViewCore) GetState(flags StateFlags) bool {
@@ -306,10 +314,10 @@ func (v *TViewCore) GetState(flags StateFlags) bool {
 }
 
 // SetState modifies state flags
-// setStateViewHelper is an internal helper for single views (no children) implementing SetState
+// setStateHelper is an internal helper for single views (no children) implementing SetState
 // The actual parameter should be the concrete type (TWindow, TButton, etc.)
-func (v *TViewCore) setStateViewHelper(actual TView, flags StateFlags, enable bool) {
-	LogDebug("TViewCore.setStateViewHelper: Called for %T with flags=%d, enable=%v", actual, flags, enable)
+func (v *TViewCore) setStateHelper(actual TView, flags StateFlags, enable bool) {
+	LogDebug("TViewCore.setStateHelper: Called for %T with flags=%d, enable=%v", actual, flags, enable)
 
 	if enable {
 		v.state |= flags
@@ -386,11 +394,6 @@ func (v *TViewCore) GetOrigin() TPoint {
 	return v.origin
 }
 
-
-// boilerplate:CalcBounds
-// func (receiver *Type) CalcBounds(bounds *TRect, delta TPoint) {
-//     receiver.calcBoundsHelper(receiver, bounds, delta)
-// }
 func (v *TViewCore) calcBoundsHelper(actual TView, bounds *TRect, delta TPoint) {
 	// Base implementation - matches C++ TView::calcBounds() from tview.cpp:129-148
 	newBounds := v.GetBounds()
@@ -453,7 +456,7 @@ func (v *TViewCore) growToHelper(actual TView, x, y int) {
 // by walking up the owner chain and adding each parent's origin
 func (v *TViewCore) MakeGlobal(local TPoint) TPoint {
 	global := TPoint{X: v.origin.X + local.X, Y: v.origin.Y + local.Y}
-	
+
 	// Add each parent's origin
 	cur := v.owner
 	for cur != nil {
@@ -461,7 +464,7 @@ func (v *TViewCore) MakeGlobal(local TPoint) TPoint {
 		global.Y += cur.GetOrigin().Y
 		cur = cur.GetOwner()
 	}
-	
+
 	return global
 }
 
@@ -475,7 +478,7 @@ func (v *TViewCore) MakeLocal(global TPoint) TPoint {
 		globalOrigin.Y += cur.GetOrigin().Y
 		cur = cur.GetOwner()
 	}
-	
+
 	// Then subtract from the input point
 	return global.Sub(globalOrigin)
 }
@@ -492,7 +495,7 @@ func (v *TViewCore) focusHelper(actual TView) bool {
 		LogDebug("TViewCore.focusHelper: Owner exists and view is visible/enabled")
 		if group, ok := v.owner.(TGroup); ok {
 			LogDebug("TViewCore.focusHelper: Owner is a TGroup, calling SetCurrent")
-			group.SetCurrent(actual)  // Pass the actual view, not embedded core
+			group.SetCurrent(actual) // Pass the actual view, not embedded core
 			if (v.options & OfSelectable) != 0 {
 				LogDebug("TViewCore.focusHelper: View is selectable, calling Select")
 				actual.Select(SelectEnable)
@@ -512,10 +515,10 @@ func (v *TViewCore) focusHelper(actual TView) bool {
 // Select is NOT implemented by TViewCore - each type must implement it
 // This forces types to explicitly handle selection and pass the correct view
 
-// selectBasic provides basic selection state management
+// selectHelper provides basic selection state management
 // This is an internal helper used by types implementing Select()
 // The actual parameter must be the concrete view type for proper DrawView behavior
-func (v *TViewCore) selectBasic(actual TView, mode SelectMode) {
+func (v *TViewCore) selectHelper(actual TView, mode SelectMode) {
 	if mode == SelectEnable {
 		actual.SetState(SfSelected, true)
 	} else {
@@ -530,7 +533,7 @@ func (v *TViewCore) selectWithHierarchy(actual TView, mode SelectMode) {
 
 	// Set the selection state first to prevent recursion issues
 	// when MakeFirst removes and re-inserts the view
-	v.selectBasic(actual, mode)
+	v.selectHelper(actual, mode)
 
 	if mode == SelectEnable && (v.options&OfSelectable) != 0 && v.owner != nil {
 		if (v.options & OfTopSelect) != 0 {
@@ -558,8 +561,6 @@ func (v *TViewCore) selectWithHierarchy(actual TView, mode SelectMode) {
 		}
 	}
 }
-
-
 
 func (v *TViewCore) GetEvent(event *TEvent) {
 	// Not implemented in core
@@ -730,17 +731,17 @@ func (v *TViewCore) writeCharDirect(x, y int, ch rune, attr TColorAttr) {
 		}
 		// Convert TColorAttr to tcell style
 		style := tcell.StyleDefault
-		
+
 		// Apply foreground color
 		if fg := attr.Foreground.AsTcell(); fg != tcell.ColorDefault {
 			style = style.Foreground(fg)
 		}
-		
+
 		// Apply background color
 		if bg := attr.Background.AsTcell(); bg != tcell.ColorDefault {
 			style = style.Background(bg)
 		}
-		
+
 		// Apply style attributes
 		if attr.Style&StyleBold != 0 {
 			style = style.Bold(true)
@@ -757,7 +758,7 @@ func (v *TViewCore) writeCharDirect(x, y int, ch rune, attr TColorAttr) {
 		if attr.Style&StyleItalic != 0 {
 			style = style.Italic(true)
 		}
-		
+
 		// Set the cell with the converted style
 		screen.PutChar(globalPos.X, globalPos.Y, ch, attr)
 	}
@@ -804,7 +805,7 @@ func (v *TViewCore) showHelper(actual TView) {
 
 	// If this view is selectable and now visible, reset current in owner
 	// This matches C++ behavior where TView::show() calls owner->resetCurrent()
-	if (v.options & OfSelectable) != 0 && v.owner != nil {
+	if (v.options&OfSelectable) != 0 && v.owner != nil {
 		LogDebug("showHelper: View %T is selectable, calling ResetCurrent on owner %T", actual, v.owner)
 		v.owner.ResetCurrent()
 	}
@@ -814,7 +815,6 @@ func (v *TViewCore) showHelper(actual TView) {
 func (v *TViewCore) hideHelper(actual TView) {
 	actual.SetState(SfVisible, false)
 }
-
 
 // Locate moves and resizes the view to the specified bounds with size limits enforcement
 // locateHelper is an internal helper for types implementing Locate
@@ -980,7 +980,6 @@ func (v *TViewCore) prevViewHelper(actual TView) TView {
 	return v.prev(actual)
 }
 
-
 // SetNext sets the next view in the linked list
 func (v *TViewCore) SetNext(next TView) {
 	v.next = next
@@ -1008,19 +1007,19 @@ func (v *TViewCore) dragViewHelper(actual TView, event *TEvent, mode byte, limit
 
 	// Calculate offset based on drag mode and event type
 	if event.What == EvMouseDown {
-		if mode & DmDragMove != 0 {
+		if mode&DmDragMove != 0 {
 			// For move, offset is the distance from mouse to view origin
 			v.dragState.offset = TPoint{
 				X: v.origin.X - event.Mouse.Where.X,
 				Y: v.origin.Y - event.Mouse.Where.Y,
 			}
-		} else if mode & DmDragGrow != 0 {
+		} else if mode&DmDragGrow != 0 {
 			// For grow, offset is the distance from mouse to bottom-right corner
 			v.dragState.offset = TPoint{
 				X: v.size.X - event.Mouse.Where.X,
 				Y: v.size.Y - event.Mouse.Where.Y,
 			}
-		} else if mode & DmDragGrowLeft != 0 {
+		} else if mode&DmDragGrowLeft != 0 {
 			// For grow-left, special handling for bottom-left corner resize
 			s := v.origin
 			s.Y += v.size.Y
@@ -1049,13 +1048,10 @@ func (v *TViewCore) dragViewHelper(actual TView, event *TEvent, mode byte, limit
 	}
 }
 
-
-
 // GetDragMode returns the view's drag mode
 func (v *TViewCore) GetDragMode() byte {
 	return byte(v.dragMode)
 }
-
 
 // drawViewHelper is a helper method that draws a view if it's exposed and connected to a program
 // This matches the C++ TView::drawView() behavior but works correctly with Go interfaces
@@ -1083,8 +1079,8 @@ func (v *TViewCore) drawViewHelper(actual TView) {
 		actual.GetState(SfVisible))
 
 	// Matches C++ TView::drawView (tview.cpp:409-416)
-	actual.Draw()        // Interface dispatch ensures correct Draw() is called
-	actual.DrawCursor()  // Update cursor position if focused
+	actual.Draw()       // Interface dispatch ensures correct Draw() is called
+	actual.DrawCursor() // Update cursor position if focused
 }
 
 // drawUnderRectHelper redraws the area under this view within the specified rectangle
@@ -1194,7 +1190,8 @@ func (v *TViewCore) drawUnderView(actual TView, doShadow bool, lastView TView) {
 // - The name is misleading but the behavior is: bring window to front/top
 //
 // Example: If you have windows A, B, C stacked (C on top), calling MakeFirst(A)
-//          results in A coming to the top: B, C, A (top)
+//
+//	results in A coming to the top: B, C, A (top)
 func (v *TViewCore) makeFirstHelper(actual TView) {
 	// Try to get window number for better debugging
 	windowInfo := ""
@@ -1218,16 +1215,15 @@ func (v *TViewCore) makeFirstHelper(actual TView) {
 	}
 }
 
-
 // putInFrontOfHelper moves a view in front of the target view in the drawing order
 // Equivalent to C++ TView::putInFrontOf()
 //
 // IMPORTANT WINDOW STACKING SEMANTICS (DOS/TurboVision):
 // This function matches the C++ behavior where:
-// - If target == nil: Move view to END of list (become "last" = topmost window)
-// - If target == First(): Due to C++ insertView doing Target=Target->prev(),
-//   this actually makes the view the new last (topmost)!
-// - Otherwise: Position view before target in the drawing order
+//   - If target == nil: Move view to END of list (become "last" = topmost window)
+//   - If target == First(): Due to C++ insertView doing Target=Target->prev(),
+//     this actually makes the view the new last (topmost)!
+//   - Otherwise: Position view before target in the drawing order
 //
 // Drawing order goes: first → last (bottom to top of window stack)
 //
@@ -1271,7 +1267,7 @@ func (v *TViewCore) putInFrontOfHelper(actual TView, target TView) {
 	if target != nil && target == first {
 		LogDebug("putInFrontOfHelper: Target is first, changing to nil to put at end (top)")
 		// Match C++ behavior: putting in front of first makes it the new last (top)
-		target = nil  // This will make it go to the end (top)
+		target = nil // This will make it go to the end (top)
 	}
 
 	// Following C++ logic: handle visible vs non-visible differently
@@ -1318,4 +1314,3 @@ func (v *TViewCore) putInFrontOfHelper(actual TView, target TView) {
 		group.InsertBefore(actual, target)
 	}
 }
-

@@ -3,6 +3,11 @@
 package tvision
 
 
+// BlockCursor implements TView interface
+func (s *TStatusLine) BlockCursor() {
+    s.blockCursorHelper(s)
+}
+
 // CalcBounds implements TView interface
 func (s *TStatusLine) CalcBounds(bounds *TRect, delta TPoint) {
     s.calcBoundsHelper(s, bounds, delta)
@@ -12,6 +17,16 @@ func (s *TStatusLine) CalcBounds(bounds *TRect, delta TPoint) {
 func (s *TStatusLine) ChangeBounds(bounds TRect) {
     s.changeBoundsHelper(bounds)
     s.DrawView()
+}
+
+// DragView implements TView interface
+func (s *TStatusLine) DragView(event *TEvent, mode byte, limits TRect, minSize, maxSize TPoint) {
+    s.dragViewHelper(s, event, mode, limits, minSize, maxSize)
+}
+
+// Draw implements TView interface
+func (s *TStatusLine) Draw() {
+    s.drawHelper(s)
 }
 
 // DrawUnderRect implements TView interface
@@ -24,9 +39,34 @@ func (s *TStatusLine) DrawView() {
     s.drawViewHelper(s)
 }
 
+// Focus implements TView interface
+func (s *TStatusLine) Focus() bool {
+    return s.focusHelper(s)
+}
+
 // GrowTo implements TView interface
 func (s *TStatusLine) GrowTo(x, y int) {
     s.growToHelper(s, x, y)
+}
+
+// HandleEvent implements TView interface
+func (s *TStatusLine) HandleEvent(event *TEvent) bool {
+    return s.handleEventHelper(s, event)
+}
+
+// Hide implements TView interface
+func (s *TStatusLine) Hide() {
+    s.hideHelper(s)
+}
+
+// Locate implements TView interface
+func (s *TStatusLine) Locate(bounds TRect) {
+    s.locateHelper(s, bounds)
+}
+
+// MakeFirst implements TView interface
+func (s *TStatusLine) MakeFirst() {
+    s.makeFirstHelper(s)
 }
 
 // MoveTo implements TView interface
@@ -39,9 +79,39 @@ func (s *TStatusLine) NextView() TView {
     return s.nextViewHelper(s)
 }
 
+// NormalCursor implements TView interface
+func (s *TStatusLine) NormalCursor() {
+    s.normalCursorHelper(s)
+}
+
 // PrevView implements TView interface
 func (s *TStatusLine) PrevView() TView {
     return s.prevViewHelper(s)
+}
+
+// PutInFrontOf implements TView interface
+func (s *TStatusLine) PutInFrontOf(target TView) {
+    s.putInFrontOfHelper(s, target)
+}
+
+// Select implements TView interface
+func (s *TStatusLine) Select(mode SelectMode) {
+    s.selectHelper(s, mode)
+}
+
+// SetState implements TView interface
+func (s *TStatusLine) SetState(flags StateFlags, enable bool) {
+    s.setStateHelper(s, flags, enable)
+}
+
+// Show implements TView interface
+func (s *TStatusLine) Show() {
+    s.showHelper(s)
+}
+
+// ShutDown implements TView interface
+func (s *TStatusLine) ShutDown() {
+    s.shutDownHelper(s)
 }
 
 // SizeLimits implements TView interface

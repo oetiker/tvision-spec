@@ -24,6 +24,11 @@ func (m *TMultiCheckBoxes) DragView(event *TEvent, mode byte, limits TRect, minS
     m.dragViewHelper(m, event, mode, limits, minSize, maxSize)
 }
 
+// Draw implements TView interface
+func (m *TMultiCheckBoxes) Draw() {
+    m.drawHelper(m)
+}
+
 // DrawUnderRect implements TView interface
 func (m *TMultiCheckBoxes) DrawUnderRect(rect TRect, lastView TView) {
     m.drawUnderRectHelper(m, rect, lastView)
@@ -42,6 +47,11 @@ func (m *TMultiCheckBoxes) Focus() bool {
 // GrowTo implements TView interface
 func (m *TMultiCheckBoxes) GrowTo(x, y int) {
     m.growToHelper(m, x, y)
+}
+
+// HandleEvent implements TView interface
+func (m *TMultiCheckBoxes) HandleEvent(event *TEvent) bool {
+    return m.handleEventHelper(m, event)
 }
 
 // Hide implements TView interface
@@ -86,12 +96,12 @@ func (m *TMultiCheckBoxes) PutInFrontOf(target TView) {
 
 // Select implements TView interface
 func (m *TMultiCheckBoxes) Select(mode SelectMode) {
-    m.selectBasic(m, mode)
+    m.selectHelper(m, mode)
 }
 
 // SetState implements TView interface
 func (m *TMultiCheckBoxes) SetState(flags StateFlags, enable bool) {
-    m.setStateViewHelper(m, flags, enable)
+    m.setStateHelper(m, flags, enable)
 }
 
 // Show implements TView interface

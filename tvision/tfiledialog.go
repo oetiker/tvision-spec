@@ -3,18 +3,18 @@
 // Usage:
 // File dialogs can be created using helper functions and executed explicitly:
 //
-//   prog := GetProgram(someView)
-//   resultChan := prog.ExecuteDialog(OpenFileDialog("*.txt"), nil)
-//   result := <-resultChan
-//   if result != CmCancel {
-//       fileName := dialog.GetFileName()
-//       // Use the selected file
-//   }
+//	prog := GetProgram(someView)
+//	resultChan := prog.ExecuteDialog(OpenFileDialog("*.txt"), nil)
+//	result := <-resultChan
+//	if result != CmCancel {
+//	    fileName := dialog.GetFileName()
+//	    // Use the selected file
+//	}
 //
 // Or created manually for full control:
 //
-//   dialog := NewTFileDialog("*.txt", "Open File", "~N~ame", FdOpenButton, 0)
-//   resultChan := prog.ExecuteDialog(dialog, nil)
+//	dialog := NewTFileDialog("*.txt", "Open File", "~N~ame", FdOpenButton, 0)
+//	resultChan := prog.ExecuteDialog(dialog, nil)
 //
 // The helper functions (OpenFileDialog, SaveFileDialog, etc.) return configured
 // dialogs ready for execution, but don't execute them. This allows the application
@@ -32,12 +32,12 @@ import (
 // TFileDialog is a dialog for selecting files
 type TFileDialog struct {
 	*TDialog
-	fileName *TFileInputLine
-	fileList *TFileList
-	fileInfo *TFileInfoPane
-	directory   string
-	wildCard    string
-	options     uint16
+	fileName  *TFileInputLine
+	fileList  *TFileList
+	fileInfo  *TFileInfoPane
+	directory string
+	wildCard  string
+	options   uint16
 }
 
 // NewTFileDialog creates a new file dialog
@@ -235,7 +235,7 @@ func (d *TFileDialog) ReadDirectory() {
 
 // HandleEvent handles dialog events
 // C++ reference: tfildlg.cpp lines 230-254
-func (d *TFileDialog) HandleEvent(event *TEvent) bool {
+func (d *TFileDialog) handleEventHelper(actual TView, event *TEvent) bool {
 	// Let parent handle first (C++ line 232)
 	if d.TDialog.HandleEvent(event) {
 		return true
@@ -260,16 +260,6 @@ func (d *TFileDialog) HandleEvent(event *TEvent) bool {
 	}
 
 	return false
-}
-
-// NextView implements TView interface with proper receiver
-func (d *TFileDialog) NextView() TView {
-	return d.nextViewHelper(d)
-}
-
-// PrevView implements TView interface with proper receiver
-func (d *TFileDialog) PrevView() TView {
-	return d.prevViewHelper(d)
 }
 
 // GetFileName returns the selected file name

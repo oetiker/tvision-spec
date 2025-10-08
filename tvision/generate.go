@@ -1,3 +1,3 @@
 package tvision
 
-//go:generate go run gen_boilerplate_auto.go
+//go:generate sh -c "cd ../cmd/tvgen && go build -o ../../tvision/tvgen . && cd ../../tvision && ./tvgen . && rm ./tvgen"

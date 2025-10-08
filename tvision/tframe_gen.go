@@ -24,6 +24,11 @@ func (f *TFrame) DragView(event *TEvent, mode byte, limits TRect, minSize, maxSi
     f.dragViewHelper(f, event, mode, limits, minSize, maxSize)
 }
 
+// Draw implements TView interface
+func (f *TFrame) Draw() {
+    f.drawHelper(f)
+}
+
 // DrawUnderRect implements TView interface
 func (f *TFrame) DrawUnderRect(rect TRect, lastView TView) {
     f.drawUnderRectHelper(f, rect, lastView)
@@ -42,6 +47,11 @@ func (f *TFrame) Focus() bool {
 // GrowTo implements TView interface
 func (f *TFrame) GrowTo(x, y int) {
     f.growToHelper(f, x, y)
+}
+
+// HandleEvent implements TView interface
+func (f *TFrame) HandleEvent(event *TEvent) bool {
+    return f.handleEventHelper(f, event)
 }
 
 // Hide implements TView interface
@@ -82,6 +92,16 @@ func (f *TFrame) PrevView() TView {
 // PutInFrontOf implements TView interface
 func (f *TFrame) PutInFrontOf(target TView) {
     f.putInFrontOfHelper(f, target)
+}
+
+// Select implements TView interface
+func (f *TFrame) Select(mode SelectMode) {
+    f.selectHelper(f, mode)
+}
+
+// SetState implements TView interface
+func (f *TFrame) SetState(flags StateFlags, enable bool) {
+    f.setStateHelper(f, flags, enable)
 }
 
 // Show implements TView interface

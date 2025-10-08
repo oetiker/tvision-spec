@@ -3,6 +3,11 @@
 package tvision
 
 
+// BlockCursor implements TView interface
+func (app *TApplication) BlockCursor() {
+    app.blockCursorHelper(app)
+}
+
 // CalcBounds implements TView interface
 func (app *TApplication) CalcBounds(bounds *TRect, delta TPoint) {
     app.calcBoundsHelper(app, bounds, delta)
@@ -17,6 +22,21 @@ func (app *TApplication) ChangeBounds(bounds TRect) {
 // ClearCapture implements TView interface
 func (app *TApplication) ClearCapture() {
     app.clearCaptureHelper(app)
+}
+
+// DragView implements TView interface
+func (app *TApplication) DragView(event *TEvent, mode byte, limits TRect, minSize, maxSize TPoint) {
+    app.dragViewHelper(app, event, mode, limits, minSize, maxSize)
+}
+
+// Draw implements TView interface
+func (app *TApplication) Draw() {
+    app.drawHelper(app)
+}
+
+// DrawSubViews implements TView interface
+func (app *TApplication) DrawSubViews(start, end TView) {
+    app.drawSubViewsHelper(app, start, end)
 }
 
 // DrawUnderRect implements TView interface
@@ -47,6 +67,11 @@ func (app *TApplication) ExecuteDialog(dialog TView, data interface{}) <-chan Co
 // ExecuteModal implements TView interface
 func (app *TApplication) ExecuteModal(dialog *TDialog) CommandCode {
     return app.executeModalHelper(app, dialog)
+}
+
+// Focus implements TView interface
+func (app *TApplication) Focus() bool {
+    return app.focusHelper(app)
 }
 
 // GetCaptureStack implements TView interface
@@ -84,9 +109,39 @@ func (app *TApplication) GrowTo(x, y int) {
     app.growToHelper(app, x, y)
 }
 
+// HandleEvent implements TView interface
+func (app *TApplication) HandleEvent(event *TEvent) bool {
+    return app.handleEventHelper(app, event)
+}
+
 // HasModalCapture implements TView interface
 func (app *TApplication) HasModalCapture() bool {
     return app.hasModalCaptureHelper(app)
+}
+
+// Hide implements TView interface
+func (app *TApplication) Hide() {
+    app.hideHelper(app)
+}
+
+// Insert implements TView interface
+func (app *TApplication) Insert(view TView) {
+    app.insertHelper(app, view)
+}
+
+// InsertBefore implements TView interface
+func (app *TApplication) InsertBefore(view, before TView) {
+    app.insertBeforeHelper(app, view, before)
+}
+
+// Locate implements TView interface
+func (app *TApplication) Locate(bounds TRect) {
+    app.locateHelper(app, bounds)
+}
+
+// MakeFirst implements TView interface
+func (app *TApplication) MakeFirst() {
+    app.makeFirstHelper(app)
 }
 
 // MoveTo implements TView interface
@@ -97,6 +152,11 @@ func (app *TApplication) MoveTo(x, y int) {
 // NextView implements TView interface
 func (app *TApplication) NextView() TView {
     return app.nextViewHelper(app)
+}
+
+// NormalCursor implements TView interface
+func (app *TApplication) NormalCursor() {
+    app.normalCursorHelper(app)
 }
 
 // PeekCapture implements TView interface
@@ -114,6 +174,11 @@ func (app *TApplication) PopCaptureHandler() TCaptureHandler {
     return app.popCaptureHandlerHelper(app)
 }
 
+// PrevView implements TView interface
+func (app *TApplication) PrevView() TView {
+    return app.prevViewHelper(app)
+}
+
 // PushCapture implements TView interface
 func (app *TApplication) PushCapture(view TView) {
     app.pushCaptureHelper(app, view)
@@ -129,6 +194,31 @@ func (app *TApplication) PutEvent(event *TEvent) {
     app.putEventHelper(app, event)
 }
 
+// PutInFrontOf implements TView interface
+func (app *TApplication) PutInFrontOf(target TView) {
+    app.putInFrontOfHelper(app, target)
+}
+
+// Redraw implements TView interface
+func (app *TApplication) Redraw() {
+    app.redrawHelper(app)
+}
+
+// Remove implements TView interface
+func (app *TApplication) Remove(view TView) {
+    app.removeHelper(app, view)
+}
+
+// ResetCurrent implements TView interface
+func (app *TApplication) ResetCurrent() {
+    app.resetCurrentHelper(app)
+}
+
+// Resume implements TView interface
+func (app *TApplication) Resume() {
+    app.resumeHelper(app)
+}
+
 // RouteToCapture implements TView interface
 func (app *TApplication) RouteToCapture(event *TEvent) bool {
     return app.routeToCaptureHelper(app, event)
@@ -139,9 +229,39 @@ func (app *TApplication) Run() {
     app.runHelper(app)
 }
 
+// Select implements TView interface
+func (app *TApplication) Select(mode SelectMode) {
+    app.selectHelper(app, mode)
+}
+
+// SetState implements TView interface
+func (app *TApplication) SetState(flags StateFlags, enable bool) {
+    app.setStateHelper(app, flags, enable)
+}
+
+// Show implements TView interface
+func (app *TApplication) Show() {
+    app.showHelper(app)
+}
+
+// ShutDown implements TView interface
+func (app *TApplication) ShutDown() {
+    app.shutDownHelper(app)
+}
+
 // SizeLimits implements TView interface
 func (app *TApplication) SizeLimits() (TPoint, TPoint) {
     return app.sizeLimitsHelper()
+}
+
+// Suspend implements TView interface
+func (app *TApplication) Suspend() {
+    app.suspendHelper(app)
+}
+
+// Unlock implements TView interface
+func (app *TApplication) Unlock() {
+    app.unlockHelper(app)
 }
 
 // WriteBuf implements TView interface

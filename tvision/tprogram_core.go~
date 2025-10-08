@@ -85,7 +85,7 @@ func (m *ModalDialogHandler) Select(mode SelectMode) {
 
 // SetState implements TView interface
 func (m *ModalDialogHandler) SetState(flags StateFlags, enable bool) {
-	m.setStateViewHelper(m, flags, enable)
+	m.setStateHelper(m, flags, enable)
 }
 
 // Focus implements TView interface

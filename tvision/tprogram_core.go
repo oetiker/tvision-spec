@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"sync"
 	"time"
+
 	"github.com/gdamore/tcell/v2"
 )
 
@@ -57,11 +58,11 @@ type TProgInit struct {
 // ModalDialogHandler captures events for modal dialogs
 // It intercepts dialog-ending commands and sends result via channel
 type ModalDialogHandler struct {
-	TViewCore      // Minimal view implementation
-	dialog         TView
-	program        TProgram  // Changed to interface to work with any TProgram implementation
-	resultChan     chan CommandCode
-	validCommands  []CommandCode
+	TViewCore     // Minimal view implementation
+	dialog        TView
+	program       TProgram // Changed to interface to work with any TProgram implementation
+	resultChan    chan CommandCode
+	validCommands []CommandCode
 }
 
 // NewModalDialogHandler creates a handler for modal dialogs
@@ -72,81 +73,14 @@ func NewModalDialogHandler(dialog TView, program TProgram) *ModalDialogHandler {
 		program:    program,
 		resultChan: make(chan CommandCode, 1), // Buffered to avoid blocking
 		validCommands: []CommandCode{
-			CmOK, CmCancel, CmYes, CmNo, 
+			CmOK, CmCancel, CmYes, CmNo,
 			CmFileOpen, CmFileReplace,
 		},
 	}
 }
 
-// Select implements TView interface
-func (m *ModalDialogHandler) Select(mode SelectMode) {
-	m.selectBasic(m, mode)
-}
-
-// SetState implements TView interface
-func (m *ModalDialogHandler) SetState(flags StateFlags, enable bool) {
-	m.setStateViewHelper(m, flags, enable)
-}
-
-// Focus implements TView interface
-func (m *ModalDialogHandler) Focus() bool {
-	return m.focusHelper(m)
-}
-
-// Locate implements TView interface
-func (m *ModalDialogHandler) Locate(bounds TRect) {
-	m.locateHelper(m, bounds)
-}
-
-// DragView implements TView interface
-func (m *ModalDialogHandler) DragView(event *TEvent, mode byte, limits TRect, minSize, maxSize TPoint) {
-	m.dragViewHelper(m, event, mode, limits, minSize, maxSize)
-}
-
-// Show implements TView interface
-func (m *ModalDialogHandler) Show() {
-	m.showHelper(m)
-}
-
-// Hide implements TView interface
-func (m *ModalDialogHandler) Hide() {
-	m.hideHelper(m)
-}
-
-// BlockCursor implements TView interface
-func (m *ModalDialogHandler) BlockCursor() {
-	m.blockCursorHelper(m)
-}
-
-// NormalCursor implements TView interface
-func (m *ModalDialogHandler) NormalCursor() {
-	m.normalCursorHelper(m)
-}
-
-// ShutDown implements TView interface
-func (m *ModalDialogHandler) ShutDown() {
-	m.shutDownHelper(m)
-}
-
-// Draw implements TView interface
-func (m *ModalDialogHandler) Draw() {
-	// ModalDialogHandler rendering logic would go here
-	// For now, this is a placeholder
-}
-
-
-// MakeFirst implements TView interface
-func (m *ModalDialogHandler) MakeFirst() {
-	m.makeFirstHelper(m)
-}
-
-// PutInFrontOf implements TView interface
-func (m *ModalDialogHandler) PutInFrontOf(target TView) {
-	m.putInFrontOfHelper(m, target)
-}
-
 // HandleEvent intercepts commands that should end the modal dialog
-func (m *ModalDialogHandler) HandleEvent(event *TEvent) bool {
+func (m *ModalDialogHandler) handleEventHelper(actual TView, event *TEvent) bool {
 	// Check for modal ending commands
 	if event.What == EvCommand {
 		for _, cmd := range m.validCommands {
@@ -158,7 +92,7 @@ func (m *ModalDialogHandler) HandleEvent(event *TEvent) bool {
 				default:
 					// Channel already has a value or is closed
 				}
-				
+
 				// Remove ourselves from capture stack
 				m.program.PopCapture() // Remove handler
 				m.program.PopCapture() // Remove dialog
@@ -167,12 +101,12 @@ func (m *ModalDialogHandler) HandleEvent(event *TEvent) bool {
 				if desktop := m.program.GetDeskTop(); desktop != nil {
 					desktop.Remove(m.dialog)
 				}
-				
+
 				return true // Event handled
 			}
 		}
 	}
-	
+
 	// Let the dialog handle the event
 	return m.dialog.HandleEvent(event)
 }
@@ -341,7 +275,6 @@ func ClearProgramCache(v TView) {
 	programCache.Unlock()
 }
 
-
 // TProgramCore is the core application class with all functionality
 // This uses the same pattern as TViewCore - embedding and helper methods
 //
@@ -349,88 +282,96 @@ func ClearProgramCache(v TView) {
 // These templates are used by gen_boilerplate_auto.go to generate interface methods
 //
 // boilerplate:Run
-// func (receiver *Type) Run() {
-//     receiver.runHelper(receiver)
-// }
+//
+//	func (receiver *Type) Run() {
+//	    receiver.runHelper(receiver)
+//	}
 //
 // boilerplate:Execute
-// func (receiver *Type) Execute() uint16 {
-//     return receiver.executeHelper(receiver)
-// }
 //
-// boilerplate:HandleEvent
-// func (receiver *Type) HandleEvent(event *TEvent) bool {
-//     return receiver.handleEventHelper(receiver, event)
-// }
+//	func (receiver *Type) Execute() uint16 {
+//	    return receiver.executeHelper(receiver)
+//	}
 //
 // boilerplate:GetEvent
-// func (receiver *Type) GetEvent(event *TEvent) {
-//     receiver.getEventHelper(receiver, event)
-// }
+//
+//	func (receiver *Type) GetEvent(event *TEvent) {
+//	    receiver.getEventHelper(receiver, event)
+//	}
 //
 // boilerplate:PutEvent
-// func (receiver *Type) PutEvent(event *TEvent) {
-//     receiver.putEventHelper(receiver, event)
-// }
+//
+//	func (receiver *Type) PutEvent(event *TEvent) {
+//	    receiver.putEventHelper(receiver, event)
+//	}
 //
 // boilerplate:RouteToCapture
-// func (receiver *Type) RouteToCapture(event *TEvent) bool {
-//     return receiver.routeToCaptureHelper(receiver, event)
-// }
+//
+//	func (receiver *Type) RouteToCapture(event *TEvent) bool {
+//	    return receiver.routeToCaptureHelper(receiver, event)
+//	}
 //
 // boilerplate:PushCapture
-// func (receiver *Type) PushCapture(view TView) {
-//     receiver.pushCaptureHelper(receiver, view)
-// }
+//
+//	func (receiver *Type) PushCapture(view TView) {
+//	    receiver.pushCaptureHelper(receiver, view)
+//	}
 //
 // boilerplate:PopCapture
-// func (receiver *Type) PopCapture() TView {
-//     return receiver.popCaptureHelper(receiver)
-// }
+//
+//	func (receiver *Type) PopCapture() TView {
+//	    return receiver.popCaptureHelper(receiver)
+//	}
 //
 // boilerplate:PeekCapture
-// func (receiver *Type) PeekCapture() TView {
-//     return receiver.peekCaptureHelper(receiver)
-// }
+//
+//	func (receiver *Type) PeekCapture() TView {
+//	    return receiver.peekCaptureHelper(receiver)
+//	}
 //
 // boilerplate:ClearCapture
-// func (receiver *Type) ClearCapture() {
-//     receiver.clearCaptureHelper(receiver)
-// }
+//
+//	func (receiver *Type) ClearCapture() {
+//	    receiver.clearCaptureHelper(receiver)
+//	}
 //
 // boilerplate:HasModalCapture
-// func (receiver *Type) HasModalCapture() bool {
-//     return receiver.hasModalCaptureHelper(receiver)
-// }
+//
+//	func (receiver *Type) HasModalCapture() bool {
+//	    return receiver.hasModalCaptureHelper(receiver)
+//	}
 //
 // boilerplate:PushCaptureHandler
-// func (receiver *Type) PushCaptureHandler(handler TCaptureHandler) {
-//     receiver.pushCaptureHandlerHelper(receiver, handler)
-// }
+//
+//	func (receiver *Type) PushCaptureHandler(handler TCaptureHandler) {
+//	    receiver.pushCaptureHandlerHelper(receiver, handler)
+//	}
 //
 // boilerplate:PopCaptureHandler
-// func (receiver *Type) PopCaptureHandler() TCaptureHandler {
-//     return receiver.popCaptureHandlerHelper(receiver)
-// }
+//
+//	func (receiver *Type) PopCaptureHandler() TCaptureHandler {
+//	    return receiver.popCaptureHandlerHelper(receiver)
+//	}
 //
 // boilerplate:GetCaptureStack
-// func (receiver *Type) GetCaptureStack() *TCaptureStack {
-//     return receiver.getCaptureStackHelper(receiver)
-// }
+//
+//	func (receiver *Type) GetCaptureStack() *TCaptureStack {
+//	    return receiver.getCaptureStackHelper(receiver)
+//	}
 //
 // boilerplate:GetScreen
-// func (receiver *Type) GetScreen() *TScreen {
-//     return receiver.getScreenHelper(receiver)
-// }
 //
+//	func (receiver *Type) GetScreen() *TScreen {
+//	    return receiver.getScreenHelper(receiver)
+//	}
 type TProgramCore struct {
 	TGroupCore // Embed by value, not pointer
 
 	// Instance fields (no globals!)
-	screen     *TScreen        // Each program has its own screen
-	menuBar    *TMenuBar       // Instance menu bar (can be nil)
-	statusLine *TStatusLine    // Instance status line (can be nil)
-	deskTop    *TDeskTop       // Instance desktop (can be nil)
+	screen     *TScreen     // Each program has its own screen
+	menuBar    *TMenuBar    // Instance menu bar (can be nil)
+	statusLine *TStatusLine // Instance status line (can be nil)
+	deskTop    *TDeskTop    // Instance desktop (can be nil)
 
 	// Initialization functions (matches C++ TProgInit)
 	initStatusLine func(bounds TRect) *TStatusLine
@@ -445,8 +386,8 @@ type TProgramCore struct {
 	// WHY: Single pending field loses events when multiple PutEvent calls happen
 	// before GetEvent. A proper queue preserves all events and their order.
 	// This is critical for event cascades where user actions trigger internal events.
-	eventQueueMu         sync.Mutex      // Protects eventQueue modifications
-	eventQueue           []QueuedEvent   // FIFO queue of events to process
+	eventQueueMu sync.Mutex    // Protects eventQueue modifications
+	eventQueue   []QueuedEvent // FIFO queue of events to process
 
 	// Visual update registry for animation coordination
 	// WHY: Components need to schedule future visual changes without blocking.
@@ -462,11 +403,11 @@ type TProgramCore struct {
 	userEventTime      time.Time // When current user event started
 	internalEventCount int       // Internal events in current cascade
 
-	exitText       string
-	timerQueue     TTimerQueue
-	eventQueueOld  *TEventQueue        // Old event queue for tcell translation (rename to clarify)
-	keyFallback    *KeyFallbackHandler // ESC+X fallback handler
-	pasteDetector  *PasteDetector      // Paste detection
+	exitText      string
+	timerQueue    TTimerQueue
+	eventQueueOld *TEventQueue        // Old event queue for tcell translation (rename to clarify)
+	keyFallback   *KeyFallbackHandler // ESC+X fallback handler
+	pasteDetector *PasteDetector      // Paste detection
 
 	// Event capture stack for modal operations (replaces local event loops)
 	captureStack *TCaptureStack // New unified capture stack system
@@ -474,7 +415,6 @@ type TProgramCore struct {
 	// EndState for modal execution
 	EndState CommandCode
 }
-
 
 // NewTProgramCore creates a new program core instance with init functions
 // This matches the C++ TProgInit constructor pattern where functions are passed directly
@@ -522,9 +462,6 @@ func NewTProgramCore(
 	// Don't initialize here - let the embedding type do it
 	return p
 }
-
-
-
 
 // initializeProgram completes the initialization of a program
 func initializeProgram(actual TGroup, p *TProgramCore) *TProgramCore {
@@ -594,12 +531,10 @@ func initializeProgram(actual TGroup, p *TProgramCore) *TProgramCore {
 	return p
 }
 
-
 // CanMoveFocus checks if focus can be moved
 func (p *TProgramCore) CanMoveFocus() bool {
 	return p.deskTop != nil && p.deskTop.GetCurrent() != nil
 }
-
 
 // boilerplate:ExecuteDialog
 // func (receiver *Type) ExecuteDialog(dialog TView, data interface{}) <-chan CommandCode {
@@ -722,7 +657,7 @@ func (p *TProgramCore) getEventHelper(actual TProgram, event *TEvent) {
 		return
 	}
 	p.eventQueueMu.Unlock()
-	
+
 	// Poll for platform events
 	if p.screen != nil {
 		// Flush screen buffer before potentially blocking for input
@@ -747,12 +682,12 @@ func (p *TProgramCore) getEventHelper(actual TProgram, event *TEvent) {
 						p.internalEventCount = 0
 					}
 				}
-				
+
 				// Apply ESC+X fallback if enabled
 				if p.keyFallback != nil && event.What == EvKeyDown {
 					p.keyFallback.Process(event)
 				}
-				
+
 				// Route keyboard events to menu bar and status line first (matching C++ behavior)
 				// They get first chance at keyboard shortcuts
 				if event.What == EvKeyDown {
@@ -782,7 +717,7 @@ func (p *TProgramCore) getEventHelper(actual TProgram, event *TEvent) {
 					if p.statusLine != nil {
 						mouse := MakeLocal(event.Mouse.Where, p.statusLine.origin)
 						if mouse.X >= 0 && mouse.X < p.statusLine.size.X &&
-						   mouse.Y >= 0 && mouse.Y < p.statusLine.size.Y {
+							mouse.Y >= 0 && mouse.Y < p.statusLine.size.Y {
 							p.statusLine.HandleEvent(event)
 							// If status line consumed the event, return nothing
 							if event.What == EvNothing {
@@ -791,13 +726,13 @@ func (p *TProgramCore) getEventHelper(actual TProgram, event *TEvent) {
 						}
 					}
 				}
-				
+
 				// Handle screen resize command here
 				if event.What == EvCommand && event.Message.Command == CmScreenChanged {
 					p.SetScreenMode(SmUpdate)
 					ClearEvent(event)
 				}
-				
+
 				return
 			} else {
 				LogDebug("TProgram.GetEvent: PollEvent() returned nil")
@@ -806,7 +741,7 @@ func (p *TProgramCore) getEventHelper(actual TProgram, event *TEvent) {
 	} else {
 		LogDebug("TProgram.GetEvent: Screen is nil")
 	}
-	
+
 	// No events available, return nothing after small delay
 	// In C++, this would call idle() but not generate an event
 	// LogDebug("TProgram.GetEvent: No events available, returning EvNothing") // Too verbose
@@ -823,17 +758,17 @@ func (p *TProgramCore) translatePlatformEvent(platformEvent interface{}, event *
 	case *tcell.EventKey:
 		// Use the improved keyboard mapping
 		keyDown := MapTcellKeyEvent(e)
-		
+
 		// Debug logging for F10
 		if keyDown.KeyCode == KbF10 {
 			LogDebug("TProgram: Got F10 key event, KeyCode=%d (KbF10=%d)", keyDown.KeyCode, KbF10)
 		}
-		
+
 		// Apply paste detection
 		if p.pasteDetector != nil {
 			keyDown = p.pasteDetector.Process(keyDown)
 		}
-		
+
 		event.What = EvKeyDown
 		event.KeyDown = keyDown
 	case *tcell.EventMouse:
@@ -980,6 +915,18 @@ func (p *TProgramCore) hasModalCaptureHelper(actual TProgram) bool {
 // func (receiver *Type) ExecuteModal(dialog *TDialog) CommandCode {
 //     return receiver.executeModalHelper(receiver, dialog)
 // }
+//
+// boilerplate:Suspend
+//
+//    func (receiver *Type) Suspend() {
+//        receiver.suspendHelper(receiver)
+//    }
+//
+// boilerplate:Resume
+//
+//    func (receiver *Type) Resume() {
+//        receiver.resumeHelper(receiver)
+//    }
 
 // ExecuteModal executes a dialog modally using the new capture system
 // This replaces the old blocking modal loop with capture-based approach
@@ -1003,6 +950,18 @@ func (p *TProgramCore) executeModalHelper(actual TProgram, dialog *TDialog) Comm
 // ClearCapture removes all views from the capture stack
 func (p *TProgramCore) clearCaptureHelper(actual TProgram) {
 	p.captureStack = nil
+}
+
+// suspendHelper provides base suspend behavior (empty like C++)
+// Derived classes (TApplication) override this to save terminal state
+func (p *TProgramCore) suspendHelper(actual TProgram) {
+	// Empty default implementation like C++
+}
+
+// resumeHelper provides base resume behavior (empty like C++)
+// Derived classes (TApplication) override this to restore terminal state
+func (p *TProgramCore) resumeHelper(actual TProgram) {
+	// Empty default implementation like C++
 }
 
 // HandleEvent handles events for the program
@@ -1153,7 +1112,7 @@ func (p *TProgramCore) changeBoundsHelper(bounds TRect) {
 
 	// First update our own bounds
 	p.TGroupCore.changeBoundsHelper(bounds)
-	
+
 	// Now update the bounds of our standard components
 	// These have fixed positions relative to the screen edges
 
@@ -1205,7 +1164,7 @@ func (p *TProgramCore) SetScreenMode(mode uint16) {
 	newBounds := NewTRect(0, 0, width, height)
 	LogDebug("TProgram.SetScreenMode: Calling ChangeBounds with new size %dx%d", width, height)
 	p.changeBoundsHelper(newBounds)
-	
+
 	// Note: The embedding type should handle state changes and redraw
 	// This core method just handles the layout changes
 
@@ -1350,12 +1309,12 @@ func (p *TProgramCore) ValidView(view TView) TView {
 	if view == nil {
 		return nil
 	}
-	
+
 	// Check if view is valid
 	if !view.Valid(CmValid) {
 		return nil
 	}
-	
+
 	return view
 }
 
@@ -1372,7 +1331,6 @@ func (p *TProgramCore) shutDownCore() {
 		p.screen = nil
 	}
 }
-
 
 // SetTimer sets a timer
 func (p *TProgramCore) SetTimer(timeoutMs uint, periodMs int) TTimerId {
@@ -1518,16 +1476,6 @@ func getCallerInfo() string {
 	return "component"
 }
 
-// Suspend suspends the program (for terminal switching)
-func (p *TProgramCore) Suspend() {
-	// Override in TApplication
-}
-
-// Resume resumes the program (after terminal switching)
-func (p *TProgramCore) Resume() {
-	// Override in TApplication
-}
-
 // Default initialization functions (can be overridden)
 
 // InitStatusLine creates the default status line
@@ -1535,7 +1483,7 @@ func (p *TProgramCore) Resume() {
 func InitStatusLine(bounds TRect) *TStatusLine {
 	// Adjust bounds like C++ (tprogram.cpp line 271): r.a.y = r.b.y - 1
 	bounds.A.Y = bounds.B.Y - 1
-	
+
 	// Create status items as a linked list (matching C++ structure)
 	// The C++ code chains items using operator+:
 	// *new TStatusItem( exitText, kbAltX, cmQuit ) +
@@ -1543,17 +1491,17 @@ func InitStatusLine(bounds TRect) *TStatusLine {
 	// *new TStatusItem( 0, kbAltF3, cmClose ) +
 	// *new TStatusItem( 0, kbF5, cmZoom ) +
 	// *new TStatusItem( 0, kbCtrlF5, cmResize )
-	
+
 	// Build the linked list chain
 	items := NewTStatusItem("~Alt-X~ Exit", KbAltX, CmQuit,
 		NewTStatusItem("", KbF10, CmMenu,
 			NewTStatusItem("", KbAltF3, CmClose,
 				NewTStatusItem("", KbF5, CmZoom,
 					NewTStatusItem("", KbCtrlF5, CmResize, nil)))))
-	
+
 	// Create status definition for all help contexts (0 to 0xFFFF)
 	statusDef := NewTStatusDef(0, 0xFFFF, items, nil)
-	
+
 	return NewTStatusLine(bounds, statusDef)
 }
 
@@ -1561,7 +1509,7 @@ func InitStatusLine(bounds TRect) *TStatusLine {
 func InitMenuBar(bounds TRect) *TMenuBar {
 	// Adjust bounds like C++ (tprogram.cpp line 240): r.b.y = r.a.y + 1
 	bounds.B.Y = bounds.A.Y + 1
-	
+
 	// Return nil for now - will be implemented when TMenuBar is available
 	return nil
 }
@@ -1572,12 +1520,12 @@ func InitDeskTop(bounds TRect) *TDeskTop {
 	// r.a.y++; r.b.y--;
 	bounds.A.Y++
 	bounds.B.Y--
-	
+
 	return NewTDeskTop(bounds)
 }
 
 // NoStatusLine is an initialization function that returns nil (creates no status line)
-// Unlike C++, where inhibit flags were defined but never implemented, 
+// Unlike C++, where inhibit flags were defined but never implemented,
 // this Go function provides actual functionality to omit the status line.
 func NoStatusLine(bounds TRect) *TStatusLine {
 	return nil

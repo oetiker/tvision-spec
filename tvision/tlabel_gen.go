@@ -24,6 +24,11 @@ func (l *TLabel) DragView(event *TEvent, mode byte, limits TRect, minSize, maxSi
     l.dragViewHelper(l, event, mode, limits, minSize, maxSize)
 }
 
+// Draw implements TView interface
+func (l *TLabel) Draw() {
+    l.drawHelper(l)
+}
+
 // DrawUnderRect implements TView interface
 func (l *TLabel) DrawUnderRect(rect TRect, lastView TView) {
     l.drawUnderRectHelper(l, rect, lastView)
@@ -42,6 +47,11 @@ func (l *TLabel) Focus() bool {
 // GrowTo implements TView interface
 func (l *TLabel) GrowTo(x, y int) {
     l.growToHelper(l, x, y)
+}
+
+// HandleEvent implements TView interface
+func (l *TLabel) HandleEvent(event *TEvent) bool {
+    return l.handleEventHelper(l, event)
 }
 
 // Hide implements TView interface
@@ -84,14 +94,24 @@ func (l *TLabel) PutInFrontOf(target TView) {
     l.putInFrontOfHelper(l, target)
 }
 
+// Select implements TView interface
+func (l *TLabel) Select(mode SelectMode) {
+    l.selectHelper(l, mode)
+}
+
 // SetState implements TView interface
 func (l *TLabel) SetState(flags StateFlags, enable bool) {
-    l.setStateViewHelper(l, flags, enable)
+    l.setStateHelper(l, flags, enable)
 }
 
 // Show implements TView interface
 func (l *TLabel) Show() {
     l.showHelper(l)
+}
+
+// ShutDown implements TView interface
+func (l *TLabel) ShutDown() {
+    l.shutDownHelper(l)
 }
 
 // SizeLimits implements TView interface

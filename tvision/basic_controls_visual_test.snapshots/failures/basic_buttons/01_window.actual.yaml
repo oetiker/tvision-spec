@@ -3,7 +3,7 @@ metadata:
   test_name: TestBasicButtonVisual
   step_name: basic_buttons/01_window
   snapshot_type: rgb_layered
-  created_at: 2025-10-03T14:11:08.464720492Z
+  created_at: 2025-10-08T21:59:45.666762999Z
   dimensions:
     width: 60
     height: 15

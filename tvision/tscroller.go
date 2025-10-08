@@ -2,7 +2,7 @@ package tvision
 
 // TScroller is the base class for scrollable views
 type TScroller struct {
-	TViewCore  // Value embedding, no pointer
+	TViewCore              // Value embedding, no pointer
 	HScrollBar *TScrollBar // Horizontal scroll bar
 	VScrollBar *TScrollBar // Vertical scroll bar
 	Delta      TPoint      // Current scroll position
@@ -22,11 +22,11 @@ func NewTScroller(bounds TRect, aHScrollBar, aVScrollBar *TScrollBar) *TScroller
 		DrawLock:   0,
 		DrawFlag:   false,
 	}
-	
+
 	// Set options for scrolling
 	s.options |= OfSelectable
 	s.eventMask = EvKeyDown | EvBroadcast
-	
+
 	// Connect scroll bars to this scroller
 	size := s.bounds.Size()
 	if s.HScrollBar != nil {
@@ -35,9 +35,9 @@ func NewTScroller(bounds TRect, aHScrollBar, aVScrollBar *TScrollBar) *TScroller
 	if s.VScrollBar != nil {
 		s.VScrollBar.SetParams(s.Delta.Y, 0, s.Limit.Y-size.Y, size.Y-1, 1)
 	}
-	
+
 	// No Self pointer needed!
-	
+
 	return s
 }
 
@@ -60,7 +60,7 @@ func (s *TScroller) ScrollTo(x, y int) {
 			x = 0
 		}
 	}
-	
+
 	if y < 0 {
 		y = 0
 	} else if y > s.Limit.Y-size.Y {
@@ -69,7 +69,7 @@ func (s *TScroller) ScrollTo(x, y int) {
 			y = 0
 		}
 	}
-	
+
 	// Check if position changed
 	if x != s.Delta.X || y != s.Delta.Y {
 		s.Delta.X = x
@@ -102,11 +102,11 @@ func (s *TScroller) ScrollTo(x, y int) {
 func (s *TScroller) SetLimit(x, y int) {
 	s.Limit.X = x
 	s.Limit.Y = y
-	
+
 	// Ensure delta is within limits
 	deltaX := s.Delta.X
 	deltaY := s.Delta.Y
-	
+
 	size := s.bounds.Size()
 	if deltaX > x-size.X {
 		deltaX = x - size.X
@@ -114,14 +114,14 @@ func (s *TScroller) SetLimit(x, y int) {
 			deltaX = 0
 		}
 	}
-	
+
 	if deltaY > y-size.Y {
 		deltaY = y - size.Y
 		if deltaY < 0 {
 			deltaY = 0
 		}
 	}
-	
+
 	// Update scroll bars
 	if s.HScrollBar != nil {
 		s.HScrollBar.SetParams(deltaX, 0, x-size.X, size.X-1, 1)
@@ -129,15 +129,15 @@ func (s *TScroller) SetLimit(x, y int) {
 	if s.VScrollBar != nil {
 		s.VScrollBar.SetParams(deltaY, 0, y-size.Y, size.Y-1, 1)
 	}
-	
+
 	// Scroll to adjusted position if needed
 	s.ScrollTo(deltaX, deltaY)
 }
 
-// handleEventViewHelper processes scroller events
-func (s *TScroller) handleEventViewHelper(actual TView, event *TEvent) bool {
+// handleEventHelper processes scroller events
+func (s *TScroller) handleEventHelper(actual TView, event *TEvent) bool {
 	// Base handler not needed for view core
-	
+
 	switch event.What {
 	case EvBroadcast:
 		// Handle scroll bar changes (matching C++ pattern)
@@ -149,12 +149,12 @@ func (s *TScroller) handleEventViewHelper(actual TView, event *TEvent) bool {
 				return true
 			}
 		}
-		
+
 	case EvKeyDown:
 		// Handle keyboard scrolling
 		deltaX := s.Delta.X
 		deltaY := s.Delta.Y
-		
+
 		size := s.bounds.Size()
 		switch event.KeyDown.KeyCode {
 		case KbLeft:
@@ -201,12 +201,12 @@ func (s *TScroller) handleEventViewHelper(actual TView, event *TEvent) bool {
 		default:
 			return false // Don't clear event if not handled
 		}
-		
+
 		s.ScrollTo(deltaX, deltaY)
 		ClearEvent(event)
 		return true
 	}
-	
+
 	return false
 }
 
@@ -265,7 +265,7 @@ func (s *TScroller) drawHelper(actual TView) {
 func (s *TScroller) changeBoundsHelper(bounds TRect) {
 	s.SetBounds(bounds)
 	s.DrawLock++
-	
+
 	// Update scroll bars for new size
 	if s.HScrollBar != nil {
 		s.HScrollBar.SetParams(s.Delta.X, 0, s.Limit.X-s.size.X, s.size.X-1, 1)
@@ -273,7 +273,7 @@ func (s *TScroller) changeBoundsHelper(bounds TRect) {
 	if s.VScrollBar != nil {
 		s.VScrollBar.SetParams(s.Delta.Y, 0, s.Limit.Y-s.size.Y, s.size.Y-1, 1)
 	}
-	
+
 	s.DrawLock--
 	s.CheckDraw()
 }
@@ -288,8 +288,8 @@ func (s *TScroller) CheckDraw() {
 
 // setStateHelper handles state changes
 // setStateHelper implements TView interface
-func (s *TScroller) setStateViewHelper(actual TView, flags StateFlags, enable bool) {
-	s.TViewCore.setStateViewHelper(actual, flags, enable)
+func (s *TScroller) setStateHelper(actual TView, flags StateFlags, enable bool) {
+	s.TViewCore.setStateHelper(actual, flags, enable)
 
 	if flags == SfActive || flags == SfSelected {
 		if s.HScrollBar != nil {
@@ -322,4 +322,3 @@ func (s *TScroller) HideScrollBar(sb *TScrollBar) {
 		sb.SetState(SfVisible, false)
 	}
 }
-

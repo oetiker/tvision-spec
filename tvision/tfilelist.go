@@ -237,22 +237,22 @@ func (f *TFileList) matchesPattern(name string, isDir bool) bool {
 	if isDir {
 		return true
 	}
-	
+
 	// Simple pattern matching (just * wildcard for now)
 	if f.pattern == "*" || f.pattern == "" {
 		return true
 	}
-	
+
 	// Convert pattern to simple glob
 	pattern := strings.ReplaceAll(f.pattern, ".", "\\.")
 	pattern = strings.ReplaceAll(pattern, "*", ".*")
-	
+
 	// For now, use simple suffix matching for extensions
 	if strings.HasPrefix(f.pattern, "*.") {
 		ext := f.pattern[1:] // Get extension including dot
 		return strings.HasSuffix(strings.ToLower(name), strings.ToLower(ext))
 	}
-	
+
 	return true
 }
 
@@ -382,7 +382,7 @@ func (f *TFileList) selectItemListBoxHelper(actual TListBox, item int) {
 }
 
 // HandleEvent handles events for the file list
-func (f *TFileList) HandleEvent(event *TEvent) bool {
+func (f *TFileList) handleEventHelper(actual TView, event *TEvent) bool {
 	// Let the base class handle most events
 	if f.TSortedListBox.HandleEvent(event) {
 		return true
@@ -434,23 +434,23 @@ func (fc *TFileCollection) ReadDirectory(directory string, pattern string) error
 	if err != nil {
 		return err
 	}
-	
+
 	fc.RemoveAll()
 	fc.directory = directory
-	
+
 	for _, entry := range entries {
 		info, err := entry.Info()
 		if err != nil {
 			continue
 		}
-		
+
 		// Simple pattern matching
 		if pattern != "*" && !strings.Contains(pattern, "*") {
 			if !strings.Contains(entry.Name(), pattern) {
 				continue
 			}
 		}
-		
+
 		dirEntry := &TDirEntry{
 			Name: entry.Name(),
 			Attr: info.Mode(),
@@ -458,10 +458,10 @@ func (fc *TFileCollection) ReadDirectory(directory string, pattern string) error
 		}
 		fc.Insert(dirEntry)
 	}
-	
+
 	// Sort entries
 	fc.sortEntries()
-	
+
 	return nil
 }
 
@@ -473,23 +473,23 @@ func (fc *TFileCollection) sortEntries() {
 			items = append(items, entry)
 		}
 	}
-	
+
 	sort.Slice(items, func(i, j int) bool {
 		// Directories first
 		iIsDir := items[i].Attr.IsDir()
 		jIsDir := items[j].Attr.IsDir()
-		
+
 		if iIsDir && !jIsDir {
 			return true
 		}
 		if !iIsDir && jIsDir {
 			return false
 		}
-		
+
 		// Then alphabetical
 		return items[i].Name < items[j].Name
 	})
-	
+
 	// Rebuild collection
 	fc.RemoveAll()
 	for _, item := range items {

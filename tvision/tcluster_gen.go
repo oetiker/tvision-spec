@@ -51,7 +51,7 @@ func (c *TCluster) GrowTo(x, y int) {
 
 // HandleEvent implements TView interface
 func (c *TCluster) HandleEvent(event *TEvent) bool {
-    return c.handleEventViewHelper(c, event)
+    return c.handleEventHelper(c, event)
 }
 
 // Hide implements TView interface
@@ -96,12 +96,12 @@ func (c *TCluster) PutInFrontOf(target TView) {
 
 // Select implements TView interface
 func (c *TCluster) Select(mode SelectMode) {
-    c.selectBasic(c, mode)
+    c.selectHelper(c, mode)
 }
 
 // SetState implements TView interface
 func (c *TCluster) SetState(flags StateFlags, enable bool) {
-    c.setStateViewHelper(c, flags, enable)
+    c.setStateHelper(c, flags, enable)
 }
 
 // Show implements TView interface

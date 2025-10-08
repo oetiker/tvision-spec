@@ -61,7 +61,7 @@ func (w *TWindow) GrowTo(x, y int) {
 
 // HandleEvent implements TView interface
 func (w *TWindow) HandleEvent(event *TEvent) bool {
-    return w.handleEventGroupHelper(w, event)
+    return w.handleEventHelper(w, event)
 }
 
 // Hide implements TView interface
@@ -131,12 +131,12 @@ func (w *TWindow) ResetCurrent() {
 
 // Select implements TView interface
 func (w *TWindow) Select(mode SelectMode) {
-    w.selectWithHierarchy(w, mode)
+    w.selectHelper(w, mode)
 }
 
 // SetState implements TView interface
 func (w *TWindow) SetState(flags StateFlags, enable bool) {
-    w.setStateGroupHelper(w, flags, enable)
+    w.setStateHelper(w, flags, enable)
 }
 
 // Show implements TView interface

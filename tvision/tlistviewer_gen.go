@@ -51,7 +51,7 @@ func (lv *TListViewer) GrowTo(x, y int) {
 
 // HandleEvent implements TView interface
 func (lv *TListViewer) HandleEvent(event *TEvent) bool {
-    return lv.handleEventViewHelper(lv, event)
+    return lv.handleEventHelper(lv, event)
 }
 
 // Hide implements TView interface
@@ -96,12 +96,12 @@ func (lv *TListViewer) PutInFrontOf(target TView) {
 
 // Select implements TView interface
 func (lv *TListViewer) Select(mode SelectMode) {
-    lv.selectBasic(lv, mode)
+    lv.selectHelper(lv, mode)
 }
 
 // SetState implements TView interface
 func (lv *TListViewer) SetState(flags StateFlags, enable bool) {
-    lv.setStateViewHelper(lv, flags, enable)
+    lv.setStateHelper(lv, flags, enable)
 }
 
 // Show implements TView interface

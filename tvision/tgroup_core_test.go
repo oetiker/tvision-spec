@@ -41,25 +41,27 @@ func (m *MockView) Draw() {
 }
 
 // Add all required TView methods
-func (m *MockView) Select(mode SelectMode) { m.selectBasic(m, mode) }
-func (m *MockView) SetState(flags StateFlags, enable bool) { m.setStateViewHelper(m, flags, enable) }
-func (m *MockView) Focus() bool { return m.focusHelper(m) }
-func (m *MockView) Locate(bounds TRect) { m.locateHelper(m, bounds) }
-func (m *MockView) MoveTo(x, y int) { m.moveToHelper(m, x, y) }
-func (m *MockView) GrowTo(x, y int) { m.growToHelper(m, x, y) }
-func (m *MockView) DragView(event *TEvent, mode byte, limits TRect, minSize, maxSize TPoint) { m.dragViewHelper(m, event, mode, limits, minSize, maxSize) }
-func (m *MockView) Show() { m.showHelper(m) }
-func (m *MockView) Hide() { m.hideHelper(m) }
-func (m *MockView) BlockCursor() { m.blockCursorHelper(m) }
-func (m *MockView) NormalCursor() { m.normalCursorHelper(m) }
-func (m *MockView) ResetCursor() { m.TViewCore.ResetCursor() }
-func (m *MockView) ShutDown() { m.shutDownHelper(m) }
-func (m *MockView) DrawView() { /* empty stub for testing */ }
+func (m *MockView) Select(mode SelectMode)                 { m.selectHelper(m, mode) }
+func (m *MockView) SetState(flags StateFlags, enable bool) { m.setStateHelper(m, flags, enable) }
+func (m *MockView) Focus() bool                            { return m.focusHelper(m) }
+func (m *MockView) Locate(bounds TRect)                    { m.locateHelper(m, bounds) }
+func (m *MockView) MoveTo(x, y int)                        { m.moveToHelper(m, x, y) }
+func (m *MockView) GrowTo(x, y int)                        { m.growToHelper(m, x, y) }
+func (m *MockView) DragView(event *TEvent, mode byte, limits TRect, minSize, maxSize TPoint) {
+	m.dragViewHelper(m, event, mode, limits, minSize, maxSize)
+}
+func (m *MockView) Show()                                    { m.showHelper(m) }
+func (m *MockView) Hide()                                    { m.hideHelper(m) }
+func (m *MockView) BlockCursor()                             { m.blockCursorHelper(m) }
+func (m *MockView) NormalCursor()                            { m.normalCursorHelper(m) }
+func (m *MockView) ResetCursor()                             { m.TViewCore.ResetCursor() }
+func (m *MockView) ShutDown()                                { m.shutDownHelper(m) }
+func (m *MockView) DrawView()                                { /* empty stub for testing */ }
 func (m *MockView) DrawUnderRect(rect TRect, lastView TView) { /* empty stub for testing */ }
-func (m *MockView) MakeFirst() { /* empty stub for testing */ }
-func (m *MockView) PutInFrontOf(target TView) { /* empty stub for testing */ }
-func (m *MockView) NextView() TView { return m.nextViewHelper(m) }
-func (m *MockView) PrevView() TView { return m.prevViewHelper(m) }
+func (m *MockView) MakeFirst()                               { /* empty stub for testing */ }
+func (m *MockView) PutInFrontOf(target TView)                { /* empty stub for testing */ }
+func (m *MockView) NextView() TView                          { return m.nextViewHelper(m) }
+func (m *MockView) PrevView() TView                          { return m.prevViewHelper(m) }
 
 // MockGroup implements TGroup interface for testing TGroupCore
 type MockGroup struct {
@@ -90,7 +92,7 @@ func (g *MockGroup) getGroupCore() *TGroupCore {
 }
 
 func (g *MockGroup) HandleEvent(event *TEvent) bool {
-	return g.handleEventGroupHelper(g, event)
+	return g.handleEventHelper(g, event)
 }
 
 func (g *MockGroup) Draw() {
@@ -98,35 +100,37 @@ func (g *MockGroup) Draw() {
 }
 
 // Add all required TView and TGroup methods
-func (g *MockGroup) Select(mode SelectMode) { g.selectWithHierarchy(g, mode) }
-func (g *MockGroup) SetState(flags StateFlags, enable bool) { g.setStateViewHelper(g, flags, enable) }
-func (g *MockGroup) Focus() bool { return g.focusHelper(g) }
-func (g *MockGroup) Locate(bounds TRect) { g.locateHelper(g, bounds) }
-func (g *MockGroup) MoveTo(x, y int) { g.moveToHelper(g, x, y) }
-func (g *MockGroup) GrowTo(x, y int) { g.growToHelper(g, x, y) }
-func (g *MockGroup) DragView(event *TEvent, mode byte, limits TRect, minSize, maxSize TPoint) { g.dragViewHelper(g, event, mode, limits, minSize, maxSize) }
-func (g *MockGroup) Show() { g.showHelper(g) }
-func (g *MockGroup) Hide() { g.hideHelper(g) }
-func (g *MockGroup) BlockCursor() { g.blockCursorHelper(g) }
-func (g *MockGroup) NormalCursor() { g.normalCursorHelper(g) }
-func (g *MockGroup) ResetCursor() { g.TGroupCore.ResetCursor() }
-func (g *MockGroup) ShutDown() { g.shutDownHelper(g) }
-func (g *MockGroup) Remove(view TView) { g.removeHelper(g, view) }
-func (g *MockGroup) InsertBefore(view, before TView) { g.insertBeforeHelper(g, view, before) }
-func (g *MockGroup) Unlock() { g.unlockHelper(g) }
-func (g *MockGroup) DrawView() { /* empty stub for testing */ }
+func (g *MockGroup) Select(mode SelectMode)                 { g.selectWithHierarchy(g, mode) }
+func (g *MockGroup) SetState(flags StateFlags, enable bool) { g.setStateHelper(g, flags, enable) }
+func (g *MockGroup) Focus() bool                            { return g.focusHelper(g) }
+func (g *MockGroup) Locate(bounds TRect)                    { g.locateHelper(g, bounds) }
+func (g *MockGroup) MoveTo(x, y int)                        { g.moveToHelper(g, x, y) }
+func (g *MockGroup) GrowTo(x, y int)                        { g.growToHelper(g, x, y) }
+func (g *MockGroup) DragView(event *TEvent, mode byte, limits TRect, minSize, maxSize TPoint) {
+	g.dragViewHelper(g, event, mode, limits, minSize, maxSize)
+}
+func (g *MockGroup) Show()                                    { g.showHelper(g) }
+func (g *MockGroup) Hide()                                    { g.hideHelper(g) }
+func (g *MockGroup) BlockCursor()                             { g.blockCursorHelper(g) }
+func (g *MockGroup) NormalCursor()                            { g.normalCursorHelper(g) }
+func (g *MockGroup) ResetCursor()                             { g.TGroupCore.ResetCursor() }
+func (g *MockGroup) ShutDown()                                { g.shutDownHelper(g) }
+func (g *MockGroup) Remove(view TView)                        { g.removeHelper(g, view) }
+func (g *MockGroup) InsertBefore(view, before TView)          { g.insertBeforeHelper(g, view, before) }
+func (g *MockGroup) Unlock()                                  { g.unlockHelper(g) }
+func (g *MockGroup) DrawView()                                { /* empty stub for testing */ }
 func (g *MockGroup) DrawUnderRect(rect TRect, lastView TView) { /* empty stub for testing */ }
-func (g *MockGroup) MakeFirst() { /* empty stub for testing */ }
-func (g *MockGroup) PutInFrontOf(target TView) { /* empty stub for testing */ }
+func (g *MockGroup) MakeFirst()                               { /* empty stub for testing */ }
+func (g *MockGroup) PutInFrontOf(target TView)                { /* empty stub for testing */ }
 
 // Add missing TGroup interface methods
-func (g *MockGroup) Insert(view TView) { g.insertHelper(g, view) }
+func (g *MockGroup) Insert(view TView)                      { g.insertHelper(g, view) }
 func (g *MockGroup) ExecView(view TView) <-chan CommandCode { return g.execViewHelper(g, view) }
-func (g *MockGroup) DrawSubViews(start, end TView) { /* empty stub for testing */ }
-func (g *MockGroup) Redraw() { /* empty stub for testing */ }
-func (g *MockGroup) ResetCurrent() { g.resetCurrentHelper(g) }
-func (g *MockGroup) NextView() TView { return g.nextViewHelper(g) }
-func (g *MockGroup) PrevView() TView { return g.prevViewHelper(g) }
+func (g *MockGroup) DrawSubViews(start, end TView)          { /* empty stub for testing */ }
+func (g *MockGroup) Redraw()                                { /* empty stub for testing */ }
+func (g *MockGroup) ResetCurrent()                          { g.resetCurrentHelper(g) }
+func (g *MockGroup) NextView() TView                        { return g.nextViewHelper(g) }
+func (g *MockGroup) PrevView() TView                        { return g.prevViewHelper(g) }
 
 func TestTGroupCore_Creation(t *testing.T) {
 	bounds := TRect{A: TPoint{0, 0}, B: TPoint{80, 25}}

@@ -24,6 +24,11 @@ func (cb *TCheckBox) DragView(event *TEvent, mode byte, limits TRect, minSize, m
     cb.dragViewHelper(cb, event, mode, limits, minSize, maxSize)
 }
 
+// Draw implements TView interface
+func (cb *TCheckBox) Draw() {
+    cb.drawHelper(cb)
+}
+
 // DrawUnderRect implements TView interface
 func (cb *TCheckBox) DrawUnderRect(rect TRect, lastView TView) {
     cb.drawUnderRectHelper(cb, rect, lastView)
@@ -42,6 +47,11 @@ func (cb *TCheckBox) Focus() bool {
 // GrowTo implements TView interface
 func (cb *TCheckBox) GrowTo(x, y int) {
     cb.growToHelper(cb, x, y)
+}
+
+// HandleEvent implements TView interface
+func (cb *TCheckBox) HandleEvent(event *TEvent) bool {
+    return cb.handleEventHelper(cb, event)
 }
 
 // Hide implements TView interface
@@ -86,7 +96,12 @@ func (cb *TCheckBox) PutInFrontOf(target TView) {
 
 // Select implements TView interface
 func (cb *TCheckBox) Select(mode SelectMode) {
-    cb.selectBasic(cb, mode)
+    cb.selectHelper(cb, mode)
+}
+
+// SetState implements TView interface
+func (cb *TCheckBox) SetState(flags StateFlags, enable bool) {
+    cb.setStateHelper(cb, flags, enable)
 }
 
 // Show implements TView interface

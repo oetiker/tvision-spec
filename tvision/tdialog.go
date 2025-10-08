@@ -25,9 +25,8 @@ func NewTDialog(v TView, bounds TRect, title string) *TDialog {
 	return d
 }
 
-
-// handleEventGroupHelper handles dialog events
-func (d *TDialog) handleEventGroupHelper(actual TView, event *TEvent) bool {
+// handleEventHelper handles dialog events
+func (d *TDialog) handleEventHelper(actual TView, event *TEvent) bool {
 	switch event.What {
 	case EvKeyDown:
 		switch event.KeyDown.KeyCode {
@@ -39,7 +38,7 @@ func (d *TDialog) handleEventGroupHelper(actual TView, event *TEvent) bool {
 			d.PutEvent(event)
 			ClearEvent(event)
 			return true
-			
+
 		case KbEnter:
 			// Enter triggers default button
 			ev := TEvent{
@@ -60,7 +59,7 @@ func (d *TDialog) handleEventGroupHelper(actual TView, event *TEvent) bool {
 				return true
 			}
 		}
-		
+
 	case EvCommand:
 		switch event.Message.Command {
 		case CmOK, CmCancel, CmYes, CmNo:
@@ -72,9 +71,9 @@ func (d *TDialog) handleEventGroupHelper(actual TView, event *TEvent) bool {
 			}
 		}
 	}
-	
+
 	// Call base handler
-	return d.TWindow.handleEventGroupHelper(actual, event)
+	return d.TWindow.handleEventHelper(actual, event)
 }
 
 // Valid validates dialog state for a command
@@ -82,12 +81,12 @@ func (d *TDialog) Valid(command uint16) bool {
 	if command == CmCancel {
 		return true
 	}
-	
+
 	// Check all child views are valid
 	if command != 0 && command != CmOK {
 		return d.TWindow.Valid(command)
 	}
-	
+
 	// For OK command, validate all input controls using ForEach
 	valid := true
 	d.ForEach(func(view TView) {
@@ -116,7 +115,7 @@ type TDialogCaptureHandler struct {
 	TModalCaptureHandlerCore
 
 	// Dialog reference
-	dialog *TDialog           // The dialog being handled
+	dialog *TDialog // The dialog being handled
 }
 
 // NewTDialogCaptureHandler creates a new dialog capture handler
@@ -150,7 +149,7 @@ func (h *TDialogCaptureHandler) HandleEvent(event *TEvent) bool {
 	if event.What == EvKeyDown && event.KeyDown.KeyCode == KbEnter {
 		// Broadcast CmDefault to find default button
 		ev := TEvent{
-			What: EvBroadcast,
+			What:    EvBroadcast,
 			Message: MessageEvent{Command: CmDefault},
 		}
 		if h.dialog != nil && h.dialog.HandleEvent(&ev) {

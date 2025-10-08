@@ -51,7 +51,7 @@ func (m *TMenuView) GrowTo(x, y int) {
 
 // HandleEvent implements TView interface
 func (m *TMenuView) HandleEvent(event *TEvent) bool {
-    return m.handleEventViewHelper(m, event)
+    return m.handleEventHelper(m, event)
 }
 
 // Hide implements TView interface
@@ -96,12 +96,12 @@ func (m *TMenuView) PutInFrontOf(target TView) {
 
 // Select implements TView interface
 func (m *TMenuView) Select(mode SelectMode) {
-    m.selectBasic(m, mode)
+    m.selectHelper(m, mode)
 }
 
 // SetState implements TView interface
 func (m *TMenuView) SetState(flags StateFlags, enable bool) {
-    m.setStateViewHelper(m, flags, enable)
+    m.setStateHelper(m, flags, enable)
 }
 
 // Show implements TView interface

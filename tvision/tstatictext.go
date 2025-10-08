@@ -2,8 +2,8 @@ package tvision
 
 // TStaticText represents a static text label that displays non-interactive text
 type TStaticText struct {
-	TViewCore  // Value embedding, no pointer
-	Text string // The text to display
+	TViewCore        // Value embedding, no pointer
+	Text      string // The text to display
 }
 
 // NewTStaticText creates a new static text view
@@ -12,13 +12,13 @@ func NewTStaticText(bounds TRect, text string) *TStaticText {
 		TViewCore: NewTViewCore(bounds),
 		Text:      text,
 	}
-	
+
 	// Static text is not selectable but visible
 	st.state |= SfVisible
 	st.options = 0
 	st.eventMask = 0
 	// No Self pointer needed!
-	
+
 	return st
 }
 
@@ -26,7 +26,7 @@ func NewTStaticText(bounds TRect, text string) *TStaticText {
 func (st *TStaticText) drawHelper(actual TView) {
 	// Get the theme color
 	color := GetThemeColor(ThemeStaticText)
-	
+
 	// Draw the text, wrapping to multiple lines if needed
 	size := st.bounds.Size()
 	lines := st.wrapText(st.Text, size.X)
@@ -34,7 +34,7 @@ func (st *TStaticText) drawHelper(actual TView) {
 		if i >= size.Y {
 			break // Don't draw beyond bounds
 		}
-		
+
 		// Pad the line to the view width
 		paddedLine := line
 		if len(paddedLine) < size.X {
@@ -44,7 +44,7 @@ func (st *TStaticText) drawHelper(actual TView) {
 		} else if len(paddedLine) > size.X {
 			paddedLine = paddedLine[:size.X]
 		}
-		
+
 		// Write the line using TDrawBuffer for proper UTF-8 handling
 		// TStaticText uses MoveStr (no hotkey processing) - only TLabel uses MoveCStr
 		buf := NewTDrawBuffer(size.X)
@@ -69,10 +69,10 @@ func (st *TStaticText) wrapText(text string, width int) []string {
 	if width <= 0 {
 		return []string{}
 	}
-	
+
 	var lines []string
 	words := st.splitWords(text)
-	
+
 	var currentLine string
 	for _, word := range words {
 		// Handle newlines in the word
@@ -81,7 +81,7 @@ func (st *TStaticText) wrapText(text string, width int) []string {
 			currentLine = ""
 			continue
 		}
-		
+
 		// Check if word fits on current line
 		if len(currentLine) == 0 {
 			currentLine = word
@@ -93,12 +93,12 @@ func (st *TStaticText) wrapText(text string, width int) []string {
 			currentLine = word
 		}
 	}
-	
+
 	// Add remaining text
 	if len(currentLine) > 0 {
 		lines = append(lines, currentLine)
 	}
-	
+
 	return lines
 }
 
@@ -106,7 +106,7 @@ func (st *TStaticText) wrapText(text string, width int) []string {
 func (st *TStaticText) splitWords(text string) []string {
 	var words []string
 	var current string
-	
+
 	for _, ch := range text {
 		if ch == '\n' {
 			if len(current) > 0 {
@@ -123,19 +123,19 @@ func (st *TStaticText) splitWords(text string) []string {
 			current += string(ch)
 		}
 	}
-	
+
 	if len(current) > 0 {
 		words = append(words, current)
 	}
-	
+
 	return words
 }
 
 // TParamText represents text that can have parameters formatted into it
 type TParamText struct {
-	TStaticText  // Value embedding
-	Format string      // Format string
-	Params []interface{} // Parameters to format
+	TStaticText               // Value embedding
+	Format      string        // Format string
+	Params      []interface{} // Parameters to format
 }
 
 // NewTParamText creates a new parameterized text view
@@ -146,58 +146,8 @@ func NewTParamText(bounds TRect) *TParamText {
 		Params:      nil,
 	}
 	// No Self pointer needed!
-	
+
 	return pt
-}
-
-// Select implements TView interface
-func (pt *TParamText) Select(mode SelectMode) {
-	pt.selectBasic(pt, mode)
-}
-
-// SetState implements TView interface
-func (pt *TParamText) SetState(flags StateFlags, enable bool) {
-	pt.setStateViewHelper(pt, flags, enable)
-}
-
-// Focus implements TView interface
-func (pt *TParamText) Focus() bool {
-	return pt.focusHelper(pt)
-}
-
-// Locate implements TView interface
-func (pt *TParamText) Locate(bounds TRect) {
-	pt.locateHelper(pt, bounds)
-}
-
-// DragView implements TView interface
-func (pt *TParamText) DragView(event *TEvent, mode byte, limits TRect, minSize, maxSize TPoint) {
-	pt.dragViewHelper(pt, event, mode, limits, minSize, maxSize)
-}
-
-// Show implements TView interface
-func (pt *TParamText) Show() {
-	pt.showHelper(pt)
-}
-
-// Hide implements TView interface
-func (pt *TParamText) Hide() {
-	pt.hideHelper(pt)
-}
-
-// BlockCursor implements TView interface
-func (pt *TParamText) BlockCursor() {
-	pt.blockCursorHelper(pt)
-}
-
-// NormalCursor implements TView interface
-func (pt *TParamText) NormalCursor() {
-	pt.normalCursorHelper(pt)
-}
-
-// ShutDown implements TView interface
-func (pt *TParamText) ShutDown() {
-	pt.shutDownHelper(pt)
 }
 
 // SetFormat sets the format string and parameters

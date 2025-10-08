@@ -4,7 +4,7 @@ import "unicode"
 
 // TListViewer represents a base class for list viewing controls
 type TListViewer struct {
-	TViewCore  // Value embedding, no pointer
+	TViewCore              // Value embedding, no pointer
 	HScrollBar *TScrollBar // Horizontal scroll bar
 	VScrollBar *TScrollBar // Vertical scroll bar
 	NumCols    int         // Number of columns
@@ -24,12 +24,12 @@ func NewTListViewer(bounds TRect, numCols int, hScrollBar, vScrollBar *TScrollBa
 		Focused:    0,
 		Range:      0,
 	}
-	
+
 	// Set options
 	lv.options |= OfFirstClick | OfSelectable
 	lv.eventMask = EvMouseDown | EvKeyDown | EvCommand | EvBroadcast
 	// No Self pointer needed!
-	
+
 	// Connect scroll bars
 	if hScrollBar != nil {
 		hScrollBar.SetParams(0, 0, 0, numCols-1, 1)
@@ -37,14 +37,14 @@ func NewTListViewer(bounds TRect, numCols int, hScrollBar, vScrollBar *TScrollBa
 	if vScrollBar != nil {
 		vScrollBar.SetParams(0, 0, 0, lv.bounds.Size().Y-1, 1)
 	}
-	
+
 	return lv
 }
 
 // SetRange sets the total number of items
 func (lv *TListViewer) SetRange(newRange int) {
 	lv.Range = newRange
-	
+
 	// Adjust focused item if needed
 	if lv.Focused >= newRange {
 		if newRange > 0 {
@@ -53,10 +53,10 @@ func (lv *TListViewer) SetRange(newRange int) {
 			lv.Focused = 0
 		}
 	}
-	
+
 	// Update scroll bars
 	lv.updateScrollBars()
-	
+
 	// Redraw
 	lv.DrawView()
 }
@@ -64,7 +64,7 @@ func (lv *TListViewer) SetRange(newRange int) {
 // drawHelper renders the list viewer
 func (lv *TListViewer) drawHelper(actual TView) {
 	numItems := lv.Range
-	
+
 	// Calculate visible items
 	visibleRows := lv.size.Y
 	visibleCols := lv.NumCols
@@ -74,17 +74,17 @@ func (lv *TListViewer) drawHelper(actual TView) {
 			visibleCols = 1
 		}
 	}
-	
+
 	// Draw each visible row
 	for y := 0; y < visibleRows; y++ {
 		// Calculate item index for this row
 		item := lv.TopItem + y
-		
+
 		if item < numItems {
 			// Get text for this item
 			text := make([]byte, lv.size.X)
 			lv.GetText(text, item, lv.size.X)
-			
+
 			// Determine color based on focus/selection using theme colors
 			var attr TColorAttr
 			if item == lv.Focused && lv.GetState(SfFocused) {
@@ -96,7 +96,7 @@ func (lv *TListViewer) drawHelper(actual TView) {
 			} else {
 				attr = GetThemeColor(ThemeListNormal)
 			}
-			
+
 			// Create draw buffer
 			// First fill entire width with background (matches C++ tlistviw.cpp:132)
 			buf := NewTDrawBuffer(lv.size.X)
@@ -117,7 +117,7 @@ func (lv *TListViewer) drawHelper(actual TView) {
 			lv.WriteBuf(0, y, lv.size.X, 1, buf)
 		}
 	}
-	
+
 	// Update cursor position if visible
 	if lv.GetState(SfFocused) && lv.Focused >= lv.TopItem && lv.Focused < lv.TopItem+visibleRows {
 		lv.SetCursor(0, lv.Focused-lv.TopItem)
@@ -159,7 +159,7 @@ func (lv *TListViewer) SelectItem(item int) {
 	if item >= lv.Range {
 		item = lv.Range - 1
 	}
-	
+
 	if item != lv.Focused {
 		lv.Focused = item
 		lv.FocusItem(item)
@@ -178,13 +178,13 @@ func (lv *TListViewer) FocusItem(item int) {
 			item = 0
 		}
 	}
-	
+
 	oldTopItem := lv.TopItem
 	lv.Focused = item
-	
+
 	// Adjust top item to ensure focused item is visible
 	visibleRows := lv.size.Y
-	
+
 	if item < lv.TopItem {
 		// Item is above visible area
 		lv.TopItem = item
@@ -192,13 +192,13 @@ func (lv *TListViewer) FocusItem(item int) {
 		// Item is below visible area
 		lv.TopItem = item - visibleRows + 1
 	}
-	
-	LogDebug("TListViewer.FocusItem: item=%d, oldTopItem=%d, newTopItem=%d, visibleRows=%d", 
+
+	LogDebug("TListViewer.FocusItem: item=%d, oldTopItem=%d, newTopItem=%d, visibleRows=%d",
 		item, oldTopItem, lv.TopItem, visibleRows)
-	
+
 	// Update scroll bars
 	lv.updateScrollBars()
-	
+
 	// Redraw
 	lv.DrawView()
 }
@@ -209,42 +209,42 @@ func (lv *TListViewer) FocusItemNum(item int) {
 }
 
 // handleEventHelper processes list viewer events
-func (lv *TListViewer) handleEventViewHelper(actual TView, event *TEvent) bool {
+func (lv *TListViewer) handleEventHelper(actual TView, event *TEvent) bool {
 	// Save old focused item
 	oldFocused := lv.Focused
-	
+
 	switch event.What {
 	case EvMouseDown:
 		return lv.handleMouseDown(event)
-		
+
 	case EvKeyDown:
 		return lv.handleKeyDown(event)
-		
+
 	case EvBroadcast:
 		if event.Message.Command == CmScrollBarChanged {
 			return lv.handleScrollBarChanged(event)
 		}
 	}
-	
+
 	// Base handler not needed for view core
-	
+
 	// If focused item changed, notify
 	if oldFocused != lv.Focused {
 		lv.FocusItem(lv.Focused)
 	}
-	
+
 	return false
 }
 
 // handleMouseDown processes mouse events
 func (lv *TListViewer) handleMouseDown(event *TEvent) bool {
 	mouse := MakeLocal(event.Mouse.Where, lv.origin)
-	
+
 	// Check if click is within bounds
 	if mouse.X >= 0 && mouse.X < lv.size.X && mouse.Y >= 0 && mouse.Y < lv.size.Y {
 		// Calculate which item was clicked
 		item := lv.TopItem + mouse.Y
-		
+
 		if item < lv.Range {
 			// Double-click selects and executes
 			if event.Mouse.EventFlags&MeDoubleClick != 0 {
@@ -263,7 +263,7 @@ func (lv *TListViewer) handleMouseDown(event *TEvent) bool {
 				// Single click just focuses
 				lv.FocusItem(item)
 			}
-			
+
 			ClearEvent(event)
 			return true
 		}
@@ -275,23 +275,23 @@ func (lv *TListViewer) handleMouseDown(event *TEvent) bool {
 func (lv *TListViewer) handleKeyDown(event *TEvent) bool {
 	visibleRows := lv.bounds.Size().Y
 	handled := false
-	
-	LogDebug("TListViewer.handleKeyDown: KeyCode=%d, Focused=%d, Range=%d, TopItem=%d", 
+
+	LogDebug("TListViewer.handleKeyDown: KeyCode=%d, Focused=%d, Range=%d, TopItem=%d",
 		event.KeyDown.KeyCode, lv.Focused, lv.Range, lv.TopItem)
-	
+
 	switch event.KeyDown.KeyCode {
 	case KbUp:
 		if lv.Focused > 0 {
 			lv.FocusItem(lv.Focused - 1)
 			handled = true
 		}
-		
+
 	case KbDown:
 		if lv.Focused < lv.Range-1 {
 			lv.FocusItem(lv.Focused + 1)
 			handled = true
 		}
-		
+
 	case KbPgUp:
 		if lv.Focused > 0 {
 			newFocus := lv.Focused - visibleRows
@@ -301,7 +301,7 @@ func (lv *TListViewer) handleKeyDown(event *TEvent) bool {
 			lv.FocusItem(newFocus)
 			handled = true
 		}
-		
+
 	case KbPgDn:
 		if lv.Focused < lv.Range-1 {
 			newFocus := lv.Focused + visibleRows
@@ -311,19 +311,19 @@ func (lv *TListViewer) handleKeyDown(event *TEvent) bool {
 			lv.FocusItem(newFocus)
 			handled = true
 		}
-		
+
 	case KbHome:
 		if lv.Range > 0 {
 			lv.FocusItem(0)
 			handled = true
 		}
-		
+
 	case KbEnd:
 		if lv.Range > 0 {
 			lv.FocusItem(lv.Range - 1)
 			handled = true
 		}
-		
+
 	case KbEnter:
 		// Enter selects the focused item
 		if lv.Range > 0 {
@@ -340,7 +340,7 @@ func (lv *TListViewer) handleKeyDown(event *TEvent) bool {
 			lv.PutEvent(&ev)
 			handled = true
 		}
-		
+
 	default:
 		// Handle character search
 		if event.KeyDown.CharCode >= 32 {
@@ -350,7 +350,7 @@ func (lv *TListViewer) handleKeyDown(event *TEvent) bool {
 			handled = true
 		}
 	}
-	
+
 	if handled {
 		ClearEvent(event)
 		return true
@@ -365,7 +365,7 @@ func (lv *TListViewer) handleCharSearch(ch rune) {
 	if start >= lv.Range {
 		start = 0
 	}
-	
+
 	// Search from start to end
 	for i := start; i < lv.Range; i++ {
 		text := make([]byte, 1)
@@ -375,7 +375,7 @@ func (lv *TListViewer) handleCharSearch(ch rune) {
 			return
 		}
 	}
-	
+
 	// Wrap around and search from beginning
 	for i := 0; i < start && i < lv.Range; i++ {
 		text := make([]byte, 1)
@@ -393,7 +393,7 @@ func (lv *TListViewer) handleScrollBarChanged(event *TEvent) bool {
 	if !ok {
 		return false
 	}
-	
+
 	if sb == lv.VScrollBar {
 		// Vertical scroll bar changed
 		lv.TopItem = sb.Value
@@ -420,7 +420,7 @@ func (lv *TListViewer) updateScrollBars() {
 		}
 		lv.VScrollBar.SetParams(lv.TopItem, 0, max, lv.bounds.Size().Y-1, 1)
 	}
-	
+
 	if lv.HScrollBar != nil {
 		// Set horizontal scroll bar range (for multi-column lists)
 		// Not fully implemented yet
@@ -430,7 +430,7 @@ func (lv *TListViewer) updateScrollBars() {
 // ChangeBounds handles bounds changes
 func (lv *TListViewer) changeBoundsHelper(bounds TRect) {
 	lv.TViewCore.changeBoundsHelper(bounds)
-	
+
 	// Adjust top item if needed
 	visibleRows := lv.bounds.Size().Y
 	if lv.TopItem+visibleRows > lv.Range && lv.Range > visibleRows {
@@ -439,7 +439,7 @@ func (lv *TListViewer) changeBoundsHelper(bounds TRect) {
 			lv.TopItem = 0
 		}
 	}
-	
+
 	// Update scroll bars
 	lv.updateScrollBars()
 }
@@ -457,22 +457,21 @@ func formatInt(n int) string {
 	if n == 0 {
 		return "0"
 	}
-	
+
 	var result []byte
 	negative := n < 0
 	if negative {
 		n = -n
 	}
-	
+
 	for n > 0 {
 		result = append([]byte{byte('0' + n%10)}, result...)
 		n /= 10
 	}
-	
+
 	if negative {
 		result = append([]byte{'-'}, result...)
 	}
-	
+
 	return string(result)
 }
-

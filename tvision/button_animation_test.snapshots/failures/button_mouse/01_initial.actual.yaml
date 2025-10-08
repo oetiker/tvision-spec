@@ -1,0 +1,64 @@
+version: "1.0"
+metadata:
+  test_name: TestButtonMouseInteraction
+  step_name: button_mouse/01_initial
+  snapshot_type: rgb_layered
+  created_at: 2025-10-08T21:59:46.582555054Z
+  dimensions:
+    width: 30
+    height: 10
+  cursor:
+    x: 0
+    "y": 0
+    visible: false
+  expected_visual: Window with Test button in normal state
+content:
+  type: rgb_layered
+  text_layer:
+    - ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+    - ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+    - ░░░░░╔═[✕] Mous... ═[△]═╗░░░░░
+    - ░░░░░║                  ║░░░░░
+    - ░░░░░║  Test    ▄       ║░░░░░
+    - ░░░░░║   ▀▀▀▀▀▀▀▀       ║░░░░░
+    - ░░░░░└─════════════════─┘░░░░░
+    - ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+    - ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+    - ' Alt-X Exit  F10  Alt-F3  F5  '
+  style_layer:
+    - ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+    - ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+    - ░░░░░▀▀▀▀▀▄▄▄▄▄▄▄▄▄▀▀▀▀▀▀░░░░░
+    - ░░░░░▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▒▒░░░
+    - ░░░░░▀▀█▌▓▓▓▓▓▓▓█▀▀▀▀▀▀▀▀▒▒░░░
+    - ░░░░░▀▀██████████▀▀▀▀▀▀▀▀▒▒░░░
+    - ░░░░░▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▒▒░░░
+    - ░░░░░░░▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒░░░
+    - ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+    - █▄▄▄▄▄███████▄▄▄██▄▄▄▄▄▄██▄▄██
+  style_legend:
+    ▀:
+      fg: b15
+      bg: b3
+    ▄:
+      fg: b15
+      bg: b3
+      style:
+        - bold
+    █:
+      fg: b0
+      bg: b3
+    ▌:
+      fg: b14
+      bg: b7
+      style:
+        - underline
+    ░:
+      fg: b7
+      bg: b1
+    ▒:
+      fg: b8
+      bg: b1
+    ▓:
+      fg: b0
+      bg: b2

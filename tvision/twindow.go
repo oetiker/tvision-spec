@@ -13,7 +13,7 @@ var MinWinSize = TPoint{X: 16, Y: 6}
 
 // TWindow represents a framed window with title
 type TWindow struct {
-	TGroupCore  // Value embedding, no pointer
+	TGroupCore // Value embedding, no pointer
 	Flags      uint8
 	ZoomRect   TRect
 	Number     int
@@ -36,16 +36,16 @@ func NewTWindow(bounds TRect, title string, number int) *TWindow {
 	LogDebug("NewTWindow: After struct creation, w.size=%v", w.size)
 
 	w.state |= SfShadow | SfVisible
-	w.options |= OfTopSelect  // OfSelectable and OfBuffered already set by NewTGroupCore
+	w.options |= OfTopSelect // OfSelectable and OfBuffered already set by NewTGroupCore
 	w.growMode = GfGrowAll | GfGrowRel
-	
+
 	// No Self pointer needed!
-	
+
 	// Create and insert frame
 	w.Frame = NewTFrame(w.GetExtent())
 	w.Insert(w.Frame)
 	// Owner is already correctly set by InsertView - don't override it!
-	
+
 	return w
 }
 
@@ -170,7 +170,6 @@ func (w *TWindow) SetBounds(bounds TRect) {
 	w.updateFrameBounds()
 }
 
-
 // locateHelper moves and resizes the window to the specified bounds
 func (w *TWindow) locateHelper(actual TView, bounds TRect) {
 	LogDebug("TWindow.locateHelper: ENTRY with bounds %v, current w.bounds=%v", bounds, w.bounds)
@@ -244,11 +243,11 @@ func (w *TWindow) Close() {
 }
 
 func (w *TWindow) Zoom() {
-	LogDebug("TWindow.Zoom: Called, WfZoom flag=%v", (w.Flags & WfZoom) != 0)
+	LogDebug("TWindow.Zoom: Called, WfZoom flag=%v", (w.Flags&WfZoom) != 0)
 	if (w.Flags & WfZoom) != 0 {
 		// Get size limits
 		minSize, maxSize := w.SizeLimits()
-		
+
 		// Check if we need to restore or maximize
 		// We're zoomed if our size equals maxSize (matching C++ logic)
 		currentSize := TPoint{X: w.bounds.B.X - w.bounds.A.X, Y: w.bounds.B.Y - w.bounds.A.Y}
@@ -266,13 +265,13 @@ func (w *TWindow) Zoom() {
 		} else {
 			// Not zoomed - maximize (save current bounds first)
 			w.ZoomRect = w.bounds
-			
+
 			// Create maximized bounds (0,0 to maxSize)
 			zoomBounds := TRect{
 				A: TPoint{X: 0, Y: 0},
 				B: TPoint{X: maxSize.X, Y: maxSize.Y},
 			}
-			
+
 			LogDebug("TWindow.Zoom: Saving current bounds %v and zooming to %v", w.bounds, zoomBounds)
 			w.Locate(zoomBounds)
 		}
@@ -296,15 +295,15 @@ func (w *TWindow) Zoom() {
 	}
 }
 
-func (w *TWindow) handleEventGroupHelper(actual TView, event *TEvent) bool {
+func (w *TWindow) handleEventHelper(actual TView, event *TEvent) bool {
 	// Call TGroup's handleEvent FIRST (like C++ does)
 	// This gives child controls (buttons, inputs) first chance at the event
 	if event.What == EvKeyDown {
-		LogDebug("TWindow.handleEventGroupHelper: About to call handleEventGroupHelper for EvKeyDown")
+		LogDebug("TWindow.handleEventHelper: About to call handleEventHelper for EvKeyDown")
 	}
-	result := w.TGroupCore.handleEventGroupHelper(actual.(TGroup), event)
+	result := w.TGroupCore.handleEventHelper(actual.(TGroup), event)
 	if event.What == EvKeyDown {
-		LogDebug("TWindow.handleEventGroupHelper: handleEventGroupHelper returned %v for EvKeyDown", result)
+		LogDebug("TWindow.handleEventHelper: handleEventHelper returned %v for EvKeyDown", result)
 	}
 	if result {
 		return true
@@ -328,7 +327,7 @@ func (w *TWindow) handleEventGroupHelper(actual TView, event *TEvent) bool {
 				if w.Focus() {
 					LogDebug("TWindow.HandleEvent: Focus() returned true")
 					// We successfully focused, consume the event unless OfFirstClick is set
-					if (w.options&OfFirstClick) == 0 {
+					if (w.options & OfFirstClick) == 0 {
 						LogDebug("TWindow.HandleEvent: Consuming event (OfFirstClick not set)")
 						ClearEvent(event)
 						return true
@@ -344,7 +343,7 @@ func (w *TWindow) handleEventGroupHelper(actual TView, event *TEvent) bool {
 			LogDebug("TWindow.HandleEvent: Click is outside window bounds")
 		}
 	}
-	
+
 	// FINALLY: Handle our own keyboard events
 	// Handle keyboard events
 	if event.What == EvKeyDown {
@@ -360,11 +359,11 @@ func (w *TWindow) handleEventGroupHelper(actual TView, event *TEvent) bool {
 			w.SelectPrev()
 			event.Clear()
 			return true
-		// NOTE: In C++ TurboVision, only TDialog converts Enter to CmDefault
-		// TWindow does NOT handle Enter key specially - it's passed to focused control
+			// NOTE: In C++ TurboVision, only TDialog converts Enter to CmDefault
+			// TWindow does NOT handle Enter key specially - it's passed to focused control
 		}
 	}
-	
+
 	// Handle commands
 	if event.What == EvCommand {
 		switch event.Message.Command {
@@ -373,13 +372,13 @@ func (w *TWindow) handleEventGroupHelper(actual TView, event *TEvent) bool {
 			LogDebug("TWindow.HandleEvent: Received CmResize command, flags=0x%04X", w.Flags)
 			if (w.Flags & (WfMove | WfGrow)) != 0 {
 				event.Clear()
-				
+
 				// Get limits from owner
 				limits := w.owner.GetExtent()
-				
+
 				// Get size constraints
 				min, max := w.SizeLimits()
-				
+
 				// Start keyboard drag (matches C++ structure)
 				dragEvent := &TEvent{
 					What: EvKeyDown,
@@ -387,10 +386,10 @@ func (w *TWindow) handleEventGroupHelper(actual TView, event *TEvent) bool {
 						KeyCode: 0, // Will be handled by keyboard drag loop
 					},
 				}
-				
+
 				// Call DragView (inherited from TViewCore via TGroupCore)
-				w.DragView(dragEvent, w.dragMode | (w.Flags & (WfMove | WfGrow)), 
-				          limits, min, max)
+				w.DragView(dragEvent, w.dragMode|(w.Flags&(WfMove|WfGrow)),
+					limits, min, max)
 				return true
 			}
 		case CmClose:
@@ -413,13 +412,13 @@ func (w *TWindow) handleEventGroupHelper(actual TView, event *TEvent) bool {
 				return true
 			}
 		case CmZoom:
-			LogDebug("TWindow.handleEventGroupHelper: Received CmZoom command, event.What=%d, WfZoom flag=%v", event.What, (w.Flags & WfZoom) != 0)
+			LogDebug("TWindow.handleEventHelper: Received CmZoom command, event.What=%d, WfZoom flag=%v", event.What, (w.Flags&WfZoom) != 0)
 			if (w.Flags & WfZoom) != 0 {
-				LogDebug("TWindow.handleEventGroupHelper: Clearing event and calling Zoom()")
+				LogDebug("TWindow.handleEventHelper: Clearing event and calling Zoom()")
 				event.Clear()
-				LogDebug("TWindow.handleEventGroupHelper: After Clear(), event.What=%d", event.What)
+				LogDebug("TWindow.handleEventHelper: After Clear(), event.What=%d", event.What)
 				w.Zoom()
-				return true  // Return true to indicate event was handled
+				return true // Return true to indicate event was handled
 			}
 		}
 	}
@@ -442,7 +441,6 @@ func (w *TWindow) handleEventGroupHelper(actual TView, event *TEvent) bool {
 	return false
 }
 
-
 func (w *TWindow) Valid(command uint16) bool {
 	if command == CmClose {
 		return true
@@ -450,19 +448,18 @@ func (w *TWindow) Valid(command uint16) bool {
 	return w.TGroupCore.Valid(command)
 }
 
-
 // selectHelper implements TView interface for windows
 // Windows with OfTopSelect will be brought to front
-func (w *TWindow) selectGroupHelper(actual TView, mode SelectMode) {
-	w.selectWithHierarchy(actual, mode)
+func (w *TWindow) selectHelper(actual TView, mode SelectMode) {
+	w.TViewCore.selectWithHierarchy(actual, mode)
 }
 
 // setStateHelper handles window state changes, including SfActive propagation
 
-func (w *TWindow) setStateGroupHelper(actual TView, aState StateFlags, enable bool) {
-	LogDebug("TWindow.setStateGroupHelper: Window %d, state=0x%04X, enable=%v", w.Number, aState, enable)
+func (w *TWindow) setStateHelper(actual TView, aState StateFlags, enable bool) {
+	LogDebug("TWindow.setStateHelper: Window %d, state=0x%04X, enable=%v", w.Number, aState, enable)
 	// Call base group SetState first
-	w.TGroupCore.setStateGroupHelper(actual.(TGroup), aState, enable)
+	w.TGroupCore.setStateHelper(actual.(TGroup), aState, enable)
 
 	// Handle window-specific state logic
 	if (aState & SfSelected) != 0 {
@@ -470,7 +467,7 @@ func (w *TWindow) setStateGroupHelper(actual TView, aState StateFlags, enable bo
 		// When window becomes selected, also set SfActive
 		// Avoid recursion by only setting if not already in correct state
 		if enable != w.GetState(SfActive) {
-			w.TGroupCore.setStateGroupHelper(actual.(TGroup), SfActive, enable)
+			w.TGroupCore.setStateHelper(actual.(TGroup), SfActive, enable)
 		}
 		// Update frame's active state to match window
 		if w.Frame != nil {
@@ -484,7 +481,6 @@ func (w *TWindow) setStateGroupHelper(actual TView, aState StateFlags, enable bo
 	}
 }
 
-
 func (w *TWindow) drawGroupHelper(actual TView) {
 	// Shadows are now drawn automatically by the TVWrite system
 	// when SfShadow flag is set - no explicit drawing needed
@@ -496,7 +492,7 @@ func (w *TWindow) drawGroupHelper(actual TView) {
 // StandardScrollBar creates and inserts a standard scroll bar
 func (w *TWindow) StandardScrollBar(options uint16) *TScrollBar {
 	r := w.GetExtent()
-	
+
 	if options&SbVertical != 0 {
 		// Vertical scrollbar: right edge, below title, above bottom
 		r = NewTRect(r.B.X-1, r.A.Y+1, r.B.X, r.B.Y-1)
@@ -504,19 +500,14 @@ func (w *TWindow) StandardScrollBar(options uint16) *TScrollBar {
 		// Horizontal scrollbar: bottom edge, skip corners
 		r = NewTRect(r.A.X+2, r.B.Y-1, r.B.X-2, r.B.Y)
 	}
-	
+
 	sb := NewTScrollBar(r)
 	w.Insert(sb)
-	
+
 	// If keyboard handling requested, add post-process option
 	if options&SbHandleKeyboard != 0 {
 		sb.options |= OfPostProcess
 	}
-	
+
 	return sb
 }
-
-
-
-
-

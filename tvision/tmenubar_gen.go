@@ -3,6 +3,11 @@
 package tvision
 
 
+// BlockCursor implements TView interface
+func (m *TMenuBar) BlockCursor() {
+    m.blockCursorHelper(m)
+}
+
 // CalcBounds implements TView interface
 func (m *TMenuBar) CalcBounds(bounds *TRect, delta TPoint) {
     m.calcBoundsHelper(m, bounds, delta)
@@ -12,6 +17,11 @@ func (m *TMenuBar) CalcBounds(bounds *TRect, delta TPoint) {
 func (m *TMenuBar) ChangeBounds(bounds TRect) {
     m.changeBoundsHelper(bounds)
     m.DrawView()
+}
+
+// DragView implements TView interface
+func (m *TMenuBar) DragView(event *TEvent, mode byte, limits TRect, minSize, maxSize TPoint) {
+    m.dragViewHelper(m, event, mode, limits, minSize, maxSize)
 }
 
 // Draw implements TView interface
@@ -29,14 +39,79 @@ func (m *TMenuBar) DrawView() {
     m.drawViewHelper(m)
 }
 
+// Focus implements TView interface
+func (m *TMenuBar) Focus() bool {
+    return m.focusHelper(m)
+}
+
 // GrowTo implements TView interface
 func (m *TMenuBar) GrowTo(x, y int) {
     m.growToHelper(m, x, y)
 }
 
+// HandleEvent implements TView interface
+func (m *TMenuBar) HandleEvent(event *TEvent) bool {
+    return m.handleEventHelper(m, event)
+}
+
+// Hide implements TView interface
+func (m *TMenuBar) Hide() {
+    m.hideHelper(m)
+}
+
+// Locate implements TView interface
+func (m *TMenuBar) Locate(bounds TRect) {
+    m.locateHelper(m, bounds)
+}
+
+// MakeFirst implements TView interface
+func (m *TMenuBar) MakeFirst() {
+    m.makeFirstHelper(m)
+}
+
 // MoveTo implements TView interface
 func (m *TMenuBar) MoveTo(x, y int) {
     m.moveToHelper(m, x, y)
+}
+
+// NextView implements TView interface
+func (m *TMenuBar) NextView() TView {
+    return m.nextViewHelper(m)
+}
+
+// NormalCursor implements TView interface
+func (m *TMenuBar) NormalCursor() {
+    m.normalCursorHelper(m)
+}
+
+// PrevView implements TView interface
+func (m *TMenuBar) PrevView() TView {
+    return m.prevViewHelper(m)
+}
+
+// PutInFrontOf implements TView interface
+func (m *TMenuBar) PutInFrontOf(target TView) {
+    m.putInFrontOfHelper(m, target)
+}
+
+// Select implements TView interface
+func (m *TMenuBar) Select(mode SelectMode) {
+    m.selectHelper(m, mode)
+}
+
+// SetState implements TView interface
+func (m *TMenuBar) SetState(flags StateFlags, enable bool) {
+    m.setStateHelper(m, flags, enable)
+}
+
+// Show implements TView interface
+func (m *TMenuBar) Show() {
+    m.showHelper(m)
+}
+
+// ShutDown implements TView interface
+func (m *TMenuBar) ShutDown() {
+    m.shutDownHelper(m)
 }
 
 // SizeLimits implements TView interface

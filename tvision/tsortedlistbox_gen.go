@@ -51,7 +51,7 @@ func (s *TSortedListBox) GrowTo(x, y int) {
 
 // HandleEvent implements TView interface
 func (s *TSortedListBox) HandleEvent(event *TEvent) bool {
-    return s.handleEventViewHelper(s, event)
+    return s.handleEventHelper(s, event)
 }
 
 // Hide implements TView interface
@@ -96,12 +96,12 @@ func (s *TSortedListBox) PutInFrontOf(target TView) {
 
 // Select implements TView interface
 func (s *TSortedListBox) Select(mode SelectMode) {
-    s.selectBasic(s, mode)
+    s.selectHelper(s, mode)
 }
 
 // SetState implements TView interface
 func (s *TSortedListBox) SetState(flags StateFlags, enable bool) {
-    s.setStateViewHelper(s, flags, enable)
+    s.setStateHelper(s, flags, enable)
 }
 
 // Show implements TView interface

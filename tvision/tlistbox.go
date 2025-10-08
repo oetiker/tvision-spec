@@ -287,9 +287,9 @@ func (lb *TListBox) GetItems() []string {
 }
 
 // handleEventHelper processes list box specific events
-func (lb *TListBox) handleEventViewHelper(actual TView, event *TEvent) bool {
+func (lb *TListBox) handleEventHelper(actual TView, event *TEvent) bool {
 	// Let TListViewer handle most events
-	handled := lb.TListViewer.handleEventViewHelper(actual, event)
+	handled := lb.TListViewer.handleEventHelper(actual, event)
 	if handled {
 		return true
 	}

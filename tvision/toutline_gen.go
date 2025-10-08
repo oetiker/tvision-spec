@@ -51,7 +51,7 @@ func (o *TOutline) GrowTo(x, y int) {
 
 // HandleEvent implements TView interface
 func (o *TOutline) HandleEvent(event *TEvent) bool {
-    return o.handleEventViewHelper(o, event)
+    return o.handleEventHelper(o, event)
 }
 
 // Hide implements TView interface
@@ -96,12 +96,12 @@ func (o *TOutline) PutInFrontOf(target TView) {
 
 // Select implements TView interface
 func (o *TOutline) Select(mode SelectMode) {
-    o.selectBasic(o, mode)
+    o.selectHelper(o, mode)
 }
 
 // SetState implements TView interface
 func (o *TOutline) SetState(flags StateFlags, enable bool) {
-    o.setStateViewHelper(o, flags, enable)
+    o.setStateHelper(o, flags, enable)
 }
 
 // Show implements TView interface
