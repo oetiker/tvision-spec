@@ -1,6 +1,6 @@
 module github.com/oetiker/tvision-go/examples/tvdemo
 
-go 1.23.0
+go 1.25.0
 
 replace github.com/oetiker/tvision-go => ../..
 
@@ -15,6 +15,6 @@ require (
 	github.com/santhosh-tekuri/jsonschema/v6 v6.0.2 // indirect
 	golang.org/x/sys v0.35.0 // indirect
 	golang.org/x/term v0.34.0 // indirect
-	golang.org/x/text v0.28.0 // indirect
+	golang.org/x/text v0.39.0 // indirect
 	gopkg.in/yaml.v3 v3.0.1 // indirect
 )
